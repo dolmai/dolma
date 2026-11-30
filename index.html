@@ -314,8 +314,8 @@ const groups = {
       {name:'كيك شاي – قالب', detail:'', price:'7,000 د.ع'},
       {name:'كيك اللوتس', detail:'', price:'13,000 د.ع'},
       {name:'كيك بالنوتيلا', detail:'', price:'13,000 د.ع'},
-      {name:'ميني كيك بركاني', detail:'سعر القطعة', price:'4,000 د.ع'},
-      {name:'كيكة الدسباسيتو', detail:'سعر القطعة', price:'5,000 د.ع'},
+      {name:'ميني كيك بركاني', detail:'', price:'4,000 د.ع'},
+      {name:'كيكة الدسباسيتو', detail:'', price:'5,000 د.ع'},
       {name:'طبق كيك مقطع', detail:'', price:'3,500 د.ع'}
     ]
   }
@@ -348,7 +348,7 @@ function render() {
               <article class="item">
                 <div style="font-size:30px">🍰</div>
                 <b>${item.name}</b>
-                <p>${item.detail || 'كيك بيتي طازج'}</p>
+                ${item.detail ? `<p>${item.detail}</p>` : ''}
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
               </article>
             `).join('')
