@@ -1543,6 +1543,212 @@ input:focus,textarea:focus{outline:none!important;box-shadow:none!important}
   .cart-fab.cart-fab-expand,.cart-fab.cart-fab-expand .cart-fab-label,.cart-fab.cart-fab-expand .cart-count{animation:none!important;clip-path:none!important}
 }
 
+
+/* Premium order review inspired by the cream, brown and olive brand palette */
+#order-review-overlay {
+  padding:18px;
+  background:rgba(42,29,17,.62);
+  backdrop-filter:blur(7px);
+}
+#order-review-overlay .review-panel {
+  width:min(100%,680px);
+  max-height:min(92vh,920px);
+  border:1px solid #ead8b9;
+  border-radius:28px;
+  background:linear-gradient(180deg,#fffaf1 0%,#fff6e8 100%);
+  box-shadow:0 26px 80px rgba(54,34,15,.28);
+  scrollbar-width:thin;
+}
+#order-review-overlay .review-head {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  padding:23px 26px;
+  border-radius:27px 27px 0 0;
+  background:linear-gradient(115deg,#4a2817 0%,#60401f 58%,#69600a 100%);
+  color:#fff8ed;
+}
+.review-head-mark {
+  display:grid;
+  place-items:center;
+  flex:0 0 54px;
+  width:54px;
+  height:54px;
+  border:1px solid rgba(255,248,237,.3);
+  border-radius:16px;
+  background:rgba(255,248,237,.12);
+  color:#f5dfb7;
+  font-size:34px;
+  line-height:1;
+}
+.review-kicker {
+  display:block;
+  margin-bottom:3px;
+  color:#ead3a5;
+  font-size:13px;
+  font-weight:700;
+}
+#order-review-overlay .review-head h2 {
+  margin:0;
+  font-size:clamp(22px,4vw,29px);
+  line-height:1.35;
+}
+#order-review-overlay .review-head p {
+  margin:4px 0 0;
+  color:#f1e2ca;
+  font-size:14px;
+  font-weight:500;
+}
+#order-review-overlay .review-body {padding:22px 25px 25px}
+#order-review-overlay .review-progress {
+  margin:0 0 18px;
+  padding:13px 12px;
+  border:1px solid #e9d9bd;
+  border-radius:16px;
+  background:#f7edda;
+}
+#order-review-overlay .order-step {font-size:14px}
+#order-review-overlay .order-step-number {width:29px;height:29px}
+#order-review-overlay .review-intro {
+  margin:0 0 12px;
+  color:#76563b;
+  font-size:16px;
+  line-height:1.7;
+}
+.review-table-head {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 16px;
+  border-radius:15px;
+  background:#eee4c4;
+  color:#55331d;
+  font-size:16px;
+  font-weight:800;
+}
+#order-review-overlay .review-lines {gap:0}
+#order-review-overlay .review-line {
+  align-items:center;
+  min-height:61px;
+  padding:13px 16px;
+  border:0;
+  border-bottom:1px solid #ead9c2;
+  border-radius:0;
+  background:transparent;
+  font-size:16px;
+}
+#order-review-overlay .review-line:last-child {
+  border-bottom:0;
+}
+#order-review-overlay .review-line span {
+  color:#4a2817;
+  font-weight:700;
+}
+#order-review-overlay .review-line strong {
+  flex:0 0 auto;
+  color:#5c5110;
+  font-size:16px;
+  font-weight:800;
+  white-space:nowrap;
+}
+#order-review-overlay .review-totals {
+  margin-top:19px;
+  padding:16px 18px;
+  border:1px solid #e8d4ae;
+  border-radius:18px;
+  background:#f6e8d2;
+}
+#order-review-overlay .review-total-row {
+  padding:7px 0;
+  color:#684832;
+  font-size:16px;
+}
+#order-review-overlay .review-total-row.final {
+  margin-top:9px;
+  padding-top:14px;
+  border-top:1px solid #d7bd91;
+  color:#4e4808;
+  font-size:21px;
+}
+#order-review-overlay .review-total-row.final strong {
+  font-size:clamp(22px,4vw,27px);
+  font-weight:800;
+}
+#order-review-overlay .review-customer {
+  margin-top:15px;
+  padding:15px 17px;
+  border:1px solid #e8d8bf;
+  border-radius:16px;
+  background:#fffdf8;
+  color:#684832;
+  font-size:14px;
+  line-height:2;
+}
+#order-review-overlay .review-actions {
+  gap:12px;
+  margin-top:20px;
+}
+#order-review-overlay .review-actions button {
+  min-height:56px;
+  border-radius:16px;
+  font-size:17px;
+}
+#order-review-overlay .review-edit {
+  border:1px solid #cdb18b;
+  background:#fff7e9;
+  color:#56351e;
+}
+#order-review-overlay .review-confirm {
+  border:1px solid #68600d!important;
+  background:linear-gradient(135deg,#777321,#55500a)!important;
+  box-shadow:0 7px 18px rgba(75,70,8,.2)!important;
+}
+#order-review-overlay .review-confirm:hover {
+  background:linear-gradient(135deg,#85802b,#625c0d)!important;
+}
+#order-review-overlay .review-success {
+  padding:25px 24px 30px;
+}
+#order-review-overlay .review-success a {
+  background:#69600a;
+  color:#fff8ed;
+  box-shadow:0 6px 16px rgba(75,70,8,.2);
+}
+#order-review-overlay .review-success button {
+  border-color:#d9c3a5;
+  background:#f7ead7;
+}
+@media(max-width:600px) {
+  #order-review-overlay {padding:9px;align-items:center}
+  #order-review-overlay .review-panel {
+    width:100%;
+    max-height:94vh;
+    border-radius:22px;
+  }
+  #order-review-overlay .review-head {
+    padding:17px 16px;
+    border-radius:21px 21px 0 0;
+    gap:11px;
+  }
+  .review-head-mark {width:45px;height:45px;flex-basis:45px;border-radius:13px;font-size:29px}
+  #order-review-overlay .review-body {padding:14px 13px 18px}
+  #order-review-overlay .review-progress {padding:10px 6px;gap:4px}
+  #order-review-overlay .order-step {font-size:11px;gap:4px}
+  #order-review-overlay .order-step-number {width:23px;height:23px}
+  #order-review-overlay .review-line {min-height:55px;padding:11px 10px;font-size:14px}
+  #order-review-overlay .review-line strong {font-size:14px}
+  .review-table-head {padding:10px 11px;font-size:14px}
+  #order-review-overlay .review-totals {padding:13px}
+  #order-review-overlay .review-total-row {font-size:14px}
+  #order-review-overlay .review-total-row.final {font-size:18px}
+  #order-review-overlay .review-customer {padding:12px;font-size:13px}
+  #order-review-overlay .review-actions {flex-direction:column}
+  #order-review-overlay .review-actions button {min-height:51px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #order-review-overlay .review-panel {scroll-behavior:auto}
+}
+
 </style>
 </head>
 
@@ -1732,14 +1938,15 @@ input:focus,textarea:focus{outline:none!important;box-shadow:none!important}
 
 <div class="review-overlay" id="order-review-overlay" aria-hidden="true">
   <section class="review-panel" role="dialog" aria-modal="true" aria-labelledby="review-title">
-    <div class="review-head"><h2 id="review-title">مراجعة الطلب قبل الإرسال</h2></div>
+    <div class="review-head"><span class="review-head-mark" aria-hidden="true">☷</span><div><span class="review-kicker">دولمة ست البيت</span><h2 id="review-title">مراجعة تفاصيل طلبك</h2><p>تأكد من طلبك قبل الانتقال إلى واتساب</p></div></div>
     <div class="review-body">
       <div class="order-steps review-progress" aria-label="مراحل الطلب">
         <span class="order-step done"><span class="order-step-number">✓</span> السلة</span><i class="order-step-line"></i>
         <span class="order-step active"><span class="order-step-number">2</span> المراجعة</span><i class="order-step-line"></i>
         <span class="order-step"><span class="order-step-number">3</span> واتساب</span>
       </div>
-      <p class="review-intro">تأكد من الأصناف والعنوان والمبلغ قبل الانتقال إلى واتساب.</p>
+      <p class="review-intro">كل التفاصيل قدامك، راجع الكميات والمبالغ بهدوء.</p>
+      <div class="review-table-head"><span>الصنف والكمية</span><span>السعر</span></div>
       <div class="review-lines" id="review-lines"></div>
       <div class="review-totals">
         <div class="review-total-row"><span>مجموع الأصناف</span><strong id="review-subtotal"></strong></div>
