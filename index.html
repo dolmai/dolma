@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fbf0df">
+<title>دولمة ست البيت</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --cream:#fbf0df;
+  --paper:#fff8ed;
+  --brown:#4a2817;
+  --olive:#69600a;
+  --gold:#d99b4a;
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth}
+body {
+  margin:0;
+  background:var(--cream);
+  color:var(--brown);
+  font-family:Cairo,sans-serif;
+}
+a {color:inherit;text-decoration:none}
+
+header {
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:#fff8edee;
+  backdrop-filter:blur(10px);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 5%;
+  box-shadow:0 2px 14px #47230e12;
+}
+.logo {
+  font:700 27px Amiri,serif;
+}
+.logo small {
+  display:block;
+  font:600 11px Cairo;
+}
+nav {display:flex;gap:22px;font-weight:700;font-size:14px}
+
+.hero {
+  min-height:390px;
+  padding:70px 9%;
+  display:flex;
+  align-items:center;
+  color:white;
+  background:
+  linear-gradient(90deg,#28160ddd,#28160d35),
+  url('https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=1800&q=85')
+  center/cover;
+}
+.hero h1 {
+  font:700 clamp(48px,7vw,78px) Amiri;
+  margin:0;
+}
+.hero p {
+  font:700 27px Amiri;
+  color:#f4bf70;
+  margin:0 0 24px;
+}
+.btn {
+  display:inline-block;
+  background:var(--olive);
+  color:white;
+  padding:12px 25px;
+  border-radius:30px;
+  font-weight:800;
+}
+.section {padding:42px 5%}
+.heading {
+  text-align:center;
+  font:700 38px Amiri;
+  margin:0 0 25px;
+}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+}
+.card {
+  background:var(--paper);
+  border:1px solid #e3c8a8;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 9px 24px #59371922;
+  transition:.2s;
+}
+.card:hover {transform:translateY(-5px)}
+.card img {
+  width:100%;
+  height:205px;
+  object-fit:cover;
+  display:block;
+}
+.card div {padding:13px 17px}
+.card h2 {
+  font:700 27px Amiri;
+  margin:0;
+}
+.card p {
+  font-size:12px;
+  color:#79573e;
+  margin:0;
+}
+.features {
+  margin:10px 5% 40px;
+  padding:22px;
+  background:#f7dfc0;
+  border-radius:22px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  text-align:center;
+  gap:10px;
+}
+.cta {
+  text-align:center;
+  background:#454000;
+  color:#fff4e5;
+  padding:40px 15px;
+}
+.cta h2 {
+  font:700 36px Amiri;
+  margin:0 0 10px;
+}
+.footer {
+  background:#3d2114;
+  color:#f8e9d6;
+  text-align:center;
+  padding:20px;
+  font-size:12px;
+}
+.subpage {
+  display:none;
+  min-height:65vh;
+  padding:40px 6%;
+}
+.subpage.active {display:block}
+.back {color:var(--olive);font-weight:800}
+.subpage h1 {font:700 44px Amiri}
+.items {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+.item {
+  background:var(--paper);
+  padding:22px;
+  border-radius:15px;
+  border:1px solid #e3c8a8;
+  text-align:center;
+}
+.item b {font:700 23px Amiri}
+.item p {font-size:12px;color:#79573e}
+
+@media(max-width:760px) {
+  header {flex-wrap:wrap;gap:10px}
+  nav {width:100%;justify-content:center}
+  .cards {grid-template-columns:repeat(2,1fr);gap:11px}
+  .card img {height:145px}
+  .card h2 {font-size:22px}
+  .features {grid-template-columns:repeat(2,1fr)}
+  .hero {min-height:340px;padding:40px 7%}
+  .hero p {font-size:22px}
+  .heading {font-size:31px}
+  .items {grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="logo" href="#home">
+    دولمة ست البيت
+    <small>أكلات بيتية بحب ونكهة أصيلة ♡</small>
+  </a>
+  <nav>
+    <a href="#home">الرئيسية</a>
+    <a href="#about">من نحن</a>
+    <a href="#contact">تواصل معنا</a>
+  </nav>
+</header>
+
+<main>
+
+<div class="home" id="home">
+
+<section class="hero">
+  <div>
+    <h1>دولمة ست البيت</h1>
+    <p>أكلات بيتية بحب ونكهة أصيلة ♡</p>
+    <a class="btn" href="#categories">تصفح الأقسام ←</a>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <h2 class="heading">أقسامنا الرئيسية</h2>
+
+  <div class="cards">
+
+    <a class="card" href="#dolma">
+      <img src="https://images.unsplash.com/photo-1625944525533-473f1a3d54e7?auto=format&fit=crop&w=900&q=85" alt="دولمة">
+      <div>
+        <h2>دولمة</h2>
+        <p>أنواع الدولمة المختلفة ←</p>
+      </div>
+    </a>
+
+    <a class="card" href="#grape">
+      <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=85" alt="ورق عنب">
+      <div>
+        <h2>ورق عنب</h2>
+        <p>أنواع ورق العنب ←</p>
+      </div>
+    </a>
+
+    <a class="card" href="#pastries">
+      <img src="https://images.unsplash.com/photo-1608198093002-ad4e005484d1?auto=format&fit=crop&w=900&q=85" alt="فطائر">
+      <div>
+        <h2>فطائر</h2>
+        <p>أشهى أنواع الفطائر ←</p>
+      </div>
+    </a>
+
+    <a class="card" href="#cakes">
+      <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=85" alt="كيك">
+      <div>
+        <h2>كيك</h2>
+        <p>أنواع الكيك المختلفة ←</p>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<section class="features" id="about">
+  <div>🏡<br><b>أكل بيتي مضمون</b><br><small>جودة عالية</small></div>
+  <div>👩🏻‍🍳<br><b>مكونات طازجة</b><br><small>مختارة بعناية</small></div>
+  <div>🛵<br><b>توصيل</b><br><small>حسب المناطق</small></div>
+  <div>♡<br><b>طلبات مريحة</b><br><small>تواصل مباشر</small></div>
+</section>
+
+<section class="cta" id="contact">
+  <h2>مع دولمة ست البيت .. الطعم غير! ♡</h2>
+  <p>يسعدنا استقبال طلباتكم واستفساراتكم</p>
+  <a class="btn" href="https://wa.me/" target="_blank">
+    تواصل معنا عبر واتساب
+  </a>
+</section>
+
+</div>
+
+<section class="subpage" id="subpage">
+  <a class="back" href="#home">→ العودة للأقسام الرئيسية</a>
+  <h1 id="title"></h1>
+  <p>اختاروا الصنف المناسب من القائمة أدناه</p>
+  <div class="items" id="items"></div>
+</section>
+
+</main>
+
+<footer class="footer">
+  © دولمة ست البيت. جميع الحقوق محفوظة
+</footer>
+
+<script>
+const groups = {
+  dolma: {
+    title:'الدولمة',
+    items:['دولمة مشكلة','دولمة خضار','دولمة باذنجان']
+  },
+  grape: {
+    title:'ورق العنب',
+    items:['ورق عنب','ورق عنب مع إضافات','صواني ورق عنب']
+  },
+  pastries: {
+    title:'الفطائر',
+    items:['فطائر جبن','فطائر زعتر','فطائر مشكلة']
+  },
+  cakes: {
+    title:'الكيك',
+    items:['كيك شوكولاتة','كيك فانيلا','كيك للمناسبات']
+  }
+};
+
+function render() {
+  let key = location.hash.slice(1);
+  let home = document.querySelector('.home');
+  let page = document.getElementById('subpage');
+
+  if(groups[key]) {
+    home.style.display='none';
+    page.classList.add('active');
+
+    document.getElementById('title').textContent =
+      groups[key].title;
+
+    document.getElementById('items').innerHTML =
+      groups[key].items.map((item,i)=>`
+        <article class="item">
+          <div style="font-size:30px">
+            ${['🍽️','🥘','✨'][i]}
+          </div>
+          <b>${item}</b>
+          <p>تفاصيل الصنف ستضاف لاحقاً</p>
+        </article>
+      `).join('');
+
+  } else {
+    home.style.display='block';
+    page.classList.remove('active');
+  }
+}
+
+window.addEventListener('hashchange',render);
+render();
+</script>
+
+</body>
+</html>
