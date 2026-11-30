@@ -1009,6 +1009,51 @@ button:focus-visible,a:focus-visible {
   button,a,.card,.item,.qty-picker button,.cart-panel {transition:none!important}
 }
 
+
+
+/* Search, curated picks, order progress and back-to-top */
+.search-section{max-width:900px;margin:0 auto 28px;padding:22px;background:linear-gradient(145deg,#fffaf2,#f5e6d0);border:1px solid #e4cba9;border-radius:20px;box-shadow:0 7px 20px #59371910}
+.search-title{margin:0 0 12px;text-align:center;font-size:24px;color:#4a2817}
+.search-field{display:flex;align-items:center;gap:10px;max-width:650px;margin:0 auto;padding:0 15px;border:1px solid #d7bd99;border-radius:14px;background:#fff}
+.search-field svg{width:22px;height:22px;flex:0 0 22px;stroke:#79631c;fill:none;stroke-width:1.8;stroke-linecap:round}
+.search-field input{width:100%;min-width:0;padding:14px 0;border:0;outline:0;background:transparent;color:#4a2817;font:700 17px Tajawal}
+.search-field:focus-within{border-color:#69600a;box-shadow:0 0 0 3px #69600a18}
+.search-results{max-width:650px;margin:12px auto 0;display:grid;gap:8px}
+.search-results:empty{display:none}
+.search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #ead8bf;border-radius:12px;background:#fffdf8;transition:transform .18s,background .18s}
+.search-result:hover{transform:translateY(-2px);background:#f7eddd}
+.search-result strong{display:block;font-size:16px}.search-result small{display:block;margin-top:3px;color:#80634b}.search-result b{white-space:nowrap;color:#575006}
+.search-empty{padding:12px;text-align:center;color:#79573e;font-weight:700}
+.featured-section{padding:10px 5% 34px}.featured-section .heading{margin-bottom:7px}
+.featured-note{margin:0 0 20px;text-align:center;color:#80634b;font-weight:600}
+.featured-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.featured-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;padding:17px 12px;text-align:center;background:#fff8ed;border:1px solid #e3c8a8;border-radius:17px;box-shadow:0 5px 15px #59371910;transition:transform .2s,box-shadow .2s,border-color .2s}
+.featured-card:hover{transform:translateY(-4px);border-color:#c7a77d;box-shadow:0 10px 22px #5937191c}
+.featured-tag,.product-featured-tag{display:inline-flex;align-self:center;margin:0 auto 7px;padding:4px 10px;border-radius:20px;background:#eee8ce;color:#575006;font-size:12px;font-weight:800}
+.featured-card strong{font-size:17px;line-height:1.4}.featured-card small{color:#79573e}
+.order-steps{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 20px 15px;padding:13px 8px;background:#f8efdf;border:1px solid #ead8bf;border-radius:14px}
+.order-step{display:flex;align-items:center;gap:6px;color:#9b8268;font-size:13px;font-weight:800;white-space:nowrap}
+.order-step-number{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#e9dcc8;color:#79573e;font-size:12px}
+.order-step.active{color:#4a2817}.order-step.active .order-step-number{background:#69600a;color:white;box-shadow:0 0 0 3px #69600a20}
+.order-step.done{color:#287b45}.order-step.done .order-step-number{background:#287b45;color:white}
+.order-step-line{width:clamp(12px,5vw,42px);height:2px;background:#dfcfb7;border-radius:2px}
+.review-progress{margin:0 20px 14px}
+.review-success{display:none;padding:28px 22px;text-align:center}.review-success.show{display:block;animation:pageArrive .35s ease both}
+.review-success-icon{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 15px;border-radius:50%;background:#e6efdf;color:#287b45}
+.review-success-icon svg{width:42px;height:42px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.review-success h3{margin:0 0 9px;font-size:25px;color:#4a2817}.review-success p{margin:0 auto 16px;max-width:420px;line-height:1.8;color:#79573e}
+.review-success a,.review-success button{display:inline-flex;align-items:center;justify-content:center;margin:5px;padding:11px 18px;border-radius:12px;font-weight:800}
+.review-success a{background:#25D366;color:#fff}.review-success button{border:1px solid #d9c3a5;background:#f7ead7;color:#4a2817}
+.search-highlight{animation:searchPulse 1.3s ease}
+@keyframes searchPulse{0%,100%{box-shadow:0 5px 16px #59371910}35%{box-shadow:0 0 0 5px #d99b4a55,0 12px 25px #59371925}}
+.back-to-top{position:fixed;right:18px;bottom:20px;z-index:29;display:grid;place-items:center;width:52px;height:52px;border:1px solid #d6bd94;border-radius:17px;background:linear-gradient(145deg,#fff8ed,#f1dfc5);color:#514b08;box-shadow:0 7px 22px #3d21142b;opacity:0;visibility:hidden;transform:translateY(12px) scale(.94);transition:opacity .22s,visibility .22s,transform .22s,box-shadow .22s}
+.back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.back-to-top:hover{box-shadow:0 10px 26px #3d21143b;transform:translateY(-3px)}
+.back-to-top svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){.featured-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.search-section{margin:0 4% 22px;padding:16px 12px}.search-title{font-size:21px}.search-field input{font-size:16px}.featured-section{padding:6px 4% 25px}.featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.featured-card{padding:14px 9px}.order-steps{margin-left:12px;margin-right:12px;gap:5px}.order-step{gap:4px;font-size:11px}.order-step-number{width:22px;height:22px}.review-progress{margin-left:12px;margin-right:12px}.back-to-top{right:12px;bottom:max(13px,env(safe-area-inset-bottom));width:47px;height:47px;border-radius:15px}}
+@media(prefers-reduced-motion:reduce){.search-result,.featured-card,.back-to-top{transition:none!important}.search-highlight,.review-success.show{animation:none!important}}
+
 </style>
 </head>
 
@@ -1038,6 +1083,17 @@ button:focus-visible,a:focus-visible {
   </div>
 </section>
 
+
+<section class="search-section" aria-label="البحث عن الأصناف">
+  <h2 class="search-title">شنو تشتهون اليوم؟</h2>
+  <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.5 4.5"/></svg><input type="search" id="home-product-search" placeholder="ابحث عن دولمة، كيك، فطائر..." autocomplete="off"></label>
+  <div class="search-results" id="home-search-results" aria-live="polite"></div>
+</section>
+<section class="featured-section" aria-labelledby="featured-title">
+  <h2 class="heading" id="featured-title">اختيارات ست البيت</h2>
+  <p class="featured-note">أصناف اخترناها حتى تسهّل عليكم بداية الاختيار</p>
+  <div class="featured-grid" id="featured-products"></div>
+</section>
 <section class="section" id="categories">
   <h2 class="heading">أقسامنا الرئيسية</h2>
 
@@ -1140,6 +1196,10 @@ button:focus-visible,a:focus-visible {
   <a class="back" href="#home">→ العودة للأقسام الرئيسية</a>
   <h1 id="title"></h1>
   <p class="order-guide">اختار الصنف، حدد الكمية، وبعدها اضغط «أضف للسلة».</p>
+  <section class="search-section subpage-search" aria-label="البحث عن الأصناف">
+    <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.5 4.5"/></svg><input type="search" id="subpage-product-search" placeholder="ابحث عن صنف..." autocomplete="off"></label>
+    <div class="search-results" id="subpage-search-results" aria-live="polite"></div>
+  </section>
   <div class="items" id="items"></div>
 </section>
 
@@ -1163,6 +1223,11 @@ button:focus-visible,a:focus-visible {
     <div class="cart-head">
       <h2 id="cart-title"><svg class="cart-title-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="19" r="1.3"/><circle cx="18" cy="19" r="1.3"/></svg>سلة الطلبات</h2>
       <button class="cart-close" type="button" id="close-cart" aria-label="إغلاق">×</button>
+    </div>
+    <div class="order-steps" aria-label="مراحل الطلب">
+      <span class="order-step active"><span class="order-step-number">1</span> السلة</span><i class="order-step-line"></i>
+      <span class="order-step"><span class="order-step-number">2</span> المراجعة</span><i class="order-step-line"></i>
+      <span class="order-step"><span class="order-step-number">3</span> واتساب</span>
     </div>
     <div id="cart-items"></div>
     <div class="customer-fields">
@@ -1213,6 +1278,11 @@ button:focus-visible,a:focus-visible {
   <section class="review-panel" role="dialog" aria-modal="true" aria-labelledby="review-title">
     <div class="review-head"><h2 id="review-title">مراجعة الطلب قبل الإرسال</h2></div>
     <div class="review-body">
+      <div class="order-steps review-progress" aria-label="مراحل الطلب">
+        <span class="order-step done"><span class="order-step-number">✓</span> السلة</span><i class="order-step-line"></i>
+        <span class="order-step active"><span class="order-step-number">2</span> المراجعة</span><i class="order-step-line"></i>
+        <span class="order-step"><span class="order-step-number">3</span> واتساب</span>
+      </div>
       <p class="review-intro">تأكد من الأصناف والعنوان والمبلغ قبل الانتقال إلى واتساب.</p>
       <div class="review-lines" id="review-lines"></div>
       <div class="review-totals">
@@ -1226,8 +1296,24 @@ button:focus-visible,a:focus-visible {
         <button type="button" class="review-confirm" id="review-confirm"><svg class="whatsapp-action-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="واتساب"><path fill="#fff" d="M16 3.2A12.7 12.7 0 0 0 5.1 22.4L3.5 28.5l6.3-1.7A12.7 12.7 0 1 0 16 3.2Zm0 2.3a10.4 10.4 0 0 1 0 20.8c-1.7 0-3.3-.4-4.8-1.2l-.5-.3-3.7 1 1-3.6-.3-.5A10.4 10.4 0 0 1 16 5.5Zm-4.1 4.2c-.3 0-.7.1-1 .5-.3.3-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.5c.2.3 2.4 3.8 5.9 5.2 2.9 1.2 3.5.9 4.1.8.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.7-.4l-2.1-1c-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.5 0-.6l-1-2.4c-.3-.6-.6-.6-.9-.6Z"/></svg><span>تأكيد وفتح واتساب</span></button>
       </div>
     </div>
+    <div class="review-success" id="review-success" aria-live="polite">
+      <div class="order-steps review-progress">
+        <span class="order-step done"><span class="order-step-number">✓</span> السلة</span><i class="order-step-line"></i>
+        <span class="order-step done"><span class="order-step-number">✓</span> المراجعة</span><i class="order-step-line"></i>
+        <span class="order-step active"><span class="order-step-number">3</span> واتساب</span>
+      </div>
+      <div class="review-success-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></div>
+      <h3>طلبك صار جاهز 🌿</h3>
+      <p>جهّزنا رسالة طلبك وفتحنا واتساب. باقي خطوة وحدة: اضغط «إرسال» داخل واتساب حتى يوصلنا الطلب. الطلب ما ينرسل تلقائياً.</p>
+      <a id="review-open-whatsapp" href="#" target="_blank" rel="noopener noreferrer">فتح واتساب</a>
+      <button type="button" id="review-success-close">رجوع للموقع</button>
+    </div>
   </section>
 </div>
+
+<button type="button" class="back-to-top" id="back-to-top" aria-label="الرجوع إلى أعلى الصفحة" title="الرجوع للأعلى">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 7-7 7 7M12 7v13"/></svg>
+</button>
 
 <script>
 /* On refresh, keep the home page at its top instead of restoring an old scroll spot. */
@@ -1294,6 +1380,8 @@ const groups = {
   }
 };
 
+// Curated suggestions, not sales rankings (the site does not yet collect order analytics).
+const featuredProductIds = ['dolma-0','grape-2','pastries-0','cakes-1','basbousa-1'];
 
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem('dolmaCart') || '[]'); } catch(e) { cart = []; }
@@ -1323,6 +1411,48 @@ try {
     } catch(e) {}
   });
 });
+
+
+function normalizeSearchText(value) {
+  return String(value || '').toLowerCase().normalize('NFD')
+    .replace(/[\\u064B-\\u065F\\u0670]/g,'')
+    .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[^\\u0600-\\u06FFa-z0-9\\s]/g,' ')
+    .replace(/\\s+/g,' ').trim();
+}
+function renderSearchResults(query,target) {
+  const results = document.getElementById(target);
+  if (!results) return;
+  const q = normalizeSearchText(query);
+  if (q.length < 2) { results.innerHTML = ''; return; }
+  const matches = [];
+  Object.entries(groups).forEach(([key,group])=>{
+    group.items.forEach((item,index)=>{
+      const name = typeof item === 'string' ? item : item.name;
+      const detail = typeof item === 'string' ? '' : (item.detail || '');
+      if (normalizeSearchText(name + ' ' + detail + ' ' + group.title).includes(q))
+        matches.push({key,index,name,price:typeof item === 'string' ? '' : item.price,group:group.title});
+    });
+  });
+  if (!matches.length) { results.innerHTML = '<div class="search-empty">ما لكينا صنف بهالاسم. جرّب كلمة ثانية.</div>'; return; }
+  results.innerHTML = matches.slice(0,8).map(item =>
+    '<a class="search-result" href="#' + item.key + '" data-search-target="' + item.key + '-' + item.index + '">' +
+    '<span><strong>' + escapeReviewText(item.name) + '</strong><small>' + escapeReviewText(item.group) + '</small></span>' +
+    '<b>' + escapeReviewText(item.price || 'عرض القسم') + ' ←</b></a>'
+  ).join('');
+}
+function renderFeaturedProducts() {
+  const container = document.getElementById('featured-products');
+  if (!container) return;
+  container.innerHTML = featuredProductIds.map(id=>{
+    const parts=id.split('-'), key=parts[0], index=Number(parts[1]);
+    const item=groups[key] && groups[key].items[index];
+    if (!item || typeof item === 'string') return '';
+    return '<a class="featured-card" href="#' + key + '"><span class="featured-tag">اختيار مميز</span><strong>' +
+      escapeReviewText(item.name) + '</strong><small>' + escapeReviewText(item.price) +
+      '</small><small>شوف الصنف ←</small></a>';
+  }).join('');
+}
 
 function money(value) {
   return Number(value || 0).toLocaleString('en-US') + ' د.ع';
@@ -1400,6 +1530,8 @@ function closeCart() {
   const overlay = document.getElementById('cart-overlay');
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden','true');
+  document.querySelector('#order-review-overlay .review-body').style.display='block';
+  document.getElementById('review-success').classList.remove('show');
 }
 
 function replayMotion(element,className) {
@@ -1504,6 +1636,8 @@ function openReview() {
   document.getElementById('review-total').textContent = money(data.total);
   document.getElementById('review-customer').textContent =
     'الاسم: ' + data.name + ' | الهاتف: ' + data.phone + ' | العنوان: ' + data.address + ' | منطقة التوصيل: ' + data.area;
+  document.querySelector('#order-review-overlay .review-body').style.display='block';
+  document.getElementById('review-success').classList.remove('show');
   document.getElementById('order-review-overlay').classList.add('open');
   document.getElementById('order-review-overlay').setAttribute('aria-hidden','false');
   window.currentOrderReview = data;
@@ -1546,8 +1680,10 @@ function sendReviewedOrder() {
     'يرجى تأكيد استلام الطلب.'
   ].join('\n');
   const whatsappUrl = 'https://wa.me/9647880029517?text=' + encodeURIComponent(message);
-  closeReview();
+  document.getElementById('review-open-whatsapp').href=whatsappUrl;
   window.open(whatsappUrl,'_blank','noopener,noreferrer');
+  document.querySelector('#order-review-overlay .review-body').style.display='none';
+  document.getElementById('review-success').classList.add('show');
 }
 document.getElementById('send-order-whatsapp').addEventListener('click',openReview);
 document.getElementById('review-edit').addEventListener('click',closeReview);
@@ -1564,6 +1700,22 @@ document.getElementById('delivery-area').addEventListener('change',event=>{
   renderCart();
 });
 renderCart();
+renderFeaturedProducts();
+['home','subpage'].forEach(prefix=>{
+  const input=document.getElementById(prefix+'-product-search');
+  if(input) input.addEventListener('input',()=>renderSearchResults(input.value,prefix+'-search-results'));
+});
+let pendingSearchTarget='';
+document.addEventListener('click',event=>{
+  const result=event.target.closest('[data-search-target]');
+  if(result) pendingSearchTarget=result.dataset.searchTarget;
+});
+window.addEventListener('scroll',()=>{
+  const button=document.getElementById('back-to-top');
+  if(button) button.classList.toggle('visible',window.scrollY>420);
+},{passive:true});
+document.getElementById('back-to-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+document.getElementById('review-success-close').addEventListener('click',closeReview);
 
 function itemIcon(key,item,index) {
   const name = item && item.name ? item.name : '';
@@ -1648,8 +1800,8 @@ function render() {
     document.getElementById('items').innerHTML =
       key === 'dolma'
         ? groups[key].items.map((item,index)=>`
-            <article class="item">
-              <div class="category-icon">${itemIcon(key,item,index)}</div>
+            <article class="item" data-product-id="${key}-${index}">
+              <div class="category-icon">${itemIcon(key,item,index)}</div>${featuredProductIds.includes(key + '-' + index) ? '<span class="product-featured-tag">اختيار مميز</span>' : ''}
               <b>${item.name}</b>
               <p>${item.detail || ' '}</p>
               <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -1658,8 +1810,8 @@ function render() {
           `).join('')
         : key === 'pastries'
           ? groups[key].items.map((item,index)=>`
-              <article class="item">
-                <div class="category-icon">${itemIcon(key,item,index)}</div>
+              <article class="item" data-product-id="${key}-${index}">
+                <div class="category-icon">${itemIcon(key,item,index)}</div>${featuredProductIds.includes(key + '-' + index) ? '<span class="product-featured-tag">اختيار مميز</span>' : ''}
                 <b>${item.name}</b>
                 <p>${item.detail}</p>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -1668,8 +1820,8 @@ function render() {
             `).join('')
           : key === 'basbousa'
           ? groups[key].items.map((item,index)=>`
-              <article class="item">
-                <div class="category-icon">${itemIcon(key,item,index)}</div>
+              <article class="item" data-product-id="${key}-${index}">
+                <div class="category-icon">${itemIcon(key,item,index)}</div>${featuredProductIds.includes(key + '-' + index) ? '<span class="product-featured-tag">اختيار مميز</span>' : ''}
                 <b>${item.name}</b>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
               ${quantityPicker(item)}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
@@ -1677,8 +1829,8 @@ function render() {
             `).join('')
           : key === 'cakes'
           ? groups[key].items.map((item,index)=>`
-              <article class="item">
-                <div class="category-icon">${itemIcon(key,item,index)}</div>
+              <article class="item" data-product-id="${key}-${index}">
+                <div class="category-icon">${itemIcon(key,item,index)}</div>${featuredProductIds.includes(key + '-' + index) ? '<span class="product-featured-tag">اختيار مميز</span>' : ''}
                 <b>${item.name}</b>
                 ${item.detail ? `<p>${item.detail}</p>` : ''}
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -1695,8 +1847,8 @@ function render() {
                 <p style="margin-bottom:0"><b>جميع البوكسات تشمل البطاطا والصوص</b></p>
               </div>
               ${groups.grape.items.map((item,index)=>`
-                <article class="item">
-                  <div class="category-icon">${itemIcon(key,item,index)}</div>
+                <article class="item" data-product-id="${key}-${index}">
+                  <div class="category-icon">${itemIcon(key,item,index)}</div>${featuredProductIds.includes(key + '-' + index) ? '<span class="product-featured-tag">اختيار مميز</span>' : ''}
                   <b>${item.name}</b>
                   <p>${item.detail}</p>
                   <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -1705,7 +1857,7 @@ function render() {
               `).join('')}
             `
           : groups[key].items.map((item,i)=>`
-              <article class="item">
+              <article class="item" data-product-id="${key}-${index}">
                 <div class="category-icon">${itemIcon(key,{name:item},i)}</div>
                 <b>${item}</b>
                 <p>تفاصيل الصنف ستضاف لاحقاً</p>
@@ -1718,6 +1870,14 @@ function render() {
     home.classList.remove('page-enter');
     void home.offsetWidth;
     home.classList.add('page-enter');
+  }
+  if (pendingSearchTarget) {
+    const targetId=pendingSearchTarget;
+    pendingSearchTarget='';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const target=document.querySelector('[data-product-id="' + targetId + '"]');
+      if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('search-highlight');setTimeout(()=>target.classList.remove('search-highlight'),1400);}
+    }));
   }
 }
 
