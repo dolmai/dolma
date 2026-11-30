@@ -309,7 +309,8 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 .qty-total {display:flex;justify-content:space-between;gap:8px;margin:0 0 10px;padding:0 3px;font-size:14px;color:#79573e}
 .qty-total strong {color:var(--olive);font-size:16px}
 .add-cart-btn {margin-top:4px;min-height:48px;transition:background .18s,transform .15s;line-height:1.4}
-.add-cart-btn.is-added {background:#e8edda;color:#46500a;border:1px solid #aeb77b}
+.add-cart-btn.is-added {background:#f5e2dc;color:#8c3325;border:1px solid #d9a99b}
+.add-cart-btn.is-added:hover {background:#efd1c8}
 .add-cart-btn:focus-visible,.qty-picker button:focus-visible {outline:3px solid #d99b4a;outline-offset:3px}
 
 
@@ -866,7 +867,7 @@ function renderCart() {
     const selected = cart.find(entry=>entry.id === id);
     button.classList.toggle('is-added', !!selected);
     button.innerHTML = selected
-      ? 'مضاف للسلة ✓ <span class="added-quantity">(' + selected.qty + ')</span>'
+      ? 'إزالة من السلة ×'
       : 'أضف للسلة';
     button.setAttribute('aria-label', selected ? 'مضاف للسلة، الكمية ' + selected.qty : 'أضف للسلة');
   });
@@ -922,9 +923,14 @@ document.addEventListener('click',event=>{
     if (!item) return;
     const id = key + '-' + index;
     const existing = cart.find(entry=>entry.id === id);
+    if (existing) {
+      cart = cart.filter(entry=>entry.id !== id);
+      saveCart();
+      renderCart();
+      return;
+    }
     const selectedQty = Math.max(1, Math.min(99, Number(add.closest('.item').querySelector('[data-selected-qty]')?.textContent) || 1));
-    if (existing) existing.qty += selectedQty;
-    else cart.push({id,name:item.name,price:itemPrice(item.price),qty:selectedQty});
+    cart.push({id,name:item.name,price:itemPrice(item.price),qty:selectedQty});
     saveCart();
     renderCart();
     const picker = add.closest('.item').querySelector('[data-selected-qty]');
