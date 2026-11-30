@@ -1766,6 +1766,27 @@ input:focus,textarea:focus{outline:none!important;box-shadow:none!important}
 #order-review-overlay .review-actions button{border-radius:12px!important;outline:1px solid rgba(145,112,65,.25);outline-offset:2px}
 @media(max-width:600px){#order-review-overlay .review-panel{border-width:2px;outline-offset:-6px}#order-review-overlay .review-head:after{left:10px;width:66px;opacity:.3}#order-review-overlay .review-head-mark svg{width:36px;height:36px}}
 
+
+
+/* Site-wide botanical identity: grape leaves, heirloom borders and olive details */
+:root{--leaf-olive:#69600a;--leaf-sage:#a8a15b;--leaf-gold:#c8ad7e;--leaf-cream:#fff9ef;--leaf-brown:#4a2817}
+.hero,.section,.featured-section,.delivery,.faq-section,.about-page-content{position:relative;isolation:isolate}
+.hero{background-image:radial-gradient(ellipse at 4% 8%,rgba(168,161,91,.13),transparent 25%),radial-gradient(ellipse at 96% 92%,rgba(200,173,126,.16),transparent 27%)}
+.section,.featured-section,.delivery,.faq-section,.about-page-content{border-color:rgba(200,173,126,.68);background-image:radial-gradient(ellipse at 100% 0%,rgba(168,161,91,.075),transparent 24%),radial-gradient(ellipse at 0% 100%,rgba(200,173,126,.09),transparent 22%)}
+.section .heading,.featured-section .heading,.faq-section .heading,.utility-page-content>h2,.about-page-content .about-lead{text-decoration:underline;text-decoration-color:rgba(169,151,91,.58);text-decoration-thickness:1px;text-underline-offset:8px}
+.card,.product-card,.featured-card,.delivery-rate,.faq-list details,.about-page-points>*,.about-care,.about-support{border-color:rgba(200,173,126,.76)!important;box-shadow:inset 0 0 0 2px rgba(255,250,239,.72),0 5px 16px rgba(74,40,23,.045)}
+.card,.product-card,.featured-card{background-image:linear-gradient(145deg,rgba(255,253,247,.68),rgba(246,238,218,.28))}
+.card:focus-visible,.featured-card:focus-visible{outline:2px solid var(--leaf-olive);outline-offset:3px}
+.product-card{position:relative}
+.product-card:after,.card:after,.featured-card:after{content:"";position:absolute;pointer-events:none;inset:5px;border:1px solid rgba(200,173,126,.28);border-radius:inherit}
+.section-heading-icon,.heading-icon{color:var(--leaf-olive);filter:drop-shadow(0 2px 2px rgba(105,96,10,.16))}
+.delivery-rate strong,.product-price,.featured-tag{color:var(--leaf-olive)}
+.faq-list details[open],.delivery-rate:hover,.card:hover,.featured-card:hover{border-color:var(--leaf-gold)!important}
+.footer{border-top:3px double rgba(200,173,126,.78);background-image:radial-gradient(ellipse at 50% 0%,rgba(168,161,91,.13),transparent 48%)}
+.footer:before{content:"";display:block;width:104px;height:24px;margin:0 auto 10px;opacity:.58;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 32'%3E%3Cpath d='M2 28Q55 20 116 3M22 24Q9 14 13 5Q28 7 29 22M48 18Q37 5 46 1Q60 6 55 17M76 12Q72 1 83 0Q96 8 84 15M99 7Q104 -1 115 1Q116 12 103 13' fill='none' stroke='%2369600a' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")}
+button,.btn{accent-color:var(--leaf-olive)}
+@media(prefers-reduced-motion:reduce){.card,.product-card,.featured-card,.delivery-rate{transition:none!important}}
+
 </style>
 </head>
 
