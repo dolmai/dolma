@@ -739,6 +739,155 @@ button,input,textarea,select {max-width:100%}
   .empty-cart-message {font-size:16px}
 }
 
+
+/* Larger, clearer site header */
+header {
+  min-height:86px;
+  padding:17px 6%;
+  gap:24px;
+}
+.logo {
+  font-size:35px;
+  line-height:1.15;
+  letter-spacing:-.4px;
+}
+.logo small {
+  margin-top:5px;
+  font-size:14px;
+  line-height:1.4;
+}
+nav {
+  gap:28px;
+  font-size:17px;
+}
+nav a {
+  padding:9px 2px;
+  transition:color .18s ease;
+}
+nav a:hover {color:var(--olive)}
+@media(max-width:760px) {
+  header {min-height:0;padding:14px 4%;gap:10px}
+  .logo {font-size:27px;line-height:1.2}
+  .logo small {font-size:12px;margin-top:3px}
+  nav {gap:17px;font-size:15px}
+  nav a {padding:7px 2px}
+}
+@media(max-width:380px) {
+  .logo {font-size:24px}
+  nav {gap:12px;font-size:14px}
+}
+
+/* About us modal */
+.about-overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:60;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:#21170fd1;
+  backdrop-filter:blur(5px);
+}
+.about-overlay.open {display:flex;animation:aboutFade .18s ease-out}
+@keyframes aboutFade {from{opacity:0}to{opacity:1}}
+.about-dialog {
+  width:min(100%,620px);
+  max-height:min(86vh,780px);
+  overflow:auto;
+  border:1px solid #e3c8a8;
+  border-radius:24px;
+  background:#fff8ed;
+  box-shadow:0 24px 80px #0006;
+}
+.about-dialog-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:21px 25px;
+  color:#fff8ed;
+  background:linear-gradient(120deg,#4a2817,#69600a);
+}
+.about-eyebrow {
+  display:block;
+  margin-bottom:3px;
+  color:#f3d7a9;
+  font-size:14px;
+  font-weight:700;
+}
+.about-dialog-head h2 {
+  margin:0;
+  font-size:32px;
+  line-height:1.3;
+}
+.about-close {
+  flex:0 0 43px;
+  width:43px;
+  height:43px;
+  border:1px solid #ffffff55;
+  border-radius:50%;
+  background:#ffffff20;
+  color:white;
+  font-size:28px;
+  line-height:1;
+  cursor:pointer;
+}
+.about-close:hover {background:#ffffff38}
+.about-dialog-body {
+  padding:24px 27px 27px;
+  color:#67452e;
+  font-size:18px;
+  font-weight:500;
+  line-height:1.95;
+}
+.about-dialog-body p {margin:0 0 15px}
+.about-dialog-body .about-lead {
+  color:#4a2817;
+  font-size:23px;
+  font-weight:800;
+}
+.about-points {
+  display:grid;
+  gap:11px;
+  margin:20px 0;
+}
+.about-points div {
+  padding:13px 16px;
+  border:1px solid #e7d2b4;
+  border-radius:14px;
+  background:#fbf0df;
+}
+.about-points strong {
+  display:block;
+  margin-bottom:2px;
+  color:#575006;
+  font-size:18px;
+}
+.about-points span {
+  display:block;
+  color:#79573e;
+  font-size:16px;
+  line-height:1.6;
+}
+.about-dialog-body .about-closing {
+  margin:18px 0 0;
+  padding-top:15px;
+  border-top:1px solid #e5d1b5;
+  color:#4a2817;
+  font-weight:800;
+}
+@media(max-width:600px) {
+  .about-overlay {padding:12px}
+  .about-dialog {max-height:88vh;border-radius:20px}
+  .about-dialog-head {padding:17px 18px}
+  .about-dialog-head h2 {font-size:28px}
+  .about-dialog-body {padding:19px 18px 22px;font-size:16px;line-height:1.85}
+  .about-dialog-body .about-lead {font-size:21px}
+  .about-points strong {font-size:17px}
+  .about-points span {font-size:15px}
+}
+
 </style>
 </head>
 
@@ -751,7 +900,7 @@ button,input,textarea,select {max-width:100%}
   </a>
   <nav>
     <a href="#home">الرئيسية</a>
-    <a href="#about">من نحن</a>
+    <a href="#about-modal" id="open-about">من نحن</a>
     <a href="#contact">تواصل معنا</a>
   </nav>
 </header>
@@ -832,7 +981,7 @@ button,input,textarea,select {max-width:100%}
   <p class="delivery-note">نعتذر، لا يتوفر التوصيل خارج محافظة الديوانية</p>
 </section>
 
-<section class="features" id="about">
+<section class="features">
   <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9H3z"/><path d="M9 20v-6h6v6"/></svg><br><b>أكل بيتي مضمون</b><br><small>جودة عالية</small></div>
   <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M6 21V8l6-5 6 5v13M9 11h6M9 15h6"/><path d="m9 5 3 3 3-3"/></svg><br><b>مكونات طازجة</b><br><small>مختارة بعناية</small></div>
   <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/></svg><br><b>توصيل</b><br><small>حسب المناطق</small></div>
@@ -874,6 +1023,29 @@ button,input,textarea,select {max-width:100%}
 </section>
 
 </main>
+
+<div class="about-overlay" id="about-modal" aria-hidden="true">
+  <section class="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="about-dialog-head">
+      <div>
+        <span class="about-eyebrow">حكاية طعم بيتي</span>
+        <h2 id="about-title">من نحن</h2>
+      </div>
+      <button class="about-close" type="button" id="close-about" aria-label="إغلاق نافذة من نحن">×</button>
+    </div>
+    <div class="about-dialog-body">
+      <p class="about-lead">أهلاً بيكم في دولمة ست البيت</p>
+      <p>نحب الأكل البيتي اللي يجمع الطعم الأصيل والاهتمام بالتفاصيل. لهذا نقدّم لكم تشكيلة من الأكلات والحلويات المحضّرة بعناية، حتى تكون كل وجبة قريبة من نكهة البيت ولمّته.</p>
+      <p>نهتم بأن تكون تفاصيل طلبكم واضحة من البداية؛ من أسماء الأصناف وأسعارها وكمياتها، إلى أجور التوصيل، حتى تختارون براحتكم وتعرفون تفاصيل طلبكم قبل تأكيده.</p>
+      <div class="about-points">
+        <div><strong>اهتمام بالتفاصيل</strong><span>نحرص على ترتيب الطلب وتقديمه بعناية.</span></div>
+        <div><strong>وضوح وشفافية</strong><span>الأسعار والكميات وأجور التوصيل موضّحة بالموقع.</span></div>
+        <div><strong>خدمة محلية</strong><span>نستقبل الطلبات والتوصيل داخل محافظة الديوانية.</span></div>
+      </div>
+      <p class="about-closing">ثقتكم تهمّنا، ونسعى دائماً نخلي تجربتكم ويانا سهلة وواضحة، من اختيار الصنف لحد استلام الطلب.</p>
+    </div>
+  </section>
+</div>
 
 <footer class="footer">
   © دولمة ست البيت. جميع الحقوق محفوظة
@@ -1252,6 +1424,31 @@ function render() {
 
 window.addEventListener('hashchange',render);
 render();
+
+const aboutModal = document.getElementById('about-modal');
+const aboutOpen = document.getElementById('open-about');
+const aboutClose = document.getElementById('close-about');
+function openAbout() {
+  aboutModal.classList.add('open');
+  aboutModal.setAttribute('aria-hidden','false');
+  aboutClose.focus();
+}
+function closeAbout() {
+  aboutModal.classList.remove('open');
+  aboutModal.setAttribute('aria-hidden','true');
+  aboutOpen.focus();
+}
+aboutOpen.addEventListener('click',event=>{
+  event.preventDefault();
+  openAbout();
+});
+aboutClose.addEventListener('click',closeAbout);
+aboutModal.addEventListener('click',event=>{
+  if (event.target === aboutModal) closeAbout();
+});
+document.addEventListener('keydown',event=>{
+  if (event.key === 'Escape' && aboutModal.classList.contains('open')) closeAbout();
+});
 </script>
 
 </body>
