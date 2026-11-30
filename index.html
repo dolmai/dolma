@@ -879,9 +879,7 @@ function render() {
             `
           : groups[key].items.map((item,i)=>`
               <article class="item">
-                <div style="font-size:30px">
-                  ${itemIcon(key,item,index)}
-                </div>
+                <div class="category-icon">${itemIcon(key,{name:item},i)}</div>
                 <b>${item}</b>
                 <p>تفاصيل الصنف ستضاف لاحقاً</p>
               </article>
