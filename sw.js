@@ -26,14 +26,15 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put('./', copy.clone());
-            cache.put('./index.html', copy);
-          });
-        }
-        return response;
+        if (!response || !response.ok) return response;
+        const copy = response.clone();
+        return caches.open(CACHE_NAME)
+          .then(cache => Promise.all([
+            cache.put('./', copy.clone()),
+            cache.put('./index.html', copy)
+          ]))
+          .then(() => response)
+          .catch(() => response);
       }).catch(async () => {
         return (await caches.match(request)) || (await caches.match('./')) || (await caches.match('./index.html'));
       })
@@ -43,11 +44,12 @@ self.addEventListener('fetch', event => {
 
   event.respondWith(
     caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-      }
-      return response;
+      if (!response || !response.ok) return response;
+      const copy = response.clone();
+      return caches.open(CACHE_NAME)
+        .then(cache => cache.put(request, copy))
+        .then(() => response)
+        .catch(() => response);
     }))
   );
 });
