@@ -305,8 +305,14 @@ const groups = {
     ]
   },
   pastries: {
-    title:'الفطائر',
-    items:['فطائر جبن','فطائر زعتر','فطائر مشكلة']
+    title:'أسعار الفطائر',
+    items:[
+      {name:'فطائر الدجاج', detail:'5 قطع', price:'3,000 د.ع'},
+      {name:'فطائر الجبن', detail:'5 قطع', price:'3,000 د.ع'},
+      {name:'لحم بعجين', detail:'5 قطع', price:'3,000 د.ع'},
+      {name:'ميني بيتزا', detail:'5 قطع', price:'3,000 د.ع'},
+      {name:'فطائر نوتيلا', detail:'5 قطع', price:'3,500 د.ع'}
+    ]
   },
   cakes: {
     title:'أسعار الكيك',
@@ -343,7 +349,16 @@ function render() {
               <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
             </article>
           `).join('')
-        : key === 'cakes'
+        : key === 'pastries'
+          ? groups[key].items.map(item=>`
+              <article class="item">
+                <div style="font-size:30px">🥟</div>
+                <b>${item.name}</b>
+                <p>${item.detail}</p>
+                <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
+              </article>
+            `).join('')
+          : key === 'cakes'
           ? groups[key].items.map(item=>`
               <article class="item">
                 <div style="font-size:30px">🍰</div>
