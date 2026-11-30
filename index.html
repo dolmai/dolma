@@ -1247,31 +1247,38 @@ document.getElementById('send-order-whatsapp').addEventListener('click',()=>{
       return;
     }
   }
+
   deliveryFee = Number(document.getElementById('delivery-area').value) === 5000 ? 5000 : 3000;
   const subtotal = cart.reduce((sum,item)=>sum + item.price * item.qty,0);
   const total = subtotal + deliveryFee;
-  const area = document.getElementById('delivery-area').selectedOptions[0].textContent;
+  const area = document.getElementById('delivery-area').selectedOptions[0].textContent.trim();
+  const orderNumber = Date.now().toString().slice(-8);
   const lines = cart.map((item,index)=>
     (index+1)+'. '+item.name+' × '+item.qty+' = '+money(item.price*item.qty)
   );
+
   const message = [
-    'طلب جديد من موقع دولمة ست البيت',
+    '*طلب جديد إلى دولمة ست البيت*',
+    'رقم الطلب: *'+orderNumber+'*',
+    '━━━━━━━━━━━━━━━━━━━━',
     '',
-    'معلومات الزبون:',
+    '*معلومات الزبون:*',
     'الاسم: '+nameField.value.trim(),
     'رقم الهاتف: '+phoneField.value.trim(),
     'العنوان: '+addressField.value.trim(),
     'منطقة التوصيل: '+area,
+    '━━━━━━━━━━━━━━━━━━━━',
     '',
-    'تفاصيل الطلب:',
+    '*تفاصيل الطلب:*',
     ...lines,
     '',
-    'مجموع الأصناف: '+money(subtotal),
+    '*مجموع الأصناف: '+money(subtotal)+'*',
     'أجور التوصيل: '+money(deliveryFee),
-    'المجموع النهائي: '+money(total),
-    '',
+    '*المجموع النهائي: '+money(total)+'*',
+    '━━━━━━━━━━━━━━━━━━━━',
     'يرجى تأكيد استلام الطلب.'
   ].join('\n');
+
   const whatsappUrl = 'https://wa.me/9647880029517?text='+encodeURIComponent(message);
   window.open(whatsappUrl,'_blank','noopener,noreferrer');
 });
