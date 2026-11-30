@@ -45,6 +45,8 @@ header {
 .logo {
   font:700 27px Tajawal,serif;
 }
+.logo-image {display:block;width:220px;max-width:38vw;height:auto;}
+@media (max-width:600px) {.logo-image {width:170px;max-width:42vw;}}
 .logo small {
   display:block;
   font:600 11px Tajawal;
@@ -1498,9 +1500,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 <body>
 
 <header>
-  <a class="logo" href="#home">
-    دولمة ست البيت
-    <small>أكلات بيتية بحب ونكهة أصيلة</small>
+  <a class="logo" href="#home" aria-label="دولمة ست البيت - الرئيسية">
+    <img class="logo-image" src="./logo.svg" alt="دولمة ست البيت – أكلات بيتية بحب ونكهة أصيلة">
   </a>
   <nav>
     <a href="#home">الرئيسية</a>
