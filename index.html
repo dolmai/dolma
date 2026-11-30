@@ -1389,6 +1389,13 @@ button:focus-visible,a:focus-visible {
   font-size:20px !important;
   line-height:1.5 !important;
 }
+#items.items > .item.product-card > .product-detail {
+  display:block !important;
+  margin:0 !important;
+  color:#76664f !important;
+  font-size:14px !important;
+  line-height:1.5 !important;
+}
 #items.items > .item.product-card > .product-price {
   margin:0 !important;
   padding:9px 12px !important;
@@ -1709,7 +1716,7 @@ const groups = {
   dolma: {
     title:'أسعار الدولمة',
     items:[
-      {name:'نفر دولمة', detail:'', price:'5,000 دينار'},
+      {name:'نفر دولمة', detail:'يكفي لشخص', price:'5,000 دينار'},
       {name:'كيلو دولمة', detail:'', price:'8,000 دينار'},
       {name:'جدر صغير', detail:'يكفي لشخصين', price:'10,000 دينار'},
       {name:'جدر وسط', detail:'يكفي 3 أشخاص', price:'15,000 دينار'},
@@ -2208,6 +2215,7 @@ function itemIcon(key,item,index) {
 function productCard(key,item,index) {
   return `<article class="item product-card" data-product-id="${key}-${index}">
     <b>${item.name}</b>
+    ${item.detail ? `<span class="product-detail">${item.detail}</span>` : ''}
     <strong class="product-price">${item.price}</strong>
     <div class="product-action" data-product-action data-cart-key="${key}" data-cart-index="${index}">
       <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
