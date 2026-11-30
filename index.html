@@ -1411,21 +1411,43 @@ button:focus-visible,a:focus-visible {
   width:100%;
   min-height:46px;
   padding:4px 8px;
-  border:1px solid #dfc7a7;
+  border:1px solid #9a9140;
   border-radius:13px;
-  background:#f8eddd;
+  background:linear-gradient(110deg,#e8e4bd 0%,#f3e7ce 100%);
+  box-shadow:inset 0 1px 0 #ffffffb8,0 3px 9px #514d0812;
+  transition:background .2s,border-color .2s,box-shadow .2s;
+}
+.card-quantity-control .card-quantity-number {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:36px;
+  text-align:center;
+  color:#514d08;
+  font-size:20px;
+}
+.card-quantity-control .card-quantity-number.number-pop {
+  animation:numberPop .24s ease;
 }
 .card-quantity-control button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   width:38px;
   height:38px;
   border:0;
   border-radius:11px;
-  background:var(--olive);
-  color:#fff;
+  background:#57520a;
+  color:#fffaf0;
   font-size:24px;
   font-weight:800;
   cursor:pointer;
   touch-action:manipulation;
+  transition:background .18s,transform .16s,box-shadow .18s;
+}
+.card-quantity-control button:hover {
+  background:#766d13;
+  box-shadow:0 3px 8px #45400024;
 }
 .card-quantity-control button:active {transform:scale(.94)}
 .card-quantity-control strong {
@@ -1852,9 +1874,9 @@ function renderCart() {
     const selected=cart.find(entry=>entry.id===id);
     action.innerHTML=selected
       ? `<div class="card-quantity-control" aria-label="الكمية في السلة">
-          <button type="button" data-card-qty="minus" data-cart-id="${id}" aria-label="تقليل الكمية">−</button>
-          <strong aria-live="polite">${selected.qty}</strong>
           <button type="button" data-card-qty="plus" data-cart-id="${id}" aria-label="زيادة الكمية">+</button>
+          <strong class="card-quantity-number" aria-live="polite">${selected.qty}</strong>
+          <button type="button" data-card-qty="minus" data-cart-id="${id}" aria-label="تقليل الكمية">−</button>
         </div>`
       : `<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>`;
   });
@@ -1927,9 +1949,13 @@ document.addEventListener('click',event=>{
     if(!entry) return;
     if(cardQty.dataset.cardQty==='plus') entry.qty=Math.min(99,entry.qty+1);
     else if(cardQty.dataset.cardQty==='minus') entry.qty-=1;
-    if(entry.qty<=0) cart=cart.filter(item=>item.id!==entry.id);
+    const changedId=entry.id;
+    if(entry.qty<=0) cart=cart.filter(item=>item.id!==changedId);
     saveCart();
     renderCart();
+    const updatedAction=[...document.querySelectorAll('[data-product-action]')].find(action=>action.dataset.cartKey+'-'+action.dataset.cartIndex===changedId);
+    const number=updatedAction?.querySelector('.card-quantity-number');
+    if(number) replayMotion(number,'number-pop');
     replayMotion(document.getElementById('cart-count'),'count-pop');
     return;
   }
