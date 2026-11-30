@@ -1,5 +1,5 @@
-const CACHE_NAME = 'dolma-shell-v1';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'dolma-shell-v2';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './logo.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
