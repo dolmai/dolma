@@ -1485,7 +1485,7 @@ button,a,select{touch-action:manipulation}
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #d99b4a;outline-offset:3px}
 @media(max-width:760px){
   .cart-storage-status{margin-left:12px;margin-right:12px}
-  .cart-panel{max-height:calc(100dvh - env(safe-area-inset-top) - 10px);max-height:calc(100vh - env(safe-area-inset-top) - 10px)}
+  .cart-panel{max-height:calc(100vh - env(safe-area-inset-top) - 10px);max-height:calc(100dvh - env(safe-area-inset-top) - 10px)}
   .cart-overlay{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1816,7 +1816,10 @@ let cartPersistenceAvailable = true;
 try {
   const savedCart = JSON.parse(localStorage.getItem('dolmaCart') || '[]');
   cart = sanitizeCart(savedCart);
-  if (JSON.stringify(savedCart) !== JSON.stringify(cart)) localStorage.setItem('dolmaCart', JSON.stringify(cart));
+  if (JSON.stringify(savedCart) !== JSON.stringify(cart)) {
+    try { localStorage.setItem('dolmaCart', JSON.stringify(cart)); }
+    catch(e) { cartPersistenceAvailable = false; }
+  }
 } catch(e) {
   cart = [];
   cartPersistenceAvailable = false;
