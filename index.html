@@ -288,6 +288,15 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 *, *::before, *::after {
   font-family: 'Tajawal', sans-serif !important;
 }
+
+.qty-picker {display:flex;align-items:center;justify-content:center;gap:14px;margin:14px auto 0;direction:ltr}
+.qty-picker button {width:34px;height:34px;border:1px solid #d8bd9c;border-radius:50%;background:#f5e7d4;color:var(--brown);font-size:21px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.qty-picker button:active {transform:scale(.94)}
+.qty-picker [data-selected-qty] {min-width:24px;text-align:center;font-size:18px;font-weight:800;color:var(--brown)}
+.add-cart-btn {margin-top:10px;min-height:46px;transition:background .18s,transform .15s}
+.add-cart-btn.is-added {background:#e8edda;color:#46500a;border:1px solid #aeb77b}
+.add-cart-btn:focus-visible,.qty-picker button:focus-visible {outline:3px solid #d99b4a;outline-offset:3px}
+
 </style>
 </head>
 
@@ -559,6 +568,9 @@ function saveCart() {
 function cartQuantity() {
   return cart.reduce((sum,item)=>sum + item.qty, 0);
 }
+function quantityPicker() {
+  return '<div class="qty-picker" aria-label="اختيار الكمية"><button type="button" data-qty-action="minus" aria-label="تقليل الكمية">−</button><span data-selected-qty>1</span><button type="button" data-qty-action="plus" aria-label="زيادة الكمية">+</button></div>';
+}
 function renderCart() {
   const count = document.getElementById('cart-count');
   const list = document.getElementById('cart-items');
@@ -608,6 +620,13 @@ function closeCart() {
   overlay.setAttribute('aria-hidden','true');
 }
 document.addEventListener('click',event=>{
+  const qtyControl = event.target.closest('[data-qty-action]');
+  if (qtyControl) {
+    const picker = qtyControl.closest('.item').querySelector('[data-selected-qty]');
+    const current = Number(picker.textContent) || 1;
+    picker.textContent = Math.max(1, Math.min(99, current + (qtyControl.dataset.qtyAction === 'plus' ? 1 : -1)));
+    return;
+  }
   const add = event.target.closest('[data-add-cart]');
   if (add) {
     const key = add.dataset.cartKey;
@@ -616,10 +635,13 @@ document.addEventListener('click',event=>{
     if (!item) return;
     const id = key + '-' + index;
     const existing = cart.find(entry=>entry.id === id);
-    if (existing) existing.qty += 1;
-    else cart.push({id,name:item.name,price:itemPrice(item.price),qty:1});
+    const selectedQty = Math.max(1, Math.min(99, Number(add.closest('.item').querySelector('[data-selected-qty]')?.textContent) || 1));
+    if (existing) existing.qty += selectedQty;
+    else cart.push({id,name:item.name,price:itemPrice(item.price),qty:selectedQty});
     saveCart();
     renderCart();
+    add.textContent = 'تمت الإضافة ✓ (' + selectedQty + ')';
+    add.classList.add('is-added');
     return;
   }
   const action = event.target.closest('[data-cart-action]');
@@ -665,7 +687,7 @@ function render() {
               <b>${item.name}</b>
               <p>${item.detail || ' '}</p>
               <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
-              <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
+              ${quantityPicker()}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
             </article>
           `).join('')
         : key === 'pastries'
@@ -675,7 +697,7 @@ function render() {
                 <b>${item.name}</b>
                 <p>${item.detail}</p>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
-              <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
+              ${quantityPicker()}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
               </article>
             `).join('')
           : key === 'basbousa'
@@ -684,7 +706,7 @@ function render() {
                 <div style="font-size:30px">🍮</div>
                 <b>${item.name}</b>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
-              <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
+              ${quantityPicker()}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
               </article>
             `).join('')
           : key === 'cakes'
@@ -694,7 +716,7 @@ function render() {
                 <b>${item.name}</b>
                 ${item.detail ? `<p>${item.detail}</p>` : ''}
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
-              <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
+              ${quantityPicker()}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
               </article>
             `).join('')
           : key === 'grape'
@@ -712,7 +734,7 @@ function render() {
                   <b>${item.name}</b>
                   <p>${item.detail}</p>
                   <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
-              <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
+              ${quantityPicker()}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
                 </article>
               `).join('')}
             `
