@@ -192,6 +192,12 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 
 
 
+/* WhatsApp order action */
+.send-order-btn {margin:12px 20px 22px;width:calc(100% - 40px);min-height:54px;background:linear-gradient(135deg,#287b45,#176b38);box-shadow:0 5px 14px #176b3828;font-size:18px}
+.send-order-btn:hover {filter:brightness(1.05)}
+.send-order-btn:focus-visible {outline:3px solid #d99b4a;outline-offset:3px}
+@media(max-width:760px){.send-order-btn{width:calc(100% - 26px);margin:12px 13px 20px}}
+
 /* Shopping cart */
 .add-cart-btn {display:block;width:100%;margin-top:14px;padding:10px 14px;border:0;border-radius:24px;background:var(--olive);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
 .add-cart-btn:active {transform:scale(.98)}
@@ -1032,6 +1038,8 @@ nav a:hover {color:var(--olive)}
       <div class="cart-summary-row total"><span>المجموع النهائي</span><strong id="cart-total">3,000 د.ع</strong></div>
     </div>
     <p class="cart-hint">أجور التوصيل تُحسب مرة واحدة على الطلب كله. التوصيل حصراً داخل محافظة الديوانية.</p>
+    <button type="button" class="add-cart-btn send-order-btn" id="send-order-whatsapp">إرسال الطلب عبر واتساب</button>
+    <p class="cart-hint">راح تنفتح رسالة الطلب بواتساب؛ راجعها واضغط إرسال حتى يوصلنا طلبك.</p>
   </section>
 </div>
 
@@ -1222,6 +1230,50 @@ document.addEventListener('click',event=>{
     return;
   }
   if (event.target.closest('#close-cart') || event.target.id === 'cart-overlay') closeCart();
+});
+document.getElementById('send-order-whatsapp').addEventListener('click',()=>{
+  if (!cart.length) {
+    alert('السلة فارغة. أضف الأصناف أولاً.');
+    return;
+  }
+  const nameField = document.getElementById('customer-name');
+  const phoneField = document.getElementById('customer-phone');
+  const addressField = document.getElementById('customer-address');
+  const requiredFields = [nameField,phoneField,addressField];
+  for (const field of requiredFields) {
+    if (!field.value.trim()) {
+      field.focus();
+      field.reportValidity();
+      return;
+    }
+  }
+  deliveryFee = Number(document.getElementById('delivery-area').value) === 5000 ? 5000 : 3000;
+  const subtotal = cart.reduce((sum,item)=>sum + item.price * item.qty,0);
+  const total = subtotal + deliveryFee;
+  const area = document.getElementById('delivery-area').selectedOptions[0].textContent;
+  const lines = cart.map((item,index)=>
+    (index+1)+'. '+item.name+' × '+item.qty+' = '+money(item.price*item.qty)
+  );
+  const message = [
+    'طلب جديد من موقع دولمة ست البيت',
+    '',
+    'معلومات الزبون:',
+    'الاسم: '+nameField.value.trim(),
+    'رقم الهاتف: '+phoneField.value.trim(),
+    'العنوان: '+addressField.value.trim(),
+    'منطقة التوصيل: '+area,
+    '',
+    'تفاصيل الطلب:',
+    ...lines,
+    '',
+    'مجموع الأصناف: '+money(subtotal),
+    'أجور التوصيل: '+money(deliveryFee),
+    'المجموع النهائي: '+money(total),
+    '',
+    'يرجى تأكيد استلام الطلب.'
+  ].join('\n');
+  const whatsappUrl = 'https://wa.me/9647880029517?text='+encodeURIComponent(message);
+  window.open(whatsappUrl,'_blank','noopener,noreferrer');
 });
 document.getElementById('delivery-area').addEventListener('change',event=>{
   deliveryFee = Number(event.target.value) === 5000 ? 5000 : 3000;
