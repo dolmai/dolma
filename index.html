@@ -836,7 +836,7 @@ nav a:hover {color:var(--olive)}
   </a>
   <nav>
     <a href="#home">الرئيسية</a>
-    <a href="#about">من نحن</a>
+    <a href="#about">عنّا</a>
     <a href="#contact">تواصل معنا</a>
   </nav>
 </header>
@@ -1254,11 +1254,13 @@ function render() {
   let key = location.hash.slice(1);
   let home = document.querySelector('.home');
   let page = document.getElementById('subpage');
+  const cartFab = document.getElementById('open-cart');
+  cartFab.style.display = key === 'about' ? 'none' : '';
 
   if(key === 'about') {
     home.style.display='none';
     page.classList.add('active');
-    document.getElementById('title').textContent = 'من نحن';
+    document.getElementById('title').textContent = 'عنّا';
     document.getElementById('items').innerHTML = `
       <section class="about-page-content">
         <p class="about-lead">أهلاً بيكم في دولمة ست البيت</p>
