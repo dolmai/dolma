@@ -180,6 +180,39 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 .instagram-icon {width:24px;height:24px;flex:0 0 24px}
 .item p {font-size:12px;color:#79573e}
 
+
+/* Shopping cart */
+.add-cart-btn {display:block;width:100%;margin-top:14px;padding:10px 14px;border:0;border-radius:24px;background:var(--olive);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.add-cart-btn:active {transform:scale(.98)}
+.cart-fab {position:fixed;bottom:20px;left:20px;z-index:30;border:0;border-radius:30px;background:#454000;color:#fff;padding:13px 18px;font-size:17px;font-weight:800;box-shadow:0 5px 20px #0003;cursor:pointer}
+.cart-count {display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;margin-right:6px;padding:0 6px;border-radius:20px;background:#f4bf70;color:#3d2114;font-size:13px}
+.cart-overlay {display:none;position:fixed;inset:0;z-index:40;background:#1d140dcc;padding:18px;overflow:auto}
+.cart-overlay.open {display:flex;align-items:center;justify-content:center}
+.cart-panel {width:min(100%,560px);max-height:92vh;overflow:auto;background:var(--paper);border-radius:22px;padding:22px;box-shadow:0 15px 50px #0005}
+.cart-head {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.cart-head h2 {margin:0;font-size:28px}
+.cart-close {border:0;background:#f1dfc9;border-radius:50%;width:38px;height:38px;font-size:22px;cursor:pointer;color:var(--brown)}
+.cart-empty {text-align:center;padding:30px 10px;color:#79573e}
+.cart-line {display:grid;grid-template-columns:1fr auto;gap:10px;padding:13px 0;border-bottom:1px solid #ead7bf}
+.cart-line-name {font-weight:800;font-size:17px}
+.cart-line-price {color:var(--olive);font-weight:800;margin-top:4px}
+.cart-controls {display:flex;align-items:center;gap:8px;direction:ltr}
+.cart-controls button {width:30px;height:30px;border:0;border-radius:50%;background:#f1dfc9;color:var(--brown);font-size:19px;font-weight:800;cursor:pointer}
+.cart-controls .remove-item {font-size:14px;background:#ead1c8;color:#8c3325}
+.cart-summary {margin-top:18px;padding:16px;background:#f7dfc0;border-radius:15px}
+.cart-summary-row {display:flex;justify-content:space-between;gap:10px;margin:7px 0;font-weight:700}
+.cart-summary-row.total {border-top:1px solid #d6b58f;padding-top:12px;margin-top:12px;font-size:21px;color:var(--olive)}
+.delivery-choice {margin-top:16px}
+.delivery-choice label {display:block;font-weight:800;margin-bottom:7px}
+.delivery-choice select {width:100%;padding:12px;border:1px solid #d8bd9c;border-radius:12px;background:#fffaf2;color:var(--brown);font:700 16px Tajawal}
+.cart-hint {font-size:13px;color:#79573e;margin:12px 0 0}
+@media(max-width:760px) {
+  .cart-overlay {padding:10px}
+  .cart-panel {padding:17px}
+  .cart-line {grid-template-columns:1fr}
+  .cart-controls {justify-content:flex-start}
+}
+
 @media(max-width:760px) {
   header {flex-wrap:wrap;gap:10px}
   nav {width:100%;justify-content:center}
@@ -337,6 +370,31 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
   © دولمة ست البيت. جميع الحقوق محفوظة
 </footer>
 
+<button class="cart-fab" type="button" id="open-cart" aria-label="فتح سلة الطلبات">🛒 السلة <span class="cart-count" id="cart-count">0</span></button>
+
+<div class="cart-overlay" id="cart-overlay" aria-hidden="true">
+  <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="cart-head">
+      <h2 id="cart-title">سلة الطلبات</h2>
+      <button class="cart-close" type="button" id="close-cart" aria-label="إغلاق">×</button>
+    </div>
+    <div id="cart-items"></div>
+    <div class="delivery-choice">
+      <label for="delivery-area">منطقة التوصيل</label>
+      <select id="delivery-area">
+        <option value="3000">داخل مركز محافظة الديوانية — 3,000 دينار</option>
+        <option value="5000">الأقضية والنواحي — 5,000 دينار</option>
+      </select>
+    </div>
+    <div class="cart-summary">
+      <div class="cart-summary-row"><span>مجموع الأصناف</span><strong id="cart-subtotal">0 د.ع</strong></div>
+      <div class="cart-summary-row"><span>أجور التوصيل</span><strong id="cart-delivery">3,000 د.ع</strong></div>
+      <div class="cart-summary-row total"><span>المجموع النهائي</span><strong id="cart-total">3,000 د.ع</strong></div>
+    </div>
+    <p class="cart-hint">أجور التوصيل تُحسب مرة واحدة على الطلب كله. التوصيل حصراً داخل محافظة الديوانية.</p>
+  </section>
+</div>
+
 <script>
 const groups = {
   dolma: {
@@ -394,6 +452,100 @@ const groups = {
   }
 };
 
+
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem('dolmaCart') || '[]'); } catch(e) { cart = []; }
+let deliveryFee = 3000;
+
+function money(value) {
+  return Number(value || 0).toLocaleString('en-US') + ' د.ع';
+}
+function itemPrice(price) {
+  return Number(String(price).replace(/[^0-9]/g, '')) || 0;
+}
+function saveCart() {
+  try { localStorage.setItem('dolmaCart', JSON.stringify(cart)); } catch(e) {}
+}
+function cartQuantity() {
+  return cart.reduce((sum,item)=>sum + item.qty, 0);
+}
+function renderCart() {
+  const count = document.getElementById('cart-count');
+  const list = document.getElementById('cart-items');
+  count.textContent = cartQuantity();
+  if (!cart.length) {
+    list.innerHTML = '<div class="cart-empty">السلة فارغة حالياً 🛒<br>اختار الأصناف اللي تريدها من الأقسام.</div>';
+  } else {
+    list.innerHTML = cart.map(item=>`
+      <div class="cart-line">
+        <div>
+          <div class="cart-line-name">${item.name}</div>
+          <div class="cart-line-price">${money(item.price)} للصنف</div>
+        </div>
+        <div class="cart-controls">
+          <button type="button" data-cart-action="plus" data-cart-id="${item.id}" aria-label="زيادة الكمية">+</button>
+          <strong>${item.qty}</strong>
+          <button type="button" data-cart-action="minus" data-cart-id="${item.id}" aria-label="تقليل الكمية">−</button>
+          <button type="button" class="remove-item" data-cart-action="remove" data-cart-id="${item.id}" aria-label="حذف الصنف">حذف</button>
+        </div>
+        <strong>${money(item.price * item.qty)}</strong>
+      </div>
+    `).join('');
+  }
+  const subtotal = cart.reduce((sum,item)=>sum + item.price * item.qty, 0);
+  document.getElementById('cart-subtotal').textContent = money(subtotal);
+  document.getElementById('cart-delivery').textContent = money(deliveryFee);
+  document.getElementById('cart-total').textContent = money(subtotal + (cart.length ? deliveryFee : 0));
+}
+function openCart() {
+  const overlay = document.getElementById('cart-overlay');
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden','false');
+  renderCart();
+}
+function closeCart() {
+  const overlay = document.getElementById('cart-overlay');
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden','true');
+}
+document.addEventListener('click',event=>{
+  const add = event.target.closest('[data-add-cart]');
+  if (add) {
+    const key = add.dataset.cartKey;
+    const index = Number(add.dataset.cartIndex);
+    const item = groups[key] && groups[key].items[index];
+    if (!item) return;
+    const id = key + '-' + index;
+    const existing = cart.find(entry=>entry.id === id);
+    if (existing) existing.qty += 1;
+    else cart.push({id,name:item.name,price:itemPrice(item.price),qty:1});
+    saveCart();
+    renderCart();
+    const oldText = add.textContent;
+    add.textContent = 'أُضيف للسلة ✓';
+    setTimeout(()=>{ add.textContent = oldText; },900);
+    return;
+  }
+  const action = event.target.closest('[data-cart-action]');
+  if (action) {
+    const entry = cart.find(item=>item.id === action.dataset.cartId);
+    if (!entry) return;
+    if (action.dataset.cartAction === 'plus') entry.qty += 1;
+    if (action.dataset.cartAction === 'minus') entry.qty -= 1;
+    if (action.dataset.cartAction === 'remove' || entry.qty <= 0) cart = cart.filter(item=>item.id !== entry.id);
+    saveCart();
+    renderCart();
+    return;
+  }
+  if (event.target.id === 'open-cart') openCart();
+  if (event.target.id === 'close-cart' || event.target.id === 'cart-overlay') closeCart();
+});
+document.getElementById('delivery-area').addEventListener('change',event=>{
+  deliveryFee = Number(event.target.value) === 5000 ? 5000 : 3000;
+  renderCart();
+});
+renderCart();
+
 function render() {
   let key = location.hash.slice(1);
   let home = document.querySelector('.home');
@@ -408,38 +560,42 @@ function render() {
 
     document.getElementById('items').innerHTML =
       key === 'dolma'
-        ? groups[key].items.map(item=>`
+        ? groups[key].items.map((item,index)=>`
             <article class="item">
               <div style="font-size:30px">🥘</div>
               <b>${item.name}</b>
               <p>${item.detail || ' '}</p>
               <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
+              <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
             </article>
           `).join('')
         : key === 'pastries'
-          ? groups[key].items.map(item=>`
+          ? groups[key].items.map((item,index)=>`
               <article class="item">
                 <div style="font-size:30px">🥟</div>
                 <b>${item.name}</b>
                 <p>${item.detail}</p>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
+              <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
               </article>
             `).join('')
           : key === 'basbousa'
-          ? groups[key].items.map(item=>`
+          ? groups[key].items.map((item,index)=>`
               <article class="item">
                 <div style="font-size:30px">🍮</div>
                 <b>${item.name}</b>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
+              <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
               </article>
             `).join('')
           : key === 'cakes'
-          ? groups[key].items.map(item=>`
+          ? groups[key].items.map((item,index)=>`
               <article class="item">
                 <div style="font-size:30px">🍰</div>
                 <b>${item.name}</b>
                 ${item.detail ? `<p>${item.detail}</p>` : ''}
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
+              <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
               </article>
             `).join('')
           : key === 'grape'
@@ -451,12 +607,13 @@ function render() {
                 <p><b>النكهة:</b> ${groups.grape.flavor}</p>
                 <p style="margin-bottom:0"><b>جميع البوكسات تشمل البطاطا والصوص</b></p>
               </div>
-              ${groups.grape.items.map(item=>`
+              ${groups.grape.items.map((item,index)=>`
                 <article class="item">
                   <div style="font-size:30px">🍃</div>
                   <b>${item.name}</b>
                   <p>${item.detail}</p>
                   <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
+              <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
                 </article>
               `).join('')}
             `
