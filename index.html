@@ -1133,6 +1133,9 @@ button:focus-visible,a:focus-visible {
 #home-search-results .search-result{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #home-search-results .search-result-price{display:inline-flex;flex-shrink:0;padding:5px 9px;border-radius:9px;background:#f1e4cf;color:var(--olive);font-size:13px;font-weight:900;white-space:nowrap}
 
+
+.home-search-section .home-search-clear{visibility:hidden;opacity:0;pointer-events:none;transition:opacity .15s,visibility .15s}
+.home-search-section.has-search-text .home-search-clear{visibility:visible;opacity:1;pointer-events:auto}
 /* Keep mobile search focus from triggering browser auto-zoom */
 .home-search-section .search-field{transform:none!important;transition:border-color .18s,box-shadow .18s!important}
 .home-search-section .search-field:focus-within{transform:none!important}
@@ -1802,6 +1805,7 @@ if(homeSearch && homeSearchResults){
   if(homeSearchField && homeSearchResults.parentElement!==homeSearchField.parentElement)
     homeSearchField.insertAdjacentElement('afterend',homeSearchResults);
   homeSearch.addEventListener('input',()=>{
+    homeSearch.closest('.home-search-section')?.classList.toggle('has-search-text',homeSearch.value.length>0);
     renderSearchResults(homeSearch.value,'home-search-results');
   });
 }
@@ -1809,6 +1813,7 @@ if(homeSearch && homeSearchClear){
   homeSearchClear.addEventListener('pointerdown',event=>event.preventDefault());
   homeSearchClear.addEventListener('click',()=>{
     homeSearch.value='';
+    homeSearch.closest('.home-search-section')?.classList.remove('has-search-text');
     renderSearchResults('','home-search-results');
     homeSearch.focus({preventScroll:true});
   });
