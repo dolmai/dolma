@@ -7,6 +7,10 @@
 <meta name="theme-color" content="#fbf0df">
 <title>دولمة ست البيت</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style>
 :root {
@@ -1473,6 +1477,21 @@ button:focus-visible,a:focus-visible {
   #items.items > .item.product-card > b {font-size:19px !important}
 }
 
+.cart-storage-status{margin:12px 20px 0;padding:10px 12px;border:1px solid #d8a45d;border-radius:11px;background:#fff0d8;color:#744516;font-size:13px;font-weight:700;line-height:1.6}
+.cart-storage-status[hidden]{display:none}
+body.modal-open{overflow:hidden;overscroll-behavior:none}
+.cart-controls button:disabled,.card-quantity-control button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+button,a,select{touch-action:manipulation}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #d99b4a;outline-offset:3px}
+@media(max-width:760px){
+  .cart-storage-status{margin-left:12px;margin-right:12px}
+  .cart-panel{max-height:calc(100dvh - env(safe-area-inset-top) - 10px);max-height:calc(100vh - env(safe-area-inset-top) - 10px)}
+  .cart-overlay{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 
@@ -1614,6 +1633,7 @@ button:focus-visible,a:focus-visible {
       <span class="order-step"><span class="order-step-number">2</span> المراجعة</span><i class="order-step-line"></i>
       <span class="order-step"><span class="order-step-number">3</span> واتساب</span>
     </div>
+    <p id="cart-storage-status" class="cart-storage-status" role="status" hidden></p>
     <div id="cart-items"></div>
     <div class="customer-fields">
       <h3>معلومات الزبون</h3>
@@ -1768,8 +1788,39 @@ const groups = {
 // Curated suggestions, not sales rankings (the site does not yet collect order analytics).
 const featuredProductIds = ['dolma-0','grape-2','pastries-0','cakes-1','basbousa-1'];
 
+const MAX_CART_QTY = 99;
+function sanitizeCart(value) {
+  if (!Array.isArray(value)) return [];
+  const cleaned = new Map();
+  value.forEach(saved => {
+    if (!saved || typeof saved.id !== 'string') return;
+    const match = saved.id.match(/^(dolma|grape|pastries|cakes|basbousa)-(\d+)$/);
+    if (!match) return;
+    const key = match[1], index = Number(match[2]);
+    const product = groups[key] && groups[key].items[index];
+    const qty = Number(saved.qty);
+    if (!product || typeof product === 'string' || !Number.isInteger(qty) || qty < 1) return;
+    const id = key + '-' + index;
+    const previous = cleaned.get(id);
+    cleaned.set(id, {
+      id,
+      name: product.name,
+      price: itemPrice(product.price),
+      qty: Math.min(MAX_CART_QTY, (previous ? previous.qty : 0) + qty)
+    });
+  });
+  return [...cleaned.values()];
+}
 let cart = [];
-try { cart = JSON.parse(localStorage.getItem('dolmaCart') || '[]'); } catch(e) { cart = []; }
+let cartPersistenceAvailable = true;
+try {
+  const savedCart = JSON.parse(localStorage.getItem('dolmaCart') || '[]');
+  cart = sanitizeCart(savedCart);
+  if (JSON.stringify(savedCart) !== JSON.stringify(cart)) localStorage.setItem('dolmaCart', JSON.stringify(cart));
+} catch(e) {
+  cart = [];
+  cartPersistenceAvailable = false;
+}
 let deliveryFee = 3000;
 const customerStorageKey = 'dolmaCustomerDetails';
 try {
@@ -1846,7 +1897,14 @@ function itemPrice(price) {
   return Number(String(price).replace(/[^0-9]/g, '')) || 0;
 }
 function saveCart() {
-  try { localStorage.setItem('dolmaCart', JSON.stringify(cart)); } catch(e) {}
+  try {
+    localStorage.setItem('dolmaCart', JSON.stringify(cart));
+    cartPersistenceAvailable = true;
+    return true;
+  } catch(e) {
+    cartPersistenceAvailable = false;
+    return false;
+  }
 }
 function cartQuantity() {
   return cart.reduce((sum,item)=>sum + item.qty, 0);
@@ -1867,6 +1925,13 @@ function renderCart() {
   const count = document.getElementById('cart-count');
   const list = document.getElementById('cart-items');
   count.textContent = cartQuantity();
+  const storageStatus = document.getElementById('cart-storage-status');
+  if (storageStatus) {
+    storageStatus.hidden = cartPersistenceAvailable;
+    storageStatus.textContent = cartPersistenceAvailable
+      ? ''
+      : 'تنبيه: تعذّر حفظ السلة على هذا الجهاز. خلي الصفحة مفتوحة إلى أن تكمل طلبك.';
+  }
   const hasItems = cart.length > 0;
   ['.customer-fields','.delivery-choice','.cart-summary','.cart-hint'].forEach(selector=>{
     const section = document.querySelector(selector);
@@ -1878,7 +1943,7 @@ function renderCart() {
     const selected=cart.find(entry=>entry.id===id);
     action.innerHTML=selected
       ? `<span class="card-quantity-label">${key === 'grape' ? 'عدد البوكسات' : 'الكمية'}</span><div class="card-quantity-control" aria-label="${key === 'grape' ? 'عدد البوكسات في السلة' : 'الكمية في السلة'}">
-          <button type="button" data-card-qty="plus" data-cart-id="${id}" aria-label="زيادة الكمية">+</button>
+          <button type="button" data-card-qty="plus" data-cart-id="${id}" aria-label="زيادة الكمية" ${selected.qty >= MAX_CART_QTY ? 'disabled' : ''}>+</button>
           <strong class="card-quantity-number" aria-live="polite">${selected.qty}</strong>
           <button type="button" data-card-qty="minus" data-cart-id="${id}" aria-label="تقليل الكمية">−</button>
         </div>`
@@ -1894,7 +1959,7 @@ function renderCart() {
           <div class="cart-line-price">${money(item.price)} للصنف</div><div class="cart-line-unit">${item.id.startsWith('grape-') ? 'عدد البوكسات' : 'الكمية'}: ${item.qty}</div>
         </div>
         <div class="cart-controls">
-          <button type="button" data-cart-action="plus" data-cart-id="${item.id}" aria-label="${item.id.startsWith('grape-') ? 'زيادة عدد البوكسات' : 'زيادة الكمية'}">+</button>
+          <button type="button" data-cart-action="plus" data-cart-id="${item.id}" aria-label="${item.id.startsWith('grape-') ? 'زيادة عدد البوكسات' : 'زيادة الكمية'}" ${item.qty >= MAX_CART_QTY ? 'disabled' : ''}>+</button>
           <strong aria-label="${item.id.startsWith('grape-') ? 'عدد البوكسات' : 'الكمية'}">${item.qty}</strong>
           <button type="button" data-cart-action="minus" data-cart-id="${item.id}" aria-label="${item.id.startsWith('grape-') ? 'تقليل عدد البوكسات' : 'تقليل الكمية'}">−</button>
           <button type="button" class="remove-item" data-cart-action="remove" data-cart-id="${item.id}" aria-label="حذف الصنف">حذف</button>
@@ -1908,16 +1973,27 @@ function renderCart() {
   document.getElementById('cart-delivery').textContent = money(deliveryFee);
   document.getElementById('cart-total').textContent = money(subtotal + (cart.length ? deliveryFee : 0));
 }
+let lastCartTrigger = null;
+function syncModalScrollLock() {
+  const cartOpen = document.getElementById('cart-overlay').classList.contains('open');
+  const reviewOpen = document.getElementById('order-review-overlay').classList.contains('open');
+  document.body.classList.toggle('modal-open', cartOpen || reviewOpen);
+}
 function openCart() {
   const overlay = document.getElementById('cart-overlay');
+  lastCartTrigger = document.activeElement;
   overlay.classList.add('open');
   overlay.setAttribute('aria-hidden','false');
+  syncModalScrollLock();
   renderCart();
+  document.getElementById('close-cart').focus({preventScroll:true});
 }
 function closeCart() {
   const overlay = document.getElementById('cart-overlay');
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden','true');
+  syncModalScrollLock();
+  if (lastCartTrigger && typeof lastCartTrigger.focus === 'function') lastCartTrigger.focus({preventScroll:true});
 }
 
 function replayMotion(element,className) {
@@ -1932,7 +2008,7 @@ document.addEventListener('click',event=>{
   if (cardQty) {
     const entry=cart.find(item=>item.id===cardQty.dataset.cartId);
     if(!entry) return;
-    if(cardQty.dataset.cardQty==='plus') entry.qty=Math.min(99,entry.qty+1);
+    if(cardQty.dataset.cardQty==='plus') entry.qty=Math.min(MAX_CART_QTY,entry.qty+1);
     else if(cardQty.dataset.cardQty==='minus') entry.qty-=1;
     const changedId=entry.id;
     if(entry.qty<=0) cart=cart.filter(item=>item.id!==changedId);
@@ -1964,7 +2040,7 @@ document.addEventListener('click',event=>{
   if (action) {
     const entry = cart.find(item=>item.id === action.dataset.cartId);
     if (!entry) return;
-    if (action.dataset.cartAction === 'plus') entry.qty += 1;
+    if (action.dataset.cartAction === 'plus') entry.qty = Math.min(MAX_CART_QTY, entry.qty + 1);
     if (action.dataset.cartAction === 'minus') entry.qty -= 1;
     if (action.dataset.cartAction === 'remove' || entry.qty <= 0) cart = cart.filter(item=>item.id !== entry.id);
     saveCart();
@@ -1982,6 +2058,7 @@ function collectOrderData() {
   const phoneField = document.getElementById('customer-phone');
   const addressField = document.getElementById('customer-address');
   for (const field of [nameField,phoneField,addressField]) {
+    field.setCustomValidity('');
     if (!field.value.trim()) {
       closeReview();
       openCart();
@@ -1989,6 +2066,18 @@ function collectOrderData() {
       field.reportValidity();
       return null;
     }
+  }
+  const phoneDigits = phoneField.value
+    .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+    .replace(/\D/g,'');
+  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+    phoneField.setCustomValidity('تأكد من كتابة رقم هاتف صحيح مع مفتاح الدولة إذا احتجت.');
+    closeReview();
+    openCart();
+    phoneField.focus();
+    phoneField.reportValidity();
+    return null;
   }
   deliveryFee = Number(document.getElementById('delivery-area').value) === 5000 ? 5000 : 3000;
   const subtotal = cart.reduce((sum,item)=>sum + item.price * item.qty,0);
@@ -2021,7 +2110,9 @@ function openReview() {
   document.getElementById('review-success').classList.remove('show');
   document.getElementById('order-review-overlay').classList.add('open');
   document.getElementById('order-review-overlay').setAttribute('aria-hidden','false');
+  syncModalScrollLock();
   window.currentOrderReview = data;
+  document.getElementById('review-edit').focus({preventScroll:true});
 }
 function escapeReviewText(value) {
   return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -2032,8 +2123,12 @@ function closeReview() {
   overlay.setAttribute('aria-hidden','true');
   document.querySelector('#order-review-overlay .review-body').style.display='block';
   document.getElementById('review-success').classList.remove('show');
+  syncModalScrollLock();
+  if (document.getElementById('cart-overlay').classList.contains('open'))
+    document.getElementById('send-order-whatsapp').focus({preventScroll:true});
 }
 function sendReviewedOrder() {
+  if (document.getElementById('review-success').classList.contains('show')) return;
   const data = window.currentOrderReview;
   if (!data || !cart.length) {
     closeReview();
@@ -2072,12 +2167,47 @@ document.getElementById('order-review-overlay').addEventListener('click',event=>
   if (event.target.id === 'order-review-overlay') closeReview();
 });
 document.addEventListener('keydown',event=>{
-  if (event.key === 'Escape') closeReview();
+  const reviewOverlay = document.getElementById('order-review-overlay');
+  const cartOverlay = document.getElementById('cart-overlay');
+  const activeOverlay = reviewOverlay.classList.contains('open') ? reviewOverlay
+    : cartOverlay.classList.contains('open') ? cartOverlay : null;
+  if (!activeOverlay) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    if (activeOverlay === reviewOverlay) closeReview();
+    else closeCart();
+    return;
+  }
+  if (event.key === 'Tab') {
+    const focusable = [...activeOverlay.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+      .filter(element => element.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault(); last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault(); first.focus();
+    }
+  }
 });
 document.getElementById('delivery-area').addEventListener('change',event=>{
   deliveryFee = Number(event.target.value) === 5000 ? 5000 : 3000;
   try { localStorage.setItem('dolmaDeliveryArea',String(deliveryFee)); } catch(e) {}
   renderCart();
+});
+document.getElementById('customer-phone').addEventListener('input',event=>event.target.setCustomValidity(''));
+window.addEventListener('storage',event=>{
+  if (event.key === 'dolmaCart') {
+    try { cart = sanitizeCart(JSON.parse(event.newValue || '[]')); }
+    catch(e) { cart = []; }
+    cartPersistenceAvailable = true;
+    renderCart();
+  }
+  if (event.key === 'dolmaDeliveryArea') {
+    deliveryFee = event.newValue === '5000' ? 5000 : 3000;
+    document.getElementById('delivery-area').value = String(deliveryFee);
+    renderCart();
+  }
 });
 renderCart();
 renderFeaturedProducts();
@@ -2127,6 +2257,9 @@ window.addEventListener('scroll',()=>{
 },{passive:true});
 document.getElementById('back-to-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 document.getElementById('review-success-close').addEventListener('click',closeReview);
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
 document.getElementById('share-site').addEventListener('click',async()=>{
   const url='https://dolmai.github.io/dolma/';
   const feedback=document.getElementById('share-feedback');
