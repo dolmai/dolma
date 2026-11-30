@@ -1506,6 +1506,31 @@ input:focus,textarea:focus{outline:none!important;box-shadow:none!important}
 @keyframes cartFabReturn{0%{opacity:0;transform:translateY(20px) scale(.45);filter:blur(4px)}70%{opacity:1;transform:translateY(-4px) scale(1.06);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.cart-fab.cart-fab-away,.cart-fab.cart-fab-return{animation:none!important}.cart-fab.cart-fab-away{visibility:hidden;opacity:0}}
 
+
+/* Signature expansion when the first item is added */
+.cart-fab.cart-fab-expand{
+  transform-origin:left center;
+  animation:cartFabExpand .68s cubic-bezier(.18,.9,.22,1) both;
+  will-change:clip-path,transform,filter;
+}
+.cart-fab.cart-fab-expand .cart-fab-label,
+.cart-fab.cart-fab-expand .cart-count{
+  animation:cartFabContentReveal .42s .18s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes cartFabExpand{
+  0%{clip-path:inset(0 calc(100% - 58px) 0 0 round 50%);transform:scale(.88);filter:brightness(1.35)}
+  48%{clip-path:inset(0 42% 0 0 round 25px);transform:scale(1.045);filter:brightness(1.16)}
+  76%{clip-path:inset(0 0 0 0 round 18px);transform:scale(.985);filter:brightness(1.04)}
+  100%{clip-path:inset(0 0 0 0 round 18px);transform:scale(1);filter:brightness(1)}
+}
+@keyframes cartFabContentReveal{
+  0%{opacity:0;transform:translateX(-9px) scale(.92)}
+  100%{opacity:1;transform:translateX(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .cart-fab.cart-fab-expand,.cart-fab.cart-fab-expand .cart-fab-label,.cart-fab.cart-fab-expand .cart-count{animation:none!important;clip-path:none!important}
+}
+
 </style>
 </head>
 
@@ -2063,10 +2088,12 @@ document.addEventListener('click',event=>{
     const existing = cart.find(entry=>entry.id === id);
     if(existing) return;
     cart.push({id,name:item.name,price:itemPrice(item.price),qty:1});
+    const wasEmpty = cart.length === 1;
     saveCart();
     renderCart();
     replayMotion(document.getElementById('cart-count'),'count-pop');
-    replayMotion(document.getElementById('open-cart'),'cart-bounce');
+    if (wasEmpty) replayMotion(document.getElementById('open-cart'),'cart-fab-expand');
+    else replayMotion(document.getElementById('open-cart'),'cart-bounce');
     return;
   }
   const action = event.target.closest('[data-cart-action]');
