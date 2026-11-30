@@ -1080,6 +1080,15 @@ button:focus-visible,a:focus-visible {
 .cart-suggestion button:active{transform:scale(.96)}
 @media(max-width:760px){.quick-category-links{gap:7px;margin-bottom:17px}.quick-category-links a{padding:7px 11px;font-size:13px}.faq-section{padding:26px 4% 32px}.cart-suggestions{margin-left:12px;margin-right:12px;padding:12px}}
 @media(prefers-reduced-motion:reduce){.quick-category-links a{transition:none}}
+
+.grape-specs{grid-column:1/-1;background:#f7dfc0;border:1px solid #ead0ae;border-radius:15px;padding:13px 16px;text-align:center;margin-bottom:5px}
+.grape-specs h2{font-size:20px;margin:0 0 9px;color:var(--brown)}
+.grape-specs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;align-items:center}
+.grape-specs-grid p{margin:0;padding:5px 3px;font-size:14px;line-height:1.6}
+.grape-specs-grid b{color:var(--olive)}
+.grape-includes{display:inline-block;margin:9px 0 0;padding:6px 13px;border-radius:20px;background:#fff8ec;color:var(--brown);font-size:14px;font-weight:800}
+@media(max-width:600px){.grape-specs{padding:11px 10px}.grape-specs h2{font-size:18px}.grape-specs-grid{grid-template-columns:1fr;gap:2px}.grape-specs-grid p{padding:3px;font-size:13px}.grape-includes{font-size:13px}}
+
 </style>
 </head>
 
@@ -1385,13 +1394,13 @@ const groups = {
     filling:'خضراوات فقط، بدون لحم',
     flavor:'نكهة كلاسيكية متوازنة بين الحامض والحلو',
     items:[
-      {name:'بوكس 10 حبات', detail:'مع البطاطا والصوص', price:'5,000 د.ع'},
-      {name:'بوكس 15 حبة', detail:'مع البطاطا والصوص', price:'8,000 د.ع'},
-      {name:'بوكس 20 حبة', detail:'مع البطاطا والصوص', price:'10,000 د.ع'},
-      {name:'بوكس 30 حبة', detail:'مع البطاطا والصوص', price:'15,000 د.ع'},
-      {name:'بوكس 40 حبة', detail:'مع البطاطا والصوص', price:'20,000 د.ع'},
-      {name:'بوكس 55 حبة', detail:'مع البطاطا والصوص', price:'25,000 د.ع'},
-      {name:'بوكس 100 حبة', detail:'مع البطاطا والصوص', price:'55,000 د.ع'}
+      {name:'بوكس 10 حبات', detail:'', price:'5,000 د.ع'},
+      {name:'بوكس 15 حبة', detail:'', price:'8,000 د.ع'},
+      {name:'بوكس 20 حبة', detail:'', price:'10,000 د.ع'},
+      {name:'بوكس 30 حبة', detail:'', price:'15,000 د.ع'},
+      {name:'بوكس 40 حبة', detail:'', price:'20,000 د.ع'},
+      {name:'بوكس 55 حبة', detail:'', price:'25,000 د.ع'},
+      {name:'بوكس 100 حبة', detail:'', price:'55,000 د.ع'}
     ]
   },
   pastries: {
@@ -1937,12 +1946,14 @@ function render() {
             `).join('')
           : key === 'grape'
           ? `
-              <div style="grid-column:1/-1;background:#f7dfc0;border-radius:15px;padding:20px;text-align:center;margin-bottom:5px">
-                <h2 style="margin:0 0 12px">مواصفات ورق العنب الكلاسيك</h2>
-                <p><b>نوع الرز:</b> ${groups.grape.rice}</p>
-                <p><b>الحشوة:</b> ${groups.grape.filling}</p>
-                <p><b>النكهة:</b> ${groups.grape.flavor}</p>
-                <p style="margin-bottom:0"><b>جميع البوكسات تشمل البطاطا والصوص</b></p>
+              <div class="grape-specs">
+                <h2>مواصفات ورق العنب الكلاسيك</h2>
+                <div class="grape-specs-grid">
+                  <p><b>نوع الرز:</b> ${groups.grape.rice}</p>
+                  <p><b>الحشوة:</b> ${groups.grape.filling}</p>
+                  <p><b>النكهة:</b> ${groups.grape.flavor}</p>
+                </div>
+                <p class="grape-includes">جميع البوكسات تشمل البطاطا والصوص</p>
               </div>
               ${groups.grape.items.map((item,index)=>`
                 <article class="item" data-product-id="${key}-${index}">
