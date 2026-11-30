@@ -289,11 +289,15 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
   font-family: 'Tajawal', sans-serif !important;
 }
 
-.qty-picker {display:flex;align-items:center;justify-content:center;gap:14px;margin:14px auto 0;direction:ltr}
-.qty-picker button {width:34px;height:34px;border:1px solid #d8bd9c;border-radius:50%;background:#f5e7d4;color:var(--brown);font-size:21px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.qty-picker {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0 8px;padding:10px 12px;background:#f8eddd;border:1px solid #e5d0b2;border-radius:13px}
+.qty-picker-label {font-size:14px;font-weight:800;color:#79573e}
+.qty-picker-controls {display:flex;align-items:center;gap:12px;direction:ltr}
+.qty-picker button {width:36px;height:36px;border:1px solid #d8bd9c;border-radius:11px;background:#fffaf2;color:var(--brown);font-size:22px;font-weight:800;cursor:pointer;touch-action:manipulation}
 .qty-picker button:active {transform:scale(.94)}
-.qty-picker [data-selected-qty] {min-width:24px;text-align:center;font-size:18px;font-weight:800;color:var(--brown)}
-.add-cart-btn {margin-top:10px;min-height:46px;transition:background .18s,transform .15s}
+.qty-picker [data-selected-qty] {min-width:25px;text-align:center;font-size:19px;font-weight:800;color:var(--brown)}
+.qty-total {display:flex;justify-content:space-between;gap:8px;margin:0 0 10px;padding:0 3px;font-size:14px;color:#79573e}
+.qty-total strong {color:var(--olive);font-size:16px}
+.add-cart-btn {margin-top:4px;min-height:48px;transition:background .18s,transform .15s;line-height:1.4}
 .add-cart-btn.is-added {background:#e8edda;color:#46500a;border:1px solid #aeb77b}
 .add-cart-btn:focus-visible,.qty-picker button:focus-visible {outline:3px solid #d99b4a;outline-offset:3px}
 
@@ -568,8 +572,18 @@ function saveCart() {
 function cartQuantity() {
   return cart.reduce((sum,item)=>sum + item.qty, 0);
 }
-function quantityPicker() {
-  return '<div class="qty-picker" aria-label="اختيار الكمية"><button type="button" data-qty-action="minus" aria-label="تقليل الكمية">−</button><span data-selected-qty>1</span><button type="button" data-qty-action="plus" aria-label="زيادة الكمية">+</button></div>';
+function quantityPicker(item) {
+  const price = itemPrice(item.price);
+  return '<div class="qty-picker"><span class="qty-picker-label">الكمية المطلوبة</span><div class="qty-picker-controls"><button type="button" data-qty-action="minus" aria-label="تقليل الكمية">−</button><span data-selected-qty aria-live="polite">1</span><button type="button" data-qty-action="plus" aria-label="زيادة الكمية">+</button></div></div><div class="qty-total"><span>السعر حسب الكمية</span><strong data-qty-total>' + money(price) + '</strong></div>';
+}
+function updateItemQuantity(itemCard) {
+  if (!itemCard) return;
+  const button = itemCard.querySelector('[data-add-cart]');
+  const qty = Number(itemCard.querySelector('[data-selected-qty]')?.textContent) || 1;
+  const price = itemPrice(groups[button.dataset.cartKey].items[Number(button.dataset.cartIndex)].price);
+  const total = itemCard.querySelector('[data-qty-total]');
+  if (total) total.textContent = money(price * qty);
+  button.textContent = 'أضف ' + qty + (qty === 1 ? ' قطعة' : ' قطع') + ' — ' + money(price * qty);
 }
 function renderCart() {
   const count = document.getElementById('cart-count');
@@ -625,6 +639,7 @@ document.addEventListener('click',event=>{
     const picker = qtyControl.closest('.item').querySelector('[data-selected-qty]');
     const current = Number(picker.textContent) || 1;
     picker.textContent = Math.max(1, Math.min(99, current + (qtyControl.dataset.qtyAction === 'plus' ? 1 : -1)));
+    updateItemQuantity(qtyControl.closest('.item'));
     return;
   }
   const add = event.target.closest('[data-add-cart]');
@@ -640,8 +655,11 @@ document.addEventListener('click',event=>{
     else cart.push({id,name:item.name,price:itemPrice(item.price),qty:selectedQty});
     saveCart();
     renderCart();
-    add.textContent = 'تمت الإضافة ✓ (' + selectedQty + ')';
+    add.textContent = 'تمت إضافة ' + selectedQty + (selectedQty === 1 ? ' قطعة ✓' : ' قطع ✓') + ' — ' + money(itemPrice(item.price) * selectedQty);
     add.classList.add('is-added');
+    const picker = add.closest('.item').querySelector('[data-selected-qty]');
+    if (picker) picker.textContent = '1';
+    updateItemQuantity(add.closest('.item'));
     return;
   }
   const action = event.target.closest('[data-cart-action]');
@@ -687,7 +705,7 @@ function render() {
               <b>${item.name}</b>
               <p>${item.detail || ' '}</p>
               <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
-              ${quantityPicker()}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
+              ${quantityPicker(item)}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
             </article>
           `).join('')
         : key === 'pastries'
@@ -697,7 +715,7 @@ function render() {
                 <b>${item.name}</b>
                 <p>${item.detail}</p>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
-              ${quantityPicker()}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
+              ${quantityPicker(item)}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
               </article>
             `).join('')
           : key === 'basbousa'
@@ -706,7 +724,7 @@ function render() {
                 <div style="font-size:30px">🍮</div>
                 <b>${item.name}</b>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
-              ${quantityPicker()}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
+              ${quantityPicker(item)}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
               </article>
             `).join('')
           : key === 'cakes'
@@ -716,7 +734,7 @@ function render() {
                 <b>${item.name}</b>
                 ${item.detail ? `<p>${item.detail}</p>` : ''}
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
-              ${quantityPicker()}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
+              ${quantityPicker(item)}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
               </article>
             `).join('')
           : key === 'grape'
@@ -734,7 +752,7 @@ function render() {
                   <b>${item.name}</b>
                   <p>${item.detail}</p>
                   <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
-              ${quantityPicker()}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
+              ${quantityPicker(item)}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
                 </article>
               `).join('')}
             `
