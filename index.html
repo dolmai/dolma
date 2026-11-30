@@ -2051,3 +2051,61 @@ render();
 
 </body>
 </html>
+
+
+/* Compact product tiles: grid layout on phones and tablets */
+@media (max-width:600px) {
+  .items {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:10px !important;
+    max-width:none !important;
+  }
+  .items > .item {
+    min-width:0;
+    min-height:0 !important;
+    height:100%;
+    padding:12px 9px !important;
+    border-radius:14px;
+    gap:5px;
+  }
+  .items > .item .category-icon {font-size:22px;margin-bottom:2px}
+  .items > .item > b {
+    min-height:2.8em !important;
+    font-size:17px !important;
+    line-height:1.4;
+    margin:0 !important;
+  }
+  .items > .item > p {
+    min-height:2.5em !important;
+    font-size:12px !important;
+    line-height:1.35;
+  }
+  .items > .item > strong {
+    margin:7px 0 !important;
+    font-size:17px;
+  }
+  .items > .item .qty-picker {
+    min-height:42px !important;
+    padding:4px !important;
+    gap:5px;
+  }
+  .items > .item .qty-picker button {
+    min-width:29px;
+    min-height:29px;
+  }
+  .items > .item .qty-picker [data-selected-qty] {font-size:15px}
+  .items > .item .qty-total {
+    min-height:34px !important;
+    margin:0 0 6px !important;
+    font-size:12px;
+  }
+  .items > .item .add-cart-btn {
+    min-height:42px !important;
+    padding:8px 5px !important;
+    font-size:13px !important;
+    line-height:1.3;
+  }
+}
+@media (min-width:601px) {
+  .items {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
