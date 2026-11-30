@@ -880,15 +880,23 @@ nav a:hover {color:var(--olive)}
 /* WhatsApp buttons: centered alignment and stronger green contrast */
 .send-order-btn {
   display:flex!important;
+  box-sizing:border-box!important;
   width:calc(100% - 40px)!important;
-  margin:12px 20px 22px!important;
+  max-width:calc(100% - 40px)!important;
+  margin:12px auto 22px!important;
+  padding:12px 18px!important;
+  position:static!important;
+  inset:auto!important;
+  float:none!important;
+  transform:none!important;
   direction:ltr;
   align-items:center!important;
   justify-content:center!important;
-  text-align:center;
+  text-align:center!important;
   background:#25D366!important;
   color:#fff!important;
   border:1px solid #159447!important;
+  border-radius:14px!important;
   box-shadow:0 5px 16px #128c4a45!important;
 }
 .send-order-btn span {direction:rtl}
@@ -907,7 +915,7 @@ nav a:hover {color:var(--olive)}
 .review-confirm:hover {background:#1fbd5a!important}
 .whatsapp-action-icon {width:23px;height:23px;flex:0 0 23px}
 @media(max-width:760px) {
-  .send-order-btn {width:calc(100% - 26px)!important;margin:12px 13px 20px!important}
+  .send-order-btn {width:calc(100% - 26px)!important;max-width:calc(100% - 26px)!important;margin:12px auto 20px!important}
 }
 
 </style>
