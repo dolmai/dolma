@@ -215,6 +215,12 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 .cart-count {display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;margin-right:6px;padding:0 6px;border-radius:20px;background:#f4bf70;color:#3d2114;font-size:13px}
 .cart-overlay {display:none;position:fixed;inset:0;z-index:40;background:#1d140dcc;padding:18px;overflow:auto}
 .cart-overlay.open {display:flex;align-items:center;justify-content:center}
+/* Smooth entrance for the cart dialog */
+.cart-overlay.open {animation:cartOverlayIn .24s ease-out both}
+.cart-overlay.open .cart-panel {animation:cartPanelIn .38s cubic-bezier(.18,.85,.25,1) both}
+@keyframes cartOverlayIn {from{background:#1d140d00}to{background:#1d140d88}}
+@keyframes cartPanelIn {0%{opacity:0;transform:translateY(18px) scale(.965)}70%{opacity:1;transform:translateY(-2px) scale(1.008)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.cart-overlay.open,.cart-overlay.open .cart-panel{animation:none!important}}
 .cart-panel {width:min(100%,560px);max-height:92vh;overflow:auto;background:var(--paper);border-radius:22px;padding:22px;box-shadow:0 15px 50px #0005}
 .cart-head {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .cart-head h2 {margin:0;font-size:28px}
@@ -1062,6 +1068,12 @@ button:focus-visible,a:focus-visible {
 .review-success{display:none;padding:28px 22px;text-align:center}.review-success.show{display:block;animation:pageArrive .35s ease both}
 .review-success-icon{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 15px;border-radius:50%;background:#e6efdf;color:#287b45}
 .review-success-icon svg{width:42px;height:42px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.review-success-icon {transform:scale(.86);opacity:.65}
+.review-success.show .review-success-icon {animation:successBadgeIn .48s .12s cubic-bezier(.18,.9,.25,1) both}
+.review-success.show .review-success-icon svg path {stroke-dasharray:24;stroke-dashoffset:24;animation:drawSuccessCheck .58s .38s ease-out forwards}
+@keyframes successBadgeIn {0%{transform:scale(.65);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes drawSuccessCheck {to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.review-success.show .review-success-icon,.review-success.show .review-success-icon svg path{animation:none!important;transform:none;opacity:1;stroke-dashoffset:0}}
 .review-success h3{margin:0 0 9px;font-size:25px;color:#4a2817}.review-success p{margin:0 auto 16px;max-width:420px;line-height:1.8;color:#79573e}
 .review-success a,.review-success button{display:inline-flex;align-items:center;justify-content:center;margin:5px;padding:11px 18px;border-radius:12px;font-weight:800}
 .review-success a{background:#25D366;color:#fff}.review-success button{border:1px solid #d9c3a5;background:#f7ead7;color:#4a2817}
@@ -2092,6 +2104,8 @@ document.addEventListener('click',event=>{
     saveCart();
     renderCart();
     replayMotion(document.getElementById('cart-count'),'count-pop');
+    const addedAction = [...document.querySelectorAll('[data-product-action]')].find(action=>action.dataset.cartKey===key && Number(action.dataset.cartIndex)===index);
+    if (addedAction) replayMotion(addedAction,'added-pop');
     if (wasEmpty) replayMotion(document.getElementById('open-cart'),'cart-fab-expand');
     else replayMotion(document.getElementById('open-cart'),'cart-bounce');
     return;
