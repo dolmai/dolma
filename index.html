@@ -105,7 +105,9 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 .card h2 {
   font:700 27px Tajawal;
   margin:0;
+  display:flex;align-items:center;gap:8px;
 }
+.tile-icon {width:25px;height:25px;flex:0 0 25px;stroke:#69600a;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .card p {
   font-size:12px;
   color:#79573e;
@@ -179,6 +181,12 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 .instagram-btn {display:inline-flex;align-items:center;justify-content:center;gap:9px;margin:12px 8px 0;background:#fff;color:#8a347d;border:1px solid #d8b4d0}
 .instagram-icon {width:24px;height:24px;flex:0 0 24px}
 .item p {font-size:12px;color:#79573e}
+.section-heading-icon {width:31px;height:31px;vertical-align:middle;margin-left:9px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.feature-icon {width:34px;height:34px;margin:0 auto 7px;stroke:#69600a;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.category-icon {width:54px;height:54px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;border-radius:16px;background:#f4e4cc;color:#69600a}
+.category-icon svg {width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.empty-cart-icon {width:43px;height:43px;display:block;margin:0 auto 9px;stroke:#79631c;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
 
 
 /* Shopping cart */
@@ -384,7 +392,7 @@ button,input,textarea,select {max-width:100%}
 <header>
   <a class="logo" href="#home">
     دولمة ست البيت
-    <small>أكلات بيتية بحب ونكهة أصيلة ♡</small>
+    <small>أكلات بيتية بحب ونكهة أصيلة</small>
   </a>
   <nav>
     <a href="#home">الرئيسية</a>
@@ -400,7 +408,7 @@ button,input,textarea,select {max-width:100%}
 <section class="hero">
   <div>
     <h1>دولمة ست البيت</h1>
-    <p>أكلات بيتية بحب ونكهة أصيلة ♡</p>
+    <p>أكلات بيتية بحب ونكهة أصيلة</p>
     <a class="btn" href="#categories">تصفح الأقسام ←</a>
   </div>
 </section>
@@ -413,7 +421,7 @@ button,input,textarea,select {max-width:100%}
     <a class="card" href="#dolma">
       <img src="https://www.arcelik.com.tr/blog/getmedia/7d1403c5-28db-4655-9149-f8911572c27d/zeytinyagli-pazi-sarma-tarifi.webp?ext=.webp" alt="دولمة عراقية مشكلة بدون ورق عنب">
       <div>
-        <h2>دولمة</h2>
+        <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.2 9H5.2z"/><path d="M3 10h18M8 7c0-2 1.8-3 4-3s4 1 4 3"/></svg>دولمة</h2>
         <p>أنواع الدولمة المختلفة ←</p>
       </div>
     </a>
@@ -421,7 +429,7 @@ button,input,textarea,select {max-width:100%}
     <a class="card" href="#grape">
       <img src="https://cairobranch.com/assets/dish-warak-enab-C9H_KiqY.png" alt="ورق عنب">
       <div>
-        <h2>ورق عنب</h2>
+        <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4 5 8 5 15c0 3 2 5 5 5 7 0 10-7 10-16Z"/><path d="M4 21c3-6 7-9 13-13"/></svg>ورق عنب</h2>
         <p>أنواع ورق العنب ←</p>
       </div>
     </a>
@@ -429,7 +437,7 @@ button,input,textarea,select {max-width:100%}
     <a class="card" href="#pastries">
       <img src="https://cdn.latife.com.br/products/18/1.webp" alt="فطائر">
       <div>
-        <h2>فطائر</h2>
+        <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c0-5 3-9 8-9s8 4 8 9c0 3-3 5-8 5s-8-2-8-5Z"/><path d="M7 11c1 2 2 3 5 3s4-1 5-3"/></svg>فطائر</h2>
         <p>أشهى أنواع الفطائر ←</p>
       </div>
     </a>
@@ -437,7 +445,7 @@ button,input,textarea,select {max-width:100%}
     <a class="card" href="#cakes">
       <img src="https://lovenappetite.com/cdn/shop/files/Designer_2.png?v=1773290447" alt="كيك">
       <div>
-        <h2>كيك</h2>
+        <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3"/></svg>كيك</h2>
         <p>أنواع الكيك المختلفة ←</p>
       </div>
     </a>
@@ -445,7 +453,7 @@ button,input,textarea,select {max-width:100%}
     <a class="card" href="#basbousa">
       <img src="https://zfloos-production-storage.s3.eu-central-1.amazonaws.com/public/upload/companies/1778/products/317471730106823be92861f11_40251238.jpg" alt="بسبوسة بالقشطة مزينة بالفستق">
       <div>
-        <h2>بسبوسة</h2>
+        <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 5v5m6-5v5"/></svg>بسبوسة</h2>
         <p>أنواع البسبوسة ←</p>
       </div>
     </a>
@@ -454,7 +462,7 @@ button,input,textarea,select {max-width:100%}
 </section>
 
 <section class="delivery" aria-labelledby="delivery-title">
-  <h2 id="delivery-title">🚚 الطلب والتوصيل</h2>
+  <h2 id="delivery-title"><svg class="section-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/></svg>الطلب والتوصيل</h2>
   <p class="delivery-intro">الطلب والتوصيل حصراً داخل محافظة الديوانية</p>
   <div class="delivery-rates">
     <div class="delivery-rate">
@@ -470,14 +478,14 @@ button,input,textarea,select {max-width:100%}
 </section>
 
 <section class="features" id="about">
-  <div>🏡<br><b>أكل بيتي مضمون</b><br><small>جودة عالية</small></div>
-  <div>👩🏻‍🍳<br><b>مكونات طازجة</b><br><small>مختارة بعناية</small></div>
-  <div>🛵<br><b>توصيل</b><br><small>حسب المناطق</small></div>
-  <div>♡<br><b>طلبات مريحة</b><br><small>تواصل مباشر</small></div>
+  <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9H3z"/><path d="M9 20v-6h6v6"/></svg><br><b>أكل بيتي مضمون</b><br><small>جودة عالية</small></div>
+  <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M6 21V8l6-5 6 5v13M9 11h6M9 15h6"/><path d="m9 5 3 3 3-3"/></svg><br><b>مكونات طازجة</b><br><small>مختارة بعناية</small></div>
+  <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/></svg><br><b>توصيل</b><br><small>حسب المناطق</small></div>
+  <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H8l-4 4z"/><path d="M8 9h8M8 13h5"/></svg><br><b>طلبات مريحة</b><br><small>تواصل مباشر</small></div>
 </section>
 
 <section class="cta" id="contact">
-  <h2>مع دولمة ست البيت .. الطعم غير! ♡</h2>
+  <h2>مع دولمة ست البيت .. الطعم غير!</h2>
   <p>يسعدنا استقبال طلباتكم واستفساراتكم</p>
   <a class="btn" href="https://wa.me/" target="_blank">
     تواصل معنا عبر واتساب
@@ -674,7 +682,7 @@ function renderCart() {
     button.setAttribute('aria-label', selected ? 'مضاف للسلة، الكمية ' + selected.qty : 'أضف للسلة');
   });
   if (!cart.length) {
-    list.innerHTML = '<div class="cart-empty">السلة فارغة حالياً 🛒<br>اختار الأصناف اللي تريدها من الأقسام.</div>';
+    list.innerHTML = '<div class="cart-empty"><svg class="empty-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="19" r="1.3"/><circle cx="18" cy="19" r="1.3"/></svg><br>السلة فارغة حالياً<br>اختار الأصناف اللي تريدها من الأقسام.</div>';
   } else {
     list.innerHTML = cart.map(item=>`
       <div class="cart-line">
@@ -760,6 +768,17 @@ document.getElementById('delivery-area').addEventListener('change',event=>{
 });
 renderCart();
 
+function sectionIcon(key) {
+  const paths = {
+    dolma: '<path d="M4 10h16l-1.2 9H5.2z"/><path d="M3 10h18M8 7c0-2 1.8-3 4-3s4 1 4 3M9 19v2m6-2v2"/>',
+    grape: '<path d="M20 4C11 4 5 8 5 15c0 3 2 5 5 5 7 0 10-7 10-16Z"/><path d="M4 21c3-6 7-9 13-13M9 14l-1-4m5 0 3 2"/>',
+    pastries: '<path d="M4 15c0-5 3-9 8-9s8 4 8 9c0 3-3 5-8 5s-8-2-8-5Z"/><path d="M7 11c1 2 2 3 5 3s4-1 5-3M9 7l1 3m5-3-1 3"/>',
+    cakes: '<path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3M8 8V5m8 3V5M7 15h10"/>',
+    basbousa: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="m4 10 16 0M9 5v5m6-5v5M8 15h.01M12 15h.01M16 15h.01"/>'
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[key] || paths.dolma) + '</svg>';
+}
+
 function render() {
   let key = location.hash.slice(1);
   let home = document.querySelector('.home');
@@ -776,7 +795,7 @@ function render() {
       key === 'dolma'
         ? groups[key].items.map((item,index)=>`
             <article class="item">
-              <div style="font-size:30px">🥘</div>
+              <div class="category-icon">${sectionIcon(key)}</div>
               <b>${item.name}</b>
               <p>${item.detail || ' '}</p>
               <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -786,7 +805,7 @@ function render() {
         : key === 'pastries'
           ? groups[key].items.map((item,index)=>`
               <article class="item">
-                <div style="font-size:30px">🥟</div>
+                <div class="category-icon">${sectionIcon(key)}</div>
                 <b>${item.name}</b>
                 <p>${item.detail}</p>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -796,7 +815,7 @@ function render() {
           : key === 'basbousa'
           ? groups[key].items.map((item,index)=>`
               <article class="item">
-                <div style="font-size:30px">🍮</div>
+                <div class="category-icon">${sectionIcon(key)}</div>
                 <b>${item.name}</b>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
               ${quantityPicker(item)}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
@@ -805,7 +824,7 @@ function render() {
           : key === 'cakes'
           ? groups[key].items.map((item,index)=>`
               <article class="item">
-                <div style="font-size:30px">🍰</div>
+                <div class="category-icon">${sectionIcon(key)}</div>
                 <b>${item.name}</b>
                 ${item.detail ? `<p>${item.detail}</p>` : ''}
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -823,7 +842,7 @@ function render() {
               </div>
               ${groups.grape.items.map((item,index)=>`
                 <article class="item">
-                  <div style="font-size:30px">🍃</div>
+                  <div class="category-icon">${sectionIcon(key)}</div>
                   <b>${item.name}</b>
                   <p>${item.detail}</p>
                   <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -834,7 +853,7 @@ function render() {
           : groups[key].items.map((item,i)=>`
               <article class="item">
                 <div style="font-size:30px">
-                  ${['🍽️','🥘','✨'][i]}
+                  ${sectionIcon(key)}
                 </div>
                 <b>${item}</b>
                 <p>تفاصيل الصنف ستضاف لاحقاً</p>
