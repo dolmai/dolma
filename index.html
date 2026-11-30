@@ -1482,7 +1482,9 @@ button:focus-visible,a:focus-visible {
 body.modal-open{overflow:hidden;overscroll-behavior:none}
 .cart-controls button:disabled,.card-quantity-control button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
 button,a,select{touch-action:manipulation}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #d99b4a;outline-offset:3px}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d99b4a;outline-offset:3px}
+/* Avoid the unwanted brown focus rectangle inside text fields; the field wrapper shows focus instead. */
+input:focus,textarea:focus{outline:none!important;box-shadow:none!important}
 @media(max-width:760px){
   .cart-storage-status{margin-left:12px;margin-right:12px}
   .cart-panel{max-height:calc(100vh - env(safe-area-inset-top) - 10px);max-height:calc(100dvh - env(safe-area-inset-top) - 10px)}
