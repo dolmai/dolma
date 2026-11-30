@@ -1132,6 +1132,18 @@ button:focus-visible,a:focus-visible {
 #home-search-results:empty{display:none}
 #home-search-results .search-result{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #home-search-results .search-result-price{display:inline-flex;flex-shrink:0;padding:5px 9px;border-radius:9px;background:#f1e4cf;color:var(--olive);font-size:13px;font-weight:900;white-space:nowrap}
+
+/* Keep mobile search focus from triggering browser auto-zoom */
+.home-search-section .search-field{transform:none!important;transition:border-color .18s,box-shadow .18s!important}
+.home-search-section .search-field:focus-within{transform:none!important}
+.home-search-section .search-field input{font-size:16px!important;line-height:1.4;touch-action:manipulation}
+.home-search-section .home-search-clear{
+  display:flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;
+  padding:0;border:0;border-radius:9px;background:#f1e4cf;color:var(--olive);
+  cursor:pointer;touch-action:manipulation
+}
+.home-search-section .home-search-clear svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home-search-section .home-search-clear:active{background:#e8d4b5}
 </style>
 </head>
 
@@ -1165,7 +1177,7 @@ button:focus-visible,a:focus-visible {
 
 
 <section class="search-section home-search-section" aria-label="البحث عن الأصناف">
-  <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.5 4.5"/></svg><input type="search" id="home-product-search" placeholder="ابحث عن صنف..." autocomplete="off"></label>
+  <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.5 4.5"/></svg><input type="search" id="home-product-search" placeholder="ابحث عن صنف..." autocomplete="off"><button type="button" class="home-search-clear" id="home-search-clear" aria-label="مسح نص البحث" title="مسح البحث"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5 10.5 5H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-9.5L3 12.5Z"/><path d="m10 9 6 7m0-7-6 7"/></svg></button></label>
   <div class="search-results" id="home-search-results" aria-live="polite"></div>
 </section>
 
@@ -1784,12 +1796,21 @@ const sectionSearch=document.getElementById('subpage-product-search');
 if(sectionSearch) sectionSearch.addEventListener('input',()=>renderSearchResults(sectionSearch.value,'subpage-search-results'));
 const homeSearch=document.getElementById('home-product-search');
 const homeSearchResults=document.getElementById('home-search-results');
+const homeSearchClear=document.getElementById('home-search-clear');
 if(homeSearch && homeSearchResults){
   const homeSearchField=homeSearch.closest('.search-field');
   if(homeSearchField && homeSearchResults.parentElement!==homeSearchField.parentElement)
     homeSearchField.insertAdjacentElement('afterend',homeSearchResults);
   homeSearch.addEventListener('input',()=>{
     renderSearchResults(homeSearch.value,'home-search-results');
+  });
+}
+if(homeSearch && homeSearchClear){
+  homeSearchClear.addEventListener('pointerdown',event=>event.preventDefault());
+  homeSearchClear.addEventListener('click',()=>{
+    homeSearch.value='';
+    renderSearchResults('','home-search-results');
+    homeSearch.focus({preventScroll:true});
   });
 }
 let pendingSearchTarget='';
