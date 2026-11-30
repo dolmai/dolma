@@ -184,6 +184,8 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 /* Shopping cart */
 .add-cart-btn {display:block;width:100%;margin-top:14px;padding:10px 14px;border:0;border-radius:24px;background:var(--olive);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
 .add-cart-btn:active {transform:scale(.98)}
+.add-cart-btn.is-added {background:#f2dfc2;color:var(--brown);border:1px solid #c9a77e}
+.add-cart-btn .added-quantity {display:inline-block;margin-right:5px;color:var(--olive);font-weight:800}
 .cart-fab {position:fixed;bottom:20px;left:20px;z-index:30;border:0;border-radius:30px;background:#454000;color:#fff;padding:13px 18px;font-size:17px;font-weight:800;box-shadow:0 5px 20px #0003;cursor:pointer}
 .cart-count {display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;margin-right:6px;padding:0 6px;border-radius:20px;background:#f4bf70;color:#3d2114;font-size:13px}
 .cart-overlay {display:none;position:fixed;inset:0;z-index:40;background:#1d140dcc;padding:18px;overflow:auto}
@@ -473,6 +475,15 @@ function renderCart() {
   const count = document.getElementById('cart-count');
   const list = document.getElementById('cart-items');
   count.textContent = cartQuantity();
+  document.querySelectorAll('[data-add-cart]').forEach(button=>{
+    const id = button.dataset.cartKey + '-' + button.dataset.cartIndex;
+    const selected = cart.find(entry=>entry.id === id);
+    button.classList.toggle('is-added', !!selected);
+    button.innerHTML = selected
+      ? 'مضاف للسلة ✓ <span class="added-quantity">(' + selected.qty + ')</span>'
+      : 'أضف للسلة';
+    button.setAttribute('aria-label', selected ? 'مضاف للسلة، الكمية ' + selected.qty : 'أضف للسلة');
+  });
   if (!cart.length) {
     list.innerHTML = '<div class="cart-empty">السلة فارغة حالياً 🛒<br>اختار الأصناف اللي تريدها من الأقسام.</div>';
   } else {
@@ -521,9 +532,6 @@ document.addEventListener('click',event=>{
     else cart.push({id,name:item.name,price:itemPrice(item.price),qty:1});
     saveCart();
     renderCart();
-    const oldText = add.textContent;
-    add.textContent = 'أُضيف للسلة ✓';
-    setTimeout(()=>{ add.textContent = oldText; },900);
     return;
   }
   const action = event.target.closest('[data-cart-action]');
