@@ -1494,6 +1494,18 @@ input:focus,textarea:focus{outline:none!important;box-shadow:none!important}
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Floating cart states: icon-only while empty, expandable after first item */
+.cart-fab:not(.has-items){width:58px!important;height:58px!important;min-height:58px!important;padding:0!important;justify-content:center!important;gap:0!important;border-radius:50%!important}
+.cart-fab:not(.has-items) .cart-fab-label,.cart-fab:not(.has-items) .cart-count{display:none!important}
+.cart-fab:not(.has-items) .cart-fab-icon{width:28px;height:28px;flex-basis:28px}
+.cart-fab.has-items{width:auto;min-width:58px}
+.cart-fab.cart-fab-away{animation:cartFabExit .36s cubic-bezier(.65,0,.35,1) forwards;pointer-events:none}
+.cart-fab.cart-fab-return{animation:cartFabReturn .4s cubic-bezier(.2,.85,.25,1) both}
+@keyframes cartFabExit{0%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}55%{opacity:.7;transform:translateY(12px) scale(.82);filter:blur(1px)}100%{opacity:0;transform:translateY(24px) scale(.35);filter:blur(5px);visibility:hidden}}
+@keyframes cartFabReturn{0%{opacity:0;transform:translateY(20px) scale(.45);filter:blur(4px)}70%{opacity:1;transform:translateY(-4px) scale(1.06);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.cart-fab.cart-fab-away,.cart-fab.cart-fab-return{animation:none!important}.cart-fab.cart-fab-away{visibility:hidden;opacity:0}}
+
 </style>
 </head>
 
@@ -1938,6 +1950,11 @@ function renderCart() {
       : 'تنبيه: تعذّر حفظ السلة على هذا الجهاز. خلي الصفحة مفتوحة إلى أن تكمل طلبك.';
   }
   const hasItems = cart.length > 0;
+  const cartFab = document.getElementById('open-cart');
+  if (cartFab) {
+    cartFab.classList.toggle('has-items', hasItems);
+    cartFab.setAttribute('aria-label', hasItems ? 'فتح سلة الطلبات، ' + cartQuantity() + ' قطعة' : 'فتح السلة');
+  }
   ['.customer-fields','.delivery-choice','.cart-summary','.cart-hint'].forEach(selector=>{
     const section = document.querySelector(selector);
     if (section) section.hidden = !hasItems;
@@ -1988,6 +2005,11 @@ function openCart() {
   const overlay = document.getElementById('cart-overlay');
   lastCartTrigger = document.activeElement;
   overlay.classList.add('open');
+  const cartFab = document.getElementById('open-cart');
+  if (cartFab) {
+    cartFab.classList.remove('cart-fab-return');
+    cartFab.classList.add('cart-fab-away');
+  }
   overlay.setAttribute('aria-hidden','false');
   syncModalScrollLock();
   renderCart();
@@ -1996,6 +2018,12 @@ function openCart() {
 function closeCart() {
   const overlay = document.getElementById('cart-overlay');
   overlay.classList.remove('open');
+  const cartFab = document.getElementById('open-cart');
+  if (cartFab) {
+    cartFab.classList.remove('cart-fab-away');
+    cartFab.classList.add('cart-fab-return');
+    window.setTimeout(()=>cartFab.classList.remove('cart-fab-return'),420);
+  }
   overlay.setAttribute('aria-hidden','true');
   syncModalScrollLock();
   if (lastCartTrigger && typeof lastCartTrigger.focus === 'function') lastCartTrigger.focus({preventScroll:true});
