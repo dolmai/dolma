@@ -183,8 +183,11 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 .item p {font-size:12px;color:#79573e}
 .section-heading-icon {width:31px;height:31px;vertical-align:middle;margin-left:9px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .feature-icon {width:34px;height:34px;margin:0 auto 7px;stroke:#69600a;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.category-icon {width:54px;height:54px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;border-radius:16px;background:#f4e4cc;color:#69600a}
-.category-icon svg {width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.category-icon {width:58px;height:58px;display:flex;align-items:center;justify-content:center;margin:0 auto 13px;border-radius:17px;background:linear-gradient(145deg,#f8ecd9,#efddc1);border:1px solid #e4cfad;color:#69600a;box-shadow:inset 0 1px 0 #fff9}
+.category-icon svg {width:39px;height:39px;overflow:visible;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.category-icon svg text {font-family:Arial,sans-serif}
+.item b {display:block;min-height:1.5em}
+
 .empty-cart-icon {width:43px;height:43px;display:block;margin:0 auto 9px;stroke:#79631c;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 
@@ -768,15 +771,39 @@ document.getElementById('delivery-area').addEventListener('change',event=>{
 });
 renderCart();
 
-function sectionIcon(key) {
-  const paths = {
-    dolma: '<path d="M4 10h16l-1.2 9H5.2z"/><path d="M3 10h18M8 7c0-2 1.8-3 4-3s4 1 4 3M9 19v2m6-2v2"/>',
-    grape: '<path d="M20 4C11 4 5 8 5 15c0 3 2 5 5 5 7 0 10-7 10-16Z"/><path d="M4 21c3-6 7-9 13-13M9 14l-1-4m5 0 3 2"/>',
-    pastries: '<path d="M4 15c0-5 3-9 8-9s8 4 8 9c0 3-3 5-8 5s-8-2-8-5Z"/><path d="M7 11c1 2 2 3 5 3s4-1 5-3M9 7l1 3m5-3-1 3"/>',
-    cakes: '<path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3M8 8V5m8 3V5M7 15h10"/>',
-    basbousa: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="m4 10 16 0M9 5v5m6-5v5M8 15h.01M12 15h.01M16 15h.01"/>'
-  };
-  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[key] || paths.dolma) + '</svg>';
+function itemIcon(key,item,index) {
+  const name = item && item.name ? item.name : '';
+  let drawing = '';
+  if (key === 'dolma') {
+    const size = name.includes('صغير') ? 'small' : name.includes('وسط') ? 'medium' : name.includes('كبير') ? 'large' : 'serving';
+    const pots = {
+      small: '<path d="M6 10h12l-1 9H7z"/><path d="M5 10h14M9 7c0-1.5 1.3-2.5 3-2.5S15 5.5 15 7M9 19v2m6-2v2"/>',
+      medium: '<path d="M4.5 9.5h15l-1.2 10H5.7z"/><path d="M3.5 9.5h17M8.5 6.5c0-2 1.5-3 3.5-3s3.5 1 3.5 3M8 19.5v1.5m8-1.5v1.5"/>',
+      large: '<path d="M3 9h18l-1.4 11H4.4z"/><path d="M2 9h20M7.5 6c0-2 2-3.5 4.5-3.5S16.5 4 16.5 6M7 20v1m10-1v1"/>',
+      serving: '<path d="M4 11h16l-1.2 8H5.2z"/><path d="M3 11h18M8 8c0-2 1.8-3 4-3s4 1 4 3M7 14h10"/>'
+    };
+    drawing = pots[size];
+  } else if (key === 'grape') {
+    const count = (name.match(/\\d+/) || [''])[0];
+    drawing = '<path d="M4 10h16l-1.2 10H5.2z"/><path d="M3 10h18M7 7h10M8 14c1-2 2-2 3 0s2 2 3 0 2-2 3 0"/><rect x="14.5" y="2.5" width="7" height="6" rx="2" fill="#f4e4cc" stroke="currentColor"/><text x="18" y="6.9" text-anchor="middle" font-size="4.2" font-family="Arial" font-weight="700" fill="currentColor" stroke="none">' + count + '</text>';
+  } else if (key === 'pastries') {
+    if (name.includes('دجاج')) drawing = '<path d="M4 13c0-4 3-7 8-7s8 3 8 7-3 7-8 7-8-3-8-7Z"/><path d="M8 12c1-2 2-2 3 0s2 2 3 0 2-2 3 0M6 17l-2 2m14-2 2 2"/>';
+    else if (name.includes('جبن')) drawing = '<path d="M4 17 19 7l1 12H4z"/><path d="m7 15 2 1m4-4 2 1m1 4 1 0"/>';
+    else if (name.includes('لحم')) drawing = '<path d="M4 12c2-5 6-7 10-6s7 4 6 8-5 7-10 6-8-4-6-8Z"/><path d="M8 13c2-2 6-3 9-1M9 16c2 1 4 1 6 0"/>';
+    else if (name.includes('بيتزا')) drawing = '<path d="m3 6 18 4-5 11H8z"/><path d="m3 6 5 15m5-10 .01.01m3 4 .01.01m-6-1 .01.01"/>';
+    else drawing = '<path d="M4 13c0-4 3-7 8-7s8 3 8 7-3 7-8 7-8-3-8-7Z"/><path d="M8 12c2-2 6-2 8 0M8 16h8"/><path d="M12 6V3"/>';
+  } else if (key === 'cakes') {
+    if (name.includes('شاي')) drawing = '<path d="M4 10h13v9H4z"/><path d="M17 12h2a2 2 0 0 1 0 4h-2M7 7c1-1 1-2 0-3m5 3c1-1 1-2 0-3"/>';
+    else if (name.includes('لوتس')) drawing = '<path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3M8 15h8M10 5l2-2 2 2-2 2z"/>';
+    else if (name.includes('نوتيلا')) drawing = '<path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3M8 15h8"/><path d="M12 3v4m-2-2h4"/>';
+    else if (name.includes('بركاني')) drawing = '<path d="M4 12h16l-2 8H6z"/><path d="M5 12c2-4 4-6 7-6s5 2 7 6M12 6c-2-2 2-3 0-5M9 15c2 1 4 1 6 0"/>';
+    else if (name.includes('دسباسيتو')) drawing = '<path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3M7 14h10M8 17h8"/>';
+    else drawing = '<path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3M8 15h8"/>';
+  } else if (key === 'basbousa') {
+    if (name.includes('قشطة')) drawing = '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 5v5m6-5v5M7 15c2-2 3-2 5 0s3 2 5 0"/>';
+    else drawing = '<path d="M3 8h18l-2 12H5z"/><path d="M5 8 8 5l3 3 3-3 3 3 2-3M8 13h.01M12 13h.01M16 13h.01M9 17h6"/>';
+  }
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + drawing + '</svg>';
 }
 
 function render() {
@@ -795,7 +822,7 @@ function render() {
       key === 'dolma'
         ? groups[key].items.map((item,index)=>`
             <article class="item">
-              <div class="category-icon">${sectionIcon(key)}</div>
+              <div class="category-icon">${itemIcon(key,item,index)}</div>
               <b>${item.name}</b>
               <p>${item.detail || ' '}</p>
               <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -805,7 +832,7 @@ function render() {
         : key === 'pastries'
           ? groups[key].items.map((item,index)=>`
               <article class="item">
-                <div class="category-icon">${sectionIcon(key)}</div>
+                <div class="category-icon">${itemIcon(key,item,index)}</div>
                 <b>${item.name}</b>
                 <p>${item.detail}</p>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -815,7 +842,7 @@ function render() {
           : key === 'basbousa'
           ? groups[key].items.map((item,index)=>`
               <article class="item">
-                <div class="category-icon">${sectionIcon(key)}</div>
+                <div class="category-icon">${itemIcon(key,item,index)}</div>
                 <b>${item.name}</b>
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
               ${quantityPicker(item)}<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
@@ -824,7 +851,7 @@ function render() {
           : key === 'cakes'
           ? groups[key].items.map((item,index)=>`
               <article class="item">
-                <div class="category-icon">${sectionIcon(key)}</div>
+                <div class="category-icon">${itemIcon(key,item,index)}</div>
                 <b>${item.name}</b>
                 ${item.detail ? `<p>${item.detail}</p>` : ''}
                 <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -842,7 +869,7 @@ function render() {
               </div>
               ${groups.grape.items.map((item,index)=>`
                 <article class="item">
-                  <div class="category-icon">${sectionIcon(key)}</div>
+                  <div class="category-icon">${itemIcon(key,item,index)}</div>
                   <b>${item.name}</b>
                   <p>${item.detail}</p>
                   <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
@@ -853,7 +880,7 @@ function render() {
           : groups[key].items.map((item,i)=>`
               <article class="item">
                 <div style="font-size:30px">
-                  ${sectionIcon(key)}
+                  ${itemIcon(key,item,index)}
                 </div>
                 <b>${item}</b>
                 <p>تفاصيل الصنف ستضاف لاحقاً</p>
