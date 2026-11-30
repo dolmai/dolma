@@ -309,8 +309,15 @@ const groups = {
     items:['فطائر جبن','فطائر زعتر','فطائر مشكلة']
   },
   cakes: {
-    title:'الكيك',
-    items:['كيك شوكولاتة','كيك فانيلا','كيك للمناسبات']
+    title:'أسعار الكيك',
+    items:[
+      {name:'كيك شاي – قالب', detail:'', price:'7,000 د.ع'},
+      {name:'كيك اللوتس', detail:'', price:'13,000 د.ع'},
+      {name:'كيك بالنوتيلا', detail:'', price:'13,000 د.ع'},
+      {name:'ميني كيك بركاني', detail:'سعر القطعة', price:'4,000 د.ع'},
+      {name:'كيكة الدسباسيتو', detail:'سعر القطعة', price:'5,000 د.ع'},
+      {name:'طبق كيك مقطع', detail:'', price:'3,500 د.ع'}
+    ]
   }
 };
 
@@ -336,7 +343,16 @@ function render() {
               <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
             </article>
           `).join('')
-        : key === 'grape'
+        : key === 'cakes'
+          ? groups[key].items.map(item=>`
+              <article class="item">
+                <div style="font-size:30px">🍰</div>
+                <b>${item.name}</b>
+                <p>${item.detail || 'كيك بيتي طازج'}</p>
+                <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
+              </article>
+            `).join('')
+          : key === 'grape'
           ? `
               <div style="grid-column:1/-1;background:#f7dfc0;border-radius:15px;padding:20px;text-align:center;margin-bottom:5px">
                 <h2 style="margin:0 0 12px">مواصفات ورق العنب الكلاسيك</h2>
