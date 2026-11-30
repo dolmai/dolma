@@ -844,6 +844,33 @@ nav a:hover {color:var(--olive)}
 .about-care p {margin:0;color:#684832;font-size:17px;line-height:2}
 @media(max-width:600px){.about-care{padding:19px 15px}.about-care p{font-size:15px}}
 
+
+/* Order review and locally remembered customer details */
+.review-overlay {display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:16px;background:#21170dbb}
+.review-overlay.open {display:flex}
+.review-panel {width:min(100%,560px);max-height:88vh;overflow:auto;border:1px solid #e5c9a5;border-radius:22px;background:#fff9ef;box-shadow:0 20px 65px #0005}
+.review-head {padding:17px 21px;background:linear-gradient(120deg,#4a2817,#69600a);color:#fff8ed;border-radius:21px 21px 0 0}
+.review-head h2 {margin:0;font-size:24px}
+.review-body {padding:19px}
+.review-intro {margin:0 0 13px;color:#79573e;font-weight:700}
+.review-lines {display:grid;gap:9px}
+.review-line {display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:#fffdf8;border:1px solid #ead9c2;border-radius:11px}
+.review-line span {min-width:0;overflow-wrap:anywhere}
+.review-totals {margin-top:14px;padding:13px;background:#f4e4cc;border-radius:13px}
+.review-total-row {display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-weight:700}
+.review-total-row.final {margin-top:7px;padding-top:11px;border-top:1px solid #d6b58f;color:#575006;font-size:20px}
+.review-customer {margin-top:14px;padding:13px;background:#fffdf8;border:1px solid #ead9c2;border-radius:13px;line-height:1.8;overflow-wrap:anywhere}
+.review-actions {display:flex;gap:10px;margin-top:17px}
+.review-actions button {flex:1;min-height:49px;border:0;border-radius:13px;font:800 17px Tajawal;cursor:pointer}
+.review-edit {background:#f1dfc9;color:#4a2817}
+.review-confirm {background:linear-gradient(135deg,#287b45,#176b38);color:#fff}
+@media(max-width:480px) {
+  .review-overlay {padding:10px}
+  .review-panel {max-height:90vh}
+  .review-body {padding:14px}
+  .review-actions {flex-direction:column}
+}
+
 </style>
 </head>
 
@@ -1043,6 +1070,27 @@ nav a:hover {color:var(--olive)}
   </section>
 </div>
 
+
+<div class="review-overlay" id="order-review-overlay" aria-hidden="true">
+  <section class="review-panel" role="dialog" aria-modal="true" aria-labelledby="review-title">
+    <div class="review-head"><h2 id="review-title">مراجعة الطلب قبل الإرسال</h2></div>
+    <div class="review-body">
+      <p class="review-intro">تأكد من الأصناف والعنوان والمبلغ قبل الانتقال إلى واتساب.</p>
+      <div class="review-lines" id="review-lines"></div>
+      <div class="review-totals">
+        <div class="review-total-row"><span>مجموع الأصناف</span><strong id="review-subtotal"></strong></div>
+        <div class="review-total-row"><span>أجور التوصيل</span><strong id="review-delivery"></strong></div>
+        <div class="review-total-row final"><span>المجموع النهائي</span><strong id="review-total"></strong></div>
+      </div>
+      <div class="review-customer" id="review-customer"></div>
+      <div class="review-actions">
+        <button type="button" class="review-edit" id="review-edit">رجوع للتعديل</button>
+        <button type="button" class="review-confirm" id="review-confirm">تأكيد وفتح واتساب</button>
+      </div>
+    </div>
+  </section>
+</div>
+
 <script>
 const groups = {
   dolma: {
@@ -1104,6 +1152,31 @@ const groups = {
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem('dolmaCart') || '[]'); } catch(e) { cart = []; }
 let deliveryFee = 3000;
+const customerStorageKey = 'dolmaCustomerDetails';
+try {
+  const savedCustomer = JSON.parse(localStorage.getItem(customerStorageKey) || '{}');
+  ['name','phone','address'].forEach(key=>{
+    const field = document.getElementById('customer-' + key);
+    if (field && typeof savedCustomer[key] === 'string') field.value = savedCustomer[key];
+  });
+  const savedDelivery = localStorage.getItem('dolmaDeliveryArea');
+  if (savedDelivery === '3000' || savedDelivery === '5000') {
+    document.getElementById('delivery-area').value = savedDelivery;
+    deliveryFee = Number(savedDelivery);
+  }
+} catch(e) {}
+['name','phone','address'].forEach(key=>{
+  const field = document.getElementById('customer-' + key);
+  if (field) field.addEventListener('input',()=>{
+    try {
+      const details = {};
+      ['name','phone','address'].forEach(item=>{
+        details[item] = document.getElementById('customer-' + item).value;
+      });
+      localStorage.setItem(customerStorageKey,JSON.stringify(details));
+    } catch(e) {}
+  });
+});
 
 function money(value) {
   return Number(value || 0).toLocaleString('en-US') + ' د.ع';
@@ -1231,59 +1304,103 @@ document.addEventListener('click',event=>{
   }
   if (event.target.closest('#close-cart') || event.target.id === 'cart-overlay') closeCart();
 });
-document.getElementById('send-order-whatsapp').addEventListener('click',()=>{
-  if (!cart.length) {
-    alert('السلة فارغة. أضف الأصناف أولاً.');
-    return;
-  }
+function collectOrderData() {
   const nameField = document.getElementById('customer-name');
   const phoneField = document.getElementById('customer-phone');
   const addressField = document.getElementById('customer-address');
-  const requiredFields = [nameField,phoneField,addressField];
-  for (const field of requiredFields) {
+  for (const field of [nameField,phoneField,addressField]) {
     if (!field.value.trim()) {
+      closeReview();
+      openCart();
       field.focus();
       field.reportValidity();
-      return;
+      return null;
     }
   }
-
   deliveryFee = Number(document.getElementById('delivery-area').value) === 5000 ? 5000 : 3000;
   const subtotal = cart.reduce((sum,item)=>sum + item.price * item.qty,0);
   const total = subtotal + deliveryFee;
   const area = document.getElementById('delivery-area').selectedOptions[0].textContent.trim();
+  return {
+    name:nameField.value.trim(),
+    phone:phoneField.value.trim(),
+    address:addressField.value.trim(),
+    area, subtotal, total, delivery:deliveryFee,
+    lines:cart.map((item,index)=>({number:index+1,name:item.name,qty:item.qty,amount:item.price*item.qty}))
+  };
+}
+function openReview() {
+  if (!cart.length) {
+    alert('السلة فارغة. أضف الأصناف أولاً.');
+    return;
+  }
+  const data = collectOrderData();
+  if (!data) return;
+  document.getElementById('review-lines').innerHTML = data.lines.map(item =>
+    '<div class="review-line"><span>' + item.number + '. ' + escapeReviewText(item.name) + ' × ' + item.qty + '</span><strong>' + money(item.amount) + '</strong></div>'
+  ).join('');
+  document.getElementById('review-subtotal').textContent = money(data.subtotal);
+  document.getElementById('review-delivery').textContent = money(data.delivery);
+  document.getElementById('review-total').textContent = money(data.total);
+  document.getElementById('review-customer').textContent =
+    'الاسم: ' + data.name + ' | الهاتف: ' + data.phone + ' | العنوان: ' + data.address + ' | منطقة التوصيل: ' + data.area;
+  document.getElementById('order-review-overlay').classList.add('open');
+  document.getElementById('order-review-overlay').setAttribute('aria-hidden','false');
+  window.currentOrderReview = data;
+}
+function escapeReviewText(value) {
+  return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function closeReview() {
+  const overlay = document.getElementById('order-review-overlay');
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden','true');
+}
+function sendReviewedOrder() {
+  const data = window.currentOrderReview;
+  if (!data || !cart.length) {
+    closeReview();
+    return;
+  }
   const orderNumber = Date.now().toString().slice(-8);
-  const lines = cart.map((item,index)=>
-    (index+1)+'. '+item.name+' × '+item.qty+' = '+money(item.price*item.qty)
-  );
-
+  const lines = data.lines.map(item => item.number + '. ' + item.name + ' × ' + item.qty + ' = ' + money(item.amount));
   const message = [
     '*طلب جديد إلى دولمة ست البيت*',
-    'رقم الطلب: *'+orderNumber+'*',
+    'رقم الطلب: *' + orderNumber + '*',
     '━━━━━━━━━━━━━━━━━━━━',
     '',
     '*معلومات الزبون:*',
-    'الاسم: '+nameField.value.trim(),
-    'رقم الهاتف: '+phoneField.value.trim(),
-    'العنوان: '+addressField.value.trim(),
-    'منطقة التوصيل: '+area,
+    'الاسم: ' + data.name,
+    'رقم الهاتف: ' + data.phone,
+    'العنوان: ' + data.address,
+    'منطقة التوصيل: ' + data.area,
     '━━━━━━━━━━━━━━━━━━━━',
     '',
     '*تفاصيل الطلب:*',
     ...lines,
     '',
-    '*مجموع الأصناف: '+money(subtotal)+'*',
-    'أجور التوصيل: '+money(deliveryFee),
-    '*المجموع النهائي: '+money(total)+'*',
+    '*مجموع الأصناف: ' + money(data.subtotal) + '*',
+    'أجور التوصيل: ' + money(data.delivery),
+    '*المجموع النهائي: ' + money(data.total) + '*',
     '━━━━━━━━━━━━━━━━━━━━',
     'يرجى تأكيد استلام الطلب.'
   ].join('\n');
-
-  const whatsappUrl = 'https://wa.me/9647880029517?text='+encodeURIComponent(message);
+  const whatsappUrl = 'https://wa.me/9647880029517?text=' + encodeURIComponent(message);
+  closeReview();
   window.open(whatsappUrl,'_blank','noopener,noreferrer');
+}
+document.getElementById('send-order-whatsapp').addEventListener('click',openReview);
+document.getElementById('review-edit').addEventListener('click',closeReview);
+document.getElementById('review-confirm').addEventListener('click',sendReviewedOrder);
+document.getElementById('order-review-overlay').addEventListener('click',event=>{
+  if (event.target.id === 'order-review-overlay') closeReview();
+});
+document.addEventListener('keydown',event=>{
+  if (event.key === 'Escape') closeReview();
 });
 document.getElementById('delivery-area').addEventListener('change',event=>{
   deliveryFee = Number(event.target.value) === 5000 ? 5000 : 3000;
+  try { localStorage.setItem('dolmaDeliveryArea',String(deliveryFee)); } catch(e) {}
   renderCart();
 });
 renderCart();
