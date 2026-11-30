@@ -1410,6 +1410,7 @@ button:focus-visible,a:focus-visible {
   min-height:46px !important;
   margin:0 !important;
 }
+.card-quantity-label{display:block;width:100%;text-align:center;color:#57520a;font-size:14px;font-weight:800;margin-bottom:4px}.cart-line-unit{font-size:13px;color:#76664f;margin-top:4px}
 .card-quantity-control {
   display:flex;
   align-items:center;
@@ -1880,7 +1881,7 @@ function renderCart() {
     const id=key+'-'+index;
     const selected=cart.find(entry=>entry.id===id);
     action.innerHTML=selected
-      ? `<div class="card-quantity-control" aria-label="الكمية في السلة">
+      ? `<span class="card-quantity-label">${key === 'grape' ? 'عدد البوكسات' : 'الكمية'}</span><div class="card-quantity-control" aria-label="${key === 'grape' ? 'عدد البوكسات في السلة' : 'الكمية في السلة'}">
           <button type="button" data-card-qty="plus" data-cart-id="${id}" aria-label="زيادة الكمية">+</button>
           <strong class="card-quantity-number" aria-live="polite">${selected.qty}</strong>
           <button type="button" data-card-qty="minus" data-cart-id="${id}" aria-label="تقليل الكمية">−</button>
@@ -1894,12 +1895,12 @@ function renderCart() {
       <div class="cart-line">
         <div>
           <div class="cart-line-name">${item.name}</div>
-          <div class="cart-line-price">${money(item.price)} للصنف</div>
+          <div class="cart-line-price">${money(item.price)} للصنف</div><div class="cart-line-unit">${item.id.startsWith('grape-') ? 'عدد البوكسات' : 'الكمية'}: ${item.qty}</div>
         </div>
         <div class="cart-controls">
-          <button type="button" data-cart-action="plus" data-cart-id="${item.id}" aria-label="زيادة الكمية">+</button>
-          <strong>${item.qty}</strong>
-          <button type="button" data-cart-action="minus" data-cart-id="${item.id}" aria-label="تقليل الكمية">−</button>
+          <button type="button" data-cart-action="plus" data-cart-id="${item.id}" aria-label="${item.id.startsWith('grape-') ? 'زيادة عدد البوكسات' : 'زيادة الكمية'}">+</button>
+          <strong aria-label="${item.id.startsWith('grape-') ? 'عدد البوكسات' : 'الكمية'}">${item.qty}</strong>
+          <button type="button" data-cart-action="minus" data-cart-id="${item.id}" aria-label="${item.id.startsWith('grape-') ? 'تقليل عدد البوكسات' : 'تقليل الكمية'}">−</button>
           <button type="button" class="remove-item" data-cart-action="remove" data-cart-id="${item.id}" aria-label="حذف الصنف">حذف</button>
         </div>
         <strong>${money(item.price * item.qty)}</strong>
@@ -2215,6 +2216,7 @@ function itemIcon(key,item,index) {
 function productCard(key,item,index) {
   return `<article class="item product-card" data-product-id="${key}-${index}">
     <b>${item.name}</b>
+    ${key === 'grape' ? '<span class="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>' : ''}
     ${item.detail ? `<span class="product-detail">${item.detail}</span>` : ''}
     <strong class="product-price">${item.price}</strong>
     <div class="product-action" data-product-action data-cart-key="${key}" data-cart-index="${index}">
