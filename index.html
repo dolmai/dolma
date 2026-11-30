@@ -473,6 +473,107 @@ button,input,textarea,select {max-width:100%}
   *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
+
+/* Clear, friendly ordering controls */
+.order-guide {
+  margin:10px auto 22px;
+  max-width:680px;
+  padding:12px 16px;
+  border:1px solid #e5d1b5;
+  border-radius:13px;
+  background:#fff8ed;
+  color:#67452e;
+  font-size:17px;
+  font-weight:700;
+  line-height:1.6;
+  text-align:center;
+}
+.items > .item > strong::before {
+  content:"سعر القطعة";
+  display:block;
+  margin-bottom:4px;
+  color:#80634b;
+  font-size:13px;
+  font-weight:700;
+}
+.items > .item .qty-picker {
+  padding:11px 13px;
+  border-color:#e2cfb4;
+  background:#f8f0e4;
+}
+.items > .item .qty-picker-label,
+.items > .item .qty-total span {
+  color:#674b34;
+  font-size:15px;
+  font-weight:800;
+}
+.items > .item .qty-picker button {
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  background:#fff;
+  border:1px solid #cbb18e;
+  font-size:25px;
+}
+.items > .item .qty-picker [data-selected-qty] {
+  min-width:30px;
+  font-size:22px;
+}
+.items > .item .qty-total {
+  padding:9px 11px;
+  border-radius:10px;
+  background:#fffaf2;
+  border:1px solid #eee0cc;
+}
+.items > .item .qty-total strong {
+  color:#514b08;
+  font-size:18px;
+}
+.items > .item .add-cart-btn {
+  min-height:54px;
+  padding:12px 14px;
+  border-radius:14px;
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:0;
+}
+.items > .item .add-cart-btn.is-added {
+  background:#e8edda;
+  color:#46500a;
+  border:1px solid #aeb77b;
+}
+.cart-fab {
+  min-height:58px;
+  padding:12px 18px;
+}
+.cart-fab-label {font-size:18px;font-weight:800}
+.cart-count {min-width:29px;height:29px;font-size:15px}
+.cart-line-name {font-size:19px;line-height:1.5}
+.cart-line-price {font-size:15px}
+.cart-controls button {
+  width:40px;
+  height:40px;
+  font-size:22px;
+}
+.cart-controls strong {min-width:25px;text-align:center;font-size:18px}
+.cart-summary-row {font-size:17px}
+.cart-summary-row.total {font-size:23px}
+.customer-fields h3 {font-size:22px}
+.customer-field label,.delivery-choice label {font-size:17px}
+.field-control input,.field-control textarea,.delivery-choice select {font-size:18px}
+.cart-close {width:44px;height:44px;font-size:25px}
+@media(max-width:600px) {
+  .order-guide {font-size:16px;margin:8px 4px 18px}
+  .items > .item .add-cart-btn {min-height:56px;font-size:17px}
+  .cart-fab {left:14px;bottom:14px}
+  .cart-overlay {padding:10px}
+  .cart-panel {max-height:95vh}
+  #cart-items,.customer-fields,.delivery-choice,.cart-summary,.cart-hint {
+    margin-left:13px;
+    margin-right:13px;
+  }
+}
+
 </style>
 </head>
 
@@ -603,7 +704,7 @@ button,input,textarea,select {max-width:100%}
 <section class="subpage" id="subpage">
   <a class="back" href="#home">→ العودة للأقسام الرئيسية</a>
   <h1 id="title"></h1>
-  <p>اختاروا الصنف المناسب من القائمة أدناه</p>
+  <p class="order-guide">اختار الصنف، حدد الكمية، وبعدها اضغط «أضف للسلة».</p>
   <div class="items" id="items"></div>
 </section>
 
@@ -619,7 +720,7 @@ button,input,textarea,select {max-width:100%}
     <circle cx="10" cy="19" r="1.3"/><circle cx="18" cy="19" r="1.3"/>
     <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
   </svg>
-  <span class="cart-fab-label">السلة</span><span class="cart-count" id="cart-count">0</span>
+  <span class="cart-fab-label">سلة الطلبات</span><span class="cart-count" id="cart-count">0</span>
 </button>
 
 <div class="cart-overlay" id="cart-overlay" aria-hidden="true">
@@ -746,7 +847,7 @@ function cartQuantity() {
 }
 function quantityPicker(item) {
   const price = itemPrice(item.price);
-  return '<div class="qty-picker"><span class="qty-picker-label">الكمية المطلوبة</span><div class="qty-picker-controls"><button type="button" data-qty-action="minus" aria-label="تقليل الكمية">−</button><span data-selected-qty aria-live="polite">1</span><button type="button" data-qty-action="plus" aria-label="زيادة الكمية">+</button></div></div><div class="qty-total"><span>السعر حسب الكمية</span><strong data-qty-total>' + money(price) + '</strong></div>';
+  return '<div class="qty-picker"><span class="qty-picker-label">الكمية</span><div class="qty-picker-controls"><button type="button" data-qty-action="minus" aria-label="تقليل الكمية">−</button><span data-selected-qty aria-live="polite">1</span><button type="button" data-qty-action="plus" aria-label="زيادة الكمية">+</button></div></div><div class="qty-total"><span>المجموع للكمية</span><strong data-qty-total>' + money(price) + '</strong></div>';
 }
 function updateItemQuantity(itemCard) {
   if (!itemCard) return;
@@ -755,7 +856,6 @@ function updateItemQuantity(itemCard) {
   const price = itemPrice(groups[button.dataset.cartKey].items[Number(button.dataset.cartIndex)].price);
   const total = itemCard.querySelector('[data-qty-total]');
   if (total) total.textContent = money(price * qty);
-  button.textContent = 'أضف ' + qty + (qty === 1 ? ' قطعة' : ' قطع') + ' — ' + money(price * qty);
 }
 function renderCart() {
   const count = document.getElementById('cart-count');
@@ -827,8 +927,6 @@ document.addEventListener('click',event=>{
     else cart.push({id,name:item.name,price:itemPrice(item.price),qty:selectedQty});
     saveCart();
     renderCart();
-    add.textContent = 'تمت إضافة ' + selectedQty + (selectedQty === 1 ? ' قطعة ✓' : ' قطع ✓') + ' — ' + money(itemPrice(item.price) * selectedQty);
-    add.classList.add('is-added');
     const picker = add.closest('.item').querySelector('[data-selected-qty]');
     if (picker) picker.textContent = '1';
     updateItemQuantity(add.closest('.item'));
