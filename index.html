@@ -1054,6 +1054,32 @@ button:focus-visible,a:focus-visible {
 @media(max-width:600px){.search-section{margin:0 4% 22px;padding:16px 12px}.search-title{font-size:21px}.search-field input{font-size:16px}.featured-section{padding:6px 4% 25px}.featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.featured-card{padding:14px 9px}.order-steps{margin-left:12px;margin-right:12px;gap:5px}.order-step{gap:4px;font-size:11px}.order-step-number{width:22px;height:22px}.review-progress{margin-left:12px;margin-right:12px}.back-to-top{right:12px;bottom:max(13px,env(safe-area-inset-bottom));width:47px;height:47px;border-radius:15px}}
 @media(prefers-reduced-motion:reduce){.search-result,.featured-card,.back-to-top{transition:none!important}.search-highlight,.review-success.show{animation:none!important}}
 
+
+/* Added helpful navigation, FAQ, sharing and cart cross-sells */
+.quick-category-links{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:-7px 0 22px}
+.quick-category-links a{padding:8px 15px;border:1px solid #dfc6a4;border-radius:22px;background:#fff8ed;color:#5a421f;font-weight:800;font-size:14px;transition:background .18s,transform .18s}
+.quick-category-links a:hover{background:#f1dfc5;transform:translateY(-2px)}
+.faq-section{padding:34px 5% 42px;max-width:900px;margin:auto}
+.faq-intro{text-align:center;color:#79573e;margin:-13px 0 20px;font-weight:600}
+.faq-list{display:grid;gap:10px}
+.faq-list details{background:#fff8ed;border:1px solid #e3c8a8;border-radius:14px;padding:0 17px;box-shadow:0 4px 12px #5937190b}
+.faq-list summary{cursor:pointer;list-style:none;padding:16px 28px 16px 0;font-weight:800;position:relative}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary:before{content:"+";position:absolute;right:0;top:12px;color:#69600a;font-size:23px}
+.faq-list details[open] summary:before{content:"−"}
+.faq-list details p{margin:0;padding:0 0 16px;color:#79573e;line-height:1.8}
+.share-site-btn{border:1px solid #d8bd9c;border-radius:22px;padding:9px 18px;background:#fff8ed;color:#4a2817;font:800 15px Tajawal;cursor:pointer}
+.share-feedback{display:block;min-height:20px;margin-top:7px;color:#f4bf70;font-size:13px}
+.cart-suggestions{margin:16px 20px 0;padding:15px;background:#f8eddd;border:1px solid #e5d0b2;border-radius:15px}
+.cart-suggestions h3{margin:0 0 10px;font-size:18px}
+.cart-suggestion{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #e6d4bb}
+.cart-suggestion:first-child{border-top:0}
+.cart-suggestion span{display:grid;gap:3px;min-width:0}
+.cart-suggestion small{color:#79573e}
+.cart-suggestion button{border:0;border-radius:20px;padding:8px 16px;background:#69600a;color:white;font:800 14px Tajawal;cursor:pointer;flex:0 0 auto}
+.cart-suggestion button:active{transform:scale(.96)}
+@media(max-width:760px){.quick-category-links{gap:7px;margin-bottom:17px}.quick-category-links a{padding:7px 11px;font-size:13px}.faq-section{padding:26px 4% 32px}.cart-suggestions{margin-left:12px;margin-right:12px;padding:12px}}
+@media(prefers-reduced-motion:reduce){.quick-category-links a{transition:none}}
 </style>
 </head>
 
@@ -1086,6 +1112,7 @@ button:focus-visible,a:focus-visible {
 
 <section class="section" id="categories">
   <h2 class="heading">أقسامنا الرئيسية</h2>
+  <nav class="quick-category-links" aria-label="انتقل إلى قسم"><a href="#dolma">الدولمة</a><a href="#grape">ورق العنب</a><a href="#pastries">الفطائر</a><a href="#cakes">الكيك</a><a href="#basbousa">البسبوسة</a></nav>
 
   <div class="cards">
 
@@ -1159,6 +1186,18 @@ button:focus-visible,a:focus-visible {
   <p class="delivery-note">نعتذر، لا يتوفر التوصيل خارج محافظة الديوانية</p>
 </section>
 
+<section class="faq-section" aria-labelledby="faq-title">
+  <h2 class="heading" id="faq-title">أسئلة تتكرر</h2>
+  <p class="faq-intro">جمعنالكُم أهم التفاصيل حتى يكون الطلب واضح وسهل.</p>
+  <div class="faq-list">
+    <details><summary>وين يتوفر التوصيل؟</summary><p>التوصيل متوفر حصراً داخل محافظة الديوانية، وما عدنا توصيل خارج المحافظة حالياً.</p></details>
+    <details><summary>شكد أجور التوصيل؟</summary><p>داخل مركز محافظة الديوانية 3,000 دينار، والأقضية والنواحي 5,000 دينار.</p></details>
+    <details><summary>شلون أرسل طلبي؟</summary><p>اختار الأصناف والكميات، حدّد منطقة التوصيل، وكمّل معلوماتك. بعدها راجع الطلب واضغط تأكيد وفتح واتساب، وبواتساب اضغط إرسال حتى يوصلنا.</p></details>
+    <details><summary>متى يتأكد طلبي؟</summary><p>الطلب ما يتأكد بمجرد فتح واتساب. نحتاج توصلنا الرسالة ونأكد استلام الطلب وياك.</p></details>
+    <details><summary>أكدر أعدّل الكمية قبل الإرسال؟</summary><p>إي، تكدر تزيد أو تقلل الكمية أو تحذف أي صنف من السلة قبل تأكيد الطلب.</p></details>
+  </div>
+</section>
+
 <section class="features">
   <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9H3z"/><path d="M9 20v-6h6v6"/></svg><br><b>أكل بيتي مضمون</b><br><small>جودة عالية</small></div>
   <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M6 21V8l6-5 6 5v13M9 11h6M9 15h6"/><path d="m9 5 3 3 3-3"/></svg><br><b>مكونات طازجة</b><br><small>مختارة بعناية</small></div>
@@ -1207,7 +1246,9 @@ button:focus-visible,a:focus-visible {
 </main>
 
 <footer class="footer">
-  © دولمة ست البيت. جميع الحقوق محفوظة
+  <p>© دولمة ست البيت. جميع الحقوق محفوظة</p>
+  <button type="button" class="share-site-btn" id="share-site">مشاركة الموقع</button>
+  <span id="share-feedback" class="share-feedback" role="status" aria-live="polite"></span>
 </footer>
 
 <button class="cart-fab" type="button" id="open-cart" aria-label="فتح سلة الطلبات">
@@ -1263,6 +1304,10 @@ button:focus-visible,a:focus-visible {
         <option value="5000">الأقضية والنواحي — 5,000 دينار</option>
       </select>
     </div>
+    <section class="cart-suggestions" id="cart-suggestions" hidden aria-label="اقتراحات ممكن تعجبك">
+      <h3>يمكن يعجبك ويا طلبك</h3>
+      <div id="cart-suggestion-list"></div>
+    </section>
     <div class="cart-summary">
       <div class="cart-summary-row"><span>مجموع الأصناف</span><strong id="cart-subtotal">0 د.ع</strong></div>
       <div class="cart-summary-row"><span>أجور التوصيل</span><strong id="cart-delivery">3,000 د.ع</strong></div>
@@ -1520,6 +1565,25 @@ function renderCart() {
   document.getElementById('cart-subtotal').textContent = money(subtotal);
   document.getElementById('cart-delivery').textContent = money(deliveryFee);
   document.getElementById('cart-total').textContent = money(subtotal + (cart.length ? deliveryFee : 0));
+  renderCartSuggestions();
+}
+function renderCartSuggestions() {
+  const wrap=document.getElementById('cart-suggestions');
+  const list=document.getElementById('cart-suggestion-list');
+  if(!wrap || !list) return;
+  const suggestions = [
+    {key:'grape',index:2,reason:'بوكس ورق عنب'},
+    {key:'dolma',index:0,reason:'نفر دولمة'},
+    {key:'pastries',index:0,reason:'فطائر الدجاج'},
+    {key:'cakes',index:1,reason:'ميني كيك بركاني'},
+    {key:'basbousa',index:1,reason:'طبق بسبوسة صغير'}
+  ].filter(entry=>!cart.some(item=>item.id===entry.key+'-'+entry.index)).slice(0,2);
+  if(!cart.length || !suggestions.length){wrap.hidden=true;return;}
+  wrap.hidden=false;
+  list.innerHTML=suggestions.map(entry=>{
+    const item=groups[entry.key].items[entry.index];
+    return '<div class="cart-suggestion"><span><strong>'+escapeReviewText(item.name)+'</strong><small>'+escapeReviewText(item.price)+'</small></span><button type="button" data-cart-suggest data-suggest-key="'+entry.key+'" data-suggest-index="'+entry.index+'">أضف</button></div>';
+  }).join('');
 }
 function openCart() {
   const overlay = document.getElementById('cart-overlay');
@@ -1548,6 +1612,18 @@ document.addEventListener('click',event=>{
     picker.textContent = Math.max(1, Math.min(99, current + (qtyControl.dataset.qtyAction === 'plus' ? 1 : -1)));
     updateItemQuantity(qtyControl.closest('.item'));
     replayMotion(picker,'number-pop');
+    return;
+  }
+  const suggested = event.target.closest('[data-cart-suggest]');
+  if (suggested) {
+    const key=suggested.dataset.suggestKey, index=Number(suggested.dataset.suggestIndex);
+    const item=groups[key] && groups[key].items[index];
+    if(!item) return;
+    const id=key+'-'+index, existing=cart.find(entry=>entry.id===id);
+    if(existing) existing.qty+=1;
+    else cart.push({id,name:item.name,price:itemPrice(item.price),qty:1});
+    saveCart();renderCart();
+    replayMotion(document.getElementById('cart-count'),'count-pop');
     return;
   }
   const add = event.target.closest('[data-add-cart]');
@@ -1729,6 +1805,17 @@ window.addEventListener('scroll',()=>{
 },{passive:true});
 document.getElementById('back-to-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 document.getElementById('review-success-close').addEventListener('click',closeReview);
+document.getElementById('share-site').addEventListener('click',async()=>{
+  const url='https://dolmai.github.io/dolma/';
+  const feedback=document.getElementById('share-feedback');
+  try {
+    if(navigator.share) await navigator.share({title:'دولمة ست البيت',text:'تصفحوا أكلات وحلويات دولمة ست البيت واطلبوا بسهولة',url});
+    else if(navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(url); feedback.textContent='تم نسخ رابط الموقع'; }
+    else { window.prompt('انسخ رابط الموقع:',url); }
+  } catch(error) {
+    if(error && error.name!=='AbortError') feedback.textContent='ما تمت المشاركة، تگدر تنسخ الرابط: '+url;
+  }
+});
 
 function itemIcon(key,item,index) {
   const name = item && item.name ? item.name : '';
