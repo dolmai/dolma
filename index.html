@@ -204,6 +204,16 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 .cart-summary {margin-top:18px;padding:16px;background:#f7dfc0;border-radius:15px}
 .cart-summary-row {display:flex;justify-content:space-between;gap:10px;margin:7px 0;font-weight:700}
 .cart-summary-row.total {border-top:1px solid #d6b58f;padding-top:12px;margin-top:12px;font-size:21px;color:var(--olive)}
+.customer-fields {margin-top:18px;padding:16px;background:#fffaf2;border:1px solid #ead7bf;border-radius:15px}
+.customer-fields h3 {margin:0 0 13px;font-size:20px}
+.customer-field {margin-top:12px}
+.customer-field label {display:block;font-weight:800;margin-bottom:6px}
+.field-control {display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d8bd9c;border-radius:12px;padding:0 12px}
+.field-control svg {width:21px;height:21px;flex:0 0 21px;stroke:#79631c;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.field-control input,.field-control textarea {width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--brown);font:700 16px Tajawal;padding:12px 0}
+.field-control textarea {resize:vertical;min-height:76px}
+.field-control:focus-within {border-color:var(--olive);box-shadow:0 0 0 2px #69600a18}
+.customer-fields .field-note {font-size:12px;color:#79573e;margin:10px 0 0}
 .delivery-choice {margin-top:16px}
 .delivery-choice label {display:block;font-weight:800;margin-bottom:7px}
 .delivery-choice select {width:100%;padding:12px;border:1px solid #d8bd9c;border-radius:12px;background:#fffaf2;color:var(--brown);font:700 16px Tajawal}
@@ -381,6 +391,31 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
       <button class="cart-close" type="button" id="close-cart" aria-label="إغلاق">×</button>
     </div>
     <div id="cart-items"></div>
+    <div class="customer-fields">
+      <h3>معلومات الزبون</h3>
+      <div class="customer-field">
+        <label for="customer-name">الاسم الكامل</label>
+        <div class="field-control">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>
+          <input id="customer-name" name="name" type="text" autocomplete="name" placeholder="اكتب اسمك الكامل" required>
+        </div>
+      </div>
+      <div class="customer-field">
+        <label for="customer-phone">رقم الهاتف</label>
+        <div class="field-control">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 17 21H7a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 7 3Z"/><path d="M10 17.5h4"/></svg>
+          <input id="customer-phone" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx" required>
+        </div>
+      </div>
+      <div class="customer-field">
+        <label for="customer-address">العنوان مع أقرب نقطة دالة</label>
+        <div class="field-control">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <textarea id="customer-address" name="address" autocomplete="street-address" placeholder="المنطقة، الشارع، وأقرب نقطة دالة" required></textarea>
+        </div>
+      </div>
+      <p class="field-note">اكتب أقرب علامة معروفة حتى يوصل الطلب بسهولة.</p>
+    </div>
     <div class="delivery-choice">
       <label for="delivery-area">منطقة التوصيل</label>
       <select id="delivery-area">
