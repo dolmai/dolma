@@ -653,6 +653,41 @@ button,input,textarea,select {max-width:100%}
   .items > .item .add-cart-btn {max-width:none}
 }
 
+
+/* Final cart layout: centered floating panel, page remains visible */
+.cart-overlay {
+  background:transparent !important;
+  backdrop-filter:none !important;
+  padding:16px !important;
+  pointer-events:none;
+  align-items:center !important;
+  justify-content:center !important;
+}
+.cart-overlay.open {display:flex;pointer-events:none}
+.cart-panel {
+  pointer-events:auto;
+  width:min( min(100%, 560px), calc(100vw - 32px)) !important;
+  max-height:min(82vh, 760px) !important;
+  margin:auto;
+  border-radius:22px !important;
+  transform:translateY(0);
+  box-shadow:0 18px 55px #2b1a0d35, 0 0 0 1px #e5c9a5;
+}
+.cart-head {border-radius:21px 21px 0 0 !important}
+.cart-overlay:not(.open) {display:none}
+.cart-empty {margin:12px 20px 20px}
+.cart-panel [hidden] {display:none !important}
+@media(max-width:760px) {
+  .cart-overlay {padding:14px !important;align-items:center !important}
+  .cart-panel {
+    width:calc(100vw - 28px) !important;
+    max-height:82vh !important;
+    border-radius:21px !important;
+  }
+  .cart-head {border-radius:20px 20px 0 0 !important}
+  .cart-empty {margin:10px 13px 15px}
+}
+
 </style>
 </head>
 
@@ -926,7 +961,7 @@ function cartQuantity() {
 }
 function quantityPicker(item) {
   const price = itemPrice(item.price);
-  return '<div class="qty-picker"><span class="qty-picker-label">الكمية</span><div class="qty-picker-controls"><button type="button" data-qty-action="minus" aria-label="تقليل الكمية">−</button><span data-selected-qty aria-live="polite">1</span><button type="button" data-qty-action="plus" aria-label="زيادة الكمية">+</button></div></div><div class="qty-total"><span>المجموع للكمية</span><strong data-qty-total>' + money(price) + '</strong></div>';
+  return '<div class="qty-picker"><span class="qty-picker-label">الكمية</span><div class="qty-picker-controls"><button type="button" data-qty-action="plus" aria-label="زيادة الكمية">+</button><span data-selected-qty aria-live="polite">1</span><button type="button" data-qty-action="minus" aria-label="تقليل الكمية">−</button></div></div><div class="qty-total"><span>المجموع للكمية</span><strong data-qty-total>' + money(price) + '</strong></div>';
 }
 function updateItemQuantity(itemCard) {
   if (!itemCard) return;
@@ -940,6 +975,11 @@ function renderCart() {
   const count = document.getElementById('cart-count');
   const list = document.getElementById('cart-items');
   count.textContent = cartQuantity();
+  const hasItems = cart.length > 0;
+  ['.customer-fields','.delivery-choice','.cart-summary','.cart-hint'].forEach(selector=>{
+    const section = document.querySelector(selector);
+    if (section) section.hidden = !hasItems;
+  });
   document.querySelectorAll('[data-add-cart]').forEach(button=>{
     const id = button.dataset.cartKey + '-' + button.dataset.cartIndex;
     const selected = cart.find(entry=>entry.id === id);
