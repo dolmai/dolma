@@ -280,8 +280,14 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 <script>
 const groups = {
   dolma: {
-    title:'الدولمة',
-    items:['دولمة مشكلة','دولمة خضار','دولمة باذنجان']
+    title:'أسعار الدولمة',
+    items:[
+      {name:'نفر دولمة', detail:'', price:'5,000 دينار'},
+      {name:'كيلو دولمة', detail:'', price:'8,000 دينار'},
+      {name:'جدر صغير', detail:'يكفي لشخصين', price:'10,000 دينار'},
+      {name:'جدر وسط', detail:'يكفي 3 أشخاص', price:'15,000 دينار'},
+      {name:'جدر كبير – حجم عائلي', detail:'يكفي 5 إلى 6 أشخاص', price:'25,000 دينار'}
+    ]
   },
   grape: {
     title:'ورق العنب',
@@ -310,15 +316,24 @@ function render() {
       groups[key].title;
 
     document.getElementById('items').innerHTML =
-      groups[key].items.map((item,i)=>`
-        <article class="item">
-          <div style="font-size:30px">
-            ${['🍽️','🥘','✨'][i]}
-          </div>
-          <b>${item}</b>
-          <p>تفاصيل الصنف ستضاف لاحقاً</p>
-        </article>
-      `).join('');
+      key === 'dolma'
+        ? groups[key].items.map(item=>`
+            <article class="item">
+              <div style="font-size:30px">🥘</div>
+              <b>${item.name}</b>
+              <p>${item.detail || ' '}</p>
+              <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
+            </article>
+          `).join('')
+        : groups[key].items.map((item,i)=>`
+            <article class="item">
+              <div style="font-size:30px">
+                ${['🍽️','🥘','✨'][i]}
+              </div>
+              <b>${item}</b>
+              <p>تفاصيل الصنف ستضاف لاحقاً</p>
+            </article>
+          `).join('');
 
   } else {
     home.style.display='block';
