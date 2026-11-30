@@ -2229,7 +2229,7 @@ function sendReviewedOrder() {
     '━━━━━━━━━━━━━━━━━━━━',
     'يرجى تأكيد استلام الطلب.'
   ].join('\n');
-  const whatsappUrl = 'https://wa.me/9647880029517?text=' + encodeURIComponent(message);
+  const whatsappUrl = 'https://api.whatsapp.com/send?phone=9647880029517&text=' + encodeURIComponent(message);
   document.getElementById('review-open-whatsapp').href=whatsappUrl;
   document.querySelector('#order-review-overlay .review-body').style.display='none';
   document.getElementById('review-success').classList.add('show');
