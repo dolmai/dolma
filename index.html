@@ -1102,7 +1102,7 @@ button:focus-visible,a:focus-visible {
 .grape-includes{display:block;width:max-content;max-width:100%;box-sizing:border-box;margin:6px auto 0!important;padding-bottom:0!important;line-height:1.3}
 @media(max-width:600px){.grape-specs{padding-bottom:0!important}.grape-includes{margin-top:4px!important;padding-bottom:0!important}}
 
-</style>
+\n/* Independent information pages */\n.utility-items{display:block!important}.utility-page-content{width:100%;max-width:100%;margin-left:auto;margin-right:auto}.utility-items .featured-section{padding:10px 0 34px}\n</style>
 </head>
 
 <body>
@@ -1115,6 +1115,7 @@ button:focus-visible,a:focus-visible {
   <nav>
     <a href="#home">الرئيسية</a>
     <a href="#featured">الأكثر طلباً</a>
+    <a href="#delivery">التوصيل</a>
     <a href="#faq">الأسئلة</a>
     <a href="#about">عنّا</a>
   </nav>
@@ -1135,8 +1136,6 @@ button:focus-visible,a:focus-visible {
 
 <section class="section" id="categories">
   <h2 class="heading">أقسامنا الرئيسية</h2>
-  <nav class="quick-category-links" aria-label="انتقل إلى قسم"><a href="#dolma">الدولمة</a><a href="#grape">ورق العنب</a><a href="#pastries">الفطائر</a><a href="#cakes">الكيك</a><a href="#basbousa">البسبوسة</a></nav>
-
   <div class="cards">
 
     <a class="card" href="#dolma">
@@ -1183,72 +1182,9 @@ button:focus-visible,a:focus-visible {
 </section>
 
 
-<section class="search-section" aria-label="البحث عن الأصناف">
-  <h2 class="search-title">شنو تشتهون اليوم؟</h2>
-  <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.5 4.5"/></svg><input type="search" id="home-product-search" placeholder="ابحث عن دولمة، كيك، فطائر..." autocomplete="off"></label>
-  <div class="search-results" id="home-search-results" aria-live="polite"></div>
-</section>
-<section class="featured-section" id="featured" aria-labelledby="featured-title">
-  <h2 class="heading" id="featured-title">الأكثر طلباً</h2>
-  <p class="featured-note">أصناف تحبّوها ويتكرر طلبها من زبائننا</p>
-  <div class="featured-grid" id="featured-products"></div>
-</section>
-<section class="delivery" aria-labelledby="delivery-title">
-  <h2 id="delivery-title"><svg class="section-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/></svg>الطلب والتوصيل</h2>
-  <p class="delivery-intro">الطلب والتوصيل حصراً داخل محافظة الديوانية</p>
-  <div class="delivery-rates">
-    <div class="delivery-rate">
-      <b>داخل مركز المحافظة</b>
-      <strong>3,000 دينار</strong>
-    </div>
-    <div class="delivery-rate">
-      <b>الأقضية والنواحي</b>
-      <strong>5,000 دينار</strong>
-    </div>
-  </div>
-  <p class="delivery-note">نعتذر، لا يتوفر التوصيل خارج محافظة الديوانية</p>
-</section>
 
-<section class="faq-section" id="faq" aria-labelledby="faq-title">
-  <h2 class="heading" id="faq-title">أسئلة تتكرر</h2>
-  <p class="faq-intro">جمعنالكُم أهم التفاصيل حتى يكون الطلب واضح وسهل.</p>
-  <div class="faq-list">
-    <details><summary>وين يتوفر التوصيل؟</summary><p>التوصيل متوفر حصراً داخل محافظة الديوانية، وما عدنا توصيل خارج المحافظة حالياً.</p></details>
-    <details><summary>شكد أجور التوصيل؟</summary><p>داخل مركز محافظة الديوانية 3,000 دينار، والأقضية والنواحي 5,000 دينار.</p></details>
-    <details><summary>شلون أرسل طلبي؟</summary><p>اختار الأصناف والكميات، حدّد منطقة التوصيل، وكمّل معلوماتك. بعدها راجع الطلب واضغط تأكيد وفتح واتساب، وبواتساب اضغط إرسال حتى يوصلنا.</p></details>
-    <details><summary>متى يتأكد طلبي؟</summary><p>الطلب ما يتأكد بمجرد فتح واتساب. نحتاج توصلنا الرسالة ونأكد استلام الطلب وياك.</p></details>
-    <details><summary>أكدر أعدّل الكمية قبل الإرسال؟</summary><p>إي، تكدر تزيد أو تقلل الكمية أو تحذف أي صنف من السلة قبل تأكيد الطلب.</p></details>
-  </div>
-</section>
 
-<section class="features">
-  <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9H3z"/><path d="M9 20v-6h6v6"/></svg><br><b>أكل بيتي مضمون</b><br><small>جودة عالية</small></div>
-  <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M6 21V8l6-5 6 5v13M9 11h6M9 15h6"/><path d="m9 5 3 3 3-3"/></svg><br><b>مكونات طازجة</b><br><small>مختارة بعناية</small></div>
-  <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/></svg><br><b>توصيل</b><br><small>حسب المناطق</small></div>
-  <div><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H8l-4 4z"/><path d="M8 9h8M8 13h5"/></svg><br><b>طلبات مريحة</b><br><small>تواصل مباشر</small></div>
-</section>
 
-<section class="cta" id="contact">
-  <h2>مع دولمة ست البيت .. الطعم غير!</h2>
-  <p>يسعدنا استقبال طلباتكم واستفساراتكم</p>
-  <a class="btn instagram-btn" href="https://www.instagram.com/dolma_sit_albayt?lqvp=NjV6MnFwbHdxeDRn" target="_blank" rel="noopener noreferrer" aria-label="تابعونا على إنستغرام">
-    <svg class="instagram-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-      <defs>
-        <linearGradient id="instagram-gradient" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stop-color="#ffdc80"/>
-          <stop offset="45%" stop-color="#f77737"/>
-          <stop offset="75%" stop-color="#c13584"/>
-          <stop offset="100%" stop-color="#833ab4"/>
-        </linearGradient>
-      </defs>
-      <rect x="1" y="1" width="22" height="22" rx="6" fill="url(#instagram-gradient)"/>
-      <rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/>
-      <circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="1.8"/>
-      <circle cx="17.1" cy="6.9" r="1.1" fill="#fff"/>
-    </svg>
-    تابعونا على إنستغرام
-  </a>
-</section>
 
 </div>
 
@@ -1798,10 +1734,8 @@ document.getElementById('delivery-area').addEventListener('change',event=>{
 });
 renderCart();
 renderFeaturedProducts();
-['home','subpage'].forEach(prefix=>{
-  const input=document.getElementById(prefix+'-product-search');
-  if(input) input.addEventListener('input',()=>renderSearchResults(input.value,prefix+'-search-results'));
-});
+const sectionSearch=document.getElementById('subpage-product-search');
+if(sectionSearch) sectionSearch.addEventListener('input',()=>renderSearchResults(sectionSearch.value,'subpage-search-results'));
 let pendingSearchTarget='';
 document.addEventListener('click',event=>{
   const result=event.target.closest('[data-search-target]');
@@ -1908,6 +1842,22 @@ function render() {
           <a class="btn about-order-btn" href="#categories">يلا نطلب</a>
         </div>
       </section>`;
+  } else if(key === 'featured' || key === 'delivery' || key === 'faq') {
+    home.style.display='none';
+    page.classList.remove('active');
+    void page.offsetWidth;
+    page.classList.add('active');
+    const utilityContent = key === 'featured'
+      ? '<section class="featured-section utility-page-content" aria-labelledby="featured-title"><h2 class="heading" id="featured-title">الأكثر طلباً</h2><p class="featured-note">أصناف تحبّوها ويتكرر طلبها من زبائننا</p><div class="featured-grid" id="featured-products"></div></section>'
+      : key === 'delivery'
+        ? '<section class="delivery utility-page-content" id="delivery" aria-labelledby="delivery-title"><h2 id="delivery-title">الطلب والتوصيل</h2><p class="delivery-intro">الطلب والتوصيل حصراً داخل محافظة الديوانية</p><div class="delivery-rates"><div class="delivery-rate"><b>داخل مركز المحافظة</b><strong>3,000 دينار</strong></div><div class="delivery-rate"><b>الأقضية والنواحي</b><strong>5,000 دينار</strong></div></div><p class="delivery-note">نعتذر، لا يتوفر التوصيل خارج محافظة الديوانية</p></section>'
+        : '<section class="faq-section utility-page-content" id="faq" aria-labelledby="faq-title"><h2 class="heading" id="faq-title">أسئلة تتكرر</h2><p class="faq-intro">جمعنالكُم أهم التفاصيل حتى يكون الطلب واضح وسهل.</p><div class="faq-list"><details><summary>وين يتوفر التوصيل؟</summary><p>التوصيل متوفر حصراً داخل محافظة الديوانية، وما عدنا توصيل خارج المحافظة حالياً.</p></details><details><summary>شكد أجور التوصيل؟</summary><p>داخل مركز محافظة الديوانية 3,000 دينار، والأقضية والنواحي 5,000 دينار.</p></details><details><summary>شلون أرسل طلبي؟</summary><p>اختار الأصناف والكميات، حدّد منطقة التوصيل، وكمّل معلوماتك. بعدها راجع الطلب واضغط تأكيد وفتح واتساب، وبواتساب اضغط إرسال حتى يوصلنا.</p></details><details><summary>متى يتأكد طلبي؟</summary><p>الطلب ما يتأكد بمجرد فتح واتساب. نحتاج توصلنا الرسالة ونأكد استلام الطلب وياك.</p></details><details><summary>أكدر أعدّل الكمية قبل الإرسال؟</summary><p>إي، تكدر تزيد أو تقلل الكمية أو تحذف أي صنف من السلة قبل تأكيد الطلب.</p></details></div></section>';
+    document.getElementById('title').textContent = key === 'featured' ? 'الأكثر طلباً' : key === 'delivery' ? 'الطلب والتوصيل' : 'الأسئلة الشائعة';
+    document.querySelector('.order-guide').style.display='none';
+    document.querySelector('.subpage-search').style.display='none';
+    document.getElementById('items').className='items utility-items';
+    document.getElementById('items').innerHTML=utilityContent;
+    if(key === 'featured') renderFeaturedProducts();
   } else if(groups[key]) {
     home.style.display='none';
     page.classList.remove('active');
@@ -1987,6 +1937,9 @@ function render() {
             `).join('');
 
   } else {
+    document.querySelector('.order-guide').style.display='';
+    document.querySelector('.subpage-search').style.display='';
+    document.getElementById('items').className='items';
     home.style.display='block';
     page.classList.remove('active');
     home.classList.remove('page-enter');
