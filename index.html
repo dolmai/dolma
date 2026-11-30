@@ -1022,12 +1022,13 @@ button:focus-visible,a:focus-visible {
 .home-search-section .search-field input{padding:9px 0;font-size:15px}
 .home-search-section .search-field svg{width:19px;height:19px;flex-basis:19px}
 .home-search-section .search-results{margin-top:8px;gap:6px}
-.home-search-section{position:relative;z-index:12}
-.home-search-section .search-results{position:absolute;left:14px;right:14px;top:calc(100% + 7px);bottom:auto;max-width:none;margin:0;max-height:min(45vh,320px);overflow-y:auto;padding:7px;background:#fffaf2;border:1px solid #e4cba9;border-top:3px solid var(--olive);border-radius:13px;box-shadow:0 9px 24px #3d21142b;z-index:20}
+.home-search-section{position:relative;z-index:12;isolation:isolate}
+.home-search-section .search-results{position:absolute!important;display:grid;left:14px;right:14px;top:calc(100% + 7px);bottom:auto;max-width:none;width:auto;margin:0;max-height:min(45vh,320px);overflow-y:auto;overscroll-behavior:contain;contain:layout paint;padding:7px;background:#fffaf2;border:1px solid #e4cba9;border-top:3px solid var(--olive);border-radius:13px;box-shadow:0 9px 24px #3d21142b;z-index:20}
 .home-search-section .search-results:not(:empty)::before{content:'نتائج البحث من هذا الشريط';display:block;padding:5px 8px 8px;margin:0 0 4px;color:var(--olive);font-size:13px;font-weight:800;text-align:right;border-bottom:1px solid #ead9c2}
 .home-search-section .search-results:empty{display:none}
 .home-search-section .search-result{padding:9px 11px}
 .home-search-section .search-result strong{font-size:14px}
+.home-search-section .search-result-price{flex-shrink:0;padding:5px 9px;border-radius:9px;background:#f1e4cf;color:var(--olive);font-size:13px;font-weight:900;white-space:nowrap}
 @media(max-width:600px){.home-search-section{margin:0 4% 15px;padding:8px 10px}.home-search-section .search-field input{font-size:14px}.home-search-section .search-result{padding:8px 10px}}
 .search-title{margin:0 0 12px;text-align:center;font-size:24px;color:#4a2817}
 .search-field{display:flex;align-items:center;gap:10px;max-width:650px;margin:0 auto;padding:0 15px;border:1px solid #d7bd99;border-radius:14px;background:#fff}
@@ -1472,7 +1473,7 @@ function renderSearchResults(query,target) {
   results.innerHTML = matches.slice(0,8).map(item =>
     '<a class="search-result" href="#' + item.key + '" data-search-target="' + item.key + '-' + item.index + '">' +
     '<span><strong>' + escapeReviewText(item.name) + '</strong><small>' + escapeReviewText(item.group) + '</small></span>' +
-    '<b>' + escapeReviewText(item.price || 'عرض القسم') + ' ←</b></a>'
+    '<b class="search-result-price">' + escapeReviewText(item.price || 'السعر غير محدد') + '</b></a>'
   ).join('');
 }
 function renderFeaturedProducts() {
