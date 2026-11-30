@@ -775,35 +775,35 @@ function itemIcon(key,item,index) {
   const name = item && item.name ? item.name : '';
   let drawing = '';
   if (key === 'dolma') {
-    const size = name.includes('صغير') ? 'small' : name.includes('وسط') ? 'medium' : name.includes('كبير') ? 'large' : 'serving';
-    const pots = {
-      small: '<path d="M6 10h12l-1 9H7z"/><path d="M5 10h14M9 7c0-1.5 1.3-2.5 3-2.5S15 5.5 15 7M9 19v2m6-2v2"/>',
-      medium: '<path d="M4.5 9.5h15l-1.2 10H5.7z"/><path d="M3.5 9.5h17M8.5 6.5c0-2 1.5-3 3.5-3s3.5 1 3.5 3M8 19.5v1.5m8-1.5v1.5"/>',
-      large: '<path d="M3 9h18l-1.4 11H4.4z"/><path d="M2 9h20M7.5 6c0-2 2-3.5 4.5-3.5S16.5 4 16.5 6M7 20v1m10-1v1"/>',
-      serving: '<path d="M4 11h16l-1.2 8H5.2z"/><path d="M3 11h18M8 8c0-2 1.8-3 4-3s4 1 4 3M7 14h10"/>'
-    };
-    drawing = pots[size];
+    if (name.includes('صغير') || name.includes('وسط') || name.includes('كبير')) {
+      const scale = name.includes('كبير') ? 'M3 10h18l-1.5 10h-15z M2 10h20 M7 7h10 M9 5c0-2 1.3-3 3-3s3 1 3 3' :
+                    name.includes('وسط') ? 'M4 10h16l-1.2 10H5.2z M3 10h18 M8 7h8 M9.5 5c0-1.7 1-2.5 2.5-2.5S14.5 3.3 14.5 5' :
+                    'M6 11h12l-1 8H7z M5 11h14 M9 8h6 M10 6c0-1.3.8-2 2-2s2 .7 2 2';
+      drawing = '<path d="' + scale + '"/><path d="M5 13h14" opacity=".35"/>';
+    } else if (name.includes('كيلو')) {
+      drawing = '<path d="M5 8h14l-1 12H6z M4 8h16 M9 5h6l1 3H8z"/><path d="M9 13h6"/>';
+    } else {
+      drawing = '<ellipse cx="12" cy="15" rx="8.5" ry="3.5"/><path d="M4 14c1-4 4-6 8-6s7 2 8 6M7 16h10"/>';
+    }
   } else if (key === 'grape') {
-    const count = (name.match(/\\d+/) || [''])[0];
-    drawing = '<path d="M4 10h16l-1.2 10H5.2z"/><path d="M3 10h18M7 7h10M8 14c1-2 2-2 3 0s2 2 3 0 2-2 3 0"/><rect x="14.5" y="2.5" width="7" height="6" rx="2" fill="#f4e4cc" stroke="currentColor"/><text x="18" y="6.9" text-anchor="middle" font-size="4.2" font-family="Arial" font-weight="700" fill="currentColor" stroke="none">' + count + '</text>';
+    const count = (name.match(/\d+/) || [''])[0];
+    drawing = '<path d="M4 11h16l-1 9H5z M3 11h18"/><path d="M7 14c1-2 2-2 3 0s2 2 3 0 2-2 3 0"/><rect x="13.5" y="2" width="8" height="7" rx="2" fill="#fff8ed" stroke="currentColor"/><text x="17.5" y="7" text-anchor="middle" font-size="4.5" font-weight="700" fill="currentColor" stroke="none">' + count + '</text>';
   } else if (key === 'pastries') {
-    if (name.includes('دجاج')) drawing = '<path d="M4 13c0-4 3-7 8-7s8 3 8 7-3 7-8 7-8-3-8-7Z"/><path d="M8 12c1-2 2-2 3 0s2 2 3 0 2-2 3 0M6 17l-2 2m14-2 2 2"/>';
-    else if (name.includes('جبن')) drawing = '<path d="M4 17 19 7l1 12H4z"/><path d="m7 15 2 1m4-4 2 1m1 4 1 0"/>';
-    else if (name.includes('لحم')) drawing = '<path d="M4 12c2-5 6-7 10-6s7 4 6 8-5 7-10 6-8-4-6-8Z"/><path d="M8 13c2-2 6-3 9-1M9 16c2 1 4 1 6 0"/>';
-    else if (name.includes('بيتزا')) drawing = '<path d="m3 6 18 4-5 11H8z"/><path d="m3 6 5 15m5-10 .01.01m3 4 .01.01m-6-1 .01.01"/>';
-    else drawing = '<path d="M4 13c0-4 3-7 8-7s8 3 8 7-3 7-8 7-8-3-8-7Z"/><path d="M8 12c2-2 6-2 8 0M8 16h8"/><path d="M12 6V3"/>';
+    if (name.includes('دجاج')) drawing = '<path d="M7 7c2-2 5-2 7 0l3 3c2 2 2 5 0 7s-5 2-7 0l-3-3c-2-2-2-5 0-7Z"/><path d="m6 16-2 2m4 0-2 2m12-12 2-2"/>';
+    else if (name.includes('جبن')) drawing = '<path d="m4 17 15-10 1 12H4z"/><circle cx="10" cy="15" r="1"/><circle cx="15" cy="12" r="1"/>';
+    else if (name.includes('لحم')) drawing = '<path d="M4 13c0-4 3-7 8-7s8 3 8 7-3 6-8 6-8-2-8-6Z"/><path d="M8 12h8M9 15h6"/>';
+    else if (name.includes('بيتزا')) drawing = '<path d="m4 5 16 4-6 12H9z"/><path d="m4 5 5 16"/><circle cx="11" cy="11" r="1"/><circle cx="15" cy="14" r="1"/>';
+    else drawing = '<path d="M7 4h10l1 16H6z"/><path d="M8 8h8M8 12h8"/><path d="M9 4V2h6v2"/>';
   } else if (key === 'cakes') {
-    if (name.includes('شاي')) drawing = '<path d="M4 10h13v9H4z"/><path d="M17 12h2a2 2 0 0 1 0 4h-2M7 7c1-1 1-2 0-3m5 3c1-1 1-2 0-3"/>';
-    else if (name.includes('لوتس')) drawing = '<path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3M8 15h8M10 5l2-2 2 2-2 2z"/>';
-    else if (name.includes('نوتيلا')) drawing = '<path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3M8 15h8"/><path d="M12 3v4m-2-2h4"/>';
-    else if (name.includes('بركاني')) drawing = '<path d="M4 12h16l-2 8H6z"/><path d="M5 12c2-4 4-6 7-6s5 2 7 6M12 6c-2-2 2-3 0-5M9 15c2 1 4 1 6 0"/>';
-    else if (name.includes('دسباسيتو')) drawing = '<path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3M7 14h10M8 17h8"/>';
-    else drawing = '<path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3M8 15h8"/>';
+    if (name.includes('شاي')) drawing = '<path d="M4 9h14v11H4z"/><path d="M18 11h1.5a2.5 2.5 0 0 1 0 5H18M7 6c1-1 1-2 0-3m5 3c1-1 1-2 0-3"/>';
+    else if (name.includes('بركاني')) drawing = '<path d="M4 13h16l-2 7H6z"/><path d="M5 13c1-4 4-7 7-7s6 3 7 7"/><path d="M12 6c-2-2 2-3 0-5"/>';
+    else if (name.includes('طبق')) drawing = '<path d="M3 15c1 4 4 6 9 6s8-2 9-6H3Z"/><path d="M6 14c0-3 2-5 6-5s6 2 6 5"/><path d="M8 12h8"/>';
+    else drawing = '<path d="M4 12h16v8H4z"/><path d="M4 12c1-3 3-4 5-4s3 1 3 4c0-3 2-4 4-4s3 1 4 4"/><path d="M8 16h8"/>' + (name.includes('لوتس') ? '<circle cx="12" cy="5" r="1.5"/>' : name.includes('نوتيلا') ? '<path d="M12 2v3m-1.5-1.5h3"/>' : '<path d="M8 16h8"/>');
   } else if (key === 'basbousa') {
-    if (name.includes('قشطة')) drawing = '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 5v5m6-5v5M7 15c2-2 3-2 5 0s3 2 5 0"/>';
-    else drawing = '<path d="M3 8h18l-2 12H5z"/><path d="M5 8 8 5l3 3 3-3 3 3 2-3M8 13h.01M12 13h.01M16 13h.01M9 17h6"/>';
+    if (name.includes('قشطة')) drawing = '<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M9.3 5v15m5.4-15v15"/><path d="M6 7h12"/>';
+    else drawing = '<path d="M3 9h18l-2 11H5z"/><path d="M3 9h18M8 9v11m8-11v11M3 14h18"/><circle cx="6" cy="11.5" r=".6" fill="currentColor"/><circle cx="12" cy="11.5" r=".6" fill="currentColor"/><circle cx="18" cy="11.5" r=".6" fill="currentColor"/>';
   }
-  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + drawing + '</svg>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + drawing + '</g></svg>';
 }
 
 function render() {
