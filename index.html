@@ -2039,11 +2039,9 @@ function sendReviewedOrder() {
     closeReview();
     return;
   }
-  const orderNumber = Date.now().toString().slice(-8);
   const lines = data.lines.map(item => item.number + '. ' + item.name + ' × ' + item.qty + ' = ' + money(item.amount));
   const message = [
     '*طلب جديد إلى دولمة ست البيت*',
-    'رقم الطلب: *' + orderNumber + '*',
     '━━━━━━━━━━━━━━━━━━━━',
     '',
     '*معلومات الزبون:*',
