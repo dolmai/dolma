@@ -633,8 +633,11 @@ document.addEventListener('click',event=>{
     renderCart();
     return;
   }
-  if (event.target.id === 'open-cart') openCart();
-  if (event.target.id === 'close-cart' || event.target.id === 'cart-overlay') closeCart();
+  if (event.target.closest('#open-cart')) {
+    openCart();
+    return;
+  }
+  if (event.target.closest('#close-cart') || event.target.id === 'cart-overlay') closeCart();
 });
 document.getElementById('delivery-area').addEventListener('change',event=>{
   deliveryFee = Number(event.target.value) === 5000 ? 5000 : 3000;
