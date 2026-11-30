@@ -157,6 +157,10 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
   padding:20px;
   font-size:12px;
 }
+.footer-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.footer-actions .instagram-btn,.footer-actions .share-site-btn{height:42px;margin:8px 0 0;padding:8px 16px;font-size:14px}
+.share-site-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.share-heart-icon{width:19px;height:19px;flex:0 0 19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .subpage {
   display:none;
   min-height:65vh;
@@ -1013,6 +1017,14 @@ button:focus-visible,a:focus-visible {
 
 /* Search, curated picks, order progress and back-to-top */
 .search-section{max-width:900px;margin:0 auto 28px;padding:22px;background:linear-gradient(145deg,#fffaf2,#f5e6d0);border:1px solid #e4cba9;border-radius:20px;box-shadow:0 7px 20px #59371910}
+.home-search-section{max-width:680px;margin:0 auto 18px;padding:10px 14px;background:#fff8ed;border:1px solid #e4cba9;border-radius:15px;box-shadow:0 4px 13px #5937190b}
+.home-search-section .search-field{max-width:100%;padding:0 11px;border-radius:11px}
+.home-search-section .search-field input{padding:9px 0;font-size:15px}
+.home-search-section .search-field svg{width:19px;height:19px;flex-basis:19px}
+.home-search-section .search-results{margin-top:8px;gap:6px}
+.home-search-section .search-result{padding:9px 11px}
+.home-search-section .search-result strong{font-size:14px}
+@media(max-width:600px){.home-search-section{margin:0 4% 15px;padding:8px 10px}.home-search-section .search-field input{font-size:14px}.home-search-section .search-result{padding:8px 10px}}
 .search-title{margin:0 0 12px;text-align:center;font-size:24px;color:#4a2817}
 .search-field{display:flex;align-items:center;gap:10px;max-width:650px;margin:0 auto;padding:0 15px;border:1px solid #d7bd99;border-radius:14px;background:#fff}
 .search-field svg{width:22px;height:22px;flex:0 0 22px;stroke:#79631c;fill:none;stroke-width:1.8;stroke-linecap:round}
@@ -1134,6 +1146,11 @@ button:focus-visible,a:focus-visible {
 </section>
 
 
+<section class="search-section home-search-section" aria-label="البحث عن الأصناف">
+  <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.5 4.5"/></svg><input type="search" id="home-product-search" placeholder="ابحث عن صنف..." autocomplete="off"></label>
+  <div class="search-results" id="home-search-results" aria-live="polite"></div>
+</section>
+
 <section class="section" id="categories">
   <h2 class="heading">أقسامنا الرئيسية</h2>
   <div class="cards">
@@ -1203,6 +1220,7 @@ button:focus-visible,a:focus-visible {
 
 <footer class="footer">
   <p>© دولمة ست البيت. جميع الحقوق محفوظة</p>
+  <div class="footer-actions">
   <a class="btn instagram-btn" href="https://www.instagram.com/dolma_sit_albayt?lqvp=NjV6MnFwbHdxeDRn" target="_blank" rel="noopener noreferrer" aria-label="تابعونا على إنستغرام">
     <svg class="instagram-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
       <defs><linearGradient id="instagram-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#ffdc80"/><stop offset="45%" stop-color="#f77737"/><stop offset="75%" stop-color="#c13584"/><stop offset="100%" stop-color="#833ab4"/></linearGradient></defs>
@@ -1212,7 +1230,8 @@ button:focus-visible,a:focus-visible {
     </svg>
     تابعونا على إنستغرام
   </a>
-  <button type="button" class="share-site-btn" id="share-site">مشاركة الموقع</button>
+  <button type="button" class="share-site-btn" id="share-site"><svg class="share-heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.6Z"/></svg>مشاركة المطبخ</button>
+  </div>
   <span id="share-feedback" class="share-feedback" role="status" aria-live="polite"></span>
 </footer>
 
@@ -1745,6 +1764,8 @@ renderCart();
 renderFeaturedProducts();
 const sectionSearch=document.getElementById('subpage-product-search');
 if(sectionSearch) sectionSearch.addEventListener('input',()=>renderSearchResults(sectionSearch.value,'subpage-search-results'));
+const homeSearch=document.getElementById('home-product-search');
+if(homeSearch) homeSearch.addEventListener('input',()=>renderSearchResults(homeSearch.value,'home-search-results'));
 let pendingSearchTarget='';
 document.addEventListener('click',event=>{
   const result=event.target.closest('[data-search-target]');
@@ -1772,7 +1793,7 @@ document.getElementById('share-site').addEventListener('click',async()=>{
   const url='https://dolmai.github.io/dolma/';
   const feedback=document.getElementById('share-feedback');
   try {
-    if(navigator.share) await navigator.share({title:'دولمة ست البيت',text:'تصفحوا أكلات وحلويات دولمة ست البيت واطلبوا بسهولة',url});
+    if(navigator.share) await navigator.share({title:'دولمة ست البيت',text:'شاركونا مطبخ دولمة ست البيت وتصفحوا أكلاتنا وحلوياتنا',url});
     else if(navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(url); feedback.textContent='تم نسخ رابط الموقع'; }
     else { window.prompt('انسخ رابط الموقع:',url); }
   } catch(error) {
