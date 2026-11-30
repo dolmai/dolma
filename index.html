@@ -824,6 +824,14 @@ nav a:hover {color:var(--olive)}
   .about-page-points span {font-size:15px}
 }
 
+
+.about-support {margin:30px 0 8px;padding:26px 22px;text-align:center;background:linear-gradient(145deg,#f4e3ca,#fff8ed);border:1px solid #dfc29b;border-radius:22px;box-shadow:0 8px 24px #59371912}
+.about-support h2 {margin:0 0 13px;color:#514900;font-size:clamp(23px,4vw,30px);line-height:1.5}
+.about-support p {max-width:760px;margin:10px auto;color:#684832;font-size:17px;line-height:1.9}
+.about-support strong {display:block;margin:15px auto 20px;color:#4a2817;font-size:18px;line-height:1.8}
+.about-order-btn {min-width:170px;box-shadow:0 5px 14px #45400025}
+@media(max-width:600px){.about-support{padding:22px 15px}.about-support p{font-size:15px}.about-support strong{font-size:16px}}
+
 </style>
 </head>
 
@@ -1272,6 +1280,13 @@ function render() {
           <div><strong>خدمة محلية</strong><span>نستقبل الطلبات والتوصيل داخل محافظة الديوانية.</span></div>
         </div>
         <p class="about-page-closing">ثقتكم تهمّنا، ونسعى دائماً نخلي تجربتكم ويانا سهلة وواضحة، من اختيار الصنف لحد استلام الطلب.</p>
+        <div class="about-support">
+          <h2>كل طلب منكم… خطوة جديدة إلنا ❤️</h2>
+          <p>يمكن طلبكم يكون وجبة تحبّونها، بس بالنسبة إلنا هو أكثر من مجرد طلب؛ هو دعم لمشروع بيتي، وثقة نعتز بيها، ودافع يخلّينا نستمر ونقدّم الأفضل إلكم.</p>
+          <p>بدعمكم ومحبتكم نكبر، وبكل طلب منكم نقترب خطوة من حلمنا.</p>
+          <strong>لا تترددون تطلبون منّا… نفرح بثقتكم، وننتظر طلبكم بكل حب. 🌿</strong>
+          <a class="btn about-order-btn" href="#dolma">اطلبوا هسه</a>
+        </div>
       </section>`;
   } else if(groups[key]) {
     home.style.display='none';
