@@ -290,8 +290,15 @@ const groups = {
     ]
   },
   grape: {
-    title:'ورق العنب',
-    items:['ورق عنب','ورق عنب مع إضافات','صواني ورق عنب']
+    title:'ورق العنب – كلاسيك',
+    rice:'تمن العنبر',
+    filling:'خضراوات فقط، بدون لحم',
+    flavor:'نكهة كلاسيكية متوازنة بين الحامض والحلو',
+    items:[
+      {name:'بوكس 10 حبات', detail:'مع البطاطا والصوص', price:'5,000 د.ع'},
+      {name:'بوكس 15 حبة', detail:'مع البطاطا والصوص', price:'8,000 د.ع'},
+      {name:'بوكس 20 حبة', detail:'مع البطاطا والصوص', price:'10,000 د.ع'}
+    ]
   },
   pastries: {
     title:'الفطائر',
@@ -325,15 +332,33 @@ function render() {
               <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
             </article>
           `).join('')
-        : groups[key].items.map((item,i)=>`
-            <article class="item">
-              <div style="font-size:30px">
-                ${['🍽️','🥘','✨'][i]}
+        : key === 'grape'
+          ? `
+              <div style="grid-column:1/-1;background:#f7dfc0;border-radius:15px;padding:20px;text-align:center;margin-bottom:5px">
+                <h2 style="margin:0 0 12px">مواصفات ورق العنب الكلاسيك</h2>
+                <p><b>نوع الرز:</b> ${groups.grape.rice}</p>
+                <p><b>الحشوة:</b> ${groups.grape.filling}</p>
+                <p><b>النكهة:</b> ${groups.grape.flavor}</p>
+                <p style="margin-bottom:0"><b>جميع البوكسات تشمل البطاطا والصوص</b></p>
               </div>
-              <b>${item}</b>
-              <p>تفاصيل الصنف ستضاف لاحقاً</p>
-            </article>
-          `).join('');
+              ${groups.grape.items.map(item=>`
+                <article class="item">
+                  <div style="font-size:30px">🍃</div>
+                  <b>${item.name}</b>
+                  <p>${item.detail}</p>
+                  <strong style="display:block;color:var(--olive);font-size:22px;margin-top:10px">${item.price}</strong>
+                </article>
+              `).join('')}
+            `
+          : groups[key].items.map((item,i)=>`
+              <article class="item">
+                <div style="font-size:30px">
+                  ${['🍽️','🥘','✨'][i]}
+                </div>
+                <b>${item}</b>
+                <p>تفاصيل الصنف ستضاف لاحقاً</p>
+              </article>
+            `).join('');
 
   } else {
     home.style.display='block';
