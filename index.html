@@ -1814,6 +1814,9 @@ function render() {
   cartFab.style.display = key === 'about' ? 'none' : '';
 
   if(key === 'about') {
+    document.querySelector('.order-guide').style.display='none';
+    document.querySelector('.subpage-search').style.display='none';
+    document.getElementById('items').className='items';
     home.style.display='none';
     page.classList.remove('active');
     void page.offsetWidth;
@@ -1859,6 +1862,9 @@ function render() {
     document.getElementById('items').innerHTML=utilityContent;
     if(key === 'featured') renderFeaturedProducts();
   } else if(groups[key]) {
+    document.querySelector('.order-guide').style.display='';
+    document.querySelector('.subpage-search').style.display='';
+    document.getElementById('items').className='items';
     home.style.display='none';
     page.classList.remove('active');
     void page.offsetWidth;
