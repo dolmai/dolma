@@ -688,6 +688,57 @@ button,input,textarea,select {max-width:100%}
   .cart-empty {margin:10px 13px 15px}
 }
 
+
+/* Clear and friendly empty-cart state */
+.cart-empty {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:245px;
+  margin:18px 20px 22px !important;
+  padding:27px 18px !important;
+  background:linear-gradient(145deg,#fff8eb,#f5e6d0) !important;
+  border:1px solid #dfc49f !important;
+  border-radius:20px !important;
+  color:#79573e;
+  text-align:center;
+  line-height:1.7;
+  box-shadow:inset 0 1px 0 #fff;
+}
+.empty-sad-icon {
+  width:76px !important;
+  height:76px !important;
+  margin:0 auto 2px !important;
+  padding:10px;
+  border-radius:50%;
+  background:#f2dfc5;
+  stroke:#79631c;
+  stroke-width:2;
+}
+.empty-cart-title {
+  display:block;
+  color:#4a2817;
+  font-size:25px;
+  line-height:1.4;
+  font-weight:800;
+}
+.empty-cart-message {
+  display:block;
+  max-width:330px;
+  color:#79573e;
+  font-size:17px;
+  font-weight:700;
+  line-height:1.65;
+}
+@media(max-width:760px) {
+  .cart-empty {min-height:225px;padding:22px 15px !important}
+  .empty-sad-icon {width:70px !important;height:70px !important}
+  .empty-cart-title {font-size:23px}
+  .empty-cart-message {font-size:16px}
+}
+
 </style>
 </head>
 
@@ -990,7 +1041,7 @@ function renderCart() {
     button.setAttribute('aria-label', selected ? 'مضاف للسلة، الكمية ' + selected.qty : 'أضف للسلة');
   });
   if (!cart.length) {
-    list.innerHTML = '<div class="cart-empty"><svg class="empty-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="19" r="1.3"/><circle cx="18" cy="19" r="1.3"/></svg><br>السلة فارغة حالياً<br>اختار الأصناف اللي تريدها من الأقسام.</div>';
+    list.innerHTML = '<div class="cart-empty"><svg class="empty-cart-icon empty-sad-icon" viewBox="0 0 64 64" role="img" aria-label="وجه حزين"><circle cx="32" cy="32" r="25" /><path d="M22 25h.5M41.5 25h.5" stroke-width="4" stroke-linecap="round"/><path d="M21 45c2.5-6 6.5-9 11-9s8.5 3 11 9" stroke-width="2.8" stroke-linecap="round"/></svg><strong class="empty-cart-title">أنت لم تطلب شيئاً بعد!</strong><span class="empty-cart-message">تصفّح الأقسام وأضف الأصناف اللي تحبها إلى السلة.</span></div>';
   } else {
     list.innerHTML = cart.map(item=>`
       <div class="cart-line">
