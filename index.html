@@ -918,6 +918,97 @@ nav a:hover {color:var(--olive)}
   .send-order-btn {width:calc(100% - 26px)!important;max-width:calc(100% - 26px)!important;margin:12px auto 20px!important}
 }
 
+
+
+/* Smooth, lively interactions across the whole site */
+html {scroll-behavior:smooth; scroll-padding-top:100px}
+button,a,.card,.item,.qty-picker,.cart-fab,.cart-panel {
+  -webkit-tap-highlight-color:transparent;
+}
+button,a {
+  transition:transform .18s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease, border-color .2s ease, opacity .2s ease;
+}
+button:active,a:active {
+  transform:translateY(1px) scale(.975);
+}
+button:focus-visible,a:focus-visible {
+  outline:3px solid #d99b4a;
+  outline-offset:4px;
+  border-radius:12px;
+}
+.card {
+  transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,border-color .28s ease;
+}
+.items > .item {
+  transform:translateZ(0);
+  transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,border-color .28s ease;
+}
+.items > .item:active,.card:active {transform:scale(.985)}
+.subpage.active,.home.page-enter {
+  animation:pageArrive .48s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes pageArrive {
+  from {opacity:0;transform:translateY(15px)}
+  to {opacity:1;transform:translateY(0)}
+}
+.items > .item {
+  animation:productArrive .48s cubic-bezier(.2,.75,.25,1) both;
+}
+.items > .item:nth-child(2) {animation-delay:.035s}
+.items > .item:nth-child(3) {animation-delay:.07s}
+.items > .item:nth-child(4) {animation-delay:.105s}
+.items > .item:nth-child(5) {animation-delay:.14s}
+.items > .item:nth-child(6) {animation-delay:.175s}
+@keyframes productArrive {
+  from {opacity:0;transform:translateY(13px) scale(.99)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+.qty-picker button {
+  transition:transform .16s cubic-bezier(.2,.8,.2,1),background .18s ease,box-shadow .18s ease;
+}
+.qty-picker button:hover {
+  background:#f2e3cc;
+  box-shadow:0 3px 9px #59371918;
+}
+.number-pop {animation:numberPop .24s ease}
+@keyframes numberPop {
+  0% {transform:scale(.8);color:#a66a22}
+  65% {transform:scale(1.22)}
+  100% {transform:scale(1);color:var(--brown)}
+}
+.added-pop {animation:addedPop .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes addedPop {
+  0% {transform:scale(.94)}
+  55% {transform:scale(1.045)}
+  100% {transform:scale(1)}
+}
+.count-pop {animation:countPop .38s ease}
+@keyframes countPop {
+  0% {transform:scale(1)}
+  45% {transform:scale(1.35);background:#fff1c9}
+  100% {transform:scale(1)}
+}
+.cart-bounce {animation:cartBounce .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes cartBounce {
+  0%,100% {transform:translateY(0)}
+  35% {transform:translateY(-7px) scale(1.035)}
+  65% {transform:translateY(1px) scale(.99)}
+}
+.cart-overlay.open .cart-panel {animation:cartPanelArrive .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cartPanelArrive {
+  from {opacity:0;transform:translateY(13px) scale(.975)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+.add-cart-btn:hover {box-shadow:0 6px 15px #45400028}
+.add-cart-btn.is-added {transition:background .2s ease,color .2s ease,border-color .2s ease,transform .18s ease}
+@media (prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto}
+  .subpage.active,.home.page-enter,.items > .item,.number-pop,.added-pop,.count-pop,.cart-bounce,.cart-overlay.open .cart-panel {
+    animation:none!important;
+  }
+  button,a,.card,.item,.qty-picker button,.cart-panel {transition:none!important}
+}
+
 </style>
 </head>
 
@@ -1139,6 +1230,14 @@ nav a:hover {color:var(--olive)}
 </div>
 
 <script>
+/* On refresh, keep the home page at its top instead of restoring an old scroll spot. */
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const initialNavigation = performance.getEntriesByType('navigation')[0];
+if (initialNavigation && initialNavigation.type === 'reload' && (!location.hash || location.hash === '#categories')) {
+  window.scrollTo(0, 0);
+  requestAnimationFrame(() => window.scrollTo(0, 0));
+}
+
 const groups = {
   dolma: {
     title:'أسعار الدولمة',
@@ -1302,6 +1401,14 @@ function closeCart() {
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden','true');
 }
+
+function replayMotion(element,className) {
+  if (!element) return;
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.classList.add(className);
+  element.addEventListener('animationend',()=>element.classList.remove(className),{once:true});
+}
 document.addEventListener('click',event=>{
   const qtyControl = event.target.closest('[data-qty-action]');
   if (qtyControl) {
@@ -1309,6 +1416,7 @@ document.addEventListener('click',event=>{
     const current = Number(picker.textContent) || 1;
     picker.textContent = Math.max(1, Math.min(99, current + (qtyControl.dataset.qtyAction === 'plus' ? 1 : -1)));
     updateItemQuantity(qtyControl.closest('.item'));
+    replayMotion(picker,'number-pop');
     return;
   }
   const add = event.target.closest('[data-add-cart]');
@@ -1323,12 +1431,17 @@ document.addEventListener('click',event=>{
       cart = cart.filter(entry=>entry.id !== id);
       saveCart();
       renderCart();
+      replayMotion(document.getElementById('cart-count'),'count-pop');
+      replayMotion(document.getElementById('open-cart'),'cart-bounce');
       return;
     }
     const selectedQty = Math.max(1, Math.min(99, Number(add.closest('.item').querySelector('[data-selected-qty]')?.textContent) || 1));
     cart.push({id,name:item.name,price:itemPrice(item.price),qty:selectedQty});
     saveCart();
     renderCart();
+    replayMotion(add,'added-pop');
+    replayMotion(document.getElementById('cart-count'),'count-pop');
+    replayMotion(document.getElementById('open-cart'),'cart-bounce');
     const picker = add.closest('.item').querySelector('[data-selected-qty]');
     if (picker) picker.textContent = '1';
     updateItemQuantity(add.closest('.item'));
@@ -1496,6 +1609,8 @@ function render() {
 
   if(key === 'about') {
     home.style.display='none';
+    page.classList.remove('active');
+    void page.offsetWidth;
     page.classList.add('active');
     document.getElementById('title').textContent = 'عنّا';
     document.getElementById('items').innerHTML = `
@@ -1523,6 +1638,8 @@ function render() {
       </section>`;
   } else if(groups[key]) {
     home.style.display='none';
+    page.classList.remove('active');
+    void page.offsetWidth;
     page.classList.add('active');
 
     document.getElementById('title').textContent =
@@ -1598,6 +1715,9 @@ function render() {
   } else {
     home.style.display='block';
     page.classList.remove('active');
+    home.classList.remove('page-enter');
+    void home.offsetWidth;
+    home.classList.add('page-enter');
   }
 }
 
