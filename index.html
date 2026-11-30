@@ -1647,10 +1647,6 @@ button:focus-visible,a:focus-visible {
         <option value="5000">الأقضية والنواحي — 5,000 دينار</option>
       </select>
     </div>
-    <section class="cart-suggestions" id="cart-suggestions" hidden aria-label="اقتراحات ممكن تعجبك">
-      <h3>يمكن يعجبك ويا طلبك</h3>
-      <div id="cart-suggestion-list"></div>
-    </section>
     <div class="cart-summary">
       <div class="cart-summary-row"><span>مجموع الأصناف</span><strong id="cart-subtotal">0 د.ع</strong></div>
       <div class="cart-summary-row"><span>أجور التوصيل</span><strong id="cart-delivery">3,000 د.ع</strong></div>
@@ -1692,9 +1688,9 @@ button:focus-visible,a:focus-visible {
         <span class="order-step active"><span class="order-step-number">3</span> واتساب</span>
       </div>
       <div class="review-success-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></div>
-      <h3>طلبك صار جاهز 🌿</h3>
-      <p>جهّزنا رسالة طلبك وفتحنا واتساب. باقي خطوة وحدة: اضغط «إرسال» داخل واتساب حتى يوصلنا الطلب. الطلب ما ينرسل تلقائياً.</p>
-      <a id="review-open-whatsapp" href="#" target="_blank" rel="noopener noreferrer">فتح واتساب</a>
+      <h3>تم جمع الطلب بنجاح 🌿</h3>
+      <p>طلبك صار جاهز. اضغط الزر أدناه حتى تفتح رسالة الطلب بواتساب، وبعدها اضغط إرسال حتى يوصلنا طلبك.</p>
+      <a id="review-open-whatsapp" href="#" target="_blank" rel="noopener noreferrer">الانتقال إلى واتساب</a>
       <button type="button" id="review-success-close">رجوع للموقع</button>
     </div>
   </section>
@@ -1911,25 +1907,6 @@ function renderCart() {
   document.getElementById('cart-subtotal').textContent = money(subtotal);
   document.getElementById('cart-delivery').textContent = money(deliveryFee);
   document.getElementById('cart-total').textContent = money(subtotal + (cart.length ? deliveryFee : 0));
-  renderCartSuggestions();
-}
-function renderCartSuggestions() {
-  const wrap=document.getElementById('cart-suggestions');
-  const list=document.getElementById('cart-suggestion-list');
-  if(!wrap || !list) return;
-  const suggestions = [
-    {key:'grape',index:2,reason:'بوكس ورق عنب'},
-    {key:'dolma',index:0,reason:'نفر دولمة'},
-    {key:'pastries',index:0,reason:'فطائر الدجاج'},
-    {key:'cakes',index:1,reason:'ميني كيك بركاني'},
-    {key:'basbousa',index:1,reason:'طبق بسبوسة صغير'}
-  ].filter(entry=>!cart.some(item=>item.id===entry.key+'-'+entry.index)).slice(0,2);
-  if(!cart.length || !suggestions.length){wrap.hidden=true;return;}
-  wrap.hidden=false;
-  list.innerHTML=suggestions.map(entry=>{
-    const item=groups[entry.key].items[entry.index];
-    return '<div class="cart-suggestion"><span><strong>'+escapeReviewText(item.name)+'</strong><small>'+escapeReviewText(item.price)+'</small></span><button type="button" data-cart-suggest data-suggest-key="'+entry.key+'" data-suggest-index="'+entry.index+'">أضف</button></div>';
-  }).join('');
 }
 function openCart() {
   const overlay = document.getElementById('cart-overlay');
@@ -1964,18 +1941,6 @@ document.addEventListener('click',event=>{
     const updatedAction=[...document.querySelectorAll('[data-product-action]')].find(action=>action.dataset.cartKey+'-'+action.dataset.cartIndex===changedId);
     const number=updatedAction?.querySelector('.card-quantity-number');
     if(number) replayMotion(number,'number-pop');
-    replayMotion(document.getElementById('cart-count'),'count-pop');
-    return;
-  }
-  const suggested = event.target.closest('[data-cart-suggest]');
-  if (suggested) {
-    const key=suggested.dataset.suggestKey, index=Number(suggested.dataset.suggestIndex);
-    const item=groups[key] && groups[key].items[index];
-    if(!item) return;
-    const id=key+'-'+index, existing=cart.find(entry=>entry.id===id);
-    if(existing) existing.qty+=1;
-    else cart.push({id,name:item.name,price:itemPrice(item.price),qty:1});
-    saveCart();renderCart();
     replayMotion(document.getElementById('cart-count'),'count-pop');
     return;
   }
@@ -2099,7 +2064,6 @@ function sendReviewedOrder() {
   ].join('\n');
   const whatsappUrl = 'https://wa.me/9647880029517?text=' + encodeURIComponent(message);
   document.getElementById('review-open-whatsapp').href=whatsappUrl;
-  window.open(whatsappUrl,'_blank','noopener,noreferrer');
   document.querySelector('#order-review-overlay .review-body').style.display='none';
   document.getElementById('review-success').classList.add('show');
 }
