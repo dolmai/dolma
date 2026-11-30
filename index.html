@@ -1121,9 +1121,10 @@ button:focus-visible,a:focus-visible {
 
 \n/* Independent information pages */\n.utility-items{display:block!important}.utility-page-content{width:100%;max-width:100%;margin-left:auto;margin-right:auto}.utility-items .featured-section{padding:10px 0 34px}\n
 /* Home search results are detached from page flow: never resize the homepage */
+.home-search-section{position:relative!important;z-index:30;isolation:isolate}
 #home-search-results{
-  position:fixed!important;display:grid;left:8px;top:0;width:min(680px,calc(100vw - 16px));
-  max-width:none;margin:0!important;max-height:min(45vh,320px);overflow-y:auto;
+  position:absolute!important;display:grid;left:14px;right:14px;top:calc(100% + 7px);
+  width:auto;max-width:none;margin:0!important;max-height:min(45vh,320px);overflow-y:auto;
   overscroll-behavior:contain;contain:layout paint;padding:7px;background:#fffaf2;
   border:1px solid #e4cba9;border-top:3px solid var(--olive);border-radius:13px;
   box-shadow:0 9px 24px #3d21142b;z-index:10000;
@@ -1783,21 +1784,13 @@ const sectionSearch=document.getElementById('subpage-product-search');
 if(sectionSearch) sectionSearch.addEventListener('input',()=>renderSearchResults(sectionSearch.value,'subpage-search-results'));
 const homeSearch=document.getElementById('home-product-search');
 const homeSearchResults=document.getElementById('home-search-results');
-function positionHomeSearchResults(){
-  if(!homeSearch || !homeSearchResults || !homeSearchResults.childElementCount) return;
-  const rect=homeSearch.closest('.search-field').getBoundingClientRect();
-  homeSearchResults.style.left=Math.max(8,rect.left)+'px';
-  homeSearchResults.style.top=(rect.bottom+7)+'px';
-  homeSearchResults.style.width=Math.min(rect.width,window.innerWidth-16)+'px';
-}
 if(homeSearch && homeSearchResults){
-  document.body.appendChild(homeSearchResults);
+  const homeSearchField=homeSearch.closest('.search-field');
+  if(homeSearchField && homeSearchResults.parentElement!==homeSearchField.parentElement)
+    homeSearchField.insertAdjacentElement('afterend',homeSearchResults);
   homeSearch.addEventListener('input',()=>{
     renderSearchResults(homeSearch.value,'home-search-results');
-    positionHomeSearchResults();
   });
-  window.addEventListener('scroll',positionHomeSearchResults,{passive:true});
-  window.addEventListener('resize',positionHomeSearchResults);
 }
 let pendingSearchTarget='';
 document.addEventListener('click',event=>{
