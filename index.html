@@ -1787,6 +1787,12 @@ input:focus,textarea:focus{outline:none!important;box-shadow:none!important}
 button,.btn{accent-color:var(--leaf-olive)}
 @media(prefers-reduced-motion:reduce){.card,.product-card,.featured-card,.delivery-rate{transition:none!important}}
 
+
+/* Hero handmade-with-love signature */
+.hero .hero-love-line{display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;margin:0 0 24px;color:#f4bf70;font:700 27px Tajawal,sans-serif}
+.hero-love-heart{width:25px;height:25px;flex:0 0 25px;color:#f4bf70;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))}
+@media(max-width:600px){.hero .hero-love-line{font-size:clamp(18px,4.8vw,23px)}.hero-love-heart{width:22px;height:22px;flex-basis:22px}}
+
 </style>
 </head>
 
@@ -1813,7 +1819,7 @@ button,.btn{accent-color:var(--leaf-olive)}
 <section class="hero">
   <div>
     <h1>دولمة ست البيت</h1>
-    <p>أكلات بيتية بحب ونكهة أصيلة</p>
+    <p class="hero-love-line"><span>صُنعت بحب</span><svg class="hero-love-heart" viewBox="0 0 24 24" role="img" aria-label="قلب حب"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" fill="currentColor"/></svg></p>
     <a class="btn" href="#categories">تصفح الأقسام ←</a>
   </div>
 </section>
