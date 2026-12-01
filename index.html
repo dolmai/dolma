@@ -2495,7 +2495,7 @@ async function sendReviewedOrder() {
     '*المجموع النهائي: ' + money(data.total) + '*',
     '━━━━━━━━━━━━━━━━━━━━',
     'يرجى تأكيد استلام الطلب.'
-  ].join('\\n');
+  ].join('\n');
 
   const whatsappUrl = 'https://api.whatsapp.com/send?phone=9647880029517&text=' + encodeURIComponent(message);
   document.getElementById('review-open-whatsapp').href = whatsappUrl;
