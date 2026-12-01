@@ -1088,6 +1088,11 @@ button:focus-visible,a:focus-visible {
 @media(prefers-reduced-motion:reduce){.review-success.show .review-success-icon,.review-success.show .review-success-icon svg path{animation:none!important;transform:none;opacity:1;stroke-dashoffset:0}}
 .review-success h3{margin:0 0 9px;font-size:25px;color:#4a2817}.review-success p{margin:0 auto 16px;max-width:420px;line-height:1.8;color:#79573e}
 .review-success a,.review-success button{display:inline-flex;align-items:center;justify-content:center;margin:5px;padding:11px 18px;border-radius:12px;font-weight:800}
+.tracking-panel{display:grid;gap:9px;max-width:340px;margin:18px auto;padding:16px;border:1px dashed #c7a77d;border-radius:14px;background:#fff8ed}
+.tracking-label{font-size:14px;color:#79573e;font-weight:700}
+#tracking-code{direction:ltr;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:30px;letter-spacing:.22em;color:#4a2817;user-select:all}
+.review-success #tracking-copy{justify-self:center;border:1px solid #d9c3a5;background:#f7ead7;color:#4a2817}
+.review-success #tracking-telegram{background:#2587c8;color:#fff}
 .review-success a{background:#25D366;color:#fff}.review-success button{border:1px solid #d9c3a5;background:#f7ead7;color:#4a2817}
 .search-highlight{animation:searchPulse 1.3s ease}
 @keyframes searchPulse{0%,100%{box-shadow:0 5px 16px #59371910}35%{box-shadow:0 0 0 5px #d99b4a55,0 12px 25px #59371925}}
@@ -2073,12 +2078,18 @@ button,.btn{accent-color:var(--leaf-olive)}
       <div class="order-steps review-progress">
         <span class="order-step done"><span class="order-step-number">✓</span> السلة</span><i class="order-step-line"></i>
         <span class="order-step done"><span class="order-step-number">✓</span> المراجعة</span><i class="order-step-line"></i>
-        <span class="order-step active"><span class="order-step-number">3</span> واتساب</span>
+        <span class="order-step active"><span class="order-step-number">3</span> تتبع الطلب</span>
       </div>
       <div class="review-success-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></div>
-      <h3>تم جمع الطلب بنجاح 🌿</h3>
-      <p>طلبك صار جاهز. اضغط الزر أدناه حتى تفتح رسالة الطلب بواتساب، وبعدها اضغط إرسال حتى يوصلنا طلبك.</p>
-      <a id="review-open-whatsapp" href="#" target="_blank" rel="noopener noreferrer">الانتقال إلى واتساب</a>
+      <h3>تم استلام طلبك بنجاح</h3>
+      <p>احتفظ برمز التتبع، وأرسله إلى بوت دولمة ست البيت على تيليجرام حتى تعرف حالة طلبك.</p>
+      <div class="tracking-panel">
+        <span class="tracking-label">رمز تتبع طلبك</span>
+        <strong id="tracking-code" dir="ltr"></strong>
+        <button type="button" id="tracking-copy">نسخ الرمز</button>
+      </div>
+      <a id="tracking-telegram" href="#" target="_blank" rel="noopener noreferrer" hidden>متابعة الطلب على تيليجرام</a>
+      <a id="review-open-whatsapp" href="#" target="_blank" rel="noopener noreferrer">فتح تفاصيل الطلب على واتساب</a>
       <button type="button" id="review-success-close">رجوع للموقع</button>
     </div>
   </section>
@@ -2529,6 +2540,64 @@ async function sendReviewedOrder() {
   const confirmButton = document.getElementById('review-confirm');
   if (confirmButton.dataset.sending === 'true') return;
 
+  const telegramPayload = {
+    customer: {
+      name: data.name,
+      phone: data.phone,
+      address: data.address
+    },
+    deliveryFee: data.delivery,
+    area: data.area,
+    items: data.lines.map(item => ({ id: item.id, qty: item.qty }))
+  };
+
+  const originalButtonContent = confirmButton.innerHTML;
+  confirmButton.dataset.sending = 'true';
+  confirmButton.disabled = true;
+  const buttonLabel = confirmButton.querySelector('span');
+  if (buttonLabel) buttonLabel.textContent = 'جاري إرسال الطلب...';
+
+  let orderResult = null;
+  try {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch('https://dolma-orders.bblaock.workers.dev/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(telegramPayload),
+        signal: controller.signal
+      });
+
+      let result = {};
+      try { result = await response.json(); } catch (error) {}
+      if (!response.ok || result.ok !== true || !result.orderId) {
+        throw new Error(result.error || 'تعذر تأكيد الطلب');
+      }
+      orderResult = result;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+  } catch (error) {
+    console.warn('Order submission failed:', error && error.message ? error.message : error);
+    alert('ما قدرنا نأكد إرسال طلبك. تحقق من اتصال الإنترنت وحاول مرة ثانية.');
+    return;
+  } finally {
+    confirmButton.disabled = false;
+    confirmButton.innerHTML = originalButtonContent;
+    delete confirmButton.dataset.sending;
+  }
+
+  document.getElementById('tracking-code').textContent = orderResult.orderId;
+  const telegramLink = document.getElementById('tracking-telegram');
+  if (orderResult.customerLink) {
+    telegramLink.href = orderResult.customerLink;
+    telegramLink.hidden = false;
+  } else {
+    telegramLink.hidden = true;
+    telegramLink.removeAttribute('href');
+  }
+
   const lines = data.lines.map(item => item.number + '. ' + item.name + ' × ' + item.qty + ' = ' + money(item.amount));
   const message = [
     '*طلب جديد إلى دولمة ست البيت*',
@@ -2549,59 +2618,30 @@ async function sendReviewedOrder() {
     '*المجموع النهائي: ' + money(data.total) + '*',
     '━━━━━━━━━━━━━━━━━━━━',
     'يرجى تأكيد استلام الطلب.'
-  ].join('\n');
-
+  ].join('\\n');
   const whatsappUrl = 'https://api.whatsapp.com/send?phone=9647880029517&text=' + encodeURIComponent(message);
   document.getElementById('review-open-whatsapp').href = whatsappUrl;
 
-  const telegramPayload = {
-    customer: {
-      name: data.name,
-      phone: data.phone,
-      address: data.address
-    },
-    deliveryFee: data.delivery,
-    area: data.area,
-    items: data.lines.map(item => ({ id: item.id, qty: item.qty }))
-  };
-
-  const originalButtonContent = confirmButton.innerHTML;
-  confirmButton.dataset.sending = 'true';
-  confirmButton.disabled = true;
-  const buttonLabel = confirmButton.querySelector('span');
-  if (buttonLabel) buttonLabel.textContent = 'جاري تجهيز الطلب...';
-
-  try {
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
-
-    try {
-      const response = await fetch('https://dolma-orders.bblaock.workers.dev/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(telegramPayload),
-        signal: controller.signal
-      });
-
-      let result = {};
-      try { result = await response.json(); } catch (error) {}
-
-      if (!response.ok || result.ok !== true) {
-        throw new Error(result.error || 'HTTP ' + response.status);
-      }
-    } finally {
-      window.clearTimeout(timeoutId);
-    }
-  } catch (error) {
-    console.warn('Telegram order copy failed:', error && error.message ? error.message : error);
-  } finally {
-    confirmButton.disabled = false;
-    confirmButton.innerHTML = originalButtonContent;
-    delete confirmButton.dataset.sending;
-    document.querySelector('#order-review-overlay .review-body').style.display = 'none';
-    document.getElementById('review-success').classList.add('show');
-  }
+  document.querySelector('#order-review-overlay .review-body').style.display = 'none';
+  document.getElementById('review-success').classList.add('show');
 }
+document.getElementById('tracking-copy').addEventListener('click', async function () {
+  const code = document.getElementById('tracking-code').textContent.trim();
+  const button = this;
+  try {
+    await navigator.clipboard.writeText(code);
+    button.textContent = 'تم النسخ';
+  } catch (error) {
+    const range = document.createRange();
+    range.selectNodeContents(document.getElementById('tracking-code'));
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    button.textContent = 'حدد الرمز وانسخه';
+  }
+  window.setTimeout(() => { button.textContent = 'نسخ الرمز'; }, 2000);
+});
+
 document.getElementById('send-order-whatsapp').addEventListener('click',openReview);
 document.getElementById('review-edit').addEventListener('click',closeReview);
 document.getElementById('review-confirm').addEventListener('click',sendReviewedOrder);
