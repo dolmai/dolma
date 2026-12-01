@@ -2425,7 +2425,7 @@ function collectOrderData() {
     phone:phoneField.value.trim(),
     address:addressField.value.trim(),
     area, subtotal, total, delivery:deliveryFee,
-    lines:cart.map((item,index)=>({number:index+1,name:item.name,qty:item.qty,amount:item.price*item.qty}))
+    lines:cart.map((item,index)=>({number:index+1,id:item.id,name:item.name,qty:item.qty,amount:item.price*item.qty}))
   };
 }
 function openReview() {
@@ -2464,13 +2464,17 @@ function closeReview() {
   if (document.getElementById('cart-overlay').classList.contains('open'))
     document.getElementById('send-order-whatsapp').focus({preventScroll:true});
 }
-function sendReviewedOrder() {
+async function sendReviewedOrder() {
   if (document.getElementById('review-success').classList.contains('show')) return;
   const data = window.currentOrderReview;
-  if (!data || !cart.length) {
+  if (!data || !data.lines || !data.lines.length) {
     closeReview();
     return;
   }
+
+  const confirmButton = document.getElementById('review-confirm');
+  if (confirmButton.dataset.sending === 'true') return;
+
   const lines = data.lines.map(item => item.number + '. ' + item.name + ' × ' + item.qty + ' = ' + money(item.amount));
   const message = [
     '*طلب جديد إلى دولمة ست البيت*',
@@ -2491,11 +2495,58 @@ function sendReviewedOrder() {
     '*المجموع النهائي: ' + money(data.total) + '*',
     '━━━━━━━━━━━━━━━━━━━━',
     'يرجى تأكيد استلام الطلب.'
-  ].join('\n');
+  ].join('\\n');
+
   const whatsappUrl = 'https://api.whatsapp.com/send?phone=9647880029517&text=' + encodeURIComponent(message);
-  document.getElementById('review-open-whatsapp').href=whatsappUrl;
-  document.querySelector('#order-review-overlay .review-body').style.display='none';
-  document.getElementById('review-success').classList.add('show');
+  document.getElementById('review-open-whatsapp').href = whatsappUrl;
+
+  const telegramPayload = {
+    customer: {
+      name: data.name,
+      phone: data.phone,
+      address: data.address
+    },
+    deliveryFee: data.delivery,
+    area: data.area,
+    items: data.lines.map(item => ({ id: item.id, qty: item.qty }))
+  };
+
+  const originalButtonContent = confirmButton.innerHTML;
+  confirmButton.dataset.sending = 'true';
+  confirmButton.disabled = true;
+  const buttonLabel = confirmButton.querySelector('span');
+  if (buttonLabel) buttonLabel.textContent = 'جاري تجهيز الطلب...';
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+
+    try {
+      const response = await fetch('https://dolma-orders.bblaock.workers.dev/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(telegramPayload),
+        signal: controller.signal
+      });
+
+      let result = {};
+      try { result = await response.json(); } catch (error) {}
+
+      if (!response.ok || result.ok !== true) {
+        throw new Error(result.error || 'HTTP ' + response.status);
+      }
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+  } catch (error) {
+    console.warn('Telegram order copy failed:', error && error.message ? error.message : error);
+  } finally {
+    confirmButton.disabled = false;
+    confirmButton.innerHTML = originalButtonContent;
+    delete confirmButton.dataset.sending;
+    document.querySelector('#order-review-overlay .review-body').style.display = 'none';
+    document.getElementById('review-success').classList.add('show');
+  }
 }
 document.getElementById('send-order-whatsapp').addEventListener('click',openReview);
 document.getElementById('review-edit').addEventListener('click',closeReview);
