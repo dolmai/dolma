@@ -683,9 +683,15 @@ button,input,textarea,select {max-width:100%}
   align-items:center !important;
   justify-content:center !important;
 }
-.cart-overlay.open {display:flex;pointer-events:none}
+.cart-overlay.open {display:flex;pointer-events:auto;overflow:hidden}
 .cart-panel {
   pointer-events:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  scrollbar-gutter:stable;
   width:min( min(100%, 560px), calc(100vw - 32px)) !important;
   max-height:min(82vh, 760px) !important;
   margin:auto;
@@ -701,7 +707,13 @@ button,input,textarea,select {max-width:100%}
   .cart-overlay {padding:14px !important;align-items:center !important}
   .cart-panel {
     width:calc(100vw - 28px) !important;
-    max-height:82vh !important;
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) !important;
+    max-height:calc(100vh - 20px) !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain;
+    touch-action:pan-y;
     border-radius:21px !important;
   }
   .cart-head {border-radius:20px 20px 0 0 !important}
