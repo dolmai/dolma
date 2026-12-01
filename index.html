@@ -1832,6 +1832,33 @@ button,.btn{accent-color:var(--leaf-olive)}
   }
 }
 
+
+/* iPhone order-review scrolling fix: make the overlay the single scroll container */
+@media (max-width:760px) {
+  #order-review-overlay.open {
+    display:block !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior-y:contain;
+    touch-action:pan-y;
+    padding:max(10px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom)) !important;
+  }
+  #order-review-overlay.open .review-panel {
+    width:100% !important;
+    max-height:none !important;
+    height:auto !important;
+    min-height:0 !important;
+    margin:0 auto !important;
+    overflow:visible !important;
+    touch-action:pan-y;
+  }
+  #order-review-overlay.open .review-body,
+  #order-review-overlay.open .review-success {
+    overflow:visible !important;
+  }
+}
+
 </style>
 </head>
 
