@@ -1805,6 +1805,33 @@ button,.btn{accent-color:var(--leaf-olive)}
 .hero-love-heart{width:25px;height:25px;flex:0 0 25px;color:#f4bf70;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))}
 @media(max-width:600px){.hero .hero-love-line{font-size:clamp(18px,4.8vw,23px)}.hero-love-heart{width:22px;height:22px;flex-basis:22px}}
 
+
+/* iPhone cart scrolling fix: scroll the cart overlay itself, never the page */
+@media (max-width:760px) {
+  .cart-overlay.open {
+    display:block !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior-y:contain;
+    touch-action:pan-y;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom)) !important;
+  }
+  .cart-overlay.open .cart-panel {
+    width:100% !important;
+    max-height:none !important;
+    height:auto !important;
+    min-height:0 !important;
+    margin:0 auto !important;
+    overflow:visible !important;
+    touch-action:pan-y;
+  }
+  .cart-overlay.open .cart-head {
+    position:relative;
+    top:auto;
+  }
+}
+
 </style>
 </head>
 
