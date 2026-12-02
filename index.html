@@ -2509,7 +2509,15 @@ function openReview() {
   document.getElementById('review-customer').textContent =
     'الاسم: ' + data.name + ' | الهاتف: ' + data.phone + ' | العنوان: ' + data.address + ' | منطقة التوصيل: ' + data.area;
   document.querySelector('#order-review-overlay .review-body').style.display='block';
-  document.getElementById('review-success').classList.remove('show');
+  const successView = document.getElementById('review-success');
+  successView.querySelector('h3').textContent = 'تم استلام طلبك بنجاح';
+  successView.querySelector('p').textContent = 'احتفظ برمز التتبع، وأرسله إلى بوت دولمة ست البيت على تيليجرام حتى تعرف حالة طلبك.';
+  successView.querySelector('.tracking-panel').style.display = '';
+  document.getElementById('tracking-telegram').style.display = '';
+  document.getElementById('tracking-telegram').hidden = true;
+  document.getElementById('review-open-whatsapp').style.display = '';
+  document.getElementById('review-success-close').textContent = 'رجوع للموقع';
+  successView.classList.remove('show');
   document.getElementById('order-review-overlay').classList.add('open');
   document.getElementById('order-review-overlay').setAttribute('aria-hidden','false');
   syncModalScrollLock();
@@ -2576,9 +2584,9 @@ async function sendReviewedOrder() {
         const successView = document.getElementById('review-success');
         successView.querySelector('h3').textContent = 'تم إرسال هذا الطلب بالفعل';
         successView.querySelector('p').textContent = 'لا داعي لتكرار المحاولة، طلبك قيد المعالجة.';
-        successView.querySelector('.tracking-panel').hidden = true;
-        document.getElementById('tracking-telegram').hidden = true;
-        document.getElementById('review-open-whatsapp').hidden = true;
+        successView.querySelector('.tracking-panel').style.display = 'none';
+        document.getElementById('tracking-telegram').style.display = 'none';
+        document.getElementById('review-open-whatsapp').style.display = 'none';
         document.getElementById('review-success-close').textContent = 'حسناً';
         successView.classList.add('show');
         return;
