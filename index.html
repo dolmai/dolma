@@ -1867,6 +1867,18 @@ button,.btn{accent-color:var(--leaf-olive)}
   }
 }
 
+
+/* Cart action is for reviewing the order, not opening WhatsApp */
+.send-order-btn {
+  background:linear-gradient(135deg,#777321,#55500a)!important;
+  color:#fff8ed!important;
+  border:1px solid #68600d!important;
+  box-shadow:0 6px 16px rgba(75,70,8,.2)!important;
+  direction:rtl!important;
+}
+.send-order-btn:hover {background:linear-gradient(135deg,#85802b,#625c0d)!important;filter:none}
+.send-order-btn span {direction:rtl}
+.order-review-icon{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 
@@ -2048,15 +2060,14 @@ button,.btn{accent-color:var(--leaf-olive)}
       <div class="cart-summary-row total"><span>المجموع النهائي</span><strong id="cart-total">3,000 د.ع</strong></div>
     </div>
     <p class="cart-hint">أجور التوصيل تُحسب مرة واحدة على الطلب كله. التوصيل حصراً داخل محافظة الديوانية.</p>
-    <button type="button" class="add-cart-btn send-order-btn" id="send-order-whatsapp"><svg class="whatsapp-action-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="واتساب"><path fill="#fff" d="M16 3.2A12.7 12.7 0 0 0 5.1 22.4L3.5 28.5l6.3-1.7A12.7 12.7 0 1 0 16 3.2Zm0 2.3a10.4 10.4 0 0 1 0 20.8c-1.7 0-3.3-.4-4.8-1.2l-.5-.3-3.7 1 1-3.6-.3-.5A10.4 10.4 0 0 1 16 5.5Zm-4.1 4.2c-.3 0-.7.1-1 .5-.3.3-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.5c.2.3 2.4 3.8 5.9 5.2 2.9 1.2 3.5.9 4.1.8.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.7-.4l-2.1-1c-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.5 0-.6l-1-2.4c-.3-.6-.6-.6-.9-.6Z"/></svg><span>إرسال الطلب عبر واتساب</span></button>
-    <p class="cart-hint">راح تنفتح رسالة الطلب بواتساب؛ راجعها واضغط إرسال حتى يوصلنا طلبك.</p>
+    <button type="button" class="add-cart-btn send-order-btn" id="send-order-whatsapp"><svg class="order-review-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5h8a2 2 0 0 1 2 2v13H6v-13a2 2 0 0 1 2-2Z"/><path d="M9 4.5v-1h6v1M9 10h6M9 14h6M9 18h3"/></svg><span>مراجعة الطلب</span></button>
   </section>
 </div>
 
 
 <div class="review-overlay" id="order-review-overlay" aria-hidden="true">
   <section class="review-panel" role="dialog" aria-modal="true" aria-labelledby="review-title">
-    <div class="review-head"><span class="review-head-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M12 51C26 40 33 27 51 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18 43C8 40 7 30 9 24c9 0 16 5 16 14M28 32C22 22 27 13 34 8c7 7 8 16 1 23M38 22c1-10 10-15 19-14 1 9-4 18-15 19" fill="#d9c18e" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M18 43 9 24m19 8L34 8m10 17 9-17" fill="none" stroke="#806d30" stroke-width="1.3"/></svg></span><div><span class="review-kicker">دولمة ست البيت</span><h2 id="review-title">مراجعة تفاصيل طلبك</h2><p>تأكد من طلبك قبل الانتقال إلى واتساب</p></div></div>
+    <div class="review-head"><span class="review-head-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M12 51C26 40 33 27 51 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18 43C8 40 7 30 9 24c9 0 16 5 16 14M28 32C22 22 27 13 34 8c7 7 8 16 1 23M38 22c1-10 10-15 19-14 1 9-4 18-15 19" fill="#d9c18e" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M18 43 9 24m19 8L34 8m10 17 9-17" fill="none" stroke="#806d30" stroke-width="1.3"/></svg></span><div><span class="review-kicker">دولمة ست البيت</span><h2 id="review-title">مراجعة تفاصيل طلبك</h2><p>راجع التفاصيل ثم أكّد طلبك حتى يوصلنا مباشرةً.</p></div></div>
     <div class="review-body">
       <div class="order-steps review-progress" aria-label="مراحل الطلب">
         <span class="order-step done"><span class="order-step-number">✓</span> السلة</span><i class="order-step-line"></i>
@@ -2874,7 +2885,7 @@ function render() {
       ? '<section class="featured-section utility-page-content" aria-labelledby="featured-title"><h2 class="heading" id="featured-title">الأكثر طلباً</h2><p class="featured-note">أصناف تحبّوها ويتكرر طلبها من زبائننا</p><div class="featured-grid" id="featured-products"></div></section>'
       : key === 'delivery'
         ? '<section class="delivery utility-page-content" id="delivery" aria-labelledby="delivery-title"><h2 id="delivery-title">الطلب والتوصيل</h2><p class="delivery-intro">الطلب والتوصيل حصراً داخل محافظة الديوانية</p><div class="delivery-rates"><div class="delivery-rate"><b>داخل مركز المحافظة</b><strong>3,000 دينار</strong></div><div class="delivery-rate"><b>الأقضية والنواحي</b><strong>5,000 دينار</strong></div></div><p class="delivery-note">نعتذر، لا يتوفر التوصيل خارج محافظة الديوانية</p></section>'
-        : '<section class="faq-section utility-page-content" id="faq" aria-labelledby="faq-title"><h2 class="heading" id="faq-title">أسئلة تتكرر</h2><p class="faq-intro">جمعنالكُم أهم التفاصيل حتى يكون الطلب واضح وسهل.</p><div class="faq-list"><details><summary>وين يتوفر التوصيل؟</summary><p>التوصيل متوفر حصراً داخل محافظة الديوانية، وما عدنا توصيل خارج المحافظة حالياً.</p></details><details><summary>شكد أجور التوصيل؟</summary><p>داخل مركز محافظة الديوانية 3,000 دينار، والأقضية والنواحي 5,000 دينار.</p></details><details><summary>شلون أرسل طلبي؟</summary><p>اختار الأصناف والكميات، حدّد منطقة التوصيل، وكمّل معلوماتك. بعدها راجع الطلب واضغط تأكيد وفتح واتساب، وبواتساب اضغط إرسال حتى يوصلنا.</p></details><details><summary>متى يتأكد طلبي؟</summary><p>الطلب ما يتأكد بمجرد فتح واتساب. نحتاج توصلنا الرسالة ونأكد استلام الطلب وياك.</p></details><details><summary>أكدر أعدّل الكمية قبل الإرسال؟</summary><p>إي، تكدر تزيد أو تقلل الكمية أو تحذف أي صنف من السلة قبل تأكيد الطلب.</p></details></div></section>';
+        : '<section class="faq-section utility-page-content" id="faq" aria-labelledby="faq-title"><h2 class="heading" id="faq-title">أسئلة تتكرر</h2><p class="faq-intro">جمعنالكُم أهم التفاصيل حتى يكون الطلب واضح وسهل.</p><div class="faq-list"><details><summary>وين يتوفر التوصيل؟</summary><p>التوصيل متوفر حصراً داخل محافظة الديوانية، وما عدنا توصيل خارج المحافظة حالياً.</p></details><details><summary>شكد أجور التوصيل؟</summary><p>داخل مركز محافظة الديوانية 3,000 دينار، والأقضية والنواحي 5,000 دينار.</p></details><details><summary>شلون أرسل طلبي؟</summary><p>اختار الأصناف والكميات، حدّد منطقة التوصيل، وكمّل معلوماتك. بعدها راجع الطلب واضغط «تأكيد الطلب» حتى يوصلنا مباشرةً، وتكدر ترسل تفاصيله على واتساب أيضاً.</p></details><details><summary>متى يوصلنا طلبي؟</summary><p>يوصلنا الطلب مباشرةً بعد ما تضغط «تأكيد الطلب»، وبعدها نتابع حالته ونحدّثك بيها.</p></details><details><summary>أكدر أعدّل الكمية قبل الإرسال؟</summary><p>إي، تكدر تزيد أو تقلل الكمية أو تحذف أي صنف من السلة قبل تأكيد الطلب.</p></details></div></section>';
     document.getElementById('title').textContent = key === 'featured' ? 'الأكثر طلباً' : key === 'delivery' ? 'الطلب والتوصيل' : 'الأسئلة الشائعة';
     document.querySelector('.order-guide').style.display='none';
     document.querySelector('.subpage-search').style.display='none';
