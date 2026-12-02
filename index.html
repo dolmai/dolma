@@ -209,6 +209,8 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 /* Shopping cart */
 .add-cart-btn {display:block;width:100%;margin-top:14px;padding:10px 14px;border:0;border-radius:24px;background:var(--olive);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
 .add-cart-btn:active {transform:scale(.98)}
+.add-cart-btn {display:flex;align-items:center;justify-content:center;gap:9px}
+.add-cart-icon {width:21px;height:21px;flex:0 0 21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .add-cart-btn.is-added {background:#f2dfc2;color:var(--brown);border:1px solid #c9a77e}
 .add-cart-btn .added-quantity {display:inline-block;margin-right:5px;color:var(--olive);font-weight:800}
 .cart-fab {position:fixed;bottom:20px;left:20px;z-index:30;border:0;border-radius:30px;background:#454000;color:#fff;padding:13px 18px;font-size:17px;font-weight:800;box-shadow:0 5px 20px #0003;cursor:pointer}
@@ -2479,7 +2481,7 @@ function renderCart() {
           <strong class="card-quantity-number" aria-live="polite">${selected.qty}</strong>
           <button type="button" data-card-qty="minus" data-cart-id="${id}" aria-label="تقليل الكمية">−</button>
         </div>`
-      : `<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>`;
+      : `<button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}"><svg class="add-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span>أضف للسلة</span></button>`;
   });
   if (!cart.length) {
     list.innerHTML = '<div class="cart-empty"><svg class="empty-cart-icon empty-sad-icon" viewBox="0 0 64 64" role="img" aria-label="وجه حزين"><circle cx="32" cy="32" r="25" /><path d="M22 25h.5M41.5 25h.5" stroke-width="4" stroke-linecap="round"/><path d="M21 45c2.5-6 6.5-9 11-9s8.5 3 11 9" stroke-width="2.8" stroke-linecap="round"/></svg><strong class="empty-cart-title">أنت لم تطلب شيئاً بعد!</strong><span class="empty-cart-message">تصفّح الأقسام وأضف الأصناف اللي تحبها إلى السلة.</span></div>';
@@ -3018,7 +3020,7 @@ function productCard(key,item,index) {
     ${item.detail ? `<span class="product-detail">${item.detail}</span>` : ''}
     <strong class="product-price">${item.price}</strong>
     <div class="product-action" data-product-action data-cart-key="${key}" data-cart-index="${index}">
-      <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}">أضف للسلة</button>
+      <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}"><svg class="add-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span>أضف للسلة</span></button>
     </div>
   </article>`;
 }
