@@ -2530,6 +2530,19 @@ nav a:hover,nav a:focus-visible {
   .cart-controls {justify-content:flex-start!important}
 }
 
+
+/* Keep the iPhone Safari bottom controls outside the cart dimming layer */
+@media(max-width:760px) {
+  #cart-overlay.open {
+    bottom:96px !important;
+    padding-bottom:8px !important;
+  }
+  #cart-overlay.open > .cart-panel {
+    max-height:calc(100dvh - env(safe-area-inset-top) - 112px) !important;
+    max-height:calc(100vh - env(safe-area-inset-top) - 112px) !important;
+  }
+}
+
 </style>
 </head>
 
