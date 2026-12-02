@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fbf0df">
+<meta name="theme-color" content="#f4f7f2">
 <title>دولمة ست البيت</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -2531,6 +2531,13 @@ nav a:hover,nav a:focus-visible {
 }
 
 
+
+
+/* iOS Safari chrome: avoid blurring browser controls behind the cart */
+#cart-overlay.open {
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
 
 </style>
 </head>
