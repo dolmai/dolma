@@ -1921,9 +1921,14 @@ button,.btn{accent-color:var(--leaf-olive)}
 .cart-overlay.open {
   animation:cartOverlayBlurIn .24s ease-out both;
 }
-.cart-overlay.open:has(.cart-empty) {
-  align-items:flex-start;
-  padding-top:max(18px,env(safe-area-inset-top));
+.cart-overlay.open.empty-cart-open {
+  align-items:flex-start!important;
+  justify-content:center!important;
+  padding-top:max(18px,env(safe-area-inset-top))!important;
+}
+.cart-overlay.open.empty-cart-open .cart-panel {
+  margin-top:0!important;
+  margin-bottom:auto!important;
 }
 .cart-panel {
   overscroll-behavior:contain;
@@ -2439,6 +2444,8 @@ function renderCart() {
       : 'تنبيه: تعذّر حفظ السلة على هذا الجهاز. خلي الصفحة مفتوحة إلى أن تكمل طلبك.';
   }
   const hasItems = cart.length > 0;
+  const cartOverlay = document.getElementById('cart-overlay');
+  if (cartOverlay) cartOverlay.classList.toggle('empty-cart-open', !hasItems);
   const cartFab = document.getElementById('open-cart');
   if (cartFab) {
     cartFab.classList.toggle('has-items', hasItems);
