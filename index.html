@@ -1993,6 +1993,71 @@ button,.btn{accent-color:var(--leaf-olive)}
   .cart-undo-toast {margin-left:13px;margin-right:13px}
 }
 
+
+
+/* Stable cart scrolling and always-visible review action */
+#cart-overlay.open {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  overflow:hidden !important;
+  padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) !important;
+  overscroll-behavior: none !important;
+  touch-action: auto !important;
+}
+#cart-overlay.open > .cart-panel {
+  display:flex !important;
+  flex-direction:column !important;
+  width:min(100%,620px) !important;
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) !important;
+  max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) !important;
+  height:auto !important;
+  min-height:0 !important;
+  margin:auto !important;
+  padding:0 !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch !important;
+  overscroll-behavior:contain !important;
+  touch-action:pan-y !important;
+}
+#cart-overlay.open .cart-head {
+  position:sticky !important;
+  top:0 !important;
+  z-index:5 !important;
+  flex:0 0 auto !important;
+}
+#cart-overlay.open #send-order-whatsapp {
+  position:sticky !important;
+  bottom:0 !important;
+  z-index:6 !important;
+  flex:0 0 auto !important;
+  width:calc(100% - 26px) !important;
+  max-width:calc(100% - 26px) !important;
+  min-height:58px !important;
+  margin:12px auto max(12px, env(safe-area-inset-bottom)) !important;
+  border:1px solid #68600d !important;
+  border-radius:14px !important;
+  background:linear-gradient(135deg,#777321,#55500a) !important;
+  box-shadow:0 -5px 18px rgba(74,40,23,.12),0 5px 14px rgba(75,70,8,.18) !important;
+}
+@media(max-width:760px) {
+  #cart-overlay.open {
+    align-items:flex-start !important;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)) !important;
+  }
+  #cart-overlay.open > .cart-panel {
+    width:100% !important;
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px) !important;
+    max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px) !important;
+    margin:0 auto !important;
+    border-radius:22px !important;
+  }
+  #cart-overlay.open .cart-head {
+    border-radius:21px 21px 0 0 !important;
+  }
+}
+
 </style>
 </head>
 
