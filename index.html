@@ -1910,6 +1910,21 @@ button,.btn{accent-color:var(--leaf-olive)}
 @media(max-width:480px){.final-confirmation-actions{flex-direction:column}}
 
 
+/* Clear visual focus while the cart is open */
+.cart-overlay {
+  background:rgba(29,20,13,.42)!important;
+  -webkit-backdrop-filter:blur(8px) saturate(.82);
+  backdrop-filter:blur(8px) saturate(.82);
+}
+.cart-overlay.open {
+  animation:cartOverlayBlurIn .24s ease-out both;
+}
+@keyframes cartOverlayBlurIn {
+  from {background:rgba(29,20,13,0);-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}
+  to {background:rgba(29,20,13,.42);-webkit-backdrop-filter:blur(8px) saturate(.82);backdrop-filter:blur(8px) saturate(.82)}
+}
+#send-order-whatsapp[hidden] {display:none!important}
+
 /* Practical cart improvements: persistent total and undo after removal */
 .cart-summary {
   position:sticky;
@@ -2423,6 +2438,8 @@ function renderCart() {
     const section = document.querySelector(selector);
     if (section) section.hidden = !hasItems;
   });
+  const reviewButton = document.getElementById('send-order-whatsapp');
+  if (reviewButton) reviewButton.hidden = !hasItems;
   document.querySelectorAll('[data-product-action]').forEach(action=>{
     const key=action.dataset.cartKey, index=Number(action.dataset.cartIndex);
     const id=key+'-'+index;
