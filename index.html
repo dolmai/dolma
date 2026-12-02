@@ -1879,6 +1879,36 @@ button,.btn{accent-color:var(--leaf-olive)}
 .send-order-btn:hover {background:linear-gradient(135deg,#85802b,#625c0d)!important;filter:none}
 .send-order-btn span {direction:rtl}
 .order-review-icon{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Final explicit order confirmation before contacting the admin bot */
+.final-order-confirmation {
+  margin-top:17px;
+  padding:18px;
+  border:1px solid #d9c49f;
+  border-radius:16px;
+  background:linear-gradient(145deg,#fff8eb,#f5e8d3);
+  text-align:center;
+  box-shadow:0 5px 16px rgba(74,40,23,.07);
+}
+.final-order-confirmation[hidden] {display:none!important}
+.final-confirmation-mark {
+  width:42px;height:42px;margin:0 auto 9px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:#eee3c9;color:#69600a;
+}
+.final-confirmation-mark svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.final-order-confirmation h3 {margin:0 0 7px;font-size:20px;color:#4a2817}
+.final-order-confirmation p {margin:0;color:#79573e;line-height:1.85;font-size:15px}
+.final-order-confirmation p strong {color:#4a2817}
+.final-confirmation-actions {display:flex;gap:10px;margin-top:16px}
+.final-confirmation-actions button {
+  flex:1;min-height:48px;padding:10px;border-radius:12px;
+  font:800 16px Tajawal;cursor:pointer;
+}
+.final-confirmation-back {border:1px solid #ddc8aa;background:#f3e5d1;color:#4a2817}
+.final-confirmation-send {border:1px solid #68600d;background:linear-gradient(135deg,#777321,#55500a);color:#fff8ed;box-shadow:0 5px 13px rgba(75,70,8,.18)}
+.final-confirmation-send:disabled {opacity:.65;cursor:wait}
+@media(max-width:480px){.final-confirmation-actions{flex-direction:column}}
+
 </style>
 </head>
 
@@ -2083,9 +2113,18 @@ button,.btn{accent-color:var(--leaf-olive)}
         <div class="review-total-row final"><span>المجموع النهائي</span><strong id="review-total"></strong></div>
       </div>
       <div class="review-customer" id="review-customer"></div>
-      <div class="review-actions">
+      <div class="review-actions" id="review-actions">
         <button type="button" class="review-edit" id="review-edit">رجوع للتعديل</button>
-        <button type="button" class="review-confirm" id="review-confirm"><svg class="order-review-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span>تأكيد الطلب</span></button>
+        <button type="button" class="review-confirm" id="review-confirm"><svg class="order-review-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span>متابعة للتأكيد</span></button>
+      </div>
+      <div class="final-order-confirmation" id="final-order-confirmation" hidden>
+        <div class="final-confirmation-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 21 19H3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></div>
+        <h3>تأكيد إرسال الطلب</h3>
+        <p>بعد تأكيدك، راح يوصل طلبك مباشرةً إلى مطبخ <strong>دولمة ست البيت</strong> حتى نبدأ بمتابعته وتجهيزه. تأكد أن الأصناف والكميات والعنوان صحيحة.</p>
+        <div class="final-confirmation-actions">
+          <button type="button" class="final-confirmation-back" id="final-confirmation-back">رجوع للمراجعة</button>
+          <button type="button" class="final-confirmation-send" id="final-confirmation-send">إرسال الطلب الآن</button>
+        </div>
       </div>
     </div>
     <div class="review-success" id="review-success" aria-live="polite">
@@ -2524,6 +2563,8 @@ function openReview() {
   document.getElementById('review-customer').textContent =
     'الاسم: ' + data.name + ' | الهاتف: ' + data.phone + ' | العنوان: ' + data.address + ' | منطقة التوصيل: ' + data.area;
   document.querySelector('#order-review-overlay .review-body').style.display='block';
+  document.getElementById('review-actions').style.display='flex';
+  document.getElementById('final-order-confirmation').hidden = true;
   const successView = document.getElementById('review-success');
   successView.querySelector('h3').textContent = 'تم استلام طلبك بنجاح';
   successView.querySelector('p').textContent = 'احتفظ برمز التتبع، وأرسله إلى بوت دولمة ست البيت على تيليجرام حتى تعرف حالة طلبك.';
@@ -2679,7 +2720,17 @@ document.getElementById('tracking-copy').addEventListener('click', async functio
 
 document.getElementById('send-order-whatsapp').addEventListener('click',openReview);
 document.getElementById('review-edit').addEventListener('click',closeReview);
-document.getElementById('review-confirm').addEventListener('click',sendReviewedOrder);
+document.getElementById('review-confirm').addEventListener('click',()=>{
+  document.getElementById('review-actions').style.display='none';
+  document.getElementById('final-order-confirmation').hidden=false;
+  document.getElementById('final-confirmation-send').focus({preventScroll:true});
+});
+document.getElementById('final-confirmation-back').addEventListener('click',()=>{
+  document.getElementById('final-order-confirmation').hidden=true;
+  document.getElementById('review-actions').style.display='flex';
+  document.getElementById('review-confirm').focus({preventScroll:true});
+});
+document.getElementById('final-confirmation-send').addEventListener('click',sendReviewedOrder);
 document.getElementById('order-review-overlay').addEventListener('click',event=>{
   if (event.target.id === 'order-review-overlay') closeReview();
 });
