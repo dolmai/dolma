@@ -2571,6 +2571,18 @@ async function sendReviewedOrder() {
 
       let result = {};
       try { result = await response.json(); } catch (error) {}
+      if (response.status === 409) {
+        document.querySelector('#order-review-overlay .review-body').style.display = 'none';
+        const successView = document.getElementById('review-success');
+        successView.querySelector('h3').textContent = 'تم إرسال هذا الطلب بالفعل';
+        successView.querySelector('p').textContent = 'لا داعي لتكرار المحاولة، طلبك قيد المعالجة.';
+        successView.querySelector('.tracking-panel').hidden = true;
+        document.getElementById('tracking-telegram').hidden = true;
+        document.getElementById('review-open-whatsapp').hidden = true;
+        document.getElementById('review-success-close').textContent = 'حسناً';
+        successView.classList.add('show');
+        return;
+      }
       if (!response.ok || result.ok !== true || !result.orderId) {
         throw new Error(result.error || 'تعذر تأكيد الطلب');
       }
