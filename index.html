@@ -2911,7 +2911,7 @@ window.addEventListener('scroll',()=>{
   if(button) button.classList.toggle('visible',window.scrollY>420);
 },{passive:true});
 document.getElementById('back-to-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
-document.getElementById('review-success-close').addEventListener('click',closeReview);
+document.getElementById('review-success-close').addEventListener('click',()=>{ closeReview(); closeCart(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
