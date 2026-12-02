@@ -1909,6 +1909,45 @@ button,.btn{accent-color:var(--leaf-olive)}
 .final-confirmation-send:disabled {opacity:.65;cursor:wait}
 @media(max-width:480px){.final-confirmation-actions{flex-direction:column}}
 
+
+/* Practical cart improvements: persistent total and undo after removal */
+.cart-summary {
+  position:sticky;
+  bottom:0;
+  z-index:3;
+  box-shadow:0 -7px 20px #59371912;
+  border:1px solid #dfc39e;
+}
+.cart-undo-toast {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:10px 20px 0;
+  padding:11px 14px;
+  border:1px solid #d9c49f;
+  border-radius:13px;
+  background:#f5ead7;
+  color:#563a25;
+  font-weight:700;
+  animation:cartUndoIn .2s ease-out both;
+}
+.cart-undo-toast[hidden] {display:none!important}
+.cart-undo-toast button {
+  flex:0 0 auto;
+  border:0;
+  border-radius:9px;
+  padding:8px 15px;
+  background:#69600a;
+  color:#fff8ed;
+  font:800 14px Tajawal;
+  cursor:pointer;
+}
+@keyframes cartUndoIn {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px) {
+  .cart-undo-toast {margin-left:13px;margin-right:13px}
+}
+
 </style>
 </head>
 
@@ -2052,6 +2091,10 @@ button,.btn{accent-color:var(--leaf-olive)}
     </div>
     <p id="cart-storage-status" class="cart-storage-status" role="status" hidden></p>
     <div id="cart-items"></div>
+    <div class="cart-undo-toast" id="cart-undo-toast" hidden role="status" aria-live="polite">
+      <span>تم حذف الصنف من السلة</span>
+      <button type="button" id="cart-undo-button">تراجع</button>
+    </div>
     <div class="customer-fields">
       <h3>معلومات الزبون</h3>
       <div class="customer-field">
@@ -2357,6 +2400,8 @@ function updateItemQuantity(itemCard) {
   const total = itemCard.querySelector('[data-qty-total]');
   if (total) total.textContent = money(price * qty);
 }
+let lastRemovedCartItem = null;
+let cartUndoTimer = null;
 function renderCart() {
   const count = document.getElementById('cart-count');
   const list = document.getElementById('cart-items');
@@ -2413,6 +2458,8 @@ function renderCart() {
   document.getElementById('cart-subtotal').textContent = money(subtotal);
   document.getElementById('cart-delivery').textContent = money(deliveryFee);
   document.getElementById('cart-total').textContent = money(subtotal + (cart.length ? deliveryFee : 0));
+  const undoToast = document.getElementById('cart-undo-toast');
+  if (undoToast) undoToast.hidden = !lastRemovedCartItem;
 }
 let lastCartTrigger = null;
 function syncModalScrollLock() {
@@ -2492,13 +2539,36 @@ document.addEventListener('click',event=>{
     else replayMotion(document.getElementById('open-cart'),'cart-bounce');
     return;
   }
+  if (event.target.closest('#cart-undo-button')) {
+    if (lastRemovedCartItem && !cart.some(item=>item.id === lastRemovedCartItem.id)) {
+      cart.push(lastRemovedCartItem);
+      saveCart();
+    }
+    lastRemovedCartItem = null;
+    if (cartUndoTimer) window.clearTimeout(cartUndoTimer);
+    cartUndoTimer = null;
+    renderCart();
+    return;
+  }
   const action = event.target.closest('[data-cart-action]');
   if (action) {
     const entry = cart.find(item=>item.id === action.dataset.cartId);
     if (!entry) return;
     if (action.dataset.cartAction === 'plus') entry.qty = Math.min(MAX_CART_QTY, entry.qty + 1);
     if (action.dataset.cartAction === 'minus') entry.qty -= 1;
-    if (action.dataset.cartAction === 'remove' || entry.qty <= 0) cart = cart.filter(item=>item.id !== entry.id);
+    if (action.dataset.cartAction === 'remove') {
+      lastRemovedCartItem = {...entry};
+      cart = cart.filter(item=>item.id !== entry.id);
+      if (cartUndoTimer) window.clearTimeout(cartUndoTimer);
+      cartUndoTimer = window.setTimeout(()=>{
+        lastRemovedCartItem = null;
+        cartUndoTimer = null;
+        const toast = document.getElementById('cart-undo-toast');
+        if (toast) toast.hidden = true;
+      }, 5000);
+    } else if (entry.qty <= 0) {
+      cart = cart.filter(item=>item.id !== entry.id);
+    }
     saveCart();
     renderCart();
     return;
