@@ -2539,6 +2539,38 @@ nav a:hover,nav a:focus-visible {
   backdrop-filter:none !important;
 }
 
+
+
+/* iPhone Safari: keep the cart review button above the browser toolbar */
+@media (max-width: 760px) {
+  #cart-overlay.open {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    padding: max(12px, env(safe-area-inset-top)) 10px max(24px, env(safe-area-inset-bottom)) !important;
+  }
+  #cart-overlay.open > .cart-panel {
+    width: 100% !important;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 40px) !important;
+    height: auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+  }
+  #cart-overlay.open #send-order-whatsapp {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 20 !important;
+    flex: 0 0 auto !important;
+    margin: 12px 13px max(22px, env(safe-area-inset-bottom)) !important;
+    width: calc(100% - 26px) !important;
+    max-width: calc(100% - 26px) !important;
+    min-height: 60px !important;
+  }
+}
+
 </style>
 </head>
 
@@ -3682,33 +3714,3 @@ render();
 
 </body>
 </html>
-
-/* iPhone Safari: keep the cart review button above the browser toolbar */
-@media (max-width: 760px) {
-  #cart-overlay.open {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    overflow: hidden !important;
-    padding: max(12px, env(safe-area-inset-top)) 10px max(24px, env(safe-area-inset-bottom)) !important;
-  }
-  #cart-overlay.open > .cart-panel {
-    width: 100% !important;
-    max-height: calc(100dvh - env(safe-area-inset-top) - 40px) !important;
-    height: auto !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior: contain !important;
-  }
-  #cart-overlay.open #send-order-whatsapp {
-    position: sticky !important;
-    bottom: 0 !important;
-    z-index: 20 !important;
-    flex: 0 0 auto !important;
-    margin: 12px 13px max(22px, env(safe-area-inset-bottom)) !important;
-    width: calc(100% - 26px) !important;
-    max-width: calc(100% - 26px) !important;
-    min-height: 60px !important;
-  }
-}
