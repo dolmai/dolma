@@ -1910,18 +1910,28 @@ button,.btn{accent-color:var(--leaf-olive)}
 @media(max-width:480px){.final-confirmation-actions{flex-direction:column}}
 
 
-/* Clear visual focus while the cart is open */
+/* Keep the page fixed behind the cart; only the cart panel may scroll */
 .cart-overlay {
-  background:rgba(29,20,13,.42)!important;
-  -webkit-backdrop-filter:blur(8px) saturate(.82);
-  backdrop-filter:blur(8px) saturate(.82);
+  background:rgba(29,20,13,.5)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(.76);
+  backdrop-filter:blur(12px) saturate(.76);
+  overscroll-behavior:contain;
+  touch-action:pan-y;
 }
 .cart-overlay.open {
   animation:cartOverlayBlurIn .24s ease-out both;
 }
+.cart-overlay.open:has(.cart-empty) {
+  align-items:flex-start;
+  padding-top:max(18px,env(safe-area-inset-top));
+}
+.cart-panel {
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
 @keyframes cartOverlayBlurIn {
   from {background:rgba(29,20,13,0);-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}
-  to {background:rgba(29,20,13,.42);-webkit-backdrop-filter:blur(8px) saturate(.82);backdrop-filter:blur(8px) saturate(.82)}
+  to {background:rgba(29,20,13,.5);-webkit-backdrop-filter:blur(12px) saturate(.76);backdrop-filter:blur(12px) saturate(.76)}
 }
 #send-order-whatsapp[hidden] {display:none!important}
 
@@ -2482,7 +2492,26 @@ let lastCartTrigger = null;
 function syncModalScrollLock() {
   const cartOpen = document.getElementById('cart-overlay').classList.contains('open');
   const reviewOpen = document.getElementById('order-review-overlay').classList.contains('open');
-  document.body.classList.toggle('modal-open', cartOpen || reviewOpen);
+  const shouldLock = cartOpen || reviewOpen;
+  const body = document.body;
+  if (shouldLock && !body.classList.contains('modal-open')) {
+    window.__modalScrollY = window.scrollY || window.pageYOffset || 0;
+    body.style.position = 'fixed';
+    body.style.top = '-' + window.__modalScrollY + 'px';
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+  } else if (!shouldLock && body.classList.contains('modal-open')) {
+    const restoreY = window.__modalScrollY || 0;
+    body.style.position = '';
+    body.style.top = '';
+    body.style.left = '';
+    body.style.right = '';
+    body.style.width = '';
+    window.scrollTo(0, restoreY);
+    delete window.__modalScrollY;
+  }
+  body.classList.toggle('modal-open', shouldLock);
 }
 function openCart() {
   const overlay = document.getElementById('cart-overlay');
