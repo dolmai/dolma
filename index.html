@@ -2661,6 +2661,15 @@ nav a:hover,nav a:focus-visible {
 .qwen-orders-empty svg{width:29px;height:29px;margin-bottom:3px;stroke:#91a392;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .qwen-orders-empty strong{color:#536c59;font-size:15px}
 .qwen-orders-empty span{font-size:12px;line-height:1.6}
+.qwen-orders-results{display:flex;flex-direction:column;gap:11px;margin-top:15px}
+.qwen-order-card{padding:15px;border:1px solid #e2eadd;border-radius:16px;background:#fff;box-shadow:0 3px 12px rgba(55,78,59,.05)}
+.qwen-order-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #edf1ea}
+.qwen-order-card-code{color:#40594a;font-weight:900;font-size:15px}
+.qwen-order-card-status{padding:5px 9px;border-radius:20px;background:#edf3ec;color:#4f7158;font-size:12px;font-weight:800}
+.qwen-order-card-items{margin:11px 0;padding:0 18px 0 0;color:#667568;font-size:13px;line-height:1.9}
+.qwen-order-card-total{display:flex;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #edf1ea;color:#657366;font-size:13px}
+.qwen-order-card-total strong{color:#40594a;font-size:16px}
+.qwen-order-card-date{margin-top:7px;color:#879287;font-size:11px}
 
 @media(max-width:520px){.qwen-assistant-panel{right:8px;bottom:82px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 102px));max-height:calc(100dvh - 102px)}.qwen-assistant-fab{right:12px;bottom:max(14px,env(safe-area-inset-bottom));width:58px;height:58px;min-width:58px;min-height:58px}}
 @media(prefers-reduced-motion:reduce){.qwen-assistant-panel.open,.qwen-assistant-backdrop{animation:none;transition:none}}
@@ -3875,6 +3884,7 @@ render();
         <button type="submit" class="qwen-orders-submit">عرض طلباتي</button>
         <p class="qwen-orders-feedback" id="qwen-orders-feedback" role="status" aria-live="polite">ما تحتاج تسوي حساب أو كلمة مرور.</p>
       </form>
+      <div class="qwen-orders-results" id="qwen-orders-results" hidden></div>
       <div class="qwen-orders-empty" id="qwen-orders-empty">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4.5 7.8 12 12l7.5-4.2M12 12v9"/></svg>
         <strong>طلباتك راح تظهر هنا</strong>
@@ -3902,6 +3912,10 @@ render();
   const ordersForm=document.getElementById('qwen-orders-form');
   const ordersPhone=document.getElementById('qwen-orders-phone');
   const ordersFeedback=document.getElementById('qwen-orders-feedback');
+  const ordersResults=document.getElementById('qwen-orders-results');
+  const ordersEmpty=document.getElementById('qwen-orders-empty');
+  const ordersSubmit=ordersForm&&ordersForm.querySelector('button[type="submit"]');
+  const ordersApi='https://dolma-orders.bblaock.workers.dev/customer/orders';
   if(!openBtn||!panel||!form)return;
   function showAssistantTab(tab){
     const orders=tab==='orders';
@@ -3932,19 +3946,63 @@ render();
   openBtn.addEventListener('click',()=>toggle(!panel.classList.contains('open')));
   if(chatTab)chatTab.addEventListener('click',()=>showAssistantTab('chat'));
   if(ordersTab)ordersTab.addEventListener('click',()=>showAssistantTab('orders'));
-  if(ordersForm)ordersForm.addEventListener('submit',e=>{
+  function renderCustomerOrders(list){
+    if(!ordersResults||!ordersEmpty)return;
+    ordersResults.replaceChildren();
+    if(!Array.isArray(list)||!list.length){
+      ordersResults.hidden=true;ordersEmpty.hidden=false;
+      const title=ordersEmpty.querySelector('strong'),note=ordersEmpty.querySelector('span');
+      if(title)title.textContent='ما لكينا طلبات بهذا الرقم';
+      if(note)note.textContent='تأكد من الرقم اللي استخدمته وقت إرسال الطلب.';
+      return;
+    }
+    ordersEmpty.hidden=true;ordersResults.hidden=false;
+    const labels={new:'تم استلام الطلب',accepted:'تم قبول الطلب',preparing:'قيد التحضير',ready:'جاهز للتوصيل',delivered:'تم التوصيل',rejected:'تم رفض الطلب'};
+    list.forEach(order=>{
+      const card=document.createElement('article');card.className='qwen-order-card';
+      const head=document.createElement('div');head.className='qwen-order-card-head';
+      const code=document.createElement('strong');code.className='qwen-order-card-code';code.textContent='طلب #'+String(order.id||'');
+      const status=document.createElement('span');status.className='qwen-order-card-status';status.textContent=labels[order.status]||'حالة الطلب';
+      head.append(code,status);card.append(head);
+      if(Array.isArray(order.items)&&order.items.length){
+        const listEl=document.createElement('ul');listEl.className='qwen-order-card-items';
+        order.items.forEach(item=>{const li=document.createElement('li');li.textContent=String(item);listEl.append(li);});
+        card.append(listEl);
+      }
+      const total=document.createElement('div');total.className='qwen-order-card-total';
+      const caption=document.createElement('span');caption.textContent='الإجمالي شامل التوصيل';
+      const amount=document.createElement('strong');amount.textContent=Number(order.total||0).toLocaleString('en-US')+' د.ع';
+      total.append(caption,amount);card.append(total);
+      if(order.createdAt){const date=document.createElement('div');date.className='qwen-order-card-date';date.textContent='تاريخ الطلب: '+String(order.createdAt).slice(0,10);card.append(date);}
+      ordersResults.append(card);
+    });
+  }
+  if(ordersForm)ordersForm.addEventListener('submit',async e=>{
     e.preventDefault();
     let phone=String(ordersPhone.value||'').replace(/[^0-9]/g,'');
     if(phone.startsWith('964'))phone='0'+phone.slice(3);
     if(/^7[0-9]{9}$/.test(phone))phone='0'+phone;
     if(!/^07[0-9]{9}$/.test(phone)){
       ordersFeedback.textContent='تأكد من رقم الهاتف العراقي واكتبه بشكل صحيح.';
-      ordersFeedback.style.color='#a34c3e';
-      ordersPhone.focus();
-      return;
+      ordersFeedback.style.color='#a34c3e';ordersPhone.focus();return;
     }
-    ordersFeedback.textContent='واجهة طلباتي جاهزة. ربط البحث بقاعدة البيانات هو الخطوة التالية قبل إظهار أي طلب.';
-    ordersFeedback.style.color='#607c68';
+    if(ordersSubmit){ordersSubmit.disabled=true;ordersSubmit.textContent='دا نبحث عن طلباتك...';}
+    ordersFeedback.textContent='لحظة، دا نتحقق من الطلبات المرتبطة بالرقم.';
+    ordersFeedback.style.color='#607c68';ordersEmpty.hidden=true;ordersResults.hidden=true;
+    try{
+      const response=await fetch(ordersApi+'?phone='+encodeURIComponent(phone),{method:'GET',headers:{'Accept':'application/json'}});
+      const data=await response.json();
+      if(!response.ok||!data||data.ok!==true)throw new Error(data&&data.error?data.error:'lookup_failed');
+      renderCustomerOrders(data.orders);
+      ordersFeedback.textContent=data.orders&&data.orders.length?'تم العثور على '+data.orders.length+' طلب.':'اكتمل البحث.';
+      ordersFeedback.style.color='#607c68';
+    }catch(_){
+      ordersFeedback.textContent='تعذر جلب الطلبات حالياً. حاول مرة ثانية بعد شوي.';
+      ordersFeedback.style.color='#a34c3e';ordersEmpty.hidden=false;
+      const title=ordersEmpty.querySelector('strong'),note=ordersEmpty.querySelector('span');
+      if(title)title.textContent='تعذر إكمال البحث';
+      if(note)note.textContent='تحقق من اتصالك وحاول مرة ثانية.';
+    }finally{if(ordersSubmit){ordersSubmit.disabled=false;ordersSubmit.textContent='عرض طلباتي';}}
   });
   closeBtn.addEventListener('click',()=>toggle(false));
   if(backdrop)backdrop.addEventListener('click',()=>toggle(false));
