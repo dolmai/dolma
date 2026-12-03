@@ -3457,7 +3457,7 @@ async function sendReviewedOrder() {
       let target;
       try { target = new URL(telegramLink.href); } catch (_) { return; }
       if (target.hostname !== 't.me') return;
-      const username = target.pathname.replace(/^\\//, '').replace(/\\/$/, '');
+      const username = target.pathname.split('/').filter(Boolean)[0] || '';
       if (!/^[A-Za-z0-9_]{5,32}$/.test(username)) return;
       const startCode = target.searchParams.get('start');
       const telegramPath = 'resolve?domain=' + encodeURIComponent(username) +
