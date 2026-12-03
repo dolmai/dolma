@@ -6,6 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f4f7f2">
 <title>دولمة ست البيت</title>
+<meta name="description" content="دولمة ست البيت — أكلات بيتية وحلويات محضّرة بعناية. تصفّح الأصناف والأسعار واطلب التوصيل داخل محافظة الديوانية.">
+<link rel="canonical" href="https://dollma.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_IQ">
+<meta property="og:title" content="دولمة ست البيت">
+<meta property="og:description" content="أكلات بيتية وحلويات محضّرة بعناية، مع الطلب والتوصيل داخل محافظة الديوانية.">
+<meta property="og:url" content="https://dollma.pages.dev/">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -1821,60 +1828,6 @@ button,.btn{accent-color:var(--leaf-olive)}
 @media(max-width:600px){.hero .hero-love-line{font-size:clamp(18px,4.8vw,23px)}.hero-love-heart{width:22px;height:22px;flex-basis:22px}}
 
 
-/* iPhone cart scrolling fix: scroll the cart overlay itself, never the page */
-@media (max-width:760px) {
-  .cart-overlay.open {
-    display:block !important;
-    overflow-x:hidden !important;
-    overflow-y:auto !important;
-    -webkit-overflow-scrolling:touch !important;
-    overscroll-behavior-y:contain;
-    touch-action:pan-y;
-    padding: max(10px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom)) !important;
-  }
-  .cart-overlay.open .cart-panel {
-    width:100% !important;
-    max-height:none !important;
-    height:auto !important;
-    min-height:0 !important;
-    margin:0 auto !important;
-    overflow:visible !important;
-    touch-action:pan-y;
-  }
-  .cart-overlay.open .cart-head {
-    position:relative;
-    top:auto;
-  }
-}
-
-
-/* iPhone order-review scrolling fix: make the overlay the single scroll container */
-@media (max-width:760px) {
-  #order-review-overlay.open {
-    display:block !important;
-    overflow-x:hidden !important;
-    overflow-y:auto !important;
-    -webkit-overflow-scrolling:touch !important;
-    overscroll-behavior-y:contain;
-    touch-action:pan-y;
-    padding:max(10px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom)) !important;
-  }
-  #order-review-overlay.open .review-panel {
-    width:100% !important;
-    max-height:none !important;
-    height:auto !important;
-    min-height:0 !important;
-    margin:0 auto !important;
-    overflow:visible !important;
-    touch-action:pan-y;
-  }
-  #order-review-overlay.open .review-body,
-  #order-review-overlay.open .review-success {
-    overflow:visible !important;
-  }
-}
-
-
 /* Cart action is for reviewing the order, not opening WhatsApp */
 .send-order-btn {
   background:linear-gradient(135deg,#777321,#55500a)!important;
@@ -1942,8 +1895,8 @@ button,.btn{accent-color:var(--leaf-olive)}
 /* Practical cart improvements: persistent total and undo after removal */
 .cart-summary {
   position:sticky;
-  bottom:0;
-  z-index:3;
+  bottom:74px;
+  z-index:4;
   box-shadow:0 -7px 20px #59371912;
   border:1px solid #dfc39e;
 }
@@ -1975,71 +1928,6 @@ button,.btn{accent-color:var(--leaf-olive)}
 @keyframes cartUndoIn {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px) {
   .cart-undo-toast {margin-left:13px;margin-right:13px}
-}
-
-
-
-/* Stable cart scrolling and always-visible review action */
-#cart-overlay.open {
-  display:flex !important;
-  align-items:center !important;
-  justify-content:center !important;
-  overflow:hidden !important;
-  padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) !important;
-  overscroll-behavior: none !important;
-  touch-action: auto !important;
-}
-#cart-overlay.open > .cart-panel {
-  display:flex !important;
-  flex-direction:column !important;
-  width:min(100%,620px) !important;
-  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) !important;
-  max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) !important;
-  height:auto !important;
-  min-height:0 !important;
-  margin:auto !important;
-  padding:0 !important;
-  overflow-x:hidden !important;
-  overflow-y:auto !important;
-  -webkit-overflow-scrolling:touch !important;
-  overscroll-behavior:contain !important;
-  touch-action:pan-y !important;
-}
-#cart-overlay.open .cart-head {
-  position:sticky !important;
-  top:0 !important;
-  z-index:5 !important;
-  flex:0 0 auto !important;
-}
-#cart-overlay.open #send-order-whatsapp {
-  position:sticky !important;
-  bottom:0 !important;
-  z-index:6 !important;
-  flex:0 0 auto !important;
-  width:calc(100% - 26px) !important;
-  max-width:calc(100% - 26px) !important;
-  min-height:58px !important;
-  margin:12px auto max(12px, env(safe-area-inset-bottom)) !important;
-  border:1px solid #68600d !important;
-  border-radius:14px !important;
-  background:linear-gradient(135deg,#777321,#55500a) !important;
-  box-shadow:0 -5px 18px rgba(74,40,23,.12),0 5px 14px rgba(75,70,8,.18) !important;
-}
-@media(max-width:760px) {
-  #cart-overlay.open {
-    align-items:flex-start !important;
-    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)) !important;
-  }
-  #cart-overlay.open > .cart-panel {
-    width:100% !important;
-    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px) !important;
-    max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px) !important;
-    margin:0 auto !important;
-    border-radius:22px !important;
-  }
-  #cart-overlay.open .cart-head {
-    border-radius:21px 21px 0 0 !important;
-  }
 }
 
 
@@ -2109,7 +1997,7 @@ nav a:hover,nav a:focus-visible {
 }
 .card img {border-radius:0}
 .card h2,.items>.item>b {color:#40594a}
-.card p,.items>.item>p,.delivery-intro,.delivery-note {color:#819184}
+.card p,.items>.item>p,.delivery-intro,.delivery-note {color:#526b59!important}
 .category-icon {
   background:linear-gradient(145deg,#edf4eb,#e4eee4);
   border:1px solid #dce8dc;
@@ -2165,7 +2053,7 @@ nav a:hover,nav a:focus-visible {
 .footer:before {opacity:.45}
 .subpage {background:#f4f7f2}
 .subpage h1 {color:#40594a}
-.back {color:#718d78}
+.back {color:#506a56!important}
 .faq-list details,.about-page-points>*,.about-care,.about-support {
   background:#fffdf9!important;
   border:1px solid #e3ebe1!important;
@@ -2531,37 +2419,6 @@ nav a:hover,nav a:focus-visible {
   text-align:right!important;
 }
 
-/* iPhone Safari: keep the cart review button above the browser toolbar */
-@media (max-width: 760px) {
-  #cart-overlay.open {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    overflow: hidden !important;
-    padding: max(12px, env(safe-area-inset-top)) 10px max(24px, env(safe-area-inset-bottom)) !important;
-  }
-  #cart-overlay.open > .cart-panel {
-    width: 100% !important;
-    max-height: calc(100dvh - env(safe-area-inset-top) - 40px) !important;
-    height: auto !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior: contain !important;
-  }
-  #cart-overlay.open #send-order-whatsapp {
-    position: sticky !important;
-    bottom: 0 !important;
-    z-index: 20 !important;
-    flex: 0 0 auto !important;
-    margin: 12px 13px max(22px, env(safe-area-inset-bottom)) !important;
-    width: calc(100% - 26px) !important;
-    max-width: calc(100% - 26px) !important;
-    min-height: 60px !important;
-  }
-}
-
-
 /* Light-only appearance: calm, consistent ordering surfaces. */
 :root { color-scheme: light; }
 .order-guide {
@@ -2619,7 +2476,7 @@ nav a:hover,nav a:focus-visible {
 .qwen-orders-icon{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 10px;border-radius:19px;background:#edf3ea;color:#607c68}
 .qwen-orders-icon svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .qwen-orders-intro h3{margin:0;color:#40594a;font-size:24px}
-.qwen-orders-intro p{margin:7px 0 0;color:#7a887b;font-size:14px;line-height:1.8}
+.qwen-orders-intro p{margin:7px 0 0;color:#526b59;font-size:14px;line-height:1.8}
 .qwen-orders-form{padding:15px;border:1px solid #e3ebe0;border-radius:17px;background:#f8faf6}
 .qwen-orders-form label{display:block;margin:0 0 8px;color:#40594a;font-weight:800;font-size:14px}
 .qwen-orders-phone-wrap{display:flex;align-items:center;gap:10px;min-height:49px;padding:0 12px;border:1px solid #dfe9dd;border-radius:12px;background:#fff}
@@ -2628,8 +2485,8 @@ nav a:hover,nav a:focus-visible {
 .qwen-orders-phone-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#40594a;font:700 17px Tajawal;direction:ltr;text-align:left}
 .qwen-orders-submit{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#607c68;color:#fff;font:800 16px Tajawal;cursor:pointer;box-shadow:0 4px 10px rgba(63,93,68,.13)}
 .qwen-orders-submit:active{transform:scale(.99)}
-.qwen-orders-feedback{min-height:20px;margin:9px 0 0;color:#829083;text-align:center;font-size:12px;line-height:1.6}
-.qwen-orders-empty{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px;padding:19px 12px;border:1px dashed #dce6d9;border-radius:15px;background:#fbfcf9;color:#7c8b7d;text-align:center}
+.qwen-orders-feedback{min-height:20px;margin:9px 0 0;color:#526b59;text-align:center;font-size:12px;line-height:1.6}
+.qwen-orders-empty{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px;padding:19px 12px;border:1px dashed #dce6d9;border-radius:15px;background:#fbfcf9;color:#526b59;text-align:center}
 .qwen-orders-empty svg{width:29px;height:29px;margin-bottom:3px;stroke:#91a392;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .qwen-orders-empty strong{color:#536c59;font-size:15px}
 .qwen-orders-empty span{font-size:12px;line-height:1.6}
@@ -2640,14 +2497,14 @@ nav a:hover,nav a:focus-visible {
 .qwen-order-card-status{padding:5px 9px;border-radius:20px;background:#edf3ec;color:#4f7158;font-size:12px;font-weight:800}
 .qwen-order-card-status{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 .qwen-order-card-status svg{width:15px;height:15px;flex:0 0 15px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.qwen-order-card-status.status-accepted,.qwen-order-card-status.status-preparing{background:#25D366;color:#fff}
+.qwen-order-card-status.status-accepted,.qwen-order-card-status.status-preparing{background:#287b45;color:#fff}
 .qwen-order-card-status.status-ready{background:#e8f1ff;color:#2864a5}
 .qwen-order-card-status.status-delivered{background:#fff0df;color:#b96819}
 .qwen-order-card-status.status-rejected{background:#fdeaea;color:#c43d3d}
 .qwen-order-card-items{margin:11px 0;padding:0 18px 0 0;color:#667568;font-size:13px;line-height:1.9}
 .qwen-order-card-total{display:flex;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #edf1ea;color:#657366;font-size:13px}
 .qwen-order-card-total strong{color:#40594a;font-size:16px}
-.qwen-order-card-date{margin-top:7px;color:#879287;font-size:11px}
+.qwen-order-card-date{margin-top:7px;color:#526b59;font-size:11px}
 
 @media(max-width:520px){.qwen-assistant-panel{right:8px;bottom:82px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 102px));max-height:calc(100dvh - 102px)}.qwen-assistant-fab{right:12px;bottom:max(14px,env(safe-area-inset-bottom));width:58px;height:58px;min-width:58px;min-height:58px}}
 
@@ -2798,6 +2655,109 @@ button {
   }
 }
 
+
+/* Unified modal geometry: the dialog itself owns scrolling on phones, iPads and desktops. */
+#cart-overlay.open {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  padding:max(8px,env(safe-area-inset-top,0px)) 8px max(8px,env(safe-area-inset-bottom,0px))!important;
+  overscroll-behavior:none!important;
+}
+#cart-overlay.open > .cart-panel {
+  display:flex!important;
+  flex-direction:column!important;
+  width:min(100%,620px)!important;
+  max-height:min(90vh,880px)!important;
+  max-height:min(90dvh,880px)!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:auto!important;
+  padding:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+  touch-action:pan-y!important;
+}
+#cart-overlay.open .cart-head {
+  position:sticky!important;
+  top:0!important;
+  z-index:5!important;
+  flex:0 0 auto!important;
+}
+#cart-overlay.open .cart-summary {
+  position:sticky!important;
+  bottom:74px!important;
+  z-index:4!important;
+}
+#cart-overlay.open #send-order-whatsapp {
+  position:sticky!important;
+  bottom:0!important;
+  z-index:6!important;
+  display:flex!important;
+  flex:0 0 auto!important;
+  width:calc(100% - 26px)!important;
+  max-width:calc(100% - 26px)!important;
+  min-height:62px!important;
+  margin:12px auto max(8px,env(safe-area-inset-bottom,0px))!important;
+  border-radius:15px!important;
+}
+#cart-overlay.open #send-order-whatsapp[hidden] {
+  display:none!important;
+}
+
+#order-review-overlay.open {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  padding:max(8px,env(safe-area-inset-top,0px)) 8px max(8px,env(safe-area-inset-bottom,0px))!important;
+  overscroll-behavior:none!important;
+}
+#order-review-overlay.open .review-panel {
+  width:min(100%,680px)!important;
+  max-height:min(92vh,920px)!important;
+  max-height:min(92dvh,920px)!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+  touch-action:pan-y!important;
+  scrollbar-width:thin;
+}
+#order-review-overlay.open .review-head {
+  position:sticky!important;
+  top:0!important;
+  z-index:5!important;
+}
+#order-review-overlay.open .review-body,
+#order-review-overlay.open .review-success {
+  overflow:visible!important;
+}
+
+/* Small text remains readable against the Sage/cream surfaces. */
+.card p,
+.items>.item>p,
+.delivery-intro,
+.delivery-note,
+.back,
+.cart-hint,
+.cart-line-price,
+.cart-line-unit,
+.customer-fields .field-note,
+.qwen-assistant-note,
+.qwen-orders-intro p,
+.qwen-orders-feedback,
+.qwen-orders-empty,
+.qwen-order-card-date {
+  color:#526b59!important;
+}
+
 </style>
 </head>
 
@@ -2840,7 +2800,7 @@ button {
   <div class="cards">
 
     <a class="card" href="#dolma">
-      <img src="https://www.arcelik.com.tr/blog/getmedia/7d1403c5-28db-4655-9149-f8911572c27d/zeytinyagli-pazi-sarma-tarifi.webp?ext=.webp" alt="دولمة عراقية مشكلة بدون ورق عنب">
+      <img src="https://images.pexels.com/photos/31953510/pexels-photo-31953510.jpeg?cs=srgb&amp;dl=pexels-nur-tok-1105432560-31953510.jpg&amp;fm=jpg" alt="خضروات محشية بالأرز من دون ورق عنب" width="800" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer">
       <div>
         <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.2 9H5.2z"/><path d="M3 10h18M8 7c0-2 1.8-3 4-3s4 1 4 3"/></svg>دولمة</h2>
         <p>أنواع الدولمة المختلفة ←</p>
@@ -2864,7 +2824,7 @@ button {
     </a>
 
     <a class="card" href="#cakes">
-      <img src="https://lovenappetite.com/cdn/shop/files/Designer_2.png?v=1773290447" alt="كيك">
+      <img src="https://images.pexels.com/photos/10710955/pexels-photo-10710955.jpeg?cs=srgb&amp;dl=pexels-cleov-10710955.jpg&amp;fm=jpg" alt="كيك شاي سادة بدون تزيين" width="900" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer">
       <div>
         <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3"/></svg>كيك</h2>
         <p>أنواع الكيك المختلفة ←</p>
@@ -3279,6 +3239,16 @@ function updateItemQuantity(itemCard) {
 }
 let lastRemovedCartItem = null;
 let cartUndoTimer = null;
+function clearCartAfterConfirmedSubmission() {
+  cart = [];
+  lastRemovedCartItem = null;
+  if (cartUndoTimer) window.clearTimeout(cartUndoTimer);
+  cartUndoTimer = null;
+  saveCart();
+  renderCart();
+  const panel = document.querySelector('#cart-overlay .cart-panel');
+  if (panel) panel.scrollTop = 0;
+}
 function renderCart() {
   const count = document.getElementById('cart-count');
   const list = document.getElementById('cart-items');
@@ -3367,6 +3337,8 @@ function syncModalScrollLock() {
 }
 function openCart() {
   const overlay = document.getElementById('cart-overlay');
+  const panel = overlay.querySelector('.cart-panel');
+  if (panel) panel.scrollTop = 0;
   lastCartTrigger = document.activeElement;
   overlay.classList.add('open');
   const cartFab = document.getElementById('open-cart');
@@ -3477,6 +3449,17 @@ document.addEventListener('click',event=>{
   }
   if (event.target.closest('#close-cart') || event.target.id === 'cart-overlay') closeCart();
 });
+function normalizeIraqiPhone(value) {
+  let digits = String(value || '')
+    .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+    .replace(/[^0-9]/g, '');
+  if (digits.startsWith('00964')) digits = '0' + digits.slice(5);
+  else if (digits.startsWith('964')) digits = '0' + digits.slice(3);
+  if (/^7[0-9]{9}$/.test(digits)) digits = '0' + digits;
+  return digits;
+}
+
 function collectOrderData() {
   const nameField = document.getElementById('customer-name');
   const phoneField = document.getElementById('customer-phone');
@@ -3491,25 +3474,23 @@ function collectOrderData() {
       return null;
     }
   }
-  const phoneDigits = phoneField.value
-    .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-    .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
-    .replace(/\D/g,'');
-  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-    phoneField.setCustomValidity('تأكد من كتابة رقم هاتف صحيح مع مفتاح الدولة إذا احتجت.');
+  const phoneDigits = normalizeIraqiPhone(phoneField.value);
+  if (!/^07[0-9]{9}$/.test(phoneDigits)) {
+    phoneField.setCustomValidity('اكتب رقم هاتف عراقي صحيح يبدأ بـ 07 أو بمفتاح العراق 964.');
     closeReview();
     openCart();
     phoneField.focus();
     phoneField.reportValidity();
     return null;
   }
+  phoneField.value = phoneDigits;
   deliveryFee = Number(document.getElementById('delivery-area').value) === 5000 ? 5000 : 3000;
   const subtotal = cart.reduce((sum,item)=>sum + item.price * item.qty,0);
   const total = subtotal + deliveryFee;
   const area = document.getElementById('delivery-area').selectedOptions[0].textContent.trim();
   return {
     name:nameField.value.trim(),
-    phone:phoneField.value.trim(),
+    phone:phoneDigits,
     address:addressField.value.trim(),
     area, subtotal, total, delivery:deliveryFee,
     lines:cart.map((item,index)=>({number:index+1,id:item.id,name:item.name,qty:item.qty,amount:item.price*item.qty}))
@@ -3522,6 +3503,8 @@ function openReview() {
   }
   const data = collectOrderData();
   if (!data) return;
+  const reviewPanel = document.querySelector('#order-review-overlay .review-panel');
+  if (reviewPanel) reviewPanel.scrollTop = 0;
   document.getElementById('review-lines').innerHTML = data.lines.map(item =>
     '<div class="review-line"><span>' + item.number + '. ' + escapeReviewText(item.name) + ' × ' + item.qty + '</span><strong>' + money(item.amount) + '</strong></div>'
   ).join('');
@@ -3601,6 +3584,7 @@ async function sendReviewedOrder() {
       let result = {};
       try { result = await response.json(); } catch (error) {}
       if (response.status === 409) {
+        clearCartAfterConfirmedSubmission();
         document.querySelector('#order-review-overlay .review-body').style.display = 'none';
         const successView = document.getElementById('review-success');
         successView.querySelector('h3').textContent = 'تم إرسال هذا الطلب بالفعل';
@@ -3627,6 +3611,7 @@ async function sendReviewedOrder() {
     delete confirmButton.dataset.sending;
   }
 
+  clearCartAfterConfirmedSubmission();
   const lines = data.lines.map(item => item.number + '. ' + item.name + ' × ' + item.qty + ' = ' + money(item.amount));
   const message = [
     '*طلب جديد إلى دولمة ست البيت*',
@@ -3765,7 +3750,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
 document.getElementById('share-site').addEventListener('click',async()=>{
-  const url='https://dolmai.github.io/dolma/';
+  const url='https://dollma.pages.dev/';
   const feedback=document.getElementById('share-feedback');
   try {
     if(navigator.share) await navigator.share({title:'دولمة ست البيت',text:'شاركونا مطبخ دولمة ست البيت وتصفحوا أكلاتنا وحلوياتنا',url});
@@ -4088,13 +4073,12 @@ render();
   window.addEventListener('focus',refreshCustomerOrdersIfDue);
   if(ordersForm)ordersForm.addEventListener('submit',async e=>{
     e.preventDefault();
-    let phone=String(ordersPhone.value||'').replace(/[^0-9]/g,'');
-    if(phone.startsWith('964'))phone='0'+phone.slice(3);
-    if(/^7[0-9]{9}$/.test(phone))phone='0'+phone;
+    const phone=normalizeIraqiPhone(ordersPhone.value);
     if(!/^07[0-9]{9}$/.test(phone)){
       ordersFeedback.textContent='تأكد من رقم الهاتف العراقي واكتبه بشكل صحيح.';
       ordersFeedback.style.color='#a34c3e';ordersPhone.focus();return;
     }
+    ordersPhone.value=phone;
     ordersPhoneForRefresh=phone;
     if(ordersSubmit){ordersSubmit.disabled=true;ordersSubmit.textContent='دا نبحث عن طلباتك...';}
     ordersFeedback.textContent='لحظة، دا نتحقق من الطلبات المرتبطة بالرقم.';
