@@ -3455,6 +3455,271 @@ body {
   .app-bottom-nav {width:calc(100vw - 12px)}
 }
 
+
+/* ==========================================================
+   Site-wide pink + green neon frame language
+   Visual layer only: no order, navigation or assistant logic.
+   ========================================================== */
+:root {
+  --neon-frame-pink: rgba(245,180,214,.92);
+  --neon-frame-green: rgba(212,255,155,.94);
+  --neon-frame-mint: rgba(154,242,180,.86);
+  --neon-frame-white: rgba(255,255,255,.98);
+  --neon-frame-gradient: linear-gradient(118deg,
+    #ffffff 0%, #f5b4d6 18%, #fff9fd 39%,
+    #d4ff9b 70%, #9af2b4 86%, #ffffff 100%);
+}
+
+/* Every interactive control, tab and clickable tile gets the same
+   fine neon perimeter used by the homepage hero. */
+:is(
+  button:not(:disabled):not(.qwen-assistant-fab):not(.back-to-top),
+  .btn,
+  .site-navigation a,
+  .header-icon-button,
+  .bottom-nav-link,
+  .bottom-nav-cart,
+  .qwen-assistant-tab,
+  .qwen-assistant-suggestions button,
+  .qwen-assistant-send,
+  .qwen-orders-submit,
+  .show-all-categories,
+  .search-result,
+  .order-step,
+  .service-chip,
+  .card,
+  .product-card,
+  .featured-card,
+  .items > .item,
+  .qty-picker button,
+  .card-quantity-control button,
+  .cart-controls button,
+  .cart-undo-toast button,
+  .cart-suggestion button,
+  .review-actions button,
+  .final-confirmation-actions button,
+  .final-confirmation-send,
+  .review-success a
+) {
+  position:relative;
+  isolation:isolate;
+}
+
+:is(
+  button:not(:disabled),
+  .btn,
+  .site-navigation a,
+  .header-icon-button,
+  .bottom-nav-link,
+  .bottom-nav-cart,
+  .qwen-assistant-tab,
+  .qwen-assistant-suggestions button,
+  .qwen-assistant-send,
+  .qwen-orders-submit,
+  .show-all-categories,
+  .search-result,
+  .order-step,
+  .service-chip,
+  .card,
+  .product-card,
+  .featured-card,
+  .items > .item,
+  .qty-picker button,
+  .card-quantity-control button,
+  .cart-controls button,
+  .cart-undo-toast button,
+  .cart-suggestion button,
+  .review-actions button,
+  .final-confirmation-actions button,
+  .final-confirmation-send,
+  .review-success a,
+  .back-to-top
+)::after {
+  content:"";
+  display:block!important;
+  position:absolute;
+  inset:0;
+  z-index:2;
+  box-sizing:border-box;
+  border:1.5px solid transparent;
+  border-radius:inherit;
+  background:var(--neon-frame-gradient) border-box;
+  -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  filter:
+    drop-shadow(0 0 4px rgba(245,180,214,.72))
+    drop-shadow(0 0 6px rgba(212,255,155,.62));
+  opacity:.9;
+  pointer-events:none;
+  transition:opacity .18s ease,filter .18s ease;
+}
+
+/* Older theme rules hid card pseudo-elements; the neon perimeter
+   intentionally takes that layer without changing the card content. */
+.card::after,.product-card::after,.featured-card::after {display:block!important}
+:is(
+  button:not(:disabled),
+  .btn,
+  .site-navigation a,
+  .header-icon-button,
+  .bottom-nav-link,
+  .bottom-nav-cart,
+  .qwen-assistant-tab,
+  .qwen-assistant-suggestions button,
+  .qwen-assistant-send,
+  .qwen-orders-submit,
+  .show-all-categories,
+  .search-result,
+  .order-step,
+  .service-chip,
+  .card,
+  .product-card,
+  .featured-card,
+  .items > .item,
+  .qty-picker button,
+  .card-quantity-control button,
+  .cart-controls button,
+  .cart-undo-toast button,
+  .cart-suggestion button,
+  .review-actions button,
+  .final-confirmation-actions button,
+  .final-confirmation-send,
+  .review-success a,
+  .back-to-top
+):hover::after,
+:is(
+  button:not(:disabled),
+  .btn,
+  .site-navigation a,
+  .header-icon-button,
+  .bottom-nav-link,
+  .bottom-nav-cart,
+  .qwen-assistant-tab,
+  .qwen-assistant-suggestions button,
+  .qwen-assistant-send,
+  .qwen-orders-submit,
+  .show-all-categories,
+  .search-result,
+  .order-step,
+  .service-chip,
+  .card,
+  .product-card,
+  .featured-card,
+  .items > .item,
+  .qty-picker button,
+  .card-quantity-control button,
+  .cart-controls button,
+  .cart-undo-toast button,
+  .cart-suggestion button,
+  .review-actions button,
+  .final-confirmation-actions button,
+  .final-confirmation-send,
+  .review-success a,
+  .back-to-top
+):focus-visible::after {
+  opacity:1;
+  filter:
+    drop-shadow(0 0 6px rgba(245,180,214,.88))
+    drop-shadow(0 0 9px rgba(212,255,155,.82));
+}
+
+/* Dialogs and larger panels use a stronger twin-colour halo. */
+.cart-panel,
+.review-panel,
+.qwen-assistant-panel,
+.customer-orders-content {
+  border:2px solid transparent!important;
+  background:
+    linear-gradient(#f7faf6,#f7faf6) padding-box,
+    var(--neon-frame-gradient) border-box!important;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.92),
+    0 0 13px rgba(245,180,214,.46),
+    0 0 19px rgba(212,255,155,.38),
+    0 22px 62px rgba(35,54,40,.24)!important;
+}
+.qwen-assistant-panel {
+  background:
+    linear-gradient(#fffdf9,#fffdf9) padding-box,
+    var(--neon-frame-gradient) border-box!important;
+}
+.customer-orders-content {
+  background:
+    linear-gradient(#fffdf9,#fffdf9) padding-box,
+    var(--neon-frame-gradient) border-box!important;
+}
+
+/* Secondary panes inside a window receive a quieter version. */
+.customer-fields,
+.cart-summary,
+.review-totals,
+.qwen-orders-form,
+.qwen-order-card,
+.qwen-orders-empty {
+  border-color:rgba(255,255,255,.98)!important;
+  box-shadow:
+    0 0 0 1px rgba(245,180,214,.24),
+    0 0 9px rgba(245,180,214,.20),
+    0 0 11px rgba(212,255,155,.18),
+    inset 0 1px 0 rgba(255,255,255,.82)!important;
+}
+
+/* Selected tabs and active navigation retain their own colours,
+   with the pink/green light appearing around the edge. */
+.site-navigation a:focus-visible,
+.bottom-nav-link.is-active,
+.bottom-nav-cart,
+.qwen-assistant-tab.active,
+.order-step.active {
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.92),
+    0 0 9px rgba(245,180,214,.58),
+    0 0 15px rgba(212,255,155,.52),
+    inset 0 1px 0 rgba(255,255,255,.4)!important;
+}
+
+/* Inputs illuminate only while focused, keeping the idle form calm. */
+.field-control:focus-within,
+.delivery-choice select:focus,
+.home-search-section .search-field:focus-within,
+.qwen-assistant-compose textarea:focus,
+.qwen-orders-phone-wrap:focus-within {
+  border-color:#d7edc6!important;
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,.94),
+    0 0 0 4px rgba(245,180,214,.42),
+    0 0 13px rgba(212,255,155,.46)!important;
+}
+
+button:disabled::after,
+[aria-disabled="true"]::after,
+[hidden]::after {display:none!important}
+
+@media(max-width:760px) {
+  :is(button:not(:disabled),.btn,.site-navigation a,.header-icon-button,
+    .bottom-nav-link,.bottom-nav-cart,.qwen-assistant-tab,.qwen-orders-submit,
+    .card,.product-card,.featured-card,.items > .item)::after {
+    filter:
+      drop-shadow(0 0 3px rgba(245,180,214,.62))
+      drop-shadow(0 0 4px rgba(212,255,155,.52));
+  }
+  .cart-panel,.review-panel,.qwen-assistant-panel,.customer-orders-content {
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.92),
+      0 0 9px rgba(245,180,214,.38),
+      0 0 13px rgba(212,255,155,.3),
+      0 18px 45px rgba(35,54,40,.22)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  :is(button,.btn,.site-navigation a,.header-icon-button,.bottom-nav-link,
+    .bottom-nav-cart,.qwen-assistant-tab,.show-all-categories,.search-result,
+    .order-step,.service-chip,.card,.product-card,.featured-card,
+    .items > .item)::after {transition:none!important}
+}
+
 </style>
 </head>
 
