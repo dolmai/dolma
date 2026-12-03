@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f4f7f2">
+<meta name="theme-color" content="#627b68">
 <title>دولمة ست البيت</title>
 <meta name="description" content="دولمة ست البيت — أكلات بيتية وحلويات محضّرة بعناية. تصفّح الأصناف والأسعار واطلب التوصيل داخل محافظة الديوانية.">
 <link rel="canonical" href="https://dollma.pages.dev/">
@@ -2758,45 +2758,569 @@ button {
   color:#526b59!important;
 }
 
+
+/* ==========================================================
+   Soft Neon Glass UI — homepage redesign
+   Keeps existing store markup hooks, product data and flows.
+   ========================================================== */
+:root {
+  --cream:#f2f5f1;
+  --paper:#ffffff;
+  --brown:#28352f;
+  --olive:#5e7b66;
+  --gold:#cfe6a1;
+  --neon-mint:#b9f5d8;
+  --neon-lime:#ddf6a7;
+  --soft-pink:#f6dce9;
+  --glass:rgba(255,255,255,.76);
+  --glass-border:rgba(255,255,255,.9);
+  --ink-muted:#65766c;
+}
+html { scroll-padding-top:100px; }
+body {
+  color:var(--brown);
+  background:
+    radial-gradient(42rem 28rem at 4% 18%,rgba(246,220,233,.30),transparent 66%),
+    radial-gradient(46rem 30rem at 96% 8%,rgba(191,241,216,.36),transparent 68%),
+    linear-gradient(180deg,#f5f7f3 0%,#edf2ed 54%,#f7f3f0 100%);
+  padding-bottom:calc(104px + env(safe-area-inset-bottom));
+}
+.site-header {
+  position:sticky;
+  top:0;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:22px;
+  min-height:88px;
+  padding:12px clamp(18px,4vw,58px);
+  color:#f7fff9;
+  background:
+    radial-gradient(ellipse at 20% 0%,rgba(195,245,211,.18),transparent 52%),
+    linear-gradient(110deg,#526e5b 0%,#708873 52%,#526d5a 100%);
+  border:0;
+  border-bottom:1px solid rgba(255,255,255,.3);
+  border-radius:0 0 24px 24px;
+  box-shadow:0 12px 30px rgba(49,78,59,.16),inset 0 -1px 0 rgba(255,255,255,.12);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+.site-header .logo {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:max-content;
+  color:#fff;
+  font-size:24px;
+  font-weight:800;
+  line-height:1.15;
+}
+.brand-mark {
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  flex:0 0 48px;
+  border:1px solid rgba(223,255,231,.62);
+  border-radius:17px;
+  color:#edffd7;
+  background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06));
+  box-shadow:0 0 19px rgba(190,255,215,.22),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.brand-mark svg {width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.site-header .logo small {margin-top:5px;color:#e4f1e6;font-size:11px;font-weight:600}
+.site-navigation {display:flex;align-items:center;justify-content:center;gap:8px;margin-inline:auto}
+.site-navigation a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:9px 15px;
+  border:1px solid transparent;
+  border-radius:15px;
+  color:#f7fff8;
+  font-size:14px;
+  font-weight:800;
+  transition:background .2s,border-color .2s,box-shadow .2s;
+}
+.site-navigation a:hover,.site-navigation a:focus-visible {
+  background:rgba(255,255,255,.14);
+  border-color:rgba(218,255,230,.4);
+  box-shadow:0 0 16px rgba(190,255,215,.12);
+  outline:none;
+}
+.header-actions {display:flex;align-items:center;gap:8px}
+.header-icon-button {
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:1px solid rgba(232,255,237,.55);
+  border-radius:15px;
+  color:#f8fff9;
+  background:rgba(255,255,255,.11);
+  box-shadow:0 0 18px rgba(199,255,222,.11),inset 0 1px 0 rgba(255,255,255,.18);
+  cursor:pointer;
+  transition:transform .18s,background .18s,box-shadow .18s;
+}
+.header-icon-button svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.header-icon-button:hover {transform:translateY(-2px);background:rgba(255,255,255,.2);box-shadow:0 0 22px rgba(195,255,221,.24)}
+.menu-toggle {display:none}
+.home {max-width:1440px;margin:0 auto}
+.home-search-section {
+  position:relative;
+  z-index:2;
+  width:min(1180px,92vw);
+  margin:19px auto 17px;
+  padding:0;
+}
+.home-search-section .search-field {
+  display:flex;
+  align-items:center;
+  min-height:56px;
+  padding:0 20px;
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:19px;
+  background:rgba(255,255,255,.72);
+  box-shadow:0 8px 25px rgba(69,95,76,.08),0 0 0 1px rgba(190,235,208,.28),inset 0 1px 0 white;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.home-search-section .search-field:focus-within {
+  border-color:#a9e9c7;
+  box-shadow:0 0 0 3px rgba(172,241,202,.25),0 10px 28px rgba(69,95,76,.1);
+}
+.search-field svg {width:22px;height:22px;flex:0 0 22px;stroke:#66806d;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.search-field input {color:#34453b;font-size:16px}
+.search-field input::placeholder {color:#87948b}
+.home-search-section .home-search-clear {border:0;border-radius:11px;background:#e8f1e9;color:#66806d}
+.hero {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);
+  direction:ltr;
+  align-items:stretch;
+  width:min(1180px,92vw);
+  min-height:330px;
+  margin:0 auto;
+  padding:0;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.94);
+  border-radius:30px;
+  color:#f7fff9;
+  background:
+    radial-gradient(ellipse at 20% 10%,rgba(196,245,212,.22),transparent 48%),
+    linear-gradient(120deg,#526e5b 0%,#748b78 55%,#596f60 100%);
+  box-shadow:0 15px 44px rgba(54,82,63,.17),0 0 0 1px rgba(196,245,212,.55),0 0 28px rgba(181,244,211,.22);
+}
+.hero:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.12) 67%,transparent 95%);
+}
+.hero-copy {
+  grid-column:2;
+  grid-row:1;
+  direction:rtl;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  padding:clamp(25px,4.6vw,58px);
+  text-align:right;
+}
+.hero-kicker {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:14px;
+  padding:7px 13px;
+  border:1px solid rgba(227,255,234,.34);
+  border-radius:30px;
+  color:#e7f8e8;
+  background:rgba(255,255,255,.1);
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.1px;
+}
+.hero h1 {
+  margin:0;
+  color:#fff;
+  font-size:clamp(34px,4.2vw,56px);
+  font-weight:800;
+  line-height:1.18;
+  text-shadow:0 3px 20px rgba(28,50,35,.18);
+}
+.hero p {
+  margin:12px 0 23px;
+  color:#e8f3e9;
+  font-size:clamp(16px,2vw,22px);
+  font-weight:700;
+}
+.hero-order-cta {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:49px;
+  padding:11px 23px;
+  border:1px solid #f1ffd8;
+  border-radius:16px;
+  color:#354a3a;
+  background:linear-gradient(120deg,#e8f9b9 0%,#c8f4d7 100%);
+  box-shadow:0 0 0 4px rgba(205,255,218,.1),0 0 23px rgba(197,255,203,.3),0 7px 18px rgba(29,53,37,.16),inset 0 1px 0 white;
+  font-size:16px;
+  font-weight:800;
+  transition:transform .18s,box-shadow .18s;
+}
+.hero-order-cta svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hero-order-cta:hover {transform:translateY(-2px);box-shadow:0 0 0 4px rgba(205,255,218,.16),0 0 30px rgba(197,255,203,.4),0 9px 22px rgba(29,53,37,.2)}
+.hero-caption {margin-top:16px;color:rgba(244,255,246,.78);font-size:12px;font-weight:600}
+.hero-media {
+  position:relative;
+  grid-column:1;
+  grid-row:1;
+  min-height:330px;
+  overflow:hidden;
+  margin:10px;
+  border:1px solid rgba(245,255,246,.52);
+  border-radius:24px;
+  background:#718873;
+  box-shadow:0 0 22px rgba(202,255,221,.19),inset 0 1px 0 rgba(255,255,255,.26);
+}
+.hero-media:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent 60%,rgba(71,96,76,.12)),linear-gradient(0deg,rgba(48,69,51,.17),transparent 42%);
+}
+.hero-media img {display:block;width:100%;height:100%;min-height:310px;object-fit:cover;object-position:center;border:0}
+.hero-image-glow {position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 36px rgba(225,255,232,.16)}
+.service-strip {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+  width:min(1120px,90vw);
+  margin:17px auto 28px;
+}
+.service-chip {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:58px;
+  padding:11px 14px;
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:18px;
+  color:#43594a;
+  background:rgba(255,255,255,.62);
+  box-shadow:0 8px 24px rgba(80,105,86,.06),0 0 16px rgba(188,246,214,.12),inset 0 1px 0 #fff;
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  font-size:14px;
+  font-weight:800;
+}
+.service-chip svg {width:25px;height:25px;flex:0 0 25px;stroke:#71947a;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.section {padding:27px 4%}
+.section-intro {display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0 0 17px}
+.section-intro>span {color:#7b9782;font-size:13px;font-weight:800}
+.heading {margin:0;color:#2f4035;text-align:right;font-size:30px;font-weight:800}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:15px;
+}
+.card {
+  display:flex;
+  flex-direction:column;
+  border:1px solid rgba(255,255,255,.96);
+  border-radius:22px;
+  background:rgba(255,255,255,.72);
+  box-shadow:0 8px 25px rgba(71,94,76,.08),0 0 17px rgba(192,244,213,.14),inset 0 1px 0 #fff;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+  scroll-snap-align:start;
+}
+.card:hover {transform:translateY(-4px);border-color:#bcebc9;box-shadow:0 12px 30px rgba(71,94,76,.12),0 0 24px rgba(185,245,216,.25)}
+.card img {height:clamp(128px,15vw,190px);object-fit:cover}
+.card>div {display:flex;flex-direction:column;gap:3px;flex:1;padding:13px 14px 15px}
+.card h2 {justify-content:flex-start;gap:8px;color:#304237;font-size:21px}
+.tile-icon {stroke:#7c9c80}
+.card p {color:#73857a;font-size:12px;line-height:1.5}
+.home-delivery {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+  align-items:center;
+  gap:22px;
+  width:min(1120px,90vw);
+  margin:0 auto 38px;
+  padding:24px;
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:26px;
+  background:linear-gradient(120deg,rgba(255,255,255,.79),rgba(234,246,235,.75));
+  box-shadow:0 10px 30px rgba(72,96,77,.07),0 0 22px rgba(192,247,215,.15),inset 0 1px 0 #fff;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.home-delivery-intro>span {color:#7d9b82;font-size:13px;font-weight:800}
+.home-delivery-intro h2 {margin:6px 0;color:#304237;font-size:23px;line-height:1.4}
+.home-delivery-intro p {margin:0;color:#728278;font-size:13px;font-weight:600}
+.home-delivery-rates {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-delivery-rate {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:7px;
+  min-height:88px;
+  padding:14px 16px;
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:18px;
+  background:rgba(255,255,255,.72);
+  box-shadow:0 5px 18px rgba(73,98,77,.06),inset 0 1px 0 #fff;
+}
+.home-delivery-rate span {color:#6c8072;font-size:13px;font-weight:700}
+.home-delivery-rate strong {color:#57745e;font-size:23px;font-weight:800}
+.home-delivery-rate small {font-size:13px}
+.footer {background:linear-gradient(105deg,#506d59,#738b78);color:#f6fff7}
+.footer .share-site-btn {border:1px solid rgba(255,255,255,.45);border-radius:13px;background:rgba(255,255,255,.12);color:white}
+.footer .instagram-btn {border-radius:13px}
+.subpage {padding:32px 5%}
+.subpage h1 {color:#304237}
+.back {color:#58795f}
+.items > .item {
+  border:1px solid rgba(255,255,255,.94);
+  border-radius:21px;
+  background:rgba(255,255,255,.75);
+  box-shadow:0 9px 24px rgba(73,98,77,.07),0 0 18px rgba(191,245,214,.1),inset 0 1px 0 white;
+}
+.items > .item .category-icon {background:linear-gradient(145deg,#f3f9ef,#e5f2e6);border:1px solid #d7e9d9;color:#628268}
+.items > .item > b {color:#304237}
+.items > .item > p {color:#718278}
+.add-cart-btn {background:linear-gradient(120deg,#729478,#56775f);box-shadow:0 5px 14px rgba(79,117,87,.14)}
+.add-cart-btn.is-added {background:#f6e4ec;color:#81536b;border-color:#edcfdf}
+.cart-fab {box-shadow:none}
+.cart-head {background:linear-gradient(110deg,#526e5b,#718a77);box-shadow:0 4px 14px rgba(48,72,53,.16)}
+.cart-panel,.review-panel {border:1px solid rgba(255,255,255,.95);background:#f7faf6;box-shadow:0 24px 80px rgba(35,54,40,.3)}
+.cart-close {background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4)}
+.cart-line {border-color:#e2ece2;background:rgba(255,255,255,.75)}
+.cart-controls button {background:#e9f2e8;border-color:#d7e5d7;color:#455e4c}
+.cart-summary {background:#eaf3e8;border-color:#dceadd}
+.cart-summary-row.total {color:#55775e}
+.customer-fields {background:#fff;border-color:#e2ece2}
+.field-control {border-color:#dbe8dc;background:#fbfdfb}
+.field-control:focus-within {border-color:#8bbd98;box-shadow:0 0 0 3px rgba(174,229,188,.25)}
+.field-control svg {stroke:#71947a}
+.delivery-choice select {border-color:#dbe8dc;background:#fbfdfb}
+.review-head {background:linear-gradient(110deg,#526e5b,#718a77)}
+.review-confirm,.final-confirmation-send {background:linear-gradient(120deg,#729478,#56775f)}
+.app-bottom-nav {
+  position:fixed;
+  left:50%;
+  bottom:calc(10px + env(safe-area-inset-bottom));
+  z-index:35;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:center;
+  gap:5px;
+  width:min(640px,calc(100vw - 22px));
+  min-height:70px;
+  padding:7px;
+  border:1px solid rgba(255,255,255,.96);
+  border-radius:23px;
+  background:rgba(255,255,255,.82);
+  box-shadow:0 10px 35px rgba(47,69,52,.16),0 0 24px rgba(190,246,213,.17),inset 0 1px 0 white;
+  backdrop-filter:blur(24px) saturate(145%);
+  -webkit-backdrop-filter:blur(24px) saturate(145%);
+  transform:translateX(-50%);
+}
+.bottom-nav-link,.bottom-nav-cart {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-width:0;
+  min-height:55px;
+  padding:5px 4px;
+  border:1px solid transparent;
+  border-radius:16px;
+  color:#607668;
+  background:transparent;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.15;
+  cursor:pointer;
+}
+.bottom-nav-link svg,.bottom-nav-cart svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav-link.is-active,.bottom-nav-cart {
+  border-color:rgba(213,248,220,.96);
+  color:#fff;
+  background:linear-gradient(140deg,#79977d,#5a7961);
+  box-shadow:0 0 0 2px rgba(192,246,210,.18),0 0 18px rgba(173,239,195,.28),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.bottom-nav-cart {position:relative;width:auto;min-height:55px;margin:0;padding:5px 4px;border-radius:16px}
+.bottom-nav-cart .cart-fab-icon {width:22px;height:22px;flex-basis:22px;stroke:currentColor}
+.bottom-nav-cart .cart-count {position:absolute;top:2px;right:calc(50% - 27px);min-width:18px;height:18px;margin:0;padding:0 4px;border:1px solid white;background:#ec8db4;color:#fff;font-size:10px}
+.qwen-assistant-fab {bottom:calc(94px + env(safe-area-inset-bottom))!important;left:16px!important}
+.qwen-assistant-panel {bottom:calc(96px + env(safe-area-inset-bottom))!important}
+:focus-visible {outline-color:#9eddb2}
+@media (max-width:900px) {
+  .site-header {gap:12px;padding-inline:18px}
+  .site-header .logo {font-size:21px}
+  .site-navigation {gap:2px}
+  .site-navigation a {padding-inline:10px;font-size:13px}
+}
+@media (max-width:760px) {
+  body {padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  .site-header {display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:76px;padding:10px 14px;border-radius:0 0 19px 19px}
+  .site-header .logo {font-size:20px;gap:9px}
+  .brand-mark {width:42px;height:42px;flex-basis:42px;border-radius:14px}
+  .brand-mark svg {width:30px;height:30px}
+  .site-navigation {
+    display:none;
+    grid-column:1 / -1;
+    width:100%;
+    margin:2px 0 0;
+    padding:8px;
+    border:1px solid rgba(255,255,255,.28);
+    border-radius:16px;
+    background:rgba(255,255,255,.1);
+    flex-direction:column;
+    align-items:stretch;
+    gap:4px;
+  }
+  .site-header.site-nav-open .site-navigation {display:flex}
+  .site-navigation a {justify-content:flex-start;min-height:40px;padding:9px 12px}
+  .header-actions {gap:6px}
+  .header-icon-button {width:39px;height:39px;border-radius:13px}
+  .menu-toggle {display:grid}
+  .home-search-section {width:calc(100% - 28px);margin:14px auto 13px}
+  .home-search-section .search-field {min-height:51px;padding-inline:15px;border-radius:16px}
+  .hero {grid-template-columns:minmax(0,1fr) minmax(0,.98fr);width:calc(100% - 28px);min-height:218px;border-radius:23px}
+  .hero-copy {padding:16px 13px 16px 15px}
+  .hero-kicker {margin-bottom:9px;padding:5px 9px;font-size:10px}
+  .hero h1 {font-size:clamp(24px,6.3vw,34px)}
+  .hero p {margin:8px 0 13px;font-size:13px;line-height:1.5}
+  .hero-order-cta {min-height:39px;padding:8px 13px;border-radius:13px;font-size:12px;gap:7px}
+  .hero-order-cta svg {width:16px;height:16px}
+  .hero-caption {margin-top:9px;font-size:9px;line-height:1.4}
+  .hero-media {min-height:198px;margin:7px;border-radius:18px}
+  .hero-media img {min-height:198px}
+  .service-strip {width:calc(100% - 28px);gap:7px;margin:12px auto 19px}
+  .service-chip {min-height:52px;flex-direction:column;gap:4px;padding:7px 4px;border-radius:14px;text-align:center;font-size:10px}
+  .service-chip svg {width:20px;height:20px;flex-basis:20px}
+  .section {padding:20px 14px}
+  .section-intro {margin-bottom:13px}
+  .heading {font-size:25px}
+  .section-intro>span {font-size:11px}
+  .cards {display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;padding:3px 2px 15px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .cards::-webkit-scrollbar {display:none}
+  .card {flex:0 0 min(43vw,178px);min-width:0;border-radius:18px}
+  .card img {height:125px}
+  .card>div {padding:10px 10px 12px}
+  .card h2 {font-size:18px}
+  .card p {font-size:10px}
+  .home-delivery {grid-template-columns:1fr;width:calc(100% - 28px);gap:14px;margin:0 auto 25px;padding:17px;border-radius:21px}
+  .home-delivery-intro h2 {font-size:19px}
+  .home-delivery-intro p {font-size:11px}
+  .home-delivery-rate {min-height:76px;padding:11px;border-radius:15px}
+  .home-delivery-rate span {font-size:11px}
+  .home-delivery-rate strong {font-size:20px}
+  .app-bottom-nav {width:calc(100vw - 20px);min-height:66px;bottom:calc(8px + env(safe-area-inset-bottom));padding:6px;border-radius:20px}
+  .bottom-nav-link,.bottom-nav-cart {min-height:53px;gap:3px;font-size:10px;border-radius:14px}
+  .bottom-nav-link svg,.bottom-nav-cart svg {width:20px;height:20px}
+  .qwen-assistant-fab {bottom:calc(88px + env(safe-area-inset-bottom))!important;left:13px!important}
+  .qwen-assistant-panel {bottom:calc(90px + env(safe-area-inset-bottom))!important}
+  .footer {padding-bottom:25px}
+}
+@media (max-width:380px) {
+  .site-header .logo {font-size:18px}
+  .brand-mark {width:38px;height:38px;flex-basis:38px}
+  .header-icon-button {width:35px;height:35px}
+  .hero {min-height:202px}
+  .hero-copy {padding:12px 10px}
+  .hero h1 {font-size:23px}
+  .hero p {font-size:11px}
+  .hero-caption {display:none}
+  .hero-media,.hero-media img {min-height:184px}
+  .service-chip {font-size:9px}
+  .card {flex-basis:45vw}
+}
+@media (prefers-reduced-motion:reduce) {
+  .card,.hero-order-cta,.header-icon-button {transition:none!important}
+}
+
+
+/* Keep the cart trigger aligned inside the fixed navigation bar. */
+.bottom-nav-cart {bottom:auto!important;left:auto!important;right:auto!important;z-index:auto!important;}
 </style>
 </head>
 
 <body>
 
-<header>
-  <a class="logo" href="#home">
-    دولمة ست البيت
-    <small>أكلات بيتية بحب ونكهة أصيلة</small>
+<header class="site-header">
+  <a class="logo" href="#home" aria-label="دولمة ست البيت - الرئيسية">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><path d="M13 18h22l-2 18H15z"/><path d="M10 18h28M18 14c0-4 3-6 6-6s6 2 6 6"/><path d="M19 24h10"/><path d="M22 29c1.2-2 2.8-2 4 0" /></svg>
+    </span>
+    <span class="brand-copy"><strong>دولمة ست البيت</strong><small>أكلات بيتية بنكهة أصيلة</small></span>
   </a>
-  <nav>
+  <nav id="site-navigation" class="site-navigation" aria-label="التنقل الرئيسي">
     <a href="#home">الرئيسية</a>
     <a href="#orders" id="header-orders-link">طلباتي</a>
     <a href="#faq">الأسئلة</a>
     <a href="#about">عنّا</a>
   </nav>
-
+  <div class="header-actions">
+    <button class="header-icon-button" id="header-support-open" type="button" aria-label="فتح المساعد والدعم" title="الدعم">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M18 19c-1 2-3 2-5 2"/></svg>
+    </button>
+    <button class="header-icon-button" id="header-search-open" type="button" aria-label="البحث عن صنف" title="بحث">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.5 4.5"/></svg>
+    </button>
+    <button class="header-icon-button menu-toggle" id="site-menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="site-navigation" title="القائمة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
 </header>
 
 <main>
 
 <div class="home" id="home">
 
-<section class="hero">
-  <div>
-    <h1>دولمة ست البيت</h1>
-    <p class="hero-love-line"><span>صُنعت بحب</span><svg class="hero-love-heart" viewBox="0 0 24 24" role="img" aria-label="قلب حب"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" fill="currentColor"/></svg></p>
-    <a class="btn" href="#categories">تصفح الأقسام ←</a>
-  </div>
-</section>
-
-
 <section class="search-section home-search-section" aria-label="البحث عن الأصناف">
   <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.5 4.5"/></svg><input type="search" id="home-product-search" placeholder="ابحث عن صنف..." autocomplete="off"><button type="button" class="home-search-clear" id="home-search-clear" aria-label="مسح نص البحث" title="مسح البحث"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5 10.5 5H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-9.5L3 12.5Z"/><path d="m10 9 6 7m0-7-6 7"/></svg></button></label>
   <div class="search-results" id="home-search-results" aria-live="polite"></div>
 </section>
 
+<section class="hero" aria-label="دولمة عراقية">
+  <div class="hero-copy">
+    <span class="hero-kicker">من مطبخنا إلى مائدتكم</span>
+    <h1>دولمة عراقية</h1>
+    <p>مذاق البيت الأصيل، محضّر بمحبة</p>
+    <a class="hero-order-cta" href="#dolma">اطلبها الآن <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+    <span class="hero-caption">تصفّح الأصناف واختار طلبك بسهولة</span>
+  </div>
+  <div class="hero-media">
+    <img src="https://images.pexels.com/photos/31953510/pexels-photo-31953510.jpeg?cs=srgb&amp;dl=pexels-nur-tok-1105432560-31953510.jpg&amp;fm=jpg" alt="صحن دولمة عراقية مشكلة" width="1000" height="850" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">
+    <span class="hero-image-glow" aria-hidden="true"></span>
+  </div>
+</section>
+
+<div class="service-strip" aria-label="مميزات الطلب">
+  <div class="service-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11Z"/><path d="M8.5 12.5h7"/></svg><span>تحضير منزلي</span></div>
+  <div class="service-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h12v10H3zM15 11h3l3 3v4h-6z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/></svg><span>توصيل داخل الديوانية</span></div>
+  <div class="service-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.4 5l3.1-.2.9 3 2.6 1.8-1 3 1 3-2.6 1.8-.9 3-3.1-.2L12 21l-2.4-2-3.1.2-.9-3L3 14.4l1-3-1-3 2.6-1.8.9-3 3.1.2L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg><span>طلب سهل وواضح</span></div>
+</div>
+
 <section class="section" id="categories">
-  <h2 class="heading">أقسامنا الرئيسية</h2>
+  <div class="section-intro"><span>اختار من قائمة البيت</span><h2 class="heading">أقسام المنيو</h2></div>
   <div class="cards">
 
     <a class="card" href="#dolma">
@@ -2847,6 +3371,13 @@ button {
 
 
 
+<section class="home-delivery" aria-label="معلومات التوصيل">
+  <div class="home-delivery-intro"><span>خدمة التوصيل</span><h2>طلبك يوصل داخل محافظة الديوانية</h2><p>أجور التوصيل تُحسب مرة واحدة على الطلب كله.</p></div>
+  <div class="home-delivery-rates">
+    <div class="home-delivery-rate"><span>داخل مركز المحافظة</span><strong>3,000 <small>د.ع</small></strong></div>
+    <div class="home-delivery-rate"><span>الأقضية والنواحي</span><strong>5,000 <small>د.ع</small></strong></div>
+  </div>
+</section>
 </div>
 
 <section class="subpage" id="subpage">
@@ -2913,14 +3444,15 @@ button {
   <span id="share-feedback" class="share-feedback" role="status" aria-live="polite"></span>
 </footer>
 
-<button class="cart-fab" type="button" id="open-cart" aria-label="فتح سلة الطلبات">
-  <svg class="cart-fab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/>
-    <circle cx="10" cy="19" r="1.3"/><circle cx="18" cy="19" r="1.3"/>
-    <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
-  </svg>
-  <span class="cart-fab-label">سلة الطلبات</span><span class="cart-count" id="cart-count">0</span>
-</button>
+<nav class="app-bottom-nav" aria-label="تنقل المتجر">
+  <a href="#home" class="bottom-nav-link" data-bottom-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1Z"/></svg><span>الرئيسية</span></a>
+  <a href="#categories" class="bottom-nav-link" data-bottom-nav="categories"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>الأقسام</span></a>
+  <a href="#orders" class="bottom-nav-link" data-bottom-nav="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>طلباتي</span></a>
+  <button class="cart-fab bottom-nav-cart" type="button" id="open-cart" aria-label="فتح سلة الطلبات">
+    <svg class="cart-fab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="19" r="1.3"/><circle cx="18" cy="19" r="1.3"/></svg>
+    <span class="cart-fab-label">السلة</span><span class="cart-count" id="cart-count">0</span>
+  </button>
+</nav>
 
 <div class="cart-overlay" id="cart-overlay" aria-hidden="true">
   <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
@@ -4108,5 +4640,60 @@ render();
 })();
 </script>
 
+<script>
+(function () {
+  const header = document.querySelector('.site-header');
+  const menuButton = document.getElementById('site-menu-toggle');
+  const navigation = document.getElementById('site-navigation');
+  const searchButton = document.getElementById('header-search-open');
+  const supportButton = document.getElementById('header-support-open');
+
+  if (menuButton && header && navigation) {
+    menuButton.addEventListener('click', function () {
+      const open = header.classList.toggle('site-nav-open');
+      menuButton.setAttribute('aria-expanded', String(open));
+      menuButton.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
+    });
+    navigation.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        header.classList.remove('site-nav-open');
+        menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.setAttribute('aria-label', 'فتح القائمة');
+      });
+    });
+  }
+
+  if (searchButton) {
+    searchButton.addEventListener('click', function () {
+      const search = document.getElementById('home-product-search');
+      const section = document.querySelector('.home-search-section');
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (search) window.setTimeout(function () { search.focus(); }, 180);
+    });
+  }
+
+  if (supportButton) {
+    supportButton.addEventListener('click', function () {
+      const assistant = document.getElementById('qwen-assistant-open');
+      if (assistant) assistant.click();
+    });
+  }
+
+  function syncBottomNavigation() {
+    const hash = window.location.hash || '#home';
+    let active = 'home';
+    if (hash === '#categories' || hash === '#dolma' || hash === '#grape' || hash === '#pastries' || hash === '#cakes' || hash === '#basbousa') active = 'categories';
+    else if (hash === '#orders') active = 'orders';
+    document.querySelectorAll('[data-bottom-nav]').forEach(function (link) {
+      const selected = link.getAttribute('data-bottom-nav') === active;
+      link.classList.toggle('is-active', selected);
+      if (selected) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('hashchange', syncBottomNavigation);
+  syncBottomNavigation();
+})();
+</script>
 </body>
 </html>
