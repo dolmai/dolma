@@ -2651,14 +2651,12 @@ nav a:hover,nav a:focus-visible {
 
 @media(max-width:520px){.qwen-assistant-panel{right:8px;bottom:82px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 102px));max-height:calc(100dvh - 102px)}.qwen-assistant-fab{right:12px;bottom:max(14px,env(safe-area-inset-bottom));width:58px;height:58px;min-width:58px;min-height:58px}}
 
-.customer-orders-modal{position:fixed;inset:0;z-index:46;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(25,35,27,.48);backdrop-filter:blur(6px)}
-.customer-orders-modal.open{display:flex;animation:qwenPanelIn .2s ease-out}
-.customer-orders-panel{display:flex;flex-direction:column;width:min(480px,100%);height:min(650px,calc(100dvh - 36px));min-height:340px;overflow:hidden;border:1px solid #e4ebe1;border-radius:25px;background:#fffdf9;box-shadow:0 28px 90px rgba(40,61,45,.28)}
-.customer-orders-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;background:linear-gradient(125deg,#789681,#5e7c68);color:#fffdf9}
-.customer-orders-head strong{font-size:20px}
-.customer-orders-close{width:40px;height:40px;flex:0 0 40px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:rgba(255,255,255,.18);color:#fffdf9;font-size:23px;line-height:1;cursor:pointer}
-.customer-orders-panel .qwen-assistant-orders-view{display:block;flex:1;min-height:0;overflow:auto}
-@media(max-width:520px){.customer-orders-modal{padding:10px}.customer-orders-panel{width:100%;height:min(680px,calc(100dvh - 20px));border-radius:22px}}
+.customer-orders-section{scroll-margin-top:100px;background:linear-gradient(180deg,#f5f8f2 0%,var(--cream) 100%)}
+.customer-orders-content{width:min(680px,100%);margin:0 auto;overflow:hidden;border:1px solid #e2eadd;border-radius:24px;background:#fffdf9;box-shadow:0 12px 34px rgba(40,61,45,.09)}
+.customer-orders-content .qwen-assistant-orders-view{display:block;min-height:0;overflow:visible;padding:24px clamp(16px,4vw,30px);background:transparent}
+.customer-orders-content .qwen-orders-intro{max-width:430px;margin:0 auto 22px}
+.customer-orders-content .qwen-orders-form{max-width:520px;margin:0 auto}
+.customer-orders-content .qwen-orders-results,.customer-orders-content .qwen-orders-empty{max-width:520px;margin-left:auto;margin-right:auto}
 
 @media(prefers-reduced-motion:reduce){.qwen-assistant-panel.open,.qwen-assistant-backdrop{animation:none;transition:none}}
 
@@ -2762,6 +2760,35 @@ nav a:hover,nav a:focus-visible {
     <div class="search-results" id="subpage-search-results" aria-live="polite"></div>
   </section>
   <div class="items" id="items"></div>
+</section>
+
+
+<section class="section customer-orders-section" id="طلباتي" aria-labelledby="customer-orders-title">
+  <h2 class="heading" id="customer-orders-title">طلباتي</h2>
+  <div class="customer-orders-content">
+    <section class="qwen-assistant-orders-view" id="qwen-orders-view">
+      <div class="qwen-orders-intro">
+        <span class="qwen-orders-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3.5 7.7 12 12l8.5-4.3M12 12v9M7.5 5.2l9 4.5"/></svg></span>
+        <h3>طلباتي</h3>
+        <p>أدخل رقم الهاتف اللي استخدمته عند إرسال طلبك حتى نعرض طلباتك المرتبطة بيه.</p>
+      </div>
+      <form class="qwen-orders-form" id="qwen-orders-form">
+        <label for="qwen-orders-phone">رقم الهاتف</label>
+        <div class="qwen-orders-phone-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M10 18h4"/></svg>
+          <input id="qwen-orders-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="07XXXXXXXXX" required>
+        </div>
+        <button type="submit" class="qwen-orders-submit">عرض طلباتي</button>
+        <p class="qwen-orders-feedback" id="qwen-orders-feedback" role="status" aria-live="polite">ما تحتاج تسوي حساب أو كلمة مرور.</p>
+      </form>
+      <div class="qwen-orders-results" id="qwen-orders-results" hidden></div>
+      <div class="qwen-orders-empty" id="qwen-orders-empty">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4.5 7.8 12 12l7.5-4.2M12 12v9"/></svg>
+        <strong>طلباتك راح تظهر هنا</strong>
+        <span>اكتب رقم هاتفك واضغط «عرض طلباتي».</span>
+      </div>
+    </section>
+  </div>
 </section>
 
 </main>
@@ -3765,36 +3792,7 @@ render();
 
 
 
-<div class="customer-orders-modal" id="customer-orders-modal" aria-hidden="true">
-  <section class="customer-orders-panel" role="dialog" aria-modal="true" aria-label="طلباتي">
-    <header class="customer-orders-head">
-      <strong>طلباتي</strong>
-      <button type="button" class="customer-orders-close" id="customer-orders-close" aria-label="إغلاق">×</button>
-    </header>
-    <section class="qwen-assistant-orders-view" id="qwen-orders-view">
-      <div class="qwen-orders-intro">
-        <span class="qwen-orders-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3.5 7.7 12 12l8.5-4.3M12 12v9M7.5 5.2l9 4.5"/></svg></span>
-        <h3>طلباتي</h3>
-        <p>أدخل رقم الهاتف اللي استخدمته عند إرسال طلبك حتى نعرض طلباتك المرتبطة بيه.</p>
-      </div>
-      <form class="qwen-orders-form" id="qwen-orders-form">
-        <label for="qwen-orders-phone">رقم الهاتف</label>
-        <div class="qwen-orders-phone-wrap">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M10 18h4"/></svg>
-          <input id="qwen-orders-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="07XXXXXXXXX" required>
-        </div>
-        <button type="submit" class="qwen-orders-submit">عرض طلباتي</button>
-        <p class="qwen-orders-feedback" id="qwen-orders-feedback" role="status" aria-live="polite">ما تحتاج تسوي حساب أو كلمة مرور.</p>
-      </form>
-      <div class="qwen-orders-results" id="qwen-orders-results" hidden></div>
-      <div class="qwen-orders-empty" id="qwen-orders-empty">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4.5 7.8 12 12l7.5-4.2M12 12v9"/></svg>
-        <strong>طلباتك راح تظهر هنا</strong>
-        <span>اكتب رقم هاتفك واضغط «عرض طلباتي».</span>
-      </div>
-    </section>
-  </section>
-</div>
+
 
 <div id="qwen-assistant" dir="rtl">
   <div class="qwen-assistant-backdrop" id="qwen-assistant-backdrop" aria-hidden="true"></div>
@@ -3838,8 +3836,7 @@ render();
   const send=document.getElementById('qwen-assistant-send');
   const messages=document.getElementById('qwen-assistant-messages');
   const suggestions=document.getElementById('qwen-assistant-suggestions');
-  const ordersModal=document.getElementById('customer-orders-modal');
-  const ordersClose=document.getElementById('customer-orders-close');
+  const ordersSection=document.getElementById('طلباتي');
   const ordersView=document.getElementById('qwen-orders-view');
   const ordersForm=document.getElementById('qwen-orders-form');
   const ordersPhone=document.getElementById('qwen-orders-phone');
@@ -3852,10 +3849,7 @@ render();
   let ordersLastRefreshAt=0;
   let ordersRefreshBusy=false;
   if(!openBtn||!panel||!form)return;
-  function syncPageScroll(){document.body.style.overflow=(panel.classList.contains('open')||(ordersModal&&ordersModal.classList.contains('open')))?'hidden':'';}
-  function toggle(open){panel.classList.toggle('open',open);if(backdrop)backdrop.classList.toggle('open',open);openBtn.setAttribute('aria-expanded',String(open));syncPageScroll();if(open)setTimeout(()=>input.focus(),80);}
-  function openCustomerOrders(){if(!ordersModal)return;ordersModal.classList.add('open');ordersModal.setAttribute('aria-hidden','false');syncPageScroll();setTimeout(()=>{ordersPhone.focus();refreshCustomerOrdersIfDue();},70);}
-  function closeCustomerOrders(){if(!ordersModal)return;ordersModal.classList.remove('open');ordersModal.setAttribute('aria-hidden','true');syncPageScroll();if(headerOrdersLink)headerOrdersLink.focus();}
+  function toggle(open){panel.classList.toggle('open',open);if(backdrop)backdrop.classList.toggle('open',open);openBtn.setAttribute('aria-expanded',String(open));if(open)setTimeout(()=>input.focus(),80);}
   function addMessage(text,who){const el=document.createElement('div');el.className='qwen-assistant-msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}
   async function ask(question){
     const q=String(question||'').trim();if(!q||send.disabled)return;
@@ -3872,9 +3866,7 @@ render();
   }
   openBtn.addEventListener('click',()=>toggle(!panel.classList.contains('open')));
   const headerOrdersLink=document.getElementById('header-orders-link');
-  if(headerOrdersLink)headerOrdersLink.addEventListener('click',e=>{e.preventDefault();openCustomerOrders();});
-  if(ordersClose)ordersClose.addEventListener('click',closeCustomerOrders);
-  if(ordersModal)ordersModal.addEventListener('click',e=>{if(e.target===ordersModal)closeCustomerOrders();});
+  if(headerOrdersLink)headerOrdersLink.addEventListener('click',()=>{if(ordersSection)window.setTimeout(refreshCustomerOrdersIfDue,350);});
   function renderCustomerOrders(list){
     if(!ordersResults||!ordersEmpty)return;
     ordersResults.replaceChildren();
@@ -3916,7 +3908,7 @@ render();
     });
   }
   async function refreshCustomerOrdersIfDue(){
-    if(!ordersPhoneForRefresh||ordersRefreshBusy||document.hidden||!ordersModal||!ordersModal.classList.contains('open'))return;
+    if(!ordersPhoneForRefresh||ordersRefreshBusy||document.hidden||!ordersSection)return;
     if(Date.now()-ordersLastRefreshAt<240000)return;
     ordersRefreshBusy=true;
     try{
@@ -3965,7 +3957,7 @@ render();
   });
   closeBtn.addEventListener('click',()=>toggle(false));
   if(backdrop)backdrop.addEventListener('click',()=>toggle(false));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ordersModal&&ordersModal.classList.contains('open'))closeCustomerOrders();else if(panel.classList.contains('open'))toggle(false);}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))toggle(false);});
   form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
   input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,100)+'px';});
   suggestions.addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent);});
