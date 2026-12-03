@@ -4288,6 +4288,68 @@ body {
 }
 </style>
 
+
+<style id="larger-two-two-one-categories">
+/* Larger category circles in a balanced 2 + 2 + 1 composition */
+#categories .cards {
+  display:grid !important;
+  width:min(100%,720px);
+  margin-inline:auto !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  justify-items:center;
+  align-items:start;
+  column-gap:clamp(18px,5vw,54px) !important;
+  row-gap:clamp(20px,4vw,34px) !important;
+  overflow:visible !important;
+  padding:12px 10px 22px !important;
+}
+#categories .card {
+  width:100%;
+  max-width:290px;
+  gap:12px !important;
+}
+#categories .card img {
+  width:clamp(132px,19vw,190px) !important;
+  height:clamp(132px,19vw,190px) !important;
+  border-width:4px !important;
+}
+#categories .card h2 {
+  font-size:clamp(17px,2vw,21px) !important;
+  gap:6px;
+}
+#categories .card .tile-icon {width:21px;height:21px;flex-basis:21px;}
+#categories .card:nth-child(5) {
+  grid-column:1 / -1;
+  justify-self:center;
+  width:calc(50% - 8px);
+  max-width:290px;
+}
+@media(max-width:760px) {
+  #categories .cards {
+    width:100%;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    column-gap:12px !important;
+    row-gap:20px !important;
+    padding:10px 8px 20px !important;
+  }
+  #categories .card {gap:9px !important;max-width:230px;}
+  #categories .card img {
+    width:clamp(126px,37vw,166px) !important;
+    height:clamp(126px,37vw,166px) !important;
+    border-width:3px !important;
+  }
+  #categories .card h2 {font-size:clamp(15px,4.2vw,18px) !important;}
+  #categories .card .tile-icon {width:18px;height:18px;flex-basis:18px;}
+  #categories .card:nth-child(5) {width:calc(50% - 6px);}
+}
+@media(max-width:360px) {
+  #categories .card img {
+    width:clamp(116px,36vw,132px) !important;
+    height:clamp(116px,36vw,132px) !important;
+  }
+}
+</style>
+
 </head>
 
 <body>
