@@ -129,11 +129,11 @@ async function handleAdminInboxApi(request, env, origin, url) {
   try {
     if (url.pathname === "/admin-inbox/api/summary" && request.method === "GET") {
       const row = await env.DB.prepare(
-        "SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'open' AND unread_count > 0 THEN 1 ELSE 0 END) AS unread, SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open, SUM(CASE WHEN status IN ('closed','archived') THEN 1 ELSE 0 END) AS closed FROM conversations"
+        "SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'open' AND needs_admin = 1 THEN 1 ELSE 0 END) AS needs_reply, SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open, SUM(CASE WHEN status IN ('closed','archived') THEN 1 ELSE 0 END) AS closed FROM conversations"
       ).first();
       return adminInboxJson({ ok: true, summary: {
         total: Number(row?.total || 0),
-        needs_reply: Number(row?.unread || 0),
+        needs_reply: Number(row?.needs_reply || 0),
         open: Number(row?.open || 0),
         closed: Number(row?.closed || 0)
       } }, 200, origin);
@@ -146,7 +146,7 @@ async function handleAdminInboxApi(request, env, origin, url) {
       const where = [];
       const values = [];
 
-      if (filter === "needs_reply") where.push("c.status = 'open' AND c.unread_count > 0");
+      if (filter === "needs_reply") where.push("c.status = 'open' AND c.needs_admin = 1");
       else if (filter === "open") where.push("c.status = 'open'");
       else if (filter === "closed") where.push("c.status IN ('closed','archived')");
       else if (filter !== "all") return adminInboxJson({ ok: false, error: "Invalid filter" }, 400, origin);
@@ -185,7 +185,7 @@ async function handleAdminInboxApi(request, env, origin, url) {
         customer_username: row.customer_username,
         status: row.status,
         unread_count: Number(row.unread_count || 0),
-        needs_reply: row.status === "open" && Number(row.unread_count || 0) > 0,
+        needs_reply: row.status === "open" && Number(row.needs_admin || 0) === 1,
         last_message: row.last_message || "",
         last_direction: row.last_direction || "",
         last_message_at: row.last_message_at || row.updated_at
@@ -263,7 +263,7 @@ async function handleAdminInboxApi(request, env, origin, url) {
           await env.DB.batch([
             env.DB.prepare("INSERT INTO messages (conversation_id, direction, sender_type, sender_id, body, kind, delivered, telegram_message_id, created_at) VALUES (?, 'out', 'admin', ?, ?, 'text', 1, ?, ?)")
               .bind(conversationId, admin.id, text, sent.data?.result?.message_id || null, now),
-            env.DB.prepare("UPDATE conversations SET unread_count = 0, last_outbound_at = ?, acknowledged_at = ?, status = 'open', state_version = state_version + 1, updated_at = ? WHERE id = ?")
+            env.DB.prepare("UPDATE conversations SET unread_count = 0, needs_admin = 0, last_outbound_at = ?, acknowledged_at = ?, status = 'open', state_version = state_version + 1, updated_at = ? WHERE id = ?")
               .bind(now, now, now, conversationId),
             env.DB.prepare("UPDATE outbound_deliveries SET status = 'sent', telegram_message_id = ?, updated_at = ? WHERE update_id = ?")
               .bind(sent.data?.result?.message_id || null, now, requestId)
@@ -282,8 +282,8 @@ async function handleAdminInboxApi(request, env, origin, url) {
         const status = body.status;
         if (!["open", "closed", "archived"].includes(status)) return adminInboxJson({ ok: false, error: "حالة غير صالحة." }, 400, origin);
         const now = new Date().toISOString();
-        await env.DB.prepare("UPDATE conversations SET status = ?, archived_at = ?, updated_at = ?, state_version = state_version + 1 WHERE id = ?")
-          .bind(status, status === "archived" ? now : null, now, conversationId).run();
+        await env.DB.prepare("UPDATE conversations SET status = ?, needs_admin = CASE WHEN ? IN ('closed','archived') THEN 0 ELSE needs_admin END, archived_at = ?, updated_at = ?, state_version = state_version + 1 WHERE id = ?")
+          .bind(status, status, status === "archived" ? now : null, now, conversationId).run();
         return adminInboxJson({ ok: true, status }, 200, origin);
       }
     }
