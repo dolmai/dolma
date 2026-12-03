@@ -12,6 +12,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
+<script>
+/* Apply the saved appearance before the page is painted. */
+(function(){
+  try {
+    const saved = localStorage.getItem('dolma-theme');
+    if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
+  } catch (_) {}
+})();
+
+
+
+</script>
 <style>
 :root {
   --cream:#fbf0df;
@@ -2571,6 +2583,102 @@ nav a:hover,nav a:focus-visible {
   }
 }
 
+
+/* Dark appearance: independent visual layer; leaves ordering logic untouched. */
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --cream:#171a16;
+  --paper:#222720;
+  --brown:#f1e8d9;
+  --olive:#c4b95b;
+  --gold:#e5b66d;
+}
+:root[data-theme="dark"] body {background:#171a16;color:#f1e8d9}
+:root[data-theme="dark"] header {background:#20251fee;box-shadow:0 2px 16px #0006}
+:root[data-theme="dark"] nav a {color:#eee5d5}
+:root[data-theme="dark"] .theme-toggle {display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 13px;border:1px solid #656b4a;border-radius:13px;background:#30382b;color:#f4e9d6;font:700 14px Tajawal;cursor:pointer;white-space:nowrap}
+.theme-toggle {display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 13px;border:1px solid #b8a77f;border-radius:13px;background:#f5e8d2;color:#4a2817;font:700 14px Tajawal;cursor:pointer;white-space:nowrap}
+.theme-toggle-icon {width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 19px}
+.theme-toggle:focus-visible {outline:3px solid #d99b4a;outline-offset:3px}
+:root[data-theme="dark"] .section,
+:root[data-theme="dark"] .delivery,
+:root[data-theme="dark"] .utility-page-content,
+:root[data-theme="dark"] .about-page-content {color:#f1e8d9}
+:root[data-theme="dark"] .heading,
+:root[data-theme="dark"] .card h2,
+:root[data-theme="dark"] .customer-fields h3,
+:root[data-theme="dark"] .search-title,
+:root[data-theme="dark"] .review-success h3 {color:#f4ead9}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .items > .item,
+:root[data-theme="dark"] .featured-card,
+:root[data-theme="dark"] .tracking-panel,
+:root[data-theme="dark"] .about-page-points > div,
+:root[data-theme="dark"] .faq-list details,
+:root[data-theme="dark"] .grape-specs {
+  background:#242b23;border-color:#46503d;color:#f1e8d9;box-shadow:0 7px 22px #0003
+}
+:root[data-theme="dark"] .card p,
+:root[data-theme="dark"] .items > .item .product-detail,
+:root[data-theme="dark"] .featured-note,
+:root[data-theme="dark"] .featured-card small,
+:root[data-theme="dark"] .search-empty,
+:root[data-theme="dark"] .about-page-content p,
+:root[data-theme="dark"] .faq-list details p {color:#c9c0ae}
+:root[data-theme="dark"] .product-price,
+:root[data-theme="dark"] .items > .item strong {color:#e8c77f}
+:root[data-theme="dark"] .search-section,
+:root[data-theme="dark"] .home-search-section,
+:root[data-theme="dark"] .home-search-section .search-results,
+:root[data-theme="dark"] .search-result,
+:root[data-theme="dark"] .order-steps,
+:root[data-theme="dark"] .qty-picker,
+:root[data-theme="dark"] .cart-empty {
+  background:#242b23;border-color:#46503d;color:#f1e8d9
+}
+:root[data-theme="dark"] .search-field,
+:root[data-theme="dark"] .search-field input,
+:root[data-theme="dark"] .field-control,
+:root[data-theme="dark"] .delivery-choice select,
+:root[data-theme="dark"] .cart-panel input,
+:root[data-theme="dark"] .cart-panel select,
+:root[data-theme="dark"] .cart-panel textarea {
+  background:#1c211c;border-color:#56604c;color:#f4ead9
+}
+:root[data-theme="dark"] .search-result strong,
+:root[data-theme="dark"] .search-result b,
+:root[data-theme="dark"] .search-result small,
+:root[data-theme="dark"] .search-empty,
+:root[data-theme="dark"] .qty-picker-label {color:#e5d8c1}
+:root[data-theme="dark"] .search-result-price,
+:root[data-theme="dark"] .featured-tag,
+:root[data-theme="dark"] .product-featured-tag {background:#3a412d;color:#e6d68e}
+:root[data-theme="dark"] .cart-panel {background:#20261f;border-color:#59604b;color:#f1e8d9}
+:root[data-theme="dark"] .cart-head {background:linear-gradient(120deg,#293322,#4b4c20)}
+:root[data-theme="dark"] #cart-items .cart-line,
+:root[data-theme="dark"] .customer-fields,
+:root[data-theme="dark"] .cart-summary {background:#293128;border-color:#4b5542;color:#f1e8d9}
+:root[data-theme="dark"] .cart-controls button,
+:root[data-theme="dark"] .qty-picker button {background:#3a4235;border-color:#59644d;color:#f5ead8}
+:root[data-theme="dark"] .cart-summary-row.total,
+:root[data-theme="dark"] .cart-hint,
+:root[data-theme="dark"] .cart-line-price,
+:root[data-theme="dark"] .cart-line-name {color:#f1e8d9}
+:root[data-theme="dark"] .order-step {color:#c1b7a4}
+:root[data-theme="dark"] .order-step.active {color:#f4e8ce}
+:root[data-theme="dark"] .order-step-number {background:#414a37;color:#eee2cc}
+:root[data-theme="dark"] .order-step-line {background:#59614e}
+:root[data-theme="dark"] .back-to-top {background:#30392d;border-color:#68704d;color:#f2e4c8}
+:root[data-theme="dark"] .review-success button,
+:root[data-theme="dark"] .review-success #tracking-copy {background:#343d30;border-color:#657052;color:#f3e7d2}
+:root[data-theme="dark"] .tracking-label,
+:root[data-theme="dark"] .whatsapp-followup-note {color:#c9c0ae!important}
+:root[data-theme="dark"] .hero {background-color:#20251f}
+:root[data-theme="dark"] .subpage {color:#f1e8d9}
+@media(max-width:760px) {
+  .theme-toggle {margin-inline-start:auto;padding:8px 11px;font-size:13px}
+}
+
 </style>
 </head>
 
@@ -2589,6 +2697,10 @@ nav a:hover,nav a:focus-visible {
     <a href="#about">عنّا</a>
     <a href="#tracking">متابعة الطلب</a>
   </nav>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="تفعيل الوضع الداكن" aria-pressed="false">
+    <svg class="theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"/></svg>
+    <span>الوضع الداكن</span>
+  </button>
 </header>
 
 <main>
@@ -3710,7 +3822,31 @@ function render() {
 window.addEventListener('hashchange',render);
 render();
 
+/* Customer-controlled light/dark appearance. */
+(function(){
+  const button = document.getElementById('theme-toggle');
+  if (!button) return;
+  const root = document.documentElement;
+  const paint = (theme) => {
+    const dark = theme === 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    button.setAttribute('aria-label', dark ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن');
+    button.innerHTML = dark
+      ? '<svg class="theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>الوضع الفاتح</span>'
+      : '<svg class="theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"/></svg><span>الوضع الداكن</span>';
+  };
+  let current = root.dataset.theme === 'dark' ? 'dark' : 'light';
+  paint(current);
+  button.addEventListener('click', () => {
+    current = current === 'dark' ? 'light' : 'dark';
+    paint(current);
+    try { localStorage.setItem('dolma-theme', current); } catch (_) {}
+  });
+})();
 </script>
+<!-- Preview deployment trigger: dark-mode branch verification. -->
+
 
 </body>
 </html>
