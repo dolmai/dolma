@@ -3450,6 +3450,25 @@ async function sendReviewedOrder() {
 
   document.getElementById('tracking-code').textContent = orderResult.orderId;
   const telegramLink = document.getElementById('tracking-telegram');
+  if (telegramLink && !telegramLink.dataset.androidIntentBound) {
+    telegramLink.dataset.androidIntentBound = 'true';
+    telegramLink.addEventListener('click', function(event) {
+      if (!/Android/i.test(navigator.userAgent || '')) return;
+      let target;
+      try { target = new URL(telegramLink.href); } catch (_) { return; }
+      if (target.hostname !== 't.me') return;
+      const username = target.pathname.replace(/^\\//, '').replace(/\\/$/, '');
+      if (!/^[A-Za-z0-9_]{5,32}$/.test(username)) return;
+      const startCode = target.searchParams.get('start');
+      const telegramPath = 'resolve?domain=' + encodeURIComponent(username) +
+        (startCode ? '&start=' + encodeURIComponent(startCode) : '');
+      const intentUrl = 'intent://' + telegramPath +
+        '#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=' +
+        encodeURIComponent(target.href) + ';end';
+      event.preventDefault();
+      window.location.href = intentUrl;
+    });
+  }
   if (orderResult.customerLink) {
     telegramLink.href = orderResult.customerLink;
     telegramLink.hidden = false;
