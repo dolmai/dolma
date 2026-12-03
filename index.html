@@ -3320,7 +3320,7 @@ body {
 .hero:before {background:radial-gradient(ellipse at 12% 10%,rgba(249,191,224,.3),transparent 35%),radial-gradient(ellipse at 98% 90%,rgba(190,255,126,.25),transparent 36%)}
 .hero-copy {padding:clamp(28px,4vw,62px)}
 .hero h1 {font-size:clamp(42px,5vw,68px);color:#fff}
-.hero h1::first-letter {color:#c9f26d}
+.hero h1 .hero-highlight {color:#c9f26d}
 .hero p {color:#fff;font-size:clamp(19px,2.2vw,27px)}
 .hero-order-cta {
   min-width:220px;min-height:60px;border-radius:40px;
@@ -3477,6 +3477,7 @@ body {
     <button class="header-icon-button" id="header-support-open" type="button" aria-label="فتح المساعد والدعم" title="الدعم">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M18 19c-1 2-3 2-5 2"/></svg>
     </button>
+    <a class="header-icon-button" href="#orders" aria-label="الانتقال إلى الطلبات" title="الطلبات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg></a>
     <button class="header-icon-button" id="header-search-open" type="button" aria-label="البحث عن صنف" title="بحث">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.5 4.5"/></svg>
     </button>
@@ -3498,7 +3499,7 @@ body {
 <section class="hero" aria-label="دولمة عراقية">
   <div class="hero-copy">
     <span class="hero-kicker">من مطبخنا إلى مائدتكم</span>
-    <h1>دولمة عراقية</h1>
+    <h1><span class="hero-highlight">دولمة</span> عراقية</h1>
     <p>مذاق البيت الأصيل، محضّر بمحبة</p>
     <a class="hero-order-cta" href="#dolma">اطلبها الآن <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
     <span class="hero-caption">تصفّح الأصناف واختار طلبك بسهولة</span>
@@ -4879,6 +4880,7 @@ render();
     let active = 'home';
     if (hash === '#categories' || hash === '#dolma' || hash === '#grape' || hash === '#pastries' || hash === '#cakes' || hash === '#basbousa') active = 'categories';
     else if (hash === '#orders') active = 'orders';
+    else if (hash === '#about') active = 'account';
     document.querySelectorAll('[data-bottom-nav]').forEach(function (link) {
       const selected = link.getAttribute('data-bottom-nav') === active;
       link.classList.toggle('is-active', selected);
