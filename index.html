@@ -2651,7 +2651,6 @@ nav a:hover,nav a:focus-visible {
 
 @media(max-width:520px){.qwen-assistant-panel{right:8px;bottom:82px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 102px));max-height:calc(100dvh - 102px)}.qwen-assistant-fab{right:12px;bottom:max(14px,env(safe-area-inset-bottom));width:58px;height:58px;min-width:58px;min-height:58px}}
 
-.customer-orders-section{scroll-margin-top:100px;background:linear-gradient(180deg,#f5f8f2 0%,var(--cream) 100%)}
 .customer-orders-content{width:min(680px,100%);margin:0 auto;overflow:hidden;border:1px solid #e2eadd;border-radius:24px;background:#fffdf9;box-shadow:0 12px 34px rgba(40,61,45,.09)}
 .customer-orders-content .qwen-assistant-orders-view{display:block;min-height:0;overflow:visible;padding:24px clamp(16px,4vw,30px);background:transparent}
 .customer-orders-content .qwen-orders-intro{max-width:430px;margin:0 auto 22px}
@@ -2672,7 +2671,7 @@ nav a:hover,nav a:focus-visible {
   </a>
   <nav>
     <a href="#home">الرئيسية</a>
-    <a href="#طلباتي" id="header-orders-link">طلباتي</a>
+    <a href="#orders" id="header-orders-link">طلباتي</a>
     <a href="#faq">الأسئلة</a>
     <a href="#about">عنّا</a>
   </nav>
@@ -2763,6 +2762,11 @@ nav a:hover,nav a:focus-visible {
 </section>
 
 
+
+
+</main>
+
+<div id="orders-section-holder" hidden>
 <section class="section customer-orders-section" id="طلباتي" aria-labelledby="customer-orders-title">
   <h2 class="heading" id="customer-orders-title">طلباتي</h2>
   <div class="customer-orders-content">
@@ -2790,8 +2794,8 @@ nav a:hover,nav a:focus-visible {
     </section>
   </div>
 </section>
+</div>
 
-</main>
 
 <footer class="footer">
   <p>© دولمة ست البيت. جميع الحقوق محفوظة</p>
@@ -3687,8 +3691,20 @@ function render() {
   let page = document.getElementById('subpage');
   const cartFab = document.getElementById('open-cart');
   cartFab.style.display = key === 'about' ? 'none' : '';
+  if(ordersSection&&ordersHolder&&ordersSection.parentElement!==ordersHolder)ordersHolder.appendChild(ordersSection);
 
-  if(key === 'about') {
+  if(key === 'orders') {
+    document.querySelector('.order-guide').style.display='none';
+    document.querySelector('.subpage-search').style.display='none';
+    home.style.display='none';
+    page.classList.remove('active');
+    void page.offsetWidth;
+    page.classList.add('active');
+    document.getElementById('title').textContent='طلباتي';
+    document.getElementById('items').className='items utility-items';
+    document.getElementById('items').replaceChildren(ordersSection);
+    window.setTimeout(refreshCustomerOrdersIfDue,350);
+  } else if(key === 'about') {
     document.querySelector('.order-guide').style.display='none';
     document.querySelector('.subpage-search').style.display='none';
     document.getElementById('items').className='items';
@@ -3837,6 +3853,8 @@ render();
   const messages=document.getElementById('qwen-assistant-messages');
   const suggestions=document.getElementById('qwen-assistant-suggestions');
   const ordersSection=document.getElementById('طلباتي');
+  const ordersHolder=document.getElementById('orders-section-holder');
+  const subpageItems=document.getElementById('items');
   const ordersView=document.getElementById('qwen-orders-view');
   const ordersForm=document.getElementById('qwen-orders-form');
   const ordersPhone=document.getElementById('qwen-orders-phone');
@@ -3866,7 +3884,7 @@ render();
   }
   openBtn.addEventListener('click',()=>toggle(!panel.classList.contains('open')));
   const headerOrdersLink=document.getElementById('header-orders-link');
-  if(headerOrdersLink)headerOrdersLink.addEventListener('click',()=>{if(ordersSection)window.setTimeout(refreshCustomerOrdersIfDue,350);});
+  if(headerOrdersLink)headerOrdersLink.addEventListener('click',()=>{window.setTimeout(refreshCustomerOrdersIfDue,350);});
   function renderCustomerOrders(list){
     if(!ordersResults||!ordersEmpty)return;
     ordersResults.replaceChildren();
@@ -3908,7 +3926,7 @@ render();
     });
   }
   async function refreshCustomerOrdersIfDue(){
-    if(!ordersPhoneForRefresh||ordersRefreshBusy||document.hidden||!ordersSection)return;
+    if(!ordersPhoneForRefresh||ordersRefreshBusy||document.hidden||!ordersSection||!subpageItems||!subpageItems.contains(ordersSection))return;
     if(Date.now()-ordersLastRefreshAt<240000)return;
     ordersRefreshBusy=true;
     try{
