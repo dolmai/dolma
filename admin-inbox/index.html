@@ -21,6 +21,62 @@
 .gate{max-width:420px;margin:12vh auto;padding:28px;background:var(--surface);border:1px solid var(--line);border-radius:24px;text-align:center;box-shadow:var(--shadow)}.gate h2{margin:0 0 8px;font-size:19px}.gate p{color:var(--muted);font-size:13px;line-height:1.8;margin:0}
 @media(max-width:760px){.app{padding:14px 12px 20px}.topbar{margin-bottom:18px}.heading h2{font-size:22px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}.stat-top{font-size:10px}.workspace{display:block;min-height:calc(100dvh - 235px)}.panel{border-radius:18px}.inbox{min-height:490px}.thread{display:none;min-height:calc(100dvh - 95px)}.workspace.thread-open .inbox{display:none}.workspace.thread-open .thread{display:flex}.mobile-back{display:grid}.thread-head{padding:12px}.messages{padding:14px}.bubble{max-width:86%}.thread-tools .small-btn{padding:7px 8px}.live-pill{font-size:10px;padding:7px 9px}}
 @media(min-width:761px){.thread-empty{min-height:590px}}
+
+/* Telegram-like mobile conversation UI */
+@media(max-width:760px){
+ :root{--tg-blue:#3390ec;--tg-chat-bg:#e7ebf0;--tg-in:#fff;--tg-out:#effdde}
+ html,body{width:100%;height:100%;min-height:0;overflow:hidden;background:#fff;overscroll-behavior:none}
+ body{padding:0}
+ .app{width:100%;max-width:none;height:var(--app-height,100dvh);min-height:0;margin:0;padding:0;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+ .topbar{height:54px;min-height:54px;margin:0;padding:0 15px;background:#fff;border-bottom:1px solid #e8e8e8}
+ .brand{gap:0}.brand-mark,.brand p,.top-actions{display:none!important}.brand h1{font-size:18px;font-weight:700;color:#222}
+ .heading,.stats{display:none!important}
+ .workspace{display:block;min-height:0;height:calc(var(--app-height,100dvh) - 54px);overflow:hidden;background:#fff}
+ .panel{border:0;border-radius:0;box-shadow:none}
+ .inbox{height:100%;min-height:0;display:flex}
+ .inbox-head{padding:12px 14px 8px}
+ .inbox-title{margin-bottom:10px}.inbox-title h3{font-size:16px}
+ .count{background:#eef5fc;color:#3390ec}
+ .search{height:38px;border:0;background:#f1f1f1;border-radius:10px;padding:0 11px}
+ .search input{font-size:14px}
+ .tabs{padding:2px 14px 9px;gap:4px;border-bottom:1px solid #ededed}
+ .tab{font-size:12px;padding:6px 11px;border-radius:8px}
+ .tab.active{background:#eaf3fc;color:#2484d6;border-color:transparent}
+ .conversation-list{border-top:0}
+ .conversation{padding:12px 14px;gap:11px;border-bottom:1px solid #f0f0f0;min-height:70px}
+ .conversation.selected,.conversation:hover{background:#f4f8fc}
+ .avatar{width:48px;height:48px;border-radius:50%;background:#dceaf6;color:#3479ad;font-size:15px}
+ .conv-name{font-size:15px;font-weight:700;color:#202020}
+ .conv-time{font-size:11px}
+ .conv-preview{font-size:13px;color:#777;margin-top:4px}
+ .conv-foot{margin-top:4px}
+ .status{background:transparent!important;padding:0;color:#8b8b8b!important;font-size:10px}
+ .unread{background:#3390ec}
+ .thread{display:none;height:100%;min-height:0;overflow:hidden;background:var(--tg-chat-bg)}
+ .workspace.thread-open{height:var(--app-height,100dvh)}
+ .workspace.thread-open .inbox{display:none}
+ .workspace.thread-open .thread{display:flex;height:100%;min-height:0}
+ .thread-head{height:56px;min-height:56px;padding:5px 10px;background:#fff;border-bottom:1px solid #e6e6e6;gap:8px}
+ .person{gap:9px}.person .avatar{width:40px;height:40px}
+ .person-meta strong{font-size:15px;color:#222}.person-meta span{font-size:11px}
+ .mobile-back{display:grid!important;width:34px;height:38px;border:0;background:transparent;color:#3390ec}
+ .thread-tools .small-btn{font-size:11px;padding:6px 8px;border:0;background:#f1f1f1;color:#555}
+ .messages{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px 16px;background-color:var(--tg-chat-bg);background-image:radial-gradient(rgba(120,140,155,.11) .7px,transparent .7px);background-size:17px 17px}
+ .day-divider{display:table;margin:4px auto 14px;padding:4px 10px;border-radius:12px;background:rgba(80,95,110,.18);color:#fff;font-size:11px}
+ .bubble-row{margin:5px 0}
+ .bubble{max-width:84%;padding:7px 10px 5px;border-radius:13px;font-size:14px;line-height:1.55;box-shadow:0 1px 1px rgba(0,0,0,.07)}
+ .bubble.in{background:var(--tg-in);border-top-right-radius:4px;color:#222}
+ .bubble.out{background:var(--tg-out);border-top-left-radius:4px;color:#222}
+ .bubble-meta{font-size:10px;color:#8b9b87;margin-top:2px}
+ .composer-wrap{padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e5e5e5;flex:none}
+ .composer{gap:7px;align-items:flex-end}
+ .composer textarea{min-height:42px;max-height:112px;border:0;background:#f2f2f2;border-radius:22px;padding:11px 15px;font-size:15px;line-height:1.4;outline:none;box-shadow:none}
+ .composer textarea:focus{border:0;outline:none;box-shadow:none}
+ .send{width:42px;height:42px;min-width:42px;border-radius:50%;background:#3390ec}
+ .composer-note{display:none}
+ .thread-empty{background:#fff}
+}
+
 </style>
 </head>
 <body>
@@ -72,7 +128,15 @@ async function openConversation(id){try{const d=await api('/admin-inbox/api/conv
  let searchTimer; $('searchInput').addEventListener('input',e=>{state.search=e.target.value.trim();clearTimeout(searchTimer);searchTimer=setTimeout(loadList,250);});
  $('tabs').querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{state.filter=b.dataset.filter;$('tabs').querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));state.selected=null;$('workspace').classList.remove('thread-open');$('threadPanel').innerHTML='<div class="thread-empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v12H8l-4 3V5Z"/></svg></div><h3>اختار محادثة</h3><p>افتح أي محادثة حتى تشوف الرسائل وترد مباشرة.</p></div>';loadList();}));
  $('refreshBtn').addEventListener('click',refresh);async function refresh(){try{await Promise.all([loadSummary(),loadList()]);$('connectionLabel').textContent=demo?'وضع المعاينة':'متصل';}catch(e){toast(e.message);}}
- if(tg){tg.ready();tg.expand();tg.setHeaderColor?.('#f5f2eb');tg.setBackgroundColor?.('#f5f2eb');}
+ if(tg){tg.ready();tg.expand();tg.setHeaderColor?.('#ffffff');tg.setBackgroundColor?.('#ffffff');}
+ // Keep the Mini App fitted to Telegram's visible viewport when the iOS keyboard opens.
+ const syncViewport=()=>{const h=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty('--app-height',Math.round(h)+'px');};
+ syncViewport();
+ window.visualViewport?.addEventListener('resize',syncViewport);
+ window.visualViewport?.addEventListener('scroll',syncViewport);
+ window.addEventListener('orientationchange',()=>setTimeout(syncViewport,120));
+ document.addEventListener('focusin',e=>{if(e.target?.id==='replyText')setTimeout(()=>{syncViewport();const m=$('messages');if(m)m.scrollTop=m.scrollHeight;},180);});
+ $('replyText')?.addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,112)+'px';});
  if(demo){$('connectionLabel').textContent='وضع المعاينة';}else if(!state.initData){$('connectionLabel').textContent='افتح من بوت الإدارة';}
  refresh();
  setInterval(()=>{if(document.visibilityState==='visible'&&!state.busy){loadSummary();loadList();}},15000);
