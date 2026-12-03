@@ -230,13 +230,22 @@ async function refreshSelectedMessages(){
  $('tabs').querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{state.filter=b.dataset.filter;$('tabs').querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));state.selected=null;$('workspace').classList.remove('thread-open');$('threadPanel').innerHTML='<div class="thread-empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v12H8l-4 3V5Z"/></svg></div><h3>اختار محادثة</h3><p>افتح أي محادثة حتى تشوف الرسائل وترد مباشرة.</p></div>';loadList();}));
  $('refreshBtn').addEventListener('click',refresh);async function refresh(){try{await Promise.all([loadSummary(),loadList()]);$('connectionLabel').textContent=demo?'وضع المعاينة':'متصل';if(requestedConversationId&&!requestedConversationOpened){requestedConversationOpened=true;await openConversation(requestedConversationId);}}catch(e){toast(e.message);}}
  if(tg){tg.ready();tg.expand();tg.setHeaderColor?.('#ffffff');tg.setBackgroundColor?.('#ffffff');}
- // Keep the Mini App fitted to Telegram's visible viewport when the iOS keyboard opens.
- const syncViewport=()=>{const h=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty('--app-height',Math.round(h)+'px');};
- syncViewport();
- window.visualViewport?.addEventListener('resize',syncViewport);
- window.visualViewport?.addEventListener('scroll',syncViewport);
- window.addEventListener('orientationchange',()=>setTimeout(syncViewport,120));
- document.addEventListener('focusin',e=>{if(e.target?.id==='replyText')setTimeout(()=>{syncViewport();const m=$('messages');if(m)m.scrollTop=m.scrollHeight;},180);});
+ // Keep the Mini App's outer dimensions stable while the iOS keyboard opens.
+ // Telegram's viewportHeight changes with the keyboard; viewportStableHeight does not.
+ const setStableAppHeight=()=>{
+  const h=Number(tg?.viewportStableHeight)||window.innerHeight;
+  if(h>0)document.documentElement.style.setProperty('--app-height',Math.round(h)+'px');
+ };
+ setStableAppHeight();
+ tg?.onEvent?.('viewportChanged',event=>{
+  if(event?.isStateStable)setStableAppHeight();
+ });
+ window.addEventListener('orientationchange',()=>setTimeout(setStableAppHeight,250));
+ document.addEventListener('focusin',e=>{
+  if(e.target?.id==='replyText')setTimeout(()=>{
+   const m=$('messages');if(m)m.scrollTop=m.scrollHeight;
+  },180);
+ });
 
  if(demo){$('connectionLabel').textContent='وضع المعاينة';}else if(!state.initData){$('connectionLabel').textContent='افتح من بوت الإدارة';}
  refresh();
