@@ -27,7 +27,7 @@
  :root{--tg-blue:#3390ec;--tg-chat-bg:#e7ebf0;--tg-in:#fff;--tg-out:#effdde}
  html,body{width:100%;height:100%;min-height:0;overflow:hidden;background:#fff;overscroll-behavior:none}
  body{padding:0}
- .app{width:100%;max-width:none;height:var(--app-height,100dvh);min-height:0;margin:0;padding:0;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+ .app{position:fixed;inset:0;width:100%;max-width:none;height:var(--app-height,100dvh);min-height:0;margin:0;padding:0;overflow:hidden;background:#fff;display:flex;flex-direction:column}
  .topbar{height:54px;min-height:54px;margin:0;padding:0 15px;background:#fff;border-bottom:1px solid #e8e8e8}
  .brand{gap:0}.brand-mark,.brand p,.top-actions{display:none!important}.brand h1{font-size:18px;font-weight:700;color:#222}
  .heading,.stats{display:none!important}
@@ -62,14 +62,14 @@
  .person-meta strong{font-size:15px;color:#222}.person-meta span{font-size:11px}
  .mobile-back{display:grid!important;width:34px;height:38px;border:0;background:transparent;color:#3390ec}
  .thread-tools .small-btn{font-size:11px;padding:6px 8px;border:0;background:#f1f1f1;color:#555}
- .messages{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px 16px;background-color:var(--tg-chat-bg);background-image:radial-gradient(rgba(120,140,155,.11) .7px,transparent .7px);background-size:17px 17px}
+ .messages{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;scroll-behavior:auto;overscroll-behavior:contain;padding:12px 10px 16px;background-color:var(--tg-chat-bg);background-image:radial-gradient(rgba(120,140,155,.11) .7px,transparent .7px);background-size:17px 17px}
  .day-divider{display:table;margin:4px auto 14px;padding:4px 10px;border-radius:12px;background:rgba(80,95,110,.18);color:#fff;font-size:11px}
  .bubble-row{margin:5px 0}
  .bubble{max-width:84%;padding:7px 10px 5px;border-radius:13px;font-size:14px;line-height:1.55;box-shadow:0 1px 1px rgba(0,0,0,.07)}
  .bubble.in{background:var(--tg-in);border-top-right-radius:4px;color:#222}
  .bubble.out{background:var(--tg-out);border-top-left-radius:4px;color:#222}
  .bubble-meta{font-size:10px;color:#8b9b87;margin-top:2px}
- .composer-wrap{padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e5e5e5;flex:none}
+ .composer-wrap{flex:0 0 auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e5e5e5;flex:none}
  .composer{gap:5px;align-items:flex-end}
  .attach-btn{width:39px;height:42px;min-width:39px;color:#7c8790}
  .composer textarea{min-height:42px;max-height:112px;border:0;background:#f2f2f2;border-radius:22px;padding:11px 15px;font-size:15px;line-height:1.4;outline:none;box-shadow:none}
@@ -230,33 +230,47 @@ async function refreshSelectedMessages(){
  $('tabs').querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{state.filter=b.dataset.filter;$('tabs').querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));state.selected=null;$('workspace').classList.remove('thread-open');$('threadPanel').innerHTML='<div class="thread-empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v12H8l-4 3V5Z"/></svg></div><h3>اختار محادثة</h3><p>افتح أي محادثة حتى تشوف الرسائل وترد مباشرة.</p></div>';loadList();}));
  $('refreshBtn').addEventListener('click',refresh);async function refresh(){try{await Promise.all([loadSummary(),loadList()]);$('connectionLabel').textContent=demo?'وضع المعاينة':'متصل';if(requestedConversationId&&!requestedConversationOpened){requestedConversationOpened=true;await openConversation(requestedConversationId);}}catch(e){toast(e.message);}}
  if(tg){tg.ready();tg.expand();tg.setHeaderColor?.('#ffffff');tg.setBackgroundColor?.('#ffffff');}
- // Resize the chat to Telegram's visible viewport when the iOS keyboard opens.
- // This keeps the composer above the keyboard and the message list independently scrollable.
+ // Keep the chat viewport in sync with the keyboard and pin the latest message.
+ // The message list scrolls; the page and outer Mini App must never become scrollable.
  const scrollMessagesToBottom=()=>{
   const m=$('messages');
-  if(m)m.scrollTop=m.scrollHeight;
+  if(!m)return;
+  m.scrollTop=m.scrollHeight;
  };
- const setVisibleAppHeight=()=>{
+ let scrollPinFrame=0;
+ const scheduleBottomPin=()=>{
+  if(scrollPinFrame)cancelAnimationFrame(scrollPinFrame);
+  scrollPinFrame=requestAnimationFrame(()=>{
+   scrollPinFrame=0;
+   scrollMessagesToBottom();
+   requestAnimationFrame(scrollMessagesToBottom);
+  });
+ };
+ const keyboardIsOpen=()=>document.activeElement?.id==='replyText';
+ const syncChatViewport=()=>{
   const h=Number(tg?.viewportHeight)||Number(window.visualViewport?.height)||window.innerHeight;
   if(h>0)document.documentElement.style.setProperty('--app-height',Math.round(h)+'px');
+  if(keyboardIsOpen())scheduleBottomPin();
  };
- setVisibleAppHeight();
- tg?.onEvent?.('viewportChanged',()=>{
-  setVisibleAppHeight();
-  if(document.activeElement?.id==='replyText'){
-   requestAnimationFrame(()=>requestAnimationFrame(scrollMessagesToBottom));
-  }
+ syncChatViewport();
+ tg?.onEvent?.('viewportChanged',event=>{
+  syncChatViewport();
+  if(event?.isStateStable&&keyboardIsOpen())scheduleBottomPin();
  });
- window.visualViewport?.addEventListener?.('resize',()=>{
-  if(!tg?.viewportHeight)setVisibleAppHeight();
-  if(document.activeElement?.id==='replyText')requestAnimationFrame(scrollMessagesToBottom);
+ window.visualViewport?.addEventListener?.('resize',syncChatViewport);
+ window.visualViewport?.addEventListener?.('scroll',()=>{
+  if(keyboardIsOpen())scheduleBottomPin();
  });
- window.addEventListener('orientationchange',()=>setTimeout(setVisibleAppHeight,250));
+ window.addEventListener('resize',syncChatViewport);
+ window.addEventListener('orientationchange',()=>setTimeout(syncChatViewport,250));
  document.addEventListener('focusin',e=>{
   if(e.target?.id==='replyText'){
-   setTimeout(()=>{setVisibleAppHeight();scrollMessagesToBottom();},100);
-   setTimeout(scrollMessagesToBottom,300);
+   syncChatViewport();
+   [80,180,350,600].forEach(delay=>setTimeout(scheduleBottomPin,delay));
   }
+ });
+ document.addEventListener('focusout',e=>{
+  if(e.target?.id==='replyText')setTimeout(syncChatViewport,120);
  });
 
  if(demo){$('connectionLabel').textContent='وضع المعاينة';}else if(!state.initData){$('connectionLabel').textContent='افتح من بوت الإدارة';}
