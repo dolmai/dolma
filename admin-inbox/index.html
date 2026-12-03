@@ -151,6 +151,8 @@
  const API='https://dolma-orders.bblaock.workers.dev';
  const params=new URLSearchParams(location.search);
  const demo=params.get('demo')==='1';
+ const requestedConversationId=params.get('conversation_id');
+ let requestedConversationOpened=false;
  const tg=window.Telegram?.WebApp;
  function applyTelegramTheme(){
   const dark=tg?.colorScheme ? tg.colorScheme==='dark' : !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
@@ -186,7 +188,7 @@ async function openConversation(id){try{const d=await api('/admin-inbox/api/conv
  async function toggleStatus(){if(!state.selected)return;const next=state.selected.status==='closed'?'open':'closed';try{await api('/admin-inbox/api/conversations/'+encodeURIComponent(state.selected.id)+'/status',{method:'POST',body:JSON.stringify({status:next})});toast(next==='closed'?'تم إغلاق المحادثة':'تمت إعادة فتح المحادثة');await loadSummary();await loadList();await openConversation(state.selected.id);}catch(e){toast(e.message);}}
  let searchTimer; $('searchInput').addEventListener('input',e=>{state.search=e.target.value.trim();clearTimeout(searchTimer);searchTimer=setTimeout(loadList,250);});
  $('tabs').querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{state.filter=b.dataset.filter;$('tabs').querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));state.selected=null;$('workspace').classList.remove('thread-open');$('threadPanel').innerHTML='<div class="thread-empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v12H8l-4 3V5Z"/></svg></div><h3>اختار محادثة</h3><p>افتح أي محادثة حتى تشوف الرسائل وترد مباشرة.</p></div>';loadList();}));
- $('refreshBtn').addEventListener('click',refresh);async function refresh(){try{await Promise.all([loadSummary(),loadList()]);$('connectionLabel').textContent=demo?'وضع المعاينة':'متصل';}catch(e){toast(e.message);}}
+ $('refreshBtn').addEventListener('click',refresh);async function refresh(){try{await Promise.all([loadSummary(),loadList()]);$('connectionLabel').textContent=demo?'وضع المعاينة':'متصل';if(requestedConversationId&&!requestedConversationOpened){requestedConversationOpened=true;await openConversation(requestedConversationId);}}catch(e){toast(e.message);}}
  if(tg){tg.ready();tg.expand();tg.setHeaderColor?.('#ffffff');tg.setBackgroundColor?.('#ffffff');}
  // Keep the Mini App fitted to Telegram's visible viewport when the iOS keyboard opens.
  const syncViewport=()=>{const h=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty('--app-height',Math.round(h)+'px');};
