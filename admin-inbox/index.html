@@ -79,6 +79,49 @@
  .thread-empty{background:#fff}
 }
 
+
+/* Follow Telegram's live light/dark theme */
+:root.theme-dark{color-scheme:dark;--bg:#17212b;--surface:#1f2c38;--surface2:#263645;--ink:#e6edf3;--muted:#9eacb8;--line:#31414f;--olive:#78a9d4;--olive2:#2b4052;--brown:#b6c7d5;--amber:#e0b66b;--amber-bg:#463b2b;--blue:#8ab8dc;--blue-bg:#2a4052;--shadow:0 12px 32px rgba(0,0,0,.22)}
+.theme-dark html,.theme-dark body{background:var(--bg);color:var(--ink)}
+.theme-dark .brand-mark,.theme-dark .stat-icon,.theme-dark .empty-icon{background:var(--surface2);color:var(--brown)}
+.theme-dark .search,.theme-dark .composer textarea{background:var(--surface2);color:var(--ink);border-color:var(--line)}
+.theme-dark .conversation{border-bottom-color:var(--line)}
+.theme-dark .conversation:hover,.theme-dark .conversation.selected{background:#263746}
+.theme-dark .avatar{background:#31485b;color:#c1d9ec}
+.theme-dark .tab.active{background:var(--olive2);color:#c5def2;border-color:var(--line)}
+.theme-dark .small-btn,.theme-dark .icon-btn{background:var(--surface2);color:var(--ink);border-color:var(--line)}
+.theme-dark .messages{background:var(--surface2)}
+.theme-dark .bubble.in{background:#263746;color:#e6edf3}
+.theme-dark .bubble.out{background:#29445a;color:#e6edf3}
+.theme-dark .bubble-meta{color:#a7b6c2}
+.theme-dark .composer-wrap{background:var(--surface);border-color:var(--line)}
+.theme-dark .photo-preview{background:var(--surface2);color:var(--ink)}
+.theme-dark .photo-preview span{color:var(--ink)}
+.theme-dark .thread-head,.theme-dark .topbar{background:var(--surface);border-color:var(--line)}
+.theme-dark .thread-empty{background:var(--surface)}
+.theme-dark .toast{background:#e6edf3;color:#17212b}
+.theme-dark .status.closed{background:#34414c;color:#b8c4ce}
+@media(max-width:760px){
+ .theme-dark html,.theme-dark body,.theme-dark .app,.theme-dark .workspace{background:#17212b}
+ .theme-dark .topbar,.theme-dark .thread-head,.theme-dark .composer-wrap,.theme-dark .thread-empty{background:#1f2c38;border-color:#31414f}
+ .theme-dark .brand h1,.theme-dark .conv-name,.theme-dark .person-meta strong{color:#e6edf3}
+ .theme-dark .search,.theme-dark .composer textarea,.theme-dark .thread-tools .small-btn{background:#263645;color:#e6edf3}
+ .theme-dark .tabs{border-color:#31414f}
+ .theme-dark .tab{color:#9eacb8}
+ .theme-dark .tab.active{background:#2b4052;color:#8ab8dc}
+ .theme-dark .conversation{border-color:#293946}
+ .theme-dark .conversation.selected,.theme-dark .conversation:hover{background:#263746}
+ .theme-dark .conv-preview,.theme-dark .person-meta span{color:#a7b6c2}
+ .theme-dark .thread{background:#17212b}
+ .theme-dark .messages{background-color:#17212b;background-image:radial-gradient(rgba(180,200,215,.08) .7px,transparent .7px)}
+ .theme-dark .day-divider{background:rgba(180,200,215,.18);color:#e6edf3}
+ .theme-dark .bubble.in{background:#263746;color:#e6edf3}
+ .theme-dark .bubble.out{background:#29445a;color:#e6edf3}
+ .theme-dark .bubble-meta{color:#a7b6c2}
+ .theme-dark .attach-btn{color:#a7b6c2}
+ .theme-dark .send{background:#5288b8}
+}
+
 </style>
 </head>
 <body>
@@ -109,6 +152,17 @@
  const params=new URLSearchParams(location.search);
  const demo=params.get('demo')==='1';
  const tg=window.Telegram?.WebApp;
+ function applyTelegramTheme(){
+  const dark=tg?.colorScheme ? tg.colorScheme==='dark' : !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  document.documentElement.classList.toggle('theme-dark',dark);
+  const p=tg?.themeParams||{};
+  const set=(name,value)=>{if(typeof value==='string'&&/^#[0-9a-f]{3,8}$/i.test(value))document.documentElement.style.setProperty(name,value);};
+  set('--tg-bg',p.bg_color);set('--tg-text',p.text_color);set('--tg-hint',p.hint_color);set('--tg-link',p.link_color);set('--tg-button',p.button_color);set('--tg-button-text',p.button_text_color);set('--tg-secondary',p.secondary_bg_color);set('--tg-header',p.header_bg_color);set('--tg-section',p.section_bg_color);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?(p.bg_color||'#17212b'):(p.bg_color||'#f5f2eb'));
+ }
+ applyTelegramTheme();
+ tg?.onEvent?.('themeChanged',applyTelegramTheme);
+ window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(!tg?.colorScheme)applyTelegramTheme();});
  const state={filter:'needs_reply',search:'',items:[],cursor:null,hasMore:false,selected:null,messages:[],busy:false,pendingReply:null,selectedPhoto:null,initData:tg?.initData||''};
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
