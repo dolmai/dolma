@@ -3246,6 +3246,8 @@ function clearCartAfterConfirmedSubmission() {
   cartUndoTimer = null;
   saveCart();
   renderCart();
+  const panel = document.querySelector('#cart-overlay .cart-panel');
+  if (panel) panel.scrollTop = 0;
 }
 function renderCart() {
   const count = document.getElementById('cart-count');
@@ -3335,6 +3337,8 @@ function syncModalScrollLock() {
 }
 function openCart() {
   const overlay = document.getElementById('cart-overlay');
+  const panel = overlay.querySelector('.cart-panel');
+  if (panel) panel.scrollTop = 0;
   lastCartTrigger = document.activeElement;
   overlay.classList.add('open');
   const cartFab = document.getElementById('open-cart');
@@ -3499,6 +3503,8 @@ function openReview() {
   }
   const data = collectOrderData();
   if (!data) return;
+  const reviewPanel = document.querySelector('#order-review-overlay .review-panel');
+  if (reviewPanel) reviewPanel.scrollTop = 0;
   document.getElementById('review-lines').innerHTML = data.lines.map(item =>
     '<div class="review-line"><span>' + item.number + '. ' + escapeReviewText(item.name) + ' × ' + item.qty + '</span><strong>' + money(item.amount) + '</strong></div>'
   ).join('');
