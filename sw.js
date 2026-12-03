@@ -1,13 +1,10 @@
-const CACHE_NAME = 'dolma-shell-v18';
+const CACHE_NAME = 'dolma-shell-v20';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
-  './assets/sections/grape-leaves.webp',
-  './assets/sections/pastries.webp',
-  './assets/sections/cakes.webp',
-  './assets/sections/basbousa.webp'
+  './assets/sections/category-photo.js'
 ];
 
 self.addEventListener('install', event => {
