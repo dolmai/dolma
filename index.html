@@ -3473,7 +3473,7 @@ body {
 /* Every interactive control, tab and clickable tile gets the same
    fine neon perimeter used by the homepage hero. */
 :is(
-  button:not(:disabled),
+  button:not(:disabled):not(.qwen-assistant-fab):not(.back-to-top),
   .btn,
   .site-navigation a,
   .header-icon-button,
