@@ -167,7 +167,7 @@ async function handleAdminInboxApi(request, env, origin, url) {
       }
 
       const result = await env.DB.prepare(
-        "SELECT c.id, c.customer_name, c.customer_username, c.status, c.unread_count, c.updated_at, " +
+        "SELECT c.id, c.customer_name, c.customer_username, c.status, c.unread_count, c.needs_admin, c.updated_at, " +
         "(SELECT m.body FROM messages m WHERE m.conversation_id = c.id ORDER BY m.id DESC LIMIT 1) AS last_message, " +
         "(SELECT m.direction FROM messages m WHERE m.conversation_id = c.id ORDER BY m.id DESC LIMIT 1) AS last_direction, " +
         "(SELECT m.created_at FROM messages m WHERE m.conversation_id = c.id ORDER BY m.id DESC LIMIT 1) AS last_message_at " +
