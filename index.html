@@ -21,28 +21,7 @@
   } catch (_) {}
 })();
 
-/* Customer-controlled light/dark appearance. */
-(function(){
-  const button = document.getElementById('theme-toggle');
-  if (!button) return;
-  const root = document.documentElement;
-  const paint = (theme) => {
-    const dark = theme === 'dark';
-    root.dataset.theme = dark ? 'dark' : 'light';
-    button.setAttribute('aria-pressed', dark ? 'true' : 'false');
-    button.setAttribute('aria-label', dark ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن');
-    button.innerHTML = dark
-      ? '<svg class="theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>الوضع الفاتح</span>'
-      : '<svg class="theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"/></svg><span>الوضع الداكن</span>';
-  };
-  let current = root.dataset.theme === 'dark' ? 'dark' : 'light';
-  paint(current);
-  button.addEventListener('click', () => {
-    current = current === 'dark' ? 'light' : 'dark';
-    paint(current);
-    try { localStorage.setItem('dolma-theme', current); } catch (_) {}
-  });
-})();
+
 
 </script>
 <style>
@@ -3843,6 +3822,28 @@ function render() {
 window.addEventListener('hashchange',render);
 render();
 
+/* Customer-controlled light/dark appearance. */
+(function(){
+  const button = document.getElementById('theme-toggle');
+  if (!button) return;
+  const root = document.documentElement;
+  const paint = (theme) => {
+    const dark = theme === 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    button.setAttribute('aria-label', dark ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن');
+    button.innerHTML = dark
+      ? '<svg class="theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>الوضع الفاتح</span>'
+      : '<svg class="theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"/></svg><span>الوضع الداكن</span>';
+  };
+  let current = root.dataset.theme === 'dark' ? 'dark' : 'light';
+  paint(current);
+  button.addEventListener('click', () => {
+    current = current === 'dark' ? 'light' : 'dark';
+    paint(current);
+    try { localStorage.setItem('dolma-theme', current); } catch (_) {}
+  });
+})();
 </script>
 
 </body>
