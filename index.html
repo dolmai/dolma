@@ -3844,7 +3844,7 @@ function render() {
     document.getElementById('title').textContent='طلباتي';
     document.getElementById('items').className='items utility-items';
     document.getElementById('items').replaceChildren(ordersSection);
-    window.setTimeout(refreshCustomerOrdersIfDue,350);
+    window.setTimeout(function(){if(typeof window.refreshCustomerOrdersIfDue==='function')window.refreshCustomerOrdersIfDue();},350);
   } else if(key === 'about') {
     document.querySelector('.order-guide').style.display='none';
     document.querySelector('.subpage-search').style.display='none';
@@ -4082,6 +4082,7 @@ render();
     }catch(_){/* يبقى آخر عرض محفوظاً إذا انقطع الاتصال مؤقتاً */}
     finally{ordersRefreshBusy=false;}
   }
+  window.refreshCustomerOrdersIfDue=refreshCustomerOrdersIfDue;
   window.setInterval(refreshCustomerOrdersIfDue,240000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCustomerOrdersIfDue();});
   window.addEventListener('focus',refreshCustomerOrdersIfDue);
