@@ -2609,6 +2609,33 @@ nav a:hover,nav a:focus-visible {
   background:#f3f5ed;
   border-color:#dce4d5;
 }
+
+/* Qwen customer assistant */
+.qwen-assistant-fab{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:31;display:flex;align-items:center;gap:9px;min-height:52px;padding:10px 17px;border:1px solid #8a812d;border-radius:18px;background:linear-gradient(135deg,#514d08,#363400);color:#fff8ed;font:800 16px Tajawal;box-shadow:0 8px 24px #30280042;cursor:pointer}
+.qwen-assistant-fab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.qwen-assistant-panel{position:fixed;right:14px;bottom:78px;z-index:32;display:none;flex-direction:column;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 110px));min-height:360px;overflow:hidden;border:1px solid #dfc7a6;border-radius:22px;background:#fff9ef;box-shadow:0 18px 60px #21170d45}
+.qwen-assistant-panel.open{display:flex;animation:qwenPanelIn .2s ease-out}
+@keyframes qwenPanelIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.qwen-assistant-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;background:linear-gradient(120deg,#4a2817,#69600a);color:#fff8ed}
+.qwen-assistant-head strong{display:block;font-size:18px}
+.qwen-assistant-head small{display:block;margin-top:3px;color:#f2dfc3;font-size:12px}
+.qwen-assistant-close{width:34px;height:34px;flex:0 0 34px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff18;color:#fff;font-size:23px;line-height:1;cursor:pointer}
+.qwen-assistant-messages{flex:1;overflow:auto;padding:15px 13px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.qwen-assistant-msg{max-width:88%;padding:10px 13px;border-radius:15px;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.qwen-assistant-msg.bot{align-self:flex-start;background:#f1e5d3;color:#4a2817;border-bottom-right-radius:5px}
+.qwen-assistant-msg.user{align-self:flex-end;background:#69600a;color:#fff9ef;border-bottom-left-radius:5px}
+.qwen-assistant-suggestions{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 10px}
+.qwen-assistant-suggestions button{border:1px solid #d9c19f;border-radius:18px;padding:7px 11px;background:#fffdf8;color:#5b4a24;font:700 13px Tajawal;cursor:pointer}
+.qwen-assistant-compose{display:flex;align-items:flex-end;gap:8px;padding:11px;border-top:1px solid #ead9c2;background:#fffdf8}
+.qwen-assistant-compose textarea{flex:1;min-width:0;max-height:100px;min-height:43px;resize:none;border:1px solid #dec8a9;border-radius:14px;padding:10px 12px;background:#fff;color:#4a2817;font:600 15px Tajawal;outline:none}
+.qwen-assistant-compose textarea:focus{border-color:#69600a;box-shadow:0 0 0 2px #69600a18}
+.qwen-assistant-send{width:44px;height:43px;flex:0 0 44px;border:0;border-radius:13px;background:#69600a;color:white;display:grid;place-items:center;cursor:pointer}
+.qwen-assistant-send:disabled{opacity:.5;cursor:wait}
+.qwen-assistant-send svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qwen-assistant-note{padding:0 13px 9px;color:#8a735b;background:#fffdf8;font-size:11px;text-align:center}
+@media(max-width:520px){.qwen-assistant-panel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 92px));max-height:calc(100dvh - 92px)}.qwen-assistant-fab{right:10px;bottom:max(12px,env(safe-area-inset-bottom));min-height:49px;padding:9px 13px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.qwen-assistant-panel.open{animation:none}}
+
 </style>
 </head>
 
@@ -3752,6 +3779,69 @@ render();
 </script>
 
 
+
+
+<div id="qwen-assistant" dir="rtl">
+  <button class="qwen-assistant-fab" id="qwen-assistant-open" type="button" aria-expanded="false" aria-controls="qwen-assistant-panel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.9L4 20l3.8-.7A8.5 8.5 0 1 0 12 3.5Z"/><path d="M8.5 10h7M8.5 13.5h4.5"/></svg>
+    <span>اسأل المساعد الذكي</span>
+  </button>
+  <section class="qwen-assistant-panel" id="qwen-assistant-panel" role="dialog" aria-label="مساعد دولمة ست البيت" aria-modal="false">
+    <header class="qwen-assistant-head">
+      <div><strong>مساعد دولمة ست البيت</strong><small>اسأل عن الأصناف والأسعار والتوصيل</small></div>
+      <button class="qwen-assistant-close" id="qwen-assistant-close" type="button" aria-label="إغلاق">×</button>
+    </header>
+    <div class="qwen-assistant-messages" id="qwen-assistant-messages" aria-live="polite">
+      <div class="qwen-assistant-msg bot">هلا بيك. اسألني عن المنيو والأسعار والتوصيل، وأساعدك تختار طلبك.</div>
+    </div>
+    <div class="qwen-assistant-suggestions" id="qwen-assistant-suggestions">
+      <button type="button">شنو عندكم أكلات؟</button>
+      <button type="button">شكد أجور التوصيل؟</button>
+      <button type="button">شنو تنصحني لأربعة أشخاص؟</button>
+    </div>
+    <form class="qwen-assistant-compose" id="qwen-assistant-form">
+      <textarea id="qwen-assistant-input" rows="1" maxlength="700" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"></textarea>
+      <button class="qwen-assistant-send" id="qwen-assistant-send" type="submit" aria-label="إرسال">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+      </button>
+    </form>
+    <div class="qwen-assistant-note">المساعد الذكي قد يحتاج تأكيد الإدارة ببعض التفاصيل</div>
+  </section>
+</div>
+<script>
+(function(){
+  const endpoint='https://dolma-customer-ai-qwen-dev.bblaock.workers.dev/web';
+  const openBtn=document.getElementById('qwen-assistant-open');
+  const closeBtn=document.getElementById('qwen-assistant-close');
+  const panel=document.getElementById('qwen-assistant-panel');
+  const form=document.getElementById('qwen-assistant-form');
+  const input=document.getElementById('qwen-assistant-input');
+  const send=document.getElementById('qwen-assistant-send');
+  const messages=document.getElementById('qwen-assistant-messages');
+  const suggestions=document.getElementById('qwen-assistant-suggestions');
+  if(!openBtn||!panel||!form)return;
+  function toggle(open){panel.classList.toggle('open',open);openBtn.setAttribute('aria-expanded',String(open));if(open)setTimeout(()=>input.focus(),80);}
+  function addMessage(text,who){const el=document.createElement('div');el.className='qwen-assistant-msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}
+  async function ask(question){
+    const q=String(question||'').trim();if(!q||send.disabled)return;
+    addMessage(q,'user');input.value='';input.style.height='auto';suggestions.style.display='none';send.disabled=true;
+    const typing=addMessage('دا أجهزلك الجواب...','bot');
+    try{
+      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});
+      const data=await response.json();
+      typing.remove();
+      if(data&&typeof data.answer==='string'&&data.answer.trim())addMessage(data.answer.trim(),'bot');
+      else addMessage('صار خلل مؤقت. حاول مرة ثانية بعد شوي.','bot');
+    }catch(_){typing.remove();addMessage('تعذر الاتصال بالمساعد حالياً. حاول مرة ثانية بعد شوي.','bot');}
+    finally{send.disabled=false;input.focus();}
+  }
+  openBtn.addEventListener('click',()=>toggle(!panel.classList.contains('open')));
+  closeBtn.addEventListener('click',()=>toggle(false));
+  form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
+  input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,100)+'px';});
+  suggestions.addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent);});
+})();
+</script>
 
 </body>
 </html>
