@@ -2638,6 +2638,8 @@ nav a:hover,nav a:focus-visible {
 .qwen-order-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #edf1ea}
 .qwen-order-card-code{color:#40594a;font-weight:900;font-size:15px}
 .qwen-order-card-status{padding:5px 9px;border-radius:20px;background:#edf3ec;color:#4f7158;font-size:12px;font-weight:800}
+.qwen-order-card-status{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.qwen-order-card-status svg{width:15px;height:15px;flex:0 0 15px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .qwen-order-card-status.status-accepted,.qwen-order-card-status.status-preparing{background:#25D366;color:#fff}
 .qwen-order-card-status.status-ready{background:#e8f1ff;color:#2864a5}
 .qwen-order-card-status.status-delivered{background:#fff0df;color:#b96819}
@@ -3889,7 +3891,16 @@ render();
       const card=document.createElement('article');card.className='qwen-order-card';
       const head=document.createElement('div');head.className='qwen-order-card-head';
       const code=document.createElement('strong');code.className='qwen-order-card-code';code.textContent='طلب #'+String(order.id||'');
-      const status=document.createElement('span');status.className='qwen-order-card-status'+(['accepted','preparing','ready','delivered','rejected'].includes(order.status)?' status-'+order.status:'');status.textContent=labels[order.status]||'حالة الطلب';
+      const status=document.createElement('span');status.className='qwen-order-card-status'+(['accepted','preparing','ready','delivered','rejected'].includes(order.status)?' status-'+order.status:'');
+      const statusIcons={
+        accepted:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>',
+        preparing:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16l-1.5 8h-13L4 12Z"/><path d="M3 12h18M8 8c-1-1 1-2 0-3m4 3c-1-1 1-2 0-3m4 3c-1-1 1-2 0-3"/></svg>',
+        ready:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg>',
+        delivered:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z"/><path d="M9 21v-7h6v7"/></svg>',
+        rejected:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>'
+      };
+      if(statusIcons[order.status])status.insertAdjacentHTML('beforeend',statusIcons[order.status]);
+      const statusLabel=document.createElement('span');statusLabel.textContent=labels[order.status]||'حالة الطلب';status.append(statusLabel);
       head.append(code,status);card.append(head);
       if(Array.isArray(order.items)&&order.items.length){
         const listEl=document.createElement('ul');listEl.className='qwen-order-card-items';
