@@ -2638,6 +2638,10 @@ nav a:hover,nav a:focus-visible {
 .qwen-order-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #edf1ea}
 .qwen-order-card-code{color:#40594a;font-weight:900;font-size:15px}
 .qwen-order-card-status{padding:5px 9px;border-radius:20px;background:#edf3ec;color:#4f7158;font-size:12px;font-weight:800}
+.qwen-order-card-status.status-accepted,.qwen-order-card-status.status-preparing{background:#25D366;color:#fff}
+.qwen-order-card-status.status-ready{background:#e8f1ff;color:#2864a5}
+.qwen-order-card-status.status-delivered{background:#fff0df;color:#b96819}
+.qwen-order-card-status.status-rejected{background:#fdeaea;color:#c43d3d}
 .qwen-order-card-items{margin:11px 0;padding:0 18px 0 0;color:#667568;font-size:13px;line-height:1.9}
 .qwen-order-card-total{display:flex;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #edf1ea;color:#657366;font-size:13px}
 .qwen-order-card-total strong{color:#40594a;font-size:16px}
@@ -3885,7 +3889,7 @@ render();
       const card=document.createElement('article');card.className='qwen-order-card';
       const head=document.createElement('div');head.className='qwen-order-card-head';
       const code=document.createElement('strong');code.className='qwen-order-card-code';code.textContent='طلب #'+String(order.id||'');
-      const status=document.createElement('span');status.className='qwen-order-card-status';status.textContent=labels[order.status]||'حالة الطلب';
+      const status=document.createElement('span');status.className='qwen-order-card-status'+(['accepted','preparing','ready','delivered','rejected'].includes(order.status)?' status-'+order.status:'');status.textContent=labels[order.status]||'حالة الطلب';
       head.append(code,status);card.append(head);
       if(Array.isArray(order.items)&&order.items.length){
         const listEl=document.createElement('ul');listEl.className='qwen-order-card-items';
