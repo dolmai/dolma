@@ -3690,6 +3690,8 @@ function render() {
   let home = document.querySelector('.home');
   let page = document.getElementById('subpage');
   const cartFab = document.getElementById('open-cart');
+  const ordersSection = document.getElementById('طلباتي');
+  const ordersHolder = document.getElementById('orders-section-holder');
   cartFab.style.display = key === 'about' ? 'none' : '';
   if(ordersSection&&ordersHolder&&ordersSection.parentElement!==ordersHolder)ordersHolder.appendChild(ordersSection);
 
