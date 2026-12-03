@@ -4202,6 +4202,92 @@ body {
 }
 </style>
 
+
+<style id="circular-home-categories">
+/* Homepage menu: five always-visible circular category tiles */
+#categories .cards {
+  display:grid !important;
+  grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+  align-items:start;
+  gap:clamp(10px,2.4vw,28px) !important;
+  overflow:visible !important;
+  padding:8px 4px 18px !important;
+  scroll-snap-type:none !important;
+}
+#categories .card {
+  display:flex !important;
+  min-width:0 !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:10px !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  text-align:center !important;
+}
+#categories .card img {
+  display:block;
+  width:clamp(76px,13vw,154px) !important;
+  height:clamp(76px,13vw,154px) !important;
+  aspect-ratio:1/1;
+  object-fit:cover !important;
+  border-radius:50% !important;
+  border:3px solid rgba(255,255,255,.96) !important;
+  outline:1px solid rgba(119,157,125,.34);
+  box-shadow:0 8px 22px rgba(54,83,59,.14),0 0 16px rgba(242,180,211,.22),inset 0 1px 0 #fff;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+#categories .card:hover img {
+  transform:translateY(-3px) scale(1.035);
+  box-shadow:0 12px 25px rgba(54,83,59,.18),0 0 18px rgba(242,180,211,.30);
+}
+#categories .card>div {padding:0 !important;width:100%;}
+#categories .card h2 {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-height:0 !important;
+  margin:0 !important;
+  color:#344b38 !important;
+  font-size:clamp(13px,1.6vw,19px) !important;
+  font-weight:800;
+  line-height:1.35;
+  white-space:nowrap;
+}
+#categories .card .tile-icon {width:19px;height:19px;flex:0 0 19px;}
+#categories .card p {display:none !important;}
+@media (max-width:760px) {
+  #categories.section {padding:13px 9px 18px !important;}
+  #categories .section-intro {margin-bottom:12px !important;}
+  #categories .cards {
+    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    gap:5px !important;
+    padding:5px 0 10px !important;
+  }
+  #categories .card {gap:7px !important;}
+  #categories .card img {
+    width:clamp(48px,15.2vw,76px) !important;
+    height:clamp(48px,15.2vw,76px) !important;
+    border-width:2px !important;
+  }
+  #categories .card h2 {
+    gap:2px;
+    font-size:clamp(10px,3.1vw,14px) !important;
+    letter-spacing:-.25px;
+  }
+  #categories .card .tile-icon {width:14px;height:14px;flex-basis:14px;}
+}
+@media (max-width:350px) {
+  #categories .cards {gap:2px !important;}
+  #categories .card h2 {font-size:10px !important;}
+  #categories .card .tile-icon {display:none;}
+}
+</style>
+
 </head>
 
 <body>
