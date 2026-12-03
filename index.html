@@ -2637,6 +2637,31 @@ nav a:hover,nav a:focus-visible {
 .qwen-assistant-send:disabled{opacity:.5;cursor:wait}
 .qwen-assistant-send svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .qwen-assistant-note{padding:0 13px 9px;color:#839285;background:#fffdf9;font-size:11px;text-align:center}
+.qwen-assistant-tabs{display:flex;gap:7px;padding:10px 12px;background:#f7f9f5;border-bottom:1px solid #e4ebe1}
+.qwen-assistant-tab{flex:1;min-height:42px;border:1px solid transparent;border-radius:13px;background:transparent;color:#6c7c6d;font:700 15px Tajawal;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.qwen-assistant-tab.active{background:#607c68;color:#fff;border-color:#607c68;box-shadow:0 3px 9px rgba(63,93,68,.13)}
+.qwen-assistant-chat-view{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden}
+.qwen-assistant-chat-view[hidden],.qwen-assistant-orders-view[hidden]{display:none!important}
+.qwen-assistant-orders-view{flex:1;min-height:0;overflow:auto;padding:20px 17px 18px;background:#fffdf9}
+.qwen-orders-intro{text-align:center;margin:3px auto 20px;max-width:310px}
+.qwen-orders-icon{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 10px;border-radius:19px;background:#edf3ea;color:#607c68}
+.qwen-orders-icon svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.qwen-orders-intro h3{margin:0;color:#40594a;font-size:24px}
+.qwen-orders-intro p{margin:7px 0 0;color:#7a887b;font-size:14px;line-height:1.8}
+.qwen-orders-form{padding:15px;border:1px solid #e3ebe0;border-radius:17px;background:#f8faf6}
+.qwen-orders-form label{display:block;margin:0 0 8px;color:#40594a;font-weight:800;font-size:14px}
+.qwen-orders-phone-wrap{display:flex;align-items:center;gap:10px;min-height:49px;padding:0 12px;border:1px solid #dfe9dd;border-radius:12px;background:#fff}
+.qwen-orders-phone-wrap:focus-within{border-color:#789681;box-shadow:0 0 0 2px rgba(120,150,129,.15)}
+.qwen-orders-phone-wrap svg{width:20px;height:20px;flex:0 0 20px;stroke:#789681;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.qwen-orders-phone-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#40594a;font:700 17px Tajawal;direction:ltr;text-align:left}
+.qwen-orders-submit{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#607c68;color:#fff;font:800 16px Tajawal;cursor:pointer;box-shadow:0 4px 10px rgba(63,93,68,.13)}
+.qwen-orders-submit:active{transform:scale(.99)}
+.qwen-orders-feedback{min-height:20px;margin:9px 0 0;color:#829083;text-align:center;font-size:12px;line-height:1.6}
+.qwen-orders-empty{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px;padding:19px 12px;border:1px dashed #dce6d9;border-radius:15px;background:#fbfcf9;color:#7c8b7d;text-align:center}
+.qwen-orders-empty svg{width:29px;height:29px;margin-bottom:3px;stroke:#91a392;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.qwen-orders-empty strong{color:#536c59;font-size:15px}
+.qwen-orders-empty span{font-size:12px;line-height:1.6}
+
 @media(max-width:520px){.qwen-assistant-panel{right:8px;bottom:82px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 102px));max-height:calc(100dvh - 102px)}.qwen-assistant-fab{right:12px;bottom:max(14px,env(safe-area-inset-bottom));width:58px;height:58px;min-width:58px;min-height:58px}}
 @media(prefers-reduced-motion:reduce){.qwen-assistant-panel.open,.qwen-assistant-backdrop{animation:none;transition:none}}
 
@@ -3811,9 +3836,14 @@ render();
   </button>
   <section class="qwen-assistant-panel" id="qwen-assistant-panel" role="dialog" aria-label="مساعد دولمة ست البيت" aria-modal="false">
     <header class="qwen-assistant-head">
-      <div><strong>مساعد دولمة ست البيت</strong><small>اسأل عن الأصناف والأسعار والتوصيل</small></div>
+      <div><strong>مساعد دولمة ست البيت</strong><small>مساعدك للطلبات والاستفسارات</small></div>
       <button class="qwen-assistant-close" id="qwen-assistant-close" type="button" aria-label="إغلاق">×</button>
     </header>
+    <nav class="qwen-assistant-tabs" aria-label="أقسام المساعد">
+      <button type="button" class="qwen-assistant-tab active" id="qwen-tab-chat" aria-selected="true">المحادثة</button>
+      <button type="button" class="qwen-assistant-tab" id="qwen-tab-orders" aria-selected="false">طلباتي</button>
+    </nav>
+    <section class="qwen-assistant-chat-view" id="qwen-chat-view">
     <div class="qwen-assistant-messages" id="qwen-assistant-messages" aria-live="polite">
       <div class="qwen-assistant-msg bot">هلا بيك. اسألني عن المنيو والأسعار والتوصيل، وأساعدك تختار طلبك.</div>
     </div>
@@ -3829,6 +3859,28 @@ render();
       </button>
     </form>
     <div class="qwen-assistant-note">المساعد الذكي قد يحتاج تأكيد الإدارة ببعض التفاصيل</div>
+    </section>
+    <section class="qwen-assistant-orders-view" id="qwen-orders-view" hidden>
+      <div class="qwen-orders-intro">
+        <span class="qwen-orders-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3.5 7.7 12 12l8.5-4.3M12 12v9M7.5 5.2l9 4.5"/></svg></span>
+        <h3>طلباتي</h3>
+        <p>أدخل رقم الهاتف اللي استخدمته عند إرسال طلبك حتى نعرض طلباتك المرتبطة بيه.</p>
+      </div>
+      <form class="qwen-orders-form" id="qwen-orders-form">
+        <label for="qwen-orders-phone">رقم الهاتف</label>
+        <div class="qwen-orders-phone-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M10 18h4"/></svg>
+          <input id="qwen-orders-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="07XXXXXXXXX" required>
+        </div>
+        <button type="submit" class="qwen-orders-submit">عرض طلباتي</button>
+        <p class="qwen-orders-feedback" id="qwen-orders-feedback" role="status" aria-live="polite">ما تحتاج تسوي حساب أو كلمة مرور.</p>
+      </form>
+      <div class="qwen-orders-empty" id="qwen-orders-empty">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4.5 7.8 12 12l7.5-4.2M12 12v9"/></svg>
+        <strong>طلباتك راح تظهر هنا</strong>
+        <span>اكتب رقم هاتفك واضغط «عرض طلباتي».</span>
+      </div>
+    </section>
   </section>
 </div>
 <script>
@@ -3843,7 +3895,25 @@ render();
   const send=document.getElementById('qwen-assistant-send');
   const messages=document.getElementById('qwen-assistant-messages');
   const suggestions=document.getElementById('qwen-assistant-suggestions');
+  const chatTab=document.getElementById('qwen-tab-chat');
+  const ordersTab=document.getElementById('qwen-tab-orders');
+  const chatView=document.getElementById('qwen-chat-view');
+  const ordersView=document.getElementById('qwen-orders-view');
+  const ordersForm=document.getElementById('qwen-orders-form');
+  const ordersPhone=document.getElementById('qwen-orders-phone');
+  const ordersFeedback=document.getElementById('qwen-orders-feedback');
   if(!openBtn||!panel||!form)return;
+  function showAssistantTab(tab){
+    const orders=tab==='orders';
+    chatView.hidden=orders;
+    ordersView.hidden=!orders;
+    chatTab.classList.toggle('active',!orders);
+    ordersTab.classList.toggle('active',orders);
+    chatTab.setAttribute('aria-selected',String(!orders));
+    ordersTab.setAttribute('aria-selected',String(orders));
+    if(orders)setTimeout(()=>ordersPhone.focus(),60);
+    else setTimeout(()=>input.focus(),60);
+  }
   function toggle(open){panel.classList.toggle('open',open);if(backdrop)backdrop.classList.toggle('open',open);openBtn.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open)setTimeout(()=>input.focus(),80);}
   function addMessage(text,who){const el=document.createElement('div');el.className='qwen-assistant-msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}
   async function ask(question){
@@ -3860,6 +3930,20 @@ render();
     finally{send.disabled=false;input.focus();}
   }
   openBtn.addEventListener('click',()=>toggle(!panel.classList.contains('open')));
+  if(chatTab)chatTab.addEventListener('click',()=>showAssistantTab('chat'));
+  if(ordersTab)ordersTab.addEventListener('click',()=>showAssistantTab('orders'));
+  if(ordersForm)ordersForm.addEventListener('submit',e=>{
+    e.preventDefault();
+    const phone=String(ordersPhone.value||'').replace(/[\\s()-]/g,'');
+    if(!/^0?7[0-9]{9}$/.test(phone)){
+      ordersFeedback.textContent='تأكد من رقم الهاتف العراقي واكتبه بشكل صحيح.';
+      ordersFeedback.style.color='#a34c3e';
+      ordersPhone.focus();
+      return;
+    }
+    ordersFeedback.textContent='واجهة طلباتي جاهزة. ربط البحث بقاعدة البيانات هو الخطوة التالية قبل إظهار أي طلب.';
+    ordersFeedback.style.color='#607c68';
+  });
   closeBtn.addEventListener('click',()=>toggle(false));
   if(backdrop)backdrop.addEventListener('click',()=>toggle(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))toggle(false);});
