@@ -4444,7 +4444,7 @@ body {
     </a>
 
     <a class="card" href="#grape">
-      <img src="./assets/sections/grape-leaves.webp" alt="ورق عنب">
+      <span class="category-thumb" data-photo="grape-leaves" role="img" aria-label="ورق عنب"></span>
       <div>
         <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4 5 8 5 15c0 3 2 5 5 5 7 0 10-7 10-16Z"/><path d="M4 21c3-6 7-9 13-13"/></svg>ورق عنب</h2>
         <p>أنواع ورق العنب ←</p>
@@ -4452,7 +4452,7 @@ body {
     </a>
 
     <a class="card" href="#pastries">
-      <img src="./assets/sections/pastries.webp" alt="فطائر" referrerpolicy="no-referrer">
+      <span class="category-thumb" data-photo="pastries" role="img" aria-label="فطائر"></span>
       <div>
         <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c0-5 3-9 8-9s8 4 8 9c0 3-3 5-8 5s-8-2-8-5Z"/><path d="M7 11c1 2 2 3 5 3s4-1 5-3"/></svg>فطائر</h2>
         <p>أشهى أنواع الفطائر ←</p>
@@ -4460,7 +4460,7 @@ body {
     </a>
 
     <a class="card" href="#cakes">
-      <img src="./assets/sections/cakes.webp" alt="كيك شاي سادة بدون تزيين" width="900" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+      <span class="category-thumb" data-photo="cakes" role="img" aria-label="كيك"></span>
       <div>
         <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4z"/><path d="M4 11c0-2 2-3 4-3s4 1 4 3c0-2 2-3 4-3s4 1 4 3"/></svg>كيك</h2>
         <p>أنواع الكيك المختلفة ←</p>
@@ -4468,7 +4468,7 @@ body {
     </a>
 
     <a class="card" href="#basbousa">
-      <img src="./assets/sections/basbousa.webp" alt="بسبوسة بالقشطة مزينة بالفستق">
+      <span class="category-thumb" data-photo="basbousa" role="img" aria-label="بسبوسة"></span>
       <div>
         <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 5v5m6-5v5"/></svg>بسبوسة</h2>
         <p>أنواع البسبوسة ←</p>
@@ -5806,5 +5806,45 @@ render();
   syncBottomNavigation();
 })();
 </script>
+
+<style id="category-thumb-image-fix">
+#categories .category-thumb {
+  display:block;
+  width:clamp(132px,19vw,190px);
+  height:clamp(132px,19vw,190px);
+  flex:0 0 auto;
+  border:4px solid rgba(255,255,255,.96);
+  border-radius:50%;
+  outline:1px solid rgba(119,157,125,.34);
+  background-image:var(--category-food-sprite);
+  background-repeat:no-repeat;
+  background-size:200% 200%;
+  box-shadow:0 8px 22px rgba(54,83,59,.14),0 0 16px rgba(242,180,211,.22),inset 0 1px 0 #fff;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+#categories [data-photo="grape-leaves"] {background-position:left top;}
+#categories [data-photo="pastries"] {background-position:right top;}
+#categories [data-photo="cakes"] {background-position:left bottom;}
+#categories [data-photo="basbousa"] {background-position:right bottom;}
+#categories .card:hover .category-thumb {
+  transform:translateY(-3px) scale(1.035);
+  box-shadow:0 12px 25px rgba(54,83,59,.18),0 0 18px rgba(242,180,211,.28);
+}
+@media(max-width:760px) {
+  #categories .category-thumb {
+    width:clamp(126px,37vw,166px);
+    height:clamp(126px,37vw,166px);
+    border-width:3px;
+  }
+}
+@media(max-width:360px) {
+  #categories .category-thumb {
+    width:clamp(116px,36vw,132px);
+    height:clamp(116px,36vw,132px);
+  }
+}
+</style>
+<script src="./assets/sections/category-photo.js"></script>
+
 </body>
 </html>
