@@ -3916,6 +3916,9 @@ render();
   const ordersEmpty=document.getElementById('qwen-orders-empty');
   const ordersSubmit=ordersForm&&ordersForm.querySelector('button[type="submit"]');
   const ordersApi='https://dolma-orders.bblaock.workers.dev/customer/orders';
+  let ordersPhoneForRefresh='';
+  let ordersLastRefreshAt=0;
+  let ordersRefreshBusy=false;
   if(!openBtn||!panel||!form)return;
   function showAssistantTab(tab){
     const orders=tab==='orders';
@@ -3925,7 +3928,7 @@ render();
     ordersTab.classList.toggle('active',orders);
     chatTab.setAttribute('aria-selected',String(!orders));
     ordersTab.setAttribute('aria-selected',String(orders));
-    if(orders)setTimeout(()=>ordersPhone.focus(),60);
+    if(orders)setTimeout(()=>{ordersPhone.focus();refreshCustomerOrdersIfDue();},60);
     else setTimeout(()=>input.focus(),60);
   }
   function toggle(open){panel.classList.toggle('open',open);if(backdrop)backdrop.classList.toggle('open',open);openBtn.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open)setTimeout(()=>input.focus(),80);}
@@ -3977,6 +3980,25 @@ render();
       ordersResults.append(card);
     });
   }
+  async function refreshCustomerOrdersIfDue(){
+    if(!ordersPhoneForRefresh||ordersRefreshBusy||document.hidden||!panel.classList.contains('open')||ordersView.hidden)return;
+    if(Date.now()-ordersLastRefreshAt<240000)return;
+    ordersRefreshBusy=true;
+    try{
+      const response=await fetch(ordersApi+'?phone='+encodeURIComponent(ordersPhoneForRefresh),{method:'GET',headers:{'Accept':'application/json'}});
+      const data=await response.json();
+      if(response.ok&&data&&data.ok===true){
+        renderCustomerOrders(data.orders);
+        ordersLastRefreshAt=Date.now();
+        ordersFeedback.textContent='تم تحديث حالة طلباتك تلقائياً.';
+        ordersFeedback.style.color='#607c68';
+      }
+    }catch(_){/* يبقى آخر عرض محفوظاً إذا انقطع الاتصال مؤقتاً */}
+    finally{ordersRefreshBusy=false;}
+  }
+  window.setInterval(refreshCustomerOrdersIfDue,240000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCustomerOrdersIfDue();});
+  window.addEventListener('focus',refreshCustomerOrdersIfDue);
   if(ordersForm)ordersForm.addEventListener('submit',async e=>{
     e.preventDefault();
     let phone=String(ordersPhone.value||'').replace(/[^0-9]/g,'');
@@ -3986,6 +4008,7 @@ render();
       ordersFeedback.textContent='تأكد من رقم الهاتف العراقي واكتبه بشكل صحيح.';
       ordersFeedback.style.color='#a34c3e';ordersPhone.focus();return;
     }
+    ordersPhoneForRefresh=phone;
     if(ordersSubmit){ordersSubmit.disabled=true;ordersSubmit.textContent='دا نبحث عن طلباتك...';}
     ordersFeedback.textContent='لحظة، دا نتحقق من الطلبات المرتبطة بالرقم.';
     ordersFeedback.style.color='#607c68';ordersEmpty.hidden=true;ordersResults.hidden=true;
@@ -3994,6 +4017,7 @@ render();
       const data=await response.json();
       if(!response.ok||!data||data.ok!==true)throw new Error(data&&data.error?data.error:'lookup_failed');
       renderCustomerOrders(data.orders);
+      ordersLastRefreshAt=Date.now();
       ordersFeedback.textContent=data.orders&&data.orders.length?'تم العثور على '+data.orders.length+' طلب.':'اكتمل البحث.';
       ordersFeedback.style.color='#607c68';
     }catch(_){
