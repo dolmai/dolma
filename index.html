@@ -2668,7 +2668,7 @@ html {
 }
 body {
   width: 100%;
-  min-width: 320px;
+  min-width: 0;
 }
 header, nav, main, section, footer, .subpage, .hero > div,
 .cards, .items, .featured-grid, .customer-orders-content {
@@ -2752,6 +2752,27 @@ button {
   #cart-overlay.open > .cart-panel {
     max-height: calc(100vh - 36px) !important;
     max-height: calc(100dvh - max(12px, env(safe-area-inset-top, 0px)) - max(24px, env(safe-area-inset-bottom, 0px))) !important;
+  }
+}
+
+/* Compact screens and landscape phones: let assistant content scroll inside the panel. */
+.qwen-assistant-panel {
+  min-height: 0;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .qwen-assistant-panel {
+    bottom: 76px;
+    height: calc(100vh - 96px);
+    max-height: calc(100vh - 96px);
+    min-height: 0;
+  }
+}
+@supports (height: 100dvh) {
+  @media (orientation: landscape) and (max-height: 520px) {
+    .qwen-assistant-panel {
+      height: calc(100dvh - 96px);
+      max-height: calc(100dvh - 96px);
+    }
   }
 }
 
