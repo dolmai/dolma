@@ -4044,6 +4044,164 @@ body {
 }
 
 </style>
+
+<style id="soft-neon-subwindows">
+/* Soft Neon Glass — subwindows only. The approved homepage hero is intentionally untouched. */
+:root {
+  --sw-cream: #fbfaf3;
+  --sw-paper: rgba(255,255,250,.94);
+  --sw-sage: #78977e;
+  --sw-sage-dark: #456b50;
+  --sw-sage-soft: #e8f0e7;
+  --sw-pink-soft: #f8e9ef;
+  --sw-ink: #34443a;
+  --sw-muted: #718075;
+  --sw-line: rgba(111,145,119,.20);
+  --sw-shadow: 0 22px 60px rgba(53,78,58,.16), 0 4px 16px rgba(202,153,174,.09);
+}
+#cart-overlay, #order-review-overlay, #qwen-assistant-backdrop {
+  background: rgba(42,57,46,.30) !important;
+  -webkit-backdrop-filter: blur(13px) saturate(125%);
+  backdrop-filter: blur(13px) saturate(125%);
+}
+#cart-overlay .cart-panel,
+#order-review-overlay .review-panel,
+#qwen-assistant-panel {
+  color: var(--sw-ink);
+  background: linear-gradient(145deg,rgba(255,255,251,.98),rgba(247,250,243,.96)) !important;
+  border: 1px solid rgba(255,255,255,.88) !important;
+  border-radius: 26px !important;
+  box-shadow: var(--sw-shadow), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  overflow: hidden;
+}
+#cart-overlay .cart-head,
+#order-review-overlay .review-head,
+#qwen-assistant-panel .qwen-assistant-head {
+  background: linear-gradient(115deg,#e5efe4 0%,#edf2e9 68%,#f8eaf0 100%) !important;
+  border-bottom: 1px solid var(--sw-line) !important;
+  color: var(--sw-ink) !important;
+}
+#cart-overlay .cart-head *,
+#order-review-overlay .review-head *,
+#qwen-assistant-panel .qwen-assistant-head * { color: inherit; }
+#cart-overlay .cart-head h2,
+#order-review-overlay .review-head h2,
+#qwen-assistant-panel .qwen-assistant-head h2 { font-weight: 800; letter-spacing: -.2px; }
+#cart-overlay #cart-items,
+#order-review-overlay .review-body,
+#qwen-assistant-panel .qwen-assistant-messages {
+  scrollbar-color: #b7cbb8 transparent;
+  scrollbar-width: thin;
+}
+#cart-overlay .cart-head,
+#order-review-overlay .review-head { box-shadow: 0 5px 18px rgba(70,101,75,.045); }
+#cart-overlay .customer-fields,
+#cart-overlay .delivery-choice,
+#cart-overlay .cart-summary,
+#cart-overlay .cart-hint,
+#order-review-overlay .review-progress,
+#order-review-overlay .review-totals,
+#order-review-overlay .review-customer,
+#order-review-overlay .final-order-confirmation,
+#order-review-overlay .review-success {
+  border: 1px solid var(--sw-line) !important;
+  border-radius: 17px !important;
+  background: rgba(255,255,255,.68) !important;
+  box-shadow: 0 5px 18px rgba(70,101,75,.045);
+}
+#cart-overlay input,
+#cart-overlay textarea,
+#cart-overlay select,
+#qwen-assistant-panel input,
+#qwen-assistant-panel textarea,
+.qwen-orders-form input {
+  background: rgba(255,255,255,.88) !important;
+  border: 1px solid rgba(112,148,119,.28) !important;
+  border-radius: 13px !important;
+  color: var(--sw-ink) !important;
+  box-shadow: inset 0 1px 3px rgba(45,70,50,.035);
+}
+#cart-overlay input:focus,
+#cart-overlay textarea:focus,
+#cart-overlay select:focus,
+#qwen-assistant-panel input:focus,
+#qwen-assistant-panel textarea:focus,
+.qwen-orders-form input:focus {
+  outline: 3px solid rgba(126,164,132,.20) !important;
+  border-color: #83a58a !important;
+}
+#cart-overlay #send-order-whatsapp,
+#order-review-overlay .review-actions button,
+#order-review-overlay .final-order-confirmation button,
+#qwen-assistant-panel .qwen-assistant-compose button,
+.qwen-orders-form button {
+  border-radius: 14px !important;
+  box-shadow: 0 7px 18px rgba(77,119,84,.16) !important;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+#cart-overlay #send-order-whatsapp:active,
+#order-review-overlay .review-actions button:active,
+#order-review-overlay .final-order-confirmation button:active,
+#qwen-assistant-panel .qwen-assistant-compose button:active,
+.qwen-orders-form button:active { transform: translateY(1px); }
+#qwen-assistant-panel .qwen-assistant-messages { background: linear-gradient(180deg,rgba(248,250,244,.75),rgba(252,250,246,.86)); }
+#qwen-assistant-panel .qwen-message,
+#qwen-assistant-panel .qwen-chat-bubble,
+#qwen-assistant-panel [class*="bubble"] {
+  border-radius: 18px !important;
+  box-shadow: 0 4px 13px rgba(54,80,58,.055);
+}
+#qwen-assistant-panel .qwen-assistant-compose {
+  background: rgba(255,255,255,.82) !important;
+  border-top: 1px solid var(--sw-line) !important;
+}
+#subpage .items > .item,
+.customer-orders-content .qwen-order-card,
+.customer-orders-content .qwen-orders-intro,
+.customer-orders-content .qwen-orders-form,
+.customer-orders-content .qwen-orders-empty,
+.faq-section .faq-list details,
+.delivery.utility-page-content .delivery-rate,
+.about-page-content .about-page-points > *,
+.featured-section .featured-grid > * {
+  background: linear-gradient(145deg,rgba(255,255,251,.96),rgba(245,249,242,.91)) !important;
+  border: 1px solid var(--sw-line) !important;
+  border-radius: 19px !important;
+  box-shadow: 0 8px 24px rgba(54,82,60,.065), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.customer-orders-content .qwen-order-card { padding: 17px !important; }
+.customer-orders-content .qwen-orders-intro,
+.customer-orders-content .qwen-orders-form,
+.customer-orders-content .qwen-orders-empty { padding: 18px !important; }
+.faq-section .faq-list details { overflow: hidden; margin-block: 10px; }
+.faq-section .faq-list details[open] { border-color: rgba(126,164,132,.42) !important; }
+.faq-section .faq-list summary {
+  color: var(--sw-ink);
+  font-weight: 750;
+  padding: 16px 18px;
+}
+.faq-section .faq-list details > :not(summary) { padding-inline: 18px; color: var(--sw-muted); }
+.delivery.utility-page-content .delivery-rates { gap: 12px; }
+.delivery.utility-page-content .delivery-rate { padding: 18px !important; }
+.about-page-content .about-page-points > * { padding: 16px !important; }
+.featured-section .featured-grid > * { overflow: hidden; }
+#subpage .items > .item { overflow: hidden; transition: transform .18s ease, box-shadow .18s ease; }
+#subpage .items > .item:active { transform: scale(.99); }
+@media (max-width: 600px) {
+  #cart-overlay .cart-panel,
+  #order-review-overlay .review-panel,
+  #qwen-assistant-panel { border-radius: 23px 23px 18px 18px !important; }
+  #cart-overlay .customer-fields,
+  #cart-overlay .delivery-choice,
+  #cart-overlay .cart-summary,
+  #order-review-overlay .review-totals,
+  #order-review-overlay .review-customer { border-radius: 14px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cart-overlay *, #order-review-overlay *, #qwen-assistant-panel *, #subpage * { transition-duration: .01ms !important; }
+}
+</style>
+
 </head>
 
 <body>
