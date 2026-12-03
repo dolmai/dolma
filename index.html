@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f4f7f2">
 <title>دولمة ست البيت</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
@@ -2658,6 +2658,124 @@ nav a:hover,nav a:focus-visible {
 .customer-orders-content .qwen-orders-results,.customer-orders-content .qwen-orders-empty{max-width:520px;margin-left:auto;margin-right:auto}
 
 @media(prefers-reduced-motion:reduce){.qwen-assistant-panel.open,.qwen-assistant-backdrop{animation:none;transition:none}}
+
+
+/* Cross-device compatibility layer — layout only; ordering, pricing and APIs remain untouched. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 88px;
+}
+body {
+  width: 100%;
+  min-width: 320px;
+}
+header, nav, main, section, footer, .subpage, .hero > div,
+.cards, .items, .featured-grid, .customer-orders-content {
+  min-width: 0;
+}
+img, picture, video, canvas, iframe {
+  max-width: 100%;
+}
+button, input, textarea, select {
+  font-family: inherit;
+  max-width: 100%;
+}
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  touch-action: manipulation;
+}
+
+/* Tablet portrait: keep the logo and navigation from competing for one row. */
+@media (min-width: 761px) and (max-width: 900px) {
+  header {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  header .logo {
+    flex: 1 0 100%;
+    text-align: center;
+  }
+  header nav {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  header nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+}
+
+/* Wide screens: prevent content cards from stretching excessively. */
+@media (min-width: 1440px) {
+  .cards, .featured-grid {
+    max-width: 1500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .items {
+    max-width: 1320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Short landscape screens: preserve room for the page instead of a tall hero. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) {
+  .hero {
+    min-height: 220px;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+  }
+  .hero p {
+    font-size: clamp(16px, 2.8vw, 21px);
+    margin-bottom: 14px;
+  }
+}
+
+/* Keep fixed controls clear of the iPhone home-indicator area. */
+@media (max-width: 760px) {
+  .cart-fab {
+    bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  }
+  #cart-overlay.open > .cart-panel {
+    max-height: calc(100vh - 36px) !important;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top, 0px)) - max(24px, env(safe-area-inset-bottom, 0px))) !important;
+  }
+}
+
+/* Dynamic viewport fallback for browsers that do not yet support dvh. */
+.qwen-assistant-panel {
+  height: min(590px, calc(100vh - 118px));
+}
+@media (max-width: 520px) {
+  .qwen-assistant-panel {
+    height: min(620px, calc(100vh - 102px));
+    max-height: calc(100vh - 102px);
+  }
+}
+@supports (height: 100dvh) {
+  .qwen-assistant-panel {
+    height: min(590px, calc(100dvh - 118px));
+  }
+  @media (max-width: 520px) {
+    .qwen-assistant-panel {
+      height: min(620px, calc(100dvh - 102px));
+      max-height: calc(100dvh - 102px);
+    }
+  }
+}
 
 </style>
 </head>
