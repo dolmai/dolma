@@ -2881,7 +2881,7 @@ nav a:hover,nav a:focus-visible {
       <div class="order-steps review-progress">
         <span class="order-step done"><span class="order-step-number">✓</span> السلة</span><i class="order-step-line"></i>
         <span class="order-step done"><span class="order-step-number">✓</span> المراجعة</span><i class="order-step-line"></i>
-        <span class="order-step active"><span class="order-step-number">3</span> تتبع الطلب</span>
+        <span class="order-step active"><span class="order-step-number">3</span> تم الاستلام</span>
       </div>
       <div class="review-success-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></div>
       <h3>تم استلام طلبك بنجاح</h3>
@@ -3359,7 +3359,7 @@ function openReview() {
   document.getElementById('final-order-confirmation').hidden = true;
   const successView = document.getElementById('review-success');
   successView.querySelector('h3').textContent = 'تم استلام طلبك بنجاح';
-  successView.querySelector('p').textContent = 'تگدر تتابع حالة طلبك بأي وقت من قسم «طلباتي» بالموقع. اكتب رقم الهاتف نفسه اللي استخدمته بالطلب واضغط «عرض طلباتي».');
+  successView.querySelector('p').textContent = 'تگدر تتابع حالة طلبك بأي وقت من قسم «طلباتي» بالموقع. اكتب رقم الهاتف نفسه اللي استخدمته بالطلب واضغط «عرض طلباتي».';
   document.getElementById('review-open-whatsapp').style.display = '';
   document.getElementById('review-success-close').textContent = 'رجوع للموقع';
   successView.classList.remove('show');
