@@ -3934,8 +3934,10 @@ render();
   if(ordersTab)ordersTab.addEventListener('click',()=>showAssistantTab('orders'));
   if(ordersForm)ordersForm.addEventListener('submit',e=>{
     e.preventDefault();
-    const phone=String(ordersPhone.value||'').replace(/[\\s()-]/g,'');
-    if(!/^0?7[0-9]{9}$/.test(phone)){
+    let phone=String(ordersPhone.value||'').replace(/[^0-9]/g,'');
+    if(phone.startsWith('964'))phone='0'+phone.slice(3);
+    if(/^7[0-9]{9}$/.test(phone))phone='0'+phone;
+    if(!/^07[0-9]{9}$/.test(phone)){
       ordersFeedback.textContent='تأكد من رقم الهاتف العراقي واكتبه بشكل صحيح.';
       ordersFeedback.style.color='#a34c3e';
       ordersPhone.focus();
