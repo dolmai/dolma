@@ -148,8 +148,8 @@
 <div class="toast" id="toast"></div>
 <script>
 (() => {
- const API=params.get('api')||'https://dolma-orders.bblaock.workers.dev';
  const params=new URLSearchParams(location.search);
+ const API=params.get('api')||'https://dolma-orders.bblaock.workers.dev';
  const demo=params.get('demo')==='1';
  const requestedConversationId=params.get('conversation_id');
  let requestedConversationOpened=false;
@@ -165,14 +165,14 @@
  applyTelegramTheme();
  tg?.onEvent?.('themeChanged',applyTelegramTheme);
  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(!tg?.colorScheme)applyTelegramTheme();});
- const state={filter:'needs_reply',search:'',items:[],cursor:null,hasMore:false,selected:null,messages:[],hasMoreMessages:false,nextBeforeId:null,loadingOlder:false,busy:false,pendingReply:null,selectedPhoto:null,initData:tg?.initData||''};
+ const state={filter:'needs_reply',search:'',items:[],cursor:null,hasMore:false,selected:null,messages:[],hasMoreMessages:false,nextBeforeId:null,historyExpanded:false,loadingOlder:false,busy:false,pendingReply:null,selectedPhoto:null,initData:tg?.initData||''};
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const initials=s=>(String(s||'ز').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('')||'ز');
  const time=s=>{if(!s)return '';const d=new Date(s);if(Number.isNaN(d.getTime()))return '';return d.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit'});};
  function messageMarkup(m){
-  const photo=m.kind==='photo'||m.kind==='document';
-  const content=photo?'<img class="message-photo" data-media-id="'+esc(m.id)+'" alt="صورة مرفقة" loading="lazy">'+(m.body&&!/^\\[(photo|document)\\]$/.test(m.body)?'<span>'+esc(m.body)+'</span>':''):esc(m.body||'['+(m.kind||'مرفق')+']');
+  const photo=m.kind==='photo'||(m.kind==='document'&&String(m.mime_type||'').startsWith('image/'));
+  const content=photo?'<img class="message-photo" data-media-id="'+esc(m.id)+'" alt="صورة مرفقة" loading="lazy">'+(m.body&&!/^[\[](?:photo|document)[\]]$/.test(m.body)?'<span>'+esc(m.body)+'</span>':''):esc(m.body||'['+(m.kind||'مرفق')+']');
   return '<div class="bubble-row '+(m.direction==='out'?'out':'in')+'"><div class="bubble '+(m.direction==='out'?'out':'in')+'">'+content+'<span class="bubble-meta">'+esc(time(m.created_at))+'</span></div></div>';
  }
  async function loadMessageMedia(){
@@ -184,7 +184,7 @@
  async function loadOlderMessages(){
   if(state.loadingOlder||!state.hasMoreMessages||!state.nextBeforeId||!state.selected)return;
   state.loadingOlder=true;const area=$('messages'),oldHeight=area.scrollHeight,oldTop=area.scrollTop,btn=$('loadOlderBtn');if(btn){btn.disabled=true;btn.textContent='جاري التحميل...';}
-  try{const d=await api('/admin-inbox/api/conversations/'+encodeURIComponent(state.selected.id)+'?before_id='+encodeURIComponent(state.nextBeforeId));const older=d.messages||[];const map=new Map(state.messages.map(m=>[String(m.id),m]));for(const m of older)map.set(String(m.id),m);state.messages=Array.from(map.values()).sort((a,b)=>Number(a.id)-Number(b.id));state.hasMoreMessages=!!d.has_more;state.nextBeforeId=d.next_before_id||null;area.innerHTML=(state.hasMoreMessages?'<button class="small-btn load-older" id="loadOlderBtn">تحميل الرسائل الأقدم</button>':'')+'<div class="day-divider">سجل المحادثة</div>'+state.messages.map(messageMarkup).join('');area.scrollTop=area.scrollHeight-oldHeight+oldTop;loadMessageMedia();}
+  try{const d=await api('/admin-inbox/api/conversations/'+encodeURIComponent(state.selected.id)+'?before_id='+encodeURIComponent(state.nextBeforeId));const older=d.messages||[];const map=new Map(state.messages.map(m=>[String(m.id),m]));for(const m of older)map.set(String(m.id),m);state.messages=Array.from(map.values()).sort((a,b)=>Number(a.id)-Number(b.id));state.hasMoreMessages=!!d.has_more;state.nextBeforeId=d.next_before_id||null;state.historyExpanded=true;area.innerHTML=(state.hasMoreMessages?'<button class="small-btn load-older" id="loadOlderBtn">تحميل الرسائل الأقدم</button>':'')+'<div class="day-divider">سجل المحادثة</div>'+state.messages.map(messageMarkup).join('');area.scrollTop=area.scrollHeight-oldHeight+oldTop;loadMessageMedia();}
   catch(e){toast(e.message);}finally{state.loadingOlder=false;const b=$('loadOlderBtn');if(b){b.disabled=false;b.textContent='تحميل الرسائل الأقدم';b.addEventListener('click',loadOlderMessages);}}
  }
 
@@ -212,14 +212,14 @@ async function refreshSelectedMessages(){
    const nearBottom=area.scrollHeight-area.scrollTop-area.clientHeight<120;
    const previousTop=area.scrollTop,previousHeight=area.scrollHeight;
    state.messages=merged;
-   state.hasMoreMessages=state.hasMoreMessages||!!d.has_more;
+   state.hasMoreMessages=state.hasMoreMessages||(!state.historyExpanded&&!!d.has_more);
    if(!state.nextBeforeId)state.nextBeforeId=d.next_before_id||null;
    area.innerHTML=(state.hasMoreMessages?'<button class="small-btn load-older" id="loadOlderBtn">تحميل الرسائل الأقدم</button>':'')+'<div class="day-divider">سجل المحادثة</div>'+(state.messages.length?state.messages.map(messageMarkup).join(''):'<div class="empty-list">لا توجد رسائل محفوظة.</div>');
    area.scrollTop=nearBottom?area.scrollHeight:previousTop+(area.scrollHeight-previousHeight);
    $('loadOlderBtn')?.addEventListener('click',loadOlderMessages);loadMessageMedia();
   }catch(e){/* keep the open thread usable during transient network errors */}
  }
- async function openConversation(id){try{const d=await api('/admin-inbox/api/conversations/'+encodeURIComponent(id));state.selected=d.conversation;state.messages=d.messages||[];state.hasMoreMessages=!!d.has_more;state.nextBeforeId=d.next_before_id||null;state.items=state.items.map(x=>String(x.id)===String(id)?{...x,unread_count:0}:x);renderThread();$('workspace').classList.add('thread-open');renderList();loadSummary();}catch(e){toast(e.message);}}
+ async function openConversation(id){try{const d=await api('/admin-inbox/api/conversations/'+encodeURIComponent(id));state.selected=d.conversation;state.messages=d.messages||[];state.hasMoreMessages=!!d.has_more;state.nextBeforeId=d.next_before_id||null;state.historyExpanded=false;state.items=state.items.map(x=>String(x.id)===String(id)?{...x,unread_count:0}:x);renderThread();$('workspace').classList.add('thread-open');renderList();loadSummary();}catch(e){toast(e.message);}}
  function renderThread(){const c=state.selected;if(!c)return;$('threadPanel').innerHTML='<header class="thread-head"><div class="person"><button class="icon-btn mobile-back" id="backBtn" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 18-6-6 6-6"/></svg></button><span class="avatar">'+esc(initials(c.customer_name))+'</span><span class="person-meta"><strong>'+esc(c.customer_name||'زبون')+'</strong><span>'+(c.customer_username?'@'+esc(c.customer_username):'محادثة زبون')+'</span></span></div><div class="thread-tools"><button class="small-btn" id="statusBtn">'+(c.status==='closed'?'إعادة فتح':'إغلاق المحادثة')+'</button></div></header><div class="messages" id="messages">'+(state.hasMoreMessages?'<button class="small-btn load-older" id="loadOlderBtn">تحميل الرسائل الأقدم</button>':'')+'<div class="day-divider">سجل المحادثة</div>'+(state.messages.length?state.messages.map(messageMarkup).join(''):'<div class="empty-list">لا توجد رسائل محفوظة.</div>')+'</div><div class="composer-wrap"><div class="photo-preview" id="photoPreview"><img id="photoPreviewImage" alt="معاينة الصورة"><span id="photoPreviewName"></span><button type="button" id="removePhoto" aria-label="إزالة الصورة">×</button></div><div class="composer"><button class="attach-btn" id="attachBtn" type="button" aria-label="إرفاق صورة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 12.5 14.5 6a3.5 3.5 0 0 1 5 5L10 20.5a5 5 0 0 1-7-7L13 3.5"/></svg></button><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><textarea id="replyText" rows="1" placeholder="اكتب رسالة..."></textarea><button class="send" id="sendBtn" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></div><div class="composer-note">يرسل الرد مباشرة إلى محادثة هذا الزبون فقط.</div></div>';$('messages').scrollTop=$('messages').scrollHeight;loadMessageMedia();$('loadOlderBtn')?.addEventListener('click',loadOlderMessages);$('backBtn')?.addEventListener('click',()=>$('workspace').classList.remove('thread-open'));$('sendBtn').addEventListener('click',sendReply);$('attachBtn').addEventListener('click',()=>$('photoInput').click());$('photoInput').addEventListener('change',handlePhotoSelect);$('removePhoto').addEventListener('click',clearPhoto);$('replyText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendReply();}});$('replyText').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,112)+'px';});$('statusBtn').addEventListener('click',toggleStatus);}
  function handlePhotoSelect(e){const file=e.target.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('اختار صورة JPG أو PNG أو WEBP.');e.target.value='';return;}if(file.size>10*1024*1024){toast('حجم الصورة أكبر من 10 ميگابايت.');e.target.value='';return;}state.selectedPhoto=file;$('photoPreviewImage').src=URL.createObjectURL(file);$('photoPreviewName').textContent=file.name;$('photoPreview').classList.add('show');}
  function clearPhoto(){state.selectedPhoto=null;$('photoInput').value='';$('photoPreviewImage').removeAttribute('src');$('photoPreview').classList.remove('show');}
