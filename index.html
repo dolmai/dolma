@@ -2687,10 +2687,9 @@ nav a:hover,nav a:focus-visible {
   <nav>
     <a href="#home">الرئيسية</a>
     <a href="#featured">الأكثر طلباً</a>
-    <a href="#delivery">التوصيل</a>
     <a href="#faq">الأسئلة</a>
     <a href="#about">عنّا</a>
-    <a href="#tracking">متابعة الطلب</a>
+    <a href="#طلباتي" id="header-orders-link">طلباتي</a>
   </nav>
 
 </header>
@@ -3947,6 +3946,8 @@ render();
     finally{send.disabled=false;input.focus();}
   }
   openBtn.addEventListener('click',()=>toggle(!panel.classList.contains('open')));
+  const headerOrdersLink=document.getElementById('header-orders-link');
+  if(headerOrdersLink)headerOrdersLink.addEventListener('click',e=>{e.preventDefault();toggle(true);showAssistantTab('orders');});
   if(chatTab)chatTab.addEventListener('click',()=>showAssistantTab('chat'));
   if(ordersTab)ordersTab.addEventListener('click',()=>showAssistantTab('orders'));
   function renderCustomerOrders(list){
