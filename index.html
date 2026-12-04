@@ -4563,6 +4563,14 @@ body {
       </div>
     </a>
 
+    <a class="card" href="#lahana">
+      <img class="category-thumb" src="https://ik.imagekit.io/fxkqibl4l/BA131DB9-94BB-4068-A382-6CCA82599328.png" alt="دولمة لهانة" width="1024" height="1024" loading="lazy" decoding="async">
+      <div>
+        <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.2 9H5.2z"/><path d="M3 10h18M8 7c0-2 1.8-3 4-3s4 1 4 3"/></svg>دولمة لهانة</h2>
+        <p>عرض القسم ←</p>
+      </div>
+    </a>
+
     <a class="card" href="#grape">
       <img class="category-thumb" src="https://ik.imagekit.io/fxkqibl4l/FBE48382-445D-401C-B113-BAA60531307A.png" alt="ورق عنب" width="1024" height="1024" loading="lazy" decoding="async">
       <div>
@@ -4793,6 +4801,10 @@ const groups = {
       {name:'جدر وسط', detail:'يكفي 3 أشخاص', price:'15,000 دينار', image:'https://ik.imagekit.io/fxkqibl4l/D728F01D-1CA8-4E06-9B49-A08FA7ECCBF3.png'},
       {name:'جدر كبير – حجم عائلي', detail:'يكفي 5 إلى 6 أشخاص', price:'25,000 دينار', image:'https://ik.imagekit.io/fxkqibl4l/3D3F79EE-A968-4A32-8FFC-F393DA570CBD.png'}
     ]
+  },
+  lahanah: {
+    title:'دولمة لهانة',
+    items:[]
   },
   grape: {
     title:'ورق العنب – كلاسيك',
@@ -5621,8 +5633,8 @@ function render() {
     document.getElementById('items').innerHTML=utilityContent;
     if(key === 'featured') renderFeaturedProducts();
   } else if(groups[key]) {
-    document.querySelector('.order-guide').style.display='';
-    document.querySelector('.subpage-search').style.display='';
+    document.querySelector('.order-guide').style.display = key === 'lahana' ? 'none' : '';
+    document.querySelector('.subpage-search').style.display = key === 'lahana' ? 'none' : '';
     document.getElementById('items').className='items';
     home.style.display='none';
     page.classList.remove('active');
