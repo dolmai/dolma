@@ -4957,17 +4957,8 @@ function renderCart() {
   const count = document.getElementById('cart-count');
   const list = document.getElementById('cart-items');
   const quantity = cartQuantity();
-  const previousQuantity = Number(count.dataset.lastQuantity || 0);
   count.textContent = quantity;
   count.hidden = quantity === 0;
-  if (quantity > previousQuantity) {
-    count.classList.remove('is-popping');
-    void count.offsetWidth;
-    count.classList.add('is-popping');
-  } else if (quantity === 0) {
-    count.classList.remove('is-popping');
-  }
-  count.dataset.lastQuantity = String(quantity);
   const storageStatus = document.getElementById('cart-storage-status');
   if (storageStatus) {
     storageStatus.hidden = cartPersistenceAvailable;
@@ -6588,63 +6579,24 @@ render();
 </style>
 
 
-<style id="dolma-cart-count-pop-position">
-/* Hide the quantity while the cart is empty; pop it up at the marked upper-center position. */
+<style id="dolma-cart-count-static-position">
+/* Keep the plain quantity numeral fixed at the chosen position; no entrance animation. */
 .app-bottom-nav .bottom-nav-cart .cart-count[hidden],
 .app-bottom-nav .bottom-nav-cart:not(.has-items) .cart-count {
   display:none!important;
 }
 .app-bottom-nav .bottom-nav-cart.has-items .cart-count {
-  display:flex!important;
-  opacity:1!important;
-  visibility:visible!important;
-}
-.app-bottom-nav .bottom-nav-cart .cart-count {
+  display:block!important;
   top:13px!important;
   left:50%!important;
   right:auto!important;
   bottom:auto!important;
-  min-width:25px!important;
-  width:auto!important;
-  height:25px!important;
-  padding:0 7px!important;
-  border:1.5px solid rgba(255,255,255,.98)!important;
-  border-radius:999px!important;
-  background:linear-gradient(135deg,#a8ed72 0%,#3c7d28 52%,#e446a5 100%)!important;
-  color:#fff!important;
-  font-size:12px!important;
-  font-weight:900!important;
-  line-height:1!important;
-  box-shadow:0 2px 8px rgba(45,54,35,.24),inset 0 1px 2px rgba(255,255,255,.45)!important;
-  opacity:0!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
-  transform:translate(-50%,-9px) scale(.45)!important;
-  transform-origin:center!important;
-  transition:opacity .18s ease,visibility .18s ease,transform .3s cubic-bezier(.2,1.65,.45,1)!important;
-}
-.app-bottom-nav .bottom-nav-cart.has-items .cart-count.is-popping:not([hidden]) {
-  visibility:visible!important;
-  animation:dolmaCartCountPop .52s cubic-bezier(.16,1.4,.35,1) both!important;
-}
-@keyframes dolmaCartCountPop {
-  0% {opacity:0;transform:translate(-50%,-12px) scale(.35)}
-  62% {opacity:1;transform:translate(-50%,2px) scale(1.18)}
-  82% {opacity:1;transform:translate(-50%,-1px) scale(.94)}
-  100% {opacity:1;transform:translate(-50%,0) scale(1)}
-}
-.app-bottom-nav .bottom-nav-cart .cart-count:not([hidden]):not(.is-popping) {
   opacity:1!important;
   visibility:visible!important;
-  transform:translate(-50%,0) scale(1)!important;
-}
-@media(prefers-reduced-motion:reduce) {
-  .app-bottom-nav .bottom-nav-cart .cart-count,
-  .app-bottom-nav .bottom-nav-cart .cart-count.is-popping:not([hidden]) {
-    animation:none!important;transition:none!important;
-    opacity:1!important;visibility:visible!important;
-    transform:translate(-50%,0) scale(1)!important;
-  }
+  pointer-events:none!important;
+  transform:translateX(-50%)!important;
+  animation:none!important;
+  transition:none!important;
 }
 </style>
 
