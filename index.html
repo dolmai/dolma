@@ -6356,5 +6356,32 @@ render();
   z-index:60!important;
 }
 </style>
+
+<style id="dolma-assistant-viewport-fit">
+/* Fit the assistant dialog between the iPhone safe area and the bottom navigation. */
+@media (max-width:520px) {
+  #qwen-assistant .qwen-assistant-panel {
+    top:max(12px, env(safe-area-inset-top, 0px) + 8px)!important;
+    right:8px!important;
+    bottom:calc(112px + env(safe-area-inset-bottom, 0px))!important;
+    left:8px!important;
+    width:auto!important;
+    height:auto!important;
+    max-height:none!important;
+    min-height:0!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+  }
+  #qwen-assistant .qwen-assistant-chat-view {
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  #qwen-assistant .qwen-assistant-messages {
+    min-height:0!important;
+    overflow-y:auto!important;
+  }
+}
+</style>
 </body>
 </html>
