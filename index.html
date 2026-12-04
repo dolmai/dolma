@@ -6471,6 +6471,67 @@ render();
   }
 </style>
 
+
+<style id="dolma-product-theme-20261204">
+/* Dolma product cards only — keep homepage navigation and other categories unchanged */
+#subpage #items > .item[data-product-id^="dolma-"] {
+  background: linear-gradient(155deg,#fffdf7 0%,#f7f3e8 100%) !important;
+  border: 1px solid rgba(126,112,75,.22) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 9px 24px rgba(91,75,43,.09), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  padding: 15px !important;
+  color: #493b2b !important;
+  overflow: hidden !important;
+}
+#subpage #items > .item[data-product-id^="dolma-"] > b {
+  display:block;
+  color:#493b2b !important;
+  font-size:17px;
+  font-weight:850;
+  line-height:1.5;
+}
+#subpage #items > .item[data-product-id^="dolma-"] .product-detail {
+  color:#81765f !important;
+}
+#subpage #items > .item[data-product-id^="dolma-"] .product-price {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:9px;
+  padding:7px 13px;
+  border-radius:999px;
+  background:#eee9d9 !important;
+  color:#625333 !important;
+  border:1px solid rgba(126,112,75,.16);
+  font-weight:850;
+}
+#subpage #items > .item[data-product-id^="dolma-"] .product-action {
+  margin-top:13px;
+}
+#subpage #items > .item[data-product-id^="dolma-"] .add-cart-btn {
+  width:100%;
+  min-height:45px;
+  border:1px solid #657448 !important;
+  border-radius:14px !important;
+  background:linear-gradient(135deg,#879365 0%,#687849 100%) !important;
+  color:#fffdf5 !important;
+  box-shadow:0 6px 15px rgba(91,108,62,.20),inset 0 1px 0 rgba(255,255,255,.22) !important;
+  font-weight:800;
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+#subpage #items > .item[data-product-id^="dolma-"] .add-cart-btn svg {
+  stroke:#fffdf5 !important;
+}
+#subpage #items > .item[data-product-id^="dolma-"] .add-cart-btn:active {
+  transform:translateY(1px) scale(.99);
+  filter:brightness(.96);
+  box-shadow:0 3px 9px rgba(91,108,62,.16) !important;
+}
+#subpage #items > .item[data-product-id^="dolma-"] .dolma-product-image {
+  border-radius:15px;
+}
+</style>
+
 </body>
 </html>
 
