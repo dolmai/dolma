@@ -6883,3 +6883,18 @@ render();
   transform:translateX(-50%)!important;
 }
 </style>
+
+<style id="homepage-category-underline-white-fade-20261204">
+/* Soft white fade on the curved category accents; strongest under the label, feathered at both ends. */
+#categories .card h2::after {
+  border-bottom:0!important;
+  height:10px!important;
+  background:linear-gradient(90deg,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,.28) 18%,
+    rgba(255,255,255,.92) 50%,
+    rgba(255,255,255,.28) 82%,
+    rgba(255,255,255,0) 100%)!important;
+  clip-path:ellipse(50% 24% at 50% 100%)!important;
+}
+</style>
