@@ -6965,3 +6965,53 @@ render();
   clip-path:none!important;
 }
 </style>
+
+<style id="homepage-category-title-contained-white-curve-20261204">
+/* Keep the white fade tightly wrapped around each title, not across the whole category card. */
+#categories .card h2 {
+  position:relative!important;
+  display:flex!important;
+  width:max-content!important;
+  max-width:100%!important;
+  margin:0 auto!important;
+  padding:0 10px 11px!important;
+  background:transparent!important;
+  isolation:isolate!important;
+  z-index:0!important;
+}
+#categories .card h2::before {
+  content:""!important;
+  position:absolute!important;
+  z-index:-1!important;
+  pointer-events:none!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  bottom:-2px!important;
+  width:138%!important;
+  max-width:150px!important;
+  height:31px!important;
+  border-radius:0 0 50% 50% / 0 0 100% 100%!important;
+  background:linear-gradient(to top,
+    rgba(255,255,255,.96) 0%,
+    rgba(255,255,255,.76) 38%,
+    rgba(255,255,255,.34) 72%,
+    rgba(255,255,255,0) 100%)!important;
+  box-shadow:0 4px 7px rgba(66,58,39,.09)!important;
+}
+#categories .card h2::after {
+  content:""!important;
+  position:absolute!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  bottom:0!important;
+  width:138%!important;
+  max-width:150px!important;
+  height:9px!important;
+  border:0!important;
+  border-bottom:2px solid #d9d2b8!important;
+  border-radius:0 0 50% 50% / 0 0 100% 100%!important;
+  background:transparent!important;
+  box-shadow:0 3px 5px rgba(66,58,39,.08)!important;
+  pointer-events:none!important;
+}
+</style>
