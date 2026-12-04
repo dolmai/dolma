@@ -4840,6 +4840,7 @@ const groups = {
   },
   cakes: {
     title:'أسعار الكيك',
+    ingredients:['طحين','بيض','زيت','حليب'],
     items:[
       {name:'طبق كيك مقطع', detail:'', price:'3,500 د.ع'},
       {name:'ميني كيك بركاني', detail:'', price:'4,000 د.ع'},
@@ -5644,7 +5645,7 @@ function render() {
     document.getElementById('title').textContent =
       groups[key].title;
 
-    document.getElementById('items').innerHTML = ['grape','dolma','basbousa'].includes(key)
+    document.getElementById('items').innerHTML = ['grape','dolma','basbousa','cakes'].includes(key)
       ? `
           <div class="grape-specs">
             <h2>المكونات:</h2>
