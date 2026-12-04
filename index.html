@@ -4621,7 +4621,7 @@ body {
 <nav class="app-bottom-nav" aria-label="تنقل المتجر" dir="rtl">
   <a href="#home" class="bottom-nav-link" data-bottom-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1Z"/></svg><span>الرئيسية</span></a>
   <button class="cart-fab bottom-nav-cart" type="button" id="open-cart" aria-label="فتح سلة الطلبات">
-    <svg class="cart-fab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.5L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.4" fill="currentColor"/><circle cx="18" cy="19" r="1.4" fill="currentColor"/></svg><img class="cart-cargo-logo" src="https://ik.imagekit.io/fxkqibl4l/IMG_6539.png" alt="" aria-hidden="true"><span class="cart-fab-label">السلة</span><span class="cart-count" id="cart-count">0</span>
+    <svg class="cart-fab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.5L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.4" fill="currentColor"/><circle cx="18" cy="19" r="1.4" fill="currentColor"/></svg><span class="cart-fab-label">السلة</span><span class="cart-count" id="cart-count">0</span>
   </button>
   <a href="#orders" class="bottom-nav-link" data-bottom-nav="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>طلباتي</span></a>
 </nav>
@@ -6542,27 +6542,23 @@ render();
 
 
 <style id="dolma-cart-icon-only-cargo">
-/* Clean cart icon: remove the label and place the full shop mark inside the basket. */
+/* Large undistorted cart glyph; keep the count badge separate on the rim. */
 .app-bottom-nav .bottom-nav-cart {position:relative!important;overflow:visible!important}
 .app-bottom-nav .bottom-nav-cart .cart-fab-label {display:none!important}
 .app-bottom-nav .bottom-nav-cart .cart-fab-icon {
-  width:46px!important;height:46px!important;flex:0 0 46px!important;
-  position:relative!important;z-index:1!important;
-}
-.app-bottom-nav .bottom-nav-cart .cart-cargo-logo {
-  position:absolute!important;z-index:2!important;
-  width:23px!important;height:17px!important;
-  object-fit:contain!important;object-position:center!important;
-  top:43px!important;left:50%!important;
-  transform:translateX(-50%)!important;
-  border:0!important;border-radius:0!important;
-  background:transparent!important;
-  pointer-events:none!important;
-  filter:drop-shadow(0 1px 1px rgba(50,35,25,.25))!important;
+  display:block!important;
+  position:relative!important;
+  z-index:1!important;
+  width:58px!important;height:58px!important;flex:0 0 58px!important;
+  max-width:none!important;
+  stroke:#fff!important;
+  stroke-width:1.9!important;
+  transform:none!important;
+  object-fit:contain!important;
 }
 .app-bottom-nav .bottom-nav-cart .cart-count {
   position:absolute!important;
-  top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;
+  top:7px!important;right:7px!important;left:auto!important;bottom:auto!important;
   z-index:8!important;
   display:flex!important;align-items:center!important;justify-content:center!important;
   min-width:24px!important;width:auto!important;height:24px!important;
@@ -6575,8 +6571,7 @@ render();
   transform:none!important;
 }
 @media(max-width:760px) {
-  .app-bottom-nav .bottom-nav-cart .cart-fab-icon {width:43px!important;height:43px!important;flex-basis:43px!important}
-  .app-bottom-nav .bottom-nav-cart .cart-cargo-logo {width:22px!important;height:16px!important;top:42px!important}
-  .app-bottom-nav .bottom-nav-cart .cart-count {top:8px!important;right:8px!important}
+  .app-bottom-nav .bottom-nav-cart .cart-fab-icon {width:54px!important;height:54px!important;flex-basis:54px!important}
+  .app-bottom-nav .bottom-nav-cart .cart-count {top:7px!important;right:7px!important}
 }
 </style>
