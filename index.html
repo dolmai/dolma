@@ -6254,6 +6254,45 @@ render();
 @media(max-width:360px) {
  .app-bottom-nav .bottom-nav-cart {width:70px!important;height:70px!important;min-width:70px!important;min-height:70px!important}
 }
+
+/* Refined cart glass bubble: compact, calm, and high-contrast */
+.app-bottom-nav .bottom-nav-cart {
+  width:70px!important;height:70px!important;min-width:70px!important;min-height:70px!important;
+  margin:-12px 0 -5px!important;
+  border:1px solid rgba(255,255,255,.98)!important;
+  outline:1px solid rgba(117,139,119,.18)!important;
+  background:
+    radial-gradient(ellipse at 28% 13%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.48) 23%,transparent 48%),
+    radial-gradient(ellipse at 76% 84%,rgba(210,226,211,.66),transparent 55%),
+    linear-gradient(145deg,rgba(255,255,255,.76),rgba(226,237,226,.48) 52%,rgba(238,229,215,.58))!important;
+  box-shadow:0 6px 17px rgba(56,76,59,.15),inset 0 2px 5px rgba(255,255,255,.98),inset 0 -4px 9px rgba(83,111,88,.12)!important;
+  transform:translateY(-1px)!important;
+}
+.app-bottom-nav .bottom-nav-cart::before {
+  inset:4px!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  background:linear-gradient(155deg,rgba(255,255,255,.32),transparent 42%,rgba(255,255,255,.10))!important;
+}
+.app-bottom-nav .bottom-nav-cart .cart-fab-icon {
+  width:32px!important;height:32px!important;flex:0 0 32px!important;
+  stroke:#405b45!important;stroke-width:2.05!important;
+  filter:drop-shadow(0 1px 1px rgba(255,255,255,.9))!important;
+}
+.app-bottom-nav .bottom-nav-cart .cart-count {
+  top:1px!important;right:1px!important;
+  min-width:21px!important;height:21px!important;
+  border:1.5px solid rgba(255,255,255,.98)!important;
+  background:linear-gradient(145deg,#e9a9c3,#ce789b)!important;
+  box-shadow:0 2px 6px rgba(116,69,89,.18)!important;
+}
+.app-bottom-nav .bottom-nav-cart:active {transform:translateY(0) scale(.985)!important}
+@media(max-width:760px) {
+  .app-bottom-nav .bottom-nav-cart {width:66px!important;height:66px!important;min-width:66px!important;min-height:66px!important;margin:-10px 0 -4px!important}
+  .app-bottom-nav .bottom-nav-cart .cart-fab-icon {width:30px!important;height:30px!important;flex-basis:30px!important}
+}
+@media(max-width:360px) {
+  .app-bottom-nav .bottom-nav-cart {width:62px!important;height:62px!important;min-width:62px!important;min-height:62px!important}
+}
 </style>
 
 </style>
