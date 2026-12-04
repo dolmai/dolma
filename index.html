@@ -4379,13 +4379,43 @@ body {
 .hero.hero-image-only .hero-media img{display:block!important;width:100%!important;height:100%!important;min-height:0!important;object-fit:cover!important;object-position:center!important}
 @media(min-width:761px){.hero.hero-image-only{width:calc(100% - 40px)!important;max-width:1400px!important}.hero.hero-image-only .hero-media{aspect-ratio:2.8/1!important}}
 </style>
+
+<style id="custom-brand-logo-image">
+.site-header .logo {
+  align-items:center !important;
+  justify-content:center !important;
+  min-width:0 !important;
+  text-decoration:none;
+}
+.site-header .brand-logo-image {
+  display:block;
+  width:clamp(150px, 19vw, 230px);
+  height:76px;
+  max-width:100%;
+  object-fit:contain;
+  object-position:center;
+}
+@media (max-width:760px) {
+  .site-header .brand-logo-image {
+    width:clamp(124px, 39vw, 165px);
+    height:62px;
+  }
+}
+@media (max-width:380px) {
+  .site-header .brand-logo-image {
+    width:118px;
+    height:56px;
+  }
+}
+</style>
+
 </head>
 
 <body>
 
 <header class="site-header">
   <a class="logo" href="#home" aria-label="دولمة ست البيت - الرئيسية">
-    <span class="brand-copy"><strong>دولمة ست البيت</strong><small>أكلات بيتية بنكهة أصيلة</small></span>
+    <img class="brand-logo-image" src="https://ik.imagekit.io/fxkqibl4l/89F9809F-B9CC-467C-99C5-495386D11391.png" alt="شعار دولمة ست البيت">
   </a>
   <nav id="site-navigation" class="site-navigation" aria-label="التنقل الرئيسي">
     <a href="#home">الرئيسية</a>
