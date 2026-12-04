@@ -2460,7 +2460,7 @@ nav a:hover,nav a:focus-visible {
 .qwen-assistant-suggestions{display:flex;gap:7px;flex-wrap:wrap;padding:0 15px 10px;background:#fffdf9}
 .qwen-assistant-suggestions button{border:1px solid #dce8dc;border-radius:18px;padding:7px 11px;background:#f4f7f2;color:#4e6c56;font:700 13px Tajawal;cursor:pointer}
 .qwen-assistant-compose{display:flex;align-items:flex-end;gap:8px;padding:12px;border-top:1px solid #e4ebe1;background:#fffdf9}
-.qwen-assistant-compose textarea{flex:1;min-width:0;max-height:100px;min-height:43px;resize:none;border:1px solid #dfe9dd;border-radius:14px;padding:10px 12px;background:#fff;color:#40594a;font:600 15px Tajawal;outline:none}
+.qwen-assistant-compose textarea{flex:1;min-width:0;max-height:100px;min-height:43px;resize:none;border:1px solid #dfe9dd;border-radius:14px;padding:10px 12px;background:#fff;color:#40594a;font:600 16px Tajawal;outline:none}
 .qwen-assistant-compose textarea:focus{border-color:#789681;box-shadow:0 0 0 2px rgba(120,150,129,.18)}
 .qwen-assistant-send{width:44px;height:43px;flex:0 0 44px;border:0;border-radius:13px;background:#607c68;color:white;display:grid;place-items:center;cursor:pointer}
 .qwen-assistant-send:disabled{opacity:.5;cursor:wait}
@@ -6348,33 +6348,6 @@ render();
 
 
 
-<style id="dolma-mobile-main-width-fix">
-/* Keep the homepage layout inside the mobile viewport without changing inner scrollers. */
-@media (max-width:760px) {
-  main {
-    width:100%;
-    max-width:100%;
-    min-width:0;
-    overflow-x:clip;
-  }
-  .home {
-    width:100%;
-    max-width:100%;
-    min-width:0;
-    margin-inline:auto;
-  }
-  .home-search-section,
-  .hero,
-  .service-strip,
-  .home > .section {
-    max-width:calc(100% - 22px);
-    min-width:0;
-    box-sizing:border-box;
-  }
-  .home > .section {
-    width:100%;
-  }
-}
-</style>
+
 </body>
 </html>
