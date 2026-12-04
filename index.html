@@ -6542,24 +6542,41 @@ render();
 
 
 <style id="dolma-cart-icon-only-cargo">
-/* Icon-only cart, with the shop logo sitting inside the basket. */
+/* Clean cart icon: remove the label and place the full shop mark inside the basket. */
+.app-bottom-nav .bottom-nav-cart {position:relative!important;overflow:visible!important}
 .app-bottom-nav .bottom-nav-cart .cart-fab-label {display:none!important}
 .app-bottom-nav .bottom-nav-cart .cart-fab-icon {
   width:46px!important;height:46px!important;flex:0 0 46px!important;
+  position:relative!important;z-index:1!important;
 }
 .app-bottom-nav .bottom-nav-cart .cart-cargo-logo {
-  position:absolute!important;
-  z-index:2!important;
-  width:13px!important;height:10px!important;
-  object-fit:contain!important;
-  top:40px!important;left:50%!important;
+  position:absolute!important;z-index:2!important;
+  width:23px!important;height:17px!important;
+  object-fit:contain!important;object-position:center!important;
+  top:43px!important;left:50%!important;
   transform:translateX(-50%)!important;
-  border-radius:2px!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;
   pointer-events:none!important;
-  filter:drop-shadow(0 1px 1px rgba(50,35,25,.22))!important;
+  filter:drop-shadow(0 1px 1px rgba(50,35,25,.25))!important;
+}
+.app-bottom-nav .bottom-nav-cart .cart-count {
+  position:absolute!important;
+  top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;
+  z-index:8!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:24px!important;width:auto!important;height:24px!important;
+  padding:0 6px!important;
+  border:1.5px solid rgba(255,255,255,.98)!important;
+  border-radius:999px!important;
+  background:linear-gradient(135deg,#a8ed72 0%,#3c7d28 52%,#e446a5 100%)!important;
+  color:#fff!important;font-size:11px!important;font-weight:900!important;line-height:1!important;
+  box-shadow:0 1px 5px rgba(48,48,30,.22)!important;
+  transform:none!important;
 }
 @media(max-width:760px) {
   .app-bottom-nav .bottom-nav-cart .cart-fab-icon {width:43px!important;height:43px!important;flex-basis:43px!important}
-  .app-bottom-nav .bottom-nav-cart .cart-cargo-logo {top:39px!important;width:12px!important;height:9px!important}
+  .app-bottom-nav .bottom-nav-cart .cart-cargo-logo {width:22px!important;height:16px!important;top:42px!important}
+  .app-bottom-nav .bottom-nav-cart .cart-count {top:8px!important;right:8px!important}
 }
 </style>
