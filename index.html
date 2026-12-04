@@ -5783,40 +5783,6 @@ render();
 })();
 </script>
 
-<style id="category-thumb-image-fix">
-#categories .category-thumb {
-  display:block;
-  width:clamp(132px,19vw,190px);
-  height:clamp(132px,19vw,190px);
-  flex:0 0 auto;
-  aspect-ratio:1 / 1;
-  object-fit:cover;
-  object-position:50% center;
-  position:relative;
-  left:4px;
-  align-self:center;
-  margin-inline:auto;
-  border:3px solid rgba(255,255,255,.96);
-  border-radius:50%;
-  outline:1px solid rgba(119,157,125,.34);
-  background:#f1f5ef;
-  box-shadow:0 8px 22px rgba(54,83,59,.14),0 0 16px rgba(242,180,211,.22),inset 0 1px 0 #fff;
-  transition:transform .2s ease,box-shadow .2s ease;
-}
-#categories .card:hover .category-thumb {
-  transform:translateY(-3px);
-  box-shadow:0 12px 25px rgba(54,83,59,.18),0 0 18px rgba(242,180,211,.28);
-}
-@media(max-width:760px) {
-  #categories .category-thumb {width:clamp(126px,37vw,166px);height:clamp(126px,37vw,166px);border-width:3px;border-radius:50%;}
-}
-@media(max-width:360px) {
-  #categories .category-thumb {width:clamp(116px,36vw,132px);height:clamp(116px,36vw,132px);}
-}
-</style>
-
-
-
 <style id="dolma-neon-glass-bottom-nav">
 /* Three-item glass navigation: preserve existing links and cart action */
 .app-bottom-nav {
@@ -6382,39 +6348,52 @@ render();
 </body>
 </html>
 
-<style id="floating-category-dishes">
-#categories .card {overflow:visible !important;}
-#categories .category-thumb {
+
+
+<style id="category-dishes-clean">
+/* Category dish images: no circular frame, border, mask, or decorative ring */
+#categories .card img.category-thumb,
+#categories .card:hover img.category-thumb,
+#categories .card:focus img.category-thumb,
+#categories .card:active img.category-thumb {
   display:block !important;
   width:clamp(150px,22vw,205px) !important;
   height:clamp(150px,22vw,205px) !important;
-  max-width:100%;
-  flex:0 0 auto;
-  aspect-ratio:1 / 1;
+  max-width:100% !important;
+  flex:0 0 auto !important;
+  aspect-ratio:1 / 1 !important;
   object-fit:contain !important;
-  object-position:center;
+  object-position:center !important;
   position:static !important;
   margin:0 auto !important;
   padding:0 !important;
-  border:0 !important;
+  border:0 none !important;
+  border-width:0 !important;
   border-radius:0 !important;
-  outline:0 !important;
+  outline:0 none !important;
   background:transparent !important;
   box-shadow:none !important;
+  filter:none !important;
+  clip-path:none !important;
+  -webkit-mask:none !important;
+  mask:none !important;
+  transform:none;
   transition:transform .2s ease !important;
 }
-#categories .card:hover .category-thumb {
+#categories .card:hover img.category-thumb {
   transform:translateY(-3px) scale(1.025) !important;
-  box-shadow:none !important;
 }
+#categories .card {overflow:visible !important;}
 @media(max-width:760px) {
-  #categories .category-thumb {
+  #categories .card img.category-thumb,
+  #categories .card:hover img.category-thumb {
     width:clamp(142px,39vw,176px) !important;
     height:clamp(142px,39vw,176px) !important;
   }
 }
 @media(max-width:360px) {
-  #categories .category-thumb {
+  #categories .card img.category-thumb,
+  #categories .card:hover img.category-thumb {
     width:clamp(132px,38vw,150px) !important;
     height:clamp(132px,38vw,150px) !important;
   }
