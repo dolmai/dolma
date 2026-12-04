@@ -6770,3 +6770,23 @@ render();
   box-shadow:0 5px 16px rgba(53,65,42,.10)!important;
 }
 </style>
+
+<style id="header-logo-larger-only-20261204">
+/* Enlarge the brand mark only; do not change header dimensions. */
+.site-header .logo .brand-logo-image {
+  width:clamp(340px,40vw,440px)!important;
+  height:108px!important;
+}
+@media(max-width:900px) {
+  .site-header .logo .brand-logo-image {
+    width:clamp(300px,78vw,350px)!important;
+    height:94px!important;
+  }
+}
+@media(max-width:380px) {
+  .site-header .logo .brand-logo-image {
+    width:280px!important;
+    height:88px!important;
+  }
+}
+</style>
