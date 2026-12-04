@@ -4429,6 +4429,32 @@ body {
 }
 </style>
 
+
+<style id="brand-header-brighter-and-larger">
+.site-header {
+  background:linear-gradient(115deg,#3f8054 0%,#62a86d 52%,#43875a 100%) !important;
+  box-shadow:0 12px 30px rgba(42,104,61,.22) !important;
+}
+.site-header .logo .brand-logo-image {
+  width:clamp(180px,23vw,255px) !important;
+  height:96px !important;
+  object-fit:contain !important;
+  object-position:center !important;
+}
+@media(max-width:760px) {
+  .site-header .logo .brand-logo-image {
+    width:clamp(160px,46vw,190px) !important;
+    height:78px !important;
+  }
+}
+@media(max-width:380px) {
+  .site-header .logo .brand-logo-image {
+    width:150px !important;
+    height:72px !important;
+  }
+}
+</style>
+
 </head>
 
 <body>
