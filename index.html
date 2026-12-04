@@ -4787,11 +4787,11 @@ const groups = {
   dolma: {
     title:'أسعار الدولمة',
     items:[
-      {name:'نفر دولمة', detail:'يكفي لشخص', price:'5,000 دينار'},
-      {name:'كيلو دولمة', detail:'', price:'8,000 دينار'},
-      {name:'جدر صغير', detail:'يكفي لشخصين', price:'10,000 دينار'},
-      {name:'جدر وسط', detail:'يكفي 3 أشخاص', price:'15,000 دينار'},
-      {name:'جدر كبير – حجم عائلي', detail:'يكفي 5 إلى 6 أشخاص', price:'25,000 دينار'}
+      {name:'نفر دولمة', detail:'يكفي لشخص', price:'5,000 دينار', image:'https://ik.imagekit.io/fxkqibl4l/DFD10BC6-1203-4CA3-A951-56994424779E.png'},
+      {name:'كيلو دولمة', detail:'', price:'8,000 دينار', image:'https://ik.imagekit.io/fxkqibl4l/D2010BB2-7CA1-4668-877C-BEEA7B1D2906.png'},
+      {name:'جدر صغير', detail:'يكفي لشخصين', price:'10,000 دينار', image:'https://ik.imagekit.io/fxkqibl4l/98DD41BB-5897-4040-9750-58E9D5C39A65.png'},
+      {name:'جدر وسط', detail:'يكفي 3 أشخاص', price:'15,000 دينار', image:'https://ik.imagekit.io/fxkqibl4l/D728F01D-1CA8-4E06-9B49-A08FA7ECCBF3.png'},
+      {name:'جدر كبير – حجم عائلي', detail:'يكفي 5 إلى 6 أشخاص', price:'25,000 دينار', image:'https://ik.imagekit.io/fxkqibl4l/3D3F79EE-A968-4A32-8FFC-F393DA570CBD.png'}
     ]
   },
   grape: {
@@ -5526,6 +5526,7 @@ function itemIcon(key,item,index) {
 
 function productCard(key,item,index) {
   return `<article class="item product-card" data-product-id="${key}-${index}">
+    ${key === 'dolma' && item.image ? `<img class="dolma-product-image" src="${item.image}" alt="${item.name}" loading="lazy" decoding="async">` : ''}
     <b>${item.name}</b>
     ${key === 'grape' ? '<span class="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>' : ''}
     ${item.detail ? `<span class="product-detail">${item.detail}</span>` : ''}
@@ -6454,6 +6455,21 @@ render();
 
 
 
+
+
+<style id="dolma-product-images">
+  #items .dolma-product-image {
+    display:block;
+    width:100%;
+    height:clamp(170px, 42vw, 240px);
+    object-fit:contain;
+    object-position:center;
+    margin:0 auto 12px;
+    border:0;
+    border-radius:0;
+    background:transparent;
+  }
+</style>
 
 </body>
 </html>
