@@ -4800,13 +4800,13 @@ const groups = {
     filling:'خضراوات فقط، بدون لحم',
     flavor:'نكهة كلاسيكية متوازنة بين الحامض والحلو',
     items:[
-      {name:'بوكس 10 حبات', detail:'', price:'5,000 د.ع'},
-      {name:'بوكس 15 حبة', detail:'', price:'8,000 د.ع'},
-      {name:'بوكس 20 حبة', detail:'', price:'10,000 د.ع'},
-      {name:'بوكس 30 حبة', detail:'', price:'15,000 د.ع'},
-      {name:'بوكس 40 حبة', detail:'', price:'20,000 د.ع'},
-      {name:'بوكس 55 حبة', detail:'', price:'25,000 د.ع'},
-      {name:'بوكس 100 حبة', detail:'', price:'55,000 د.ع'}
+      {name:'بوكس 10 حبات', detail:'', price:'5,000 د.ع', image:'https://ik.imagekit.io/fxkqibl4l/FEB516C4-DDC7-4990-8454-4385C5CDE2B6.png'},
+      {name:'بوكس 15 حبة', detail:'', price:'8,000 د.ع', image:'https://ik.imagekit.io/fxkqibl4l/E5FE94F7-8CFE-4C4A-94F9-1FCB06C97E3D.png'},
+      {name:'بوكس 20 حبة', detail:'', price:'10,000 د.ع', image:'https://ik.imagekit.io/fxkqibl4l/63A6A5B9-9A98-42D4-8EC0-BE448774D951.png'},
+      {name:'بوكس 30 حبة', detail:'', price:'15,000 د.ع', image:'https://ik.imagekit.io/fxkqibl4l/F02E3DC5-CA51-426F-9515-D8546A0AB7A1.png'},
+      {name:'بوكس 40 حبة', detail:'', price:'20,000 د.ع', image:'https://ik.imagekit.io/fxkqibl4l/936211A7-CD4D-4DC7-A8A3-7A61DCEDC48C.png'},
+      {name:'بوكس 55 حبة', detail:'', price:'25,000 د.ع', image:'https://ik.imagekit.io/fxkqibl4l/85A7223C-A474-405B-B992-AA1AB41D1EAE.png'},
+      {name:'بوكس 100 حبة', detail:'', price:'55,000 د.ع', image:'https://ik.imagekit.io/fxkqibl4l/89C49B83-2EDE-4E2C-BF40-6BE807F9499C.png'}
     ]
   },
   pastries: {
@@ -5528,13 +5528,14 @@ function productCard(key,item,index) {
   const addButton = `<div class="product-action" data-product-action data-cart-key="${key}" data-cart-index="${index}">
     <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}"><svg class="add-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span>أضف للسلة</span></button>
   </div>`;
-  if (key === 'dolma') {
+  if (key === 'dolma' || key === 'grape') {
     return `<article class="item product-card dolma-horizontal-card dolma-layout-card" data-product-id="${key}-${index}">
       <div class="dolma-product-media">
         <img class="dolma-product-image" src="${item.image || ''}" alt="${item.name}" loading="lazy" decoding="async">
         <div class="dolma-product-name"><b>${item.name}</b></div>
       </div>
       <div class="dolma-product-info">
+        ${key === 'grape' ? '<span class="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>' : ''}
         ${item.detail ? `<span class="product-detail">${item.detail}</span>` : ''}
         <strong class="product-price">${item.price}</strong>
         ${addButton}
@@ -6487,7 +6488,7 @@ render();
 
 <style id="dolma-product-theme-20261204">
 /* Dolma product cards only — keep homepage navigation and other categories unchanged */
-#subpage #items > .item[data-product-id^="dolma-"] {
+#subpage #items > .item:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) {
   background: linear-gradient(155deg,#fffdf7 0%,#f7f3e8 100%) !important;
   border: 1px solid rgba(126,112,75,.22) !important;
   border-radius: 22px !important;
@@ -6496,17 +6497,17 @@ render();
   color: #493b2b !important;
   overflow: hidden !important;
 }
-#subpage #items > .item[data-product-id^="dolma-"] > b {
+#subpage #items > .item:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) > b {
   display:block;
   color:#493b2b !important;
   font-size:17px;
   font-weight:850;
   line-height:1.5;
 }
-#subpage #items > .item[data-product-id^="dolma-"] .product-detail {
+#subpage #items > .item:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .product-detail {
   color:#81765f !important;
 }
-#subpage #items > .item[data-product-id^="dolma-"] .product-price {
+#subpage #items > .item:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .product-price {
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -6518,10 +6519,10 @@ render();
   border:1px solid rgba(126,112,75,.16);
   font-weight:850;
 }
-#subpage #items > .item[data-product-id^="dolma-"] .product-action {
+#subpage #items > .item:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .product-action {
   margin-top:13px;
 }
-#subpage #items > .item[data-product-id^="dolma-"] .add-cart-btn {
+#subpage #items > .item:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .add-cart-btn {
   width:100%;
   min-height:45px;
   border:1px solid #657448 !important;
@@ -6532,15 +6533,15 @@ render();
   font-weight:800;
   transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
 }
-#subpage #items > .item[data-product-id^="dolma-"] .add-cart-btn svg {
+#subpage #items > .item:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .add-cart-btn svg {
   stroke:#fffdf5 !important;
 }
-#subpage #items > .item[data-product-id^="dolma-"] .add-cart-btn:active {
+#subpage #items > .item:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .add-cart-btn:active {
   transform:translateY(1px) scale(.99);
   filter:brightness(.96);
   box-shadow:0 3px 9px rgba(91,108,62,.16) !important;
 }
-#subpage #items > .item[data-product-id^="dolma-"] .dolma-product-image {
+#subpage #items > .item:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .dolma-product-image {
   border-radius:15px;
 }
 </style>
@@ -6548,7 +6549,7 @@ render();
 
 <style id="dolma-pearl-horizontal-cards-20261204">
 /* Rebalanced pearl-white Dolma cards: fixed large image right, tidy info stack left */
-#subpage #items > .dolma-horizontal-card[data-product-id^="dolma-"] {
+#subpage #items > .dolma-horizontal-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) {
   direction:rtl !important;
   display:grid !important;
   grid-template-columns:150px minmax(0,1fr) !important;
@@ -6664,7 +6665,7 @@ render();
   filter:brightness(.97);
 }
 @media(max-width:380px) {
-  #subpage #items > .dolma-horizontal-card[data-product-id^="dolma-"] {
+  #subpage #items > .dolma-horizontal-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) {
     grid-template-columns:122px minmax(0,1fr) !important;
     gap:10px !important;
     min-height:154px !important;
@@ -7310,7 +7311,7 @@ render();
 
 <style id="dolma-layout-rework-20261204">
 /* New Dolma layout: big thumbnail on the left, curved title below it, price and cart action on the right */
-#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] {
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) {
   direction:ltr !important;
   display:grid !important;
   grid-template-columns:minmax(0,1fr) 132px !important;
@@ -7449,7 +7450,7 @@ render();
   filter:brightness(.96) !important;
 }
 @media(max-width:380px) {
-  #subpage #items > .dolma-layout-card[data-product-id^="dolma-"] {
+  #subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) {
     grid-template-columns:minmax(0,1fr) 120px !important;
     gap:10px !important;
     min-height:174px !important;
@@ -7469,7 +7470,7 @@ render();
 
 <style id="dolma-right-image-left-actions-20261204">
 /* Confirmed Dolma layout: image and curved name on the right; price and cart on the left */
-#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] {
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) {
   direction:ltr !important;
   grid-template-columns:132px minmax(0,1fr) !important;
 }
@@ -7492,7 +7493,7 @@ render();
   align-self:flex-start !important;
 }
 @media(max-width:380px) {
-  #subpage #items > .dolma-layout-card[data-product-id^="dolma-"] {
+  #subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) {
     grid-template-columns:120px minmax(0,1fr) !important;
   }
 }
@@ -7500,17 +7501,17 @@ render();
 
 
 <style id="dolma-add-button-pearl-20261204">
-#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] .add-cart-btn {
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .add-cart-btn {
   background:linear-gradient(145deg,#fff 0%,#f8f7f2 48%,#e9e7df 100%) !important;
   color:#536348 !important;
   border:1.5px solid #e5e1d5 !important;
   box-shadow:0 5px 13px rgba(102,95,75,.13),inset 0 1px 0 rgba(255,255,255,.98),inset 0 -2px 4px rgba(190,184,166,.12) !important;
   text-shadow:0 1px 0 rgba(255,255,255,.9) !important;
 }
-#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] .add-cart-btn .add-cart-icon {
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .add-cart-btn .add-cart-icon {
   stroke:#536348 !important;
 }
-#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] .add-cart-btn:active {
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .add-cart-btn:active {
   background:linear-gradient(145deg,#f0eee7 0%,#fff 100%) !important;
 }
 </style>
@@ -7518,24 +7519,24 @@ render();
 
 <style id="post-add-controls-soft-pearl-20261204">
 /* Calm pearl-and-olive styling for the controls revealed after adding an item */
-#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] .card-quantity-control {
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .card-quantity-control {
   background:linear-gradient(145deg,#fffefa 0%,#f5f3e9 55%,#ecebdd 100%) !important;
   border:1px solid #dcd9c6 !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.98),0 4px 12px rgba(75,83,57,.09) !important;
 }
-#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] .card-quantity-control button {
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .card-quantity-control button {
   background:linear-gradient(145deg,#fff 0%,#f0efe6 100%) !important;
   color:#59694b !important;
   border:1px solid #e2dfcf !important;
   border-radius:12px !important;
   box-shadow:0 2px 6px rgba(70,78,55,.10),inset 0 1px 0 #fff !important;
 }
-#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] .card-quantity-control button:hover {
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .card-quantity-control button:hover {
   background:linear-gradient(145deg,#f3f3e9,#e8eadc) !important;
   box-shadow:0 3px 8px rgba(70,78,55,.12) !important;
 }
-#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] .card-quantity-control .card-quantity-number,
-#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] .card-quantity-control strong {
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .card-quantity-control .card-quantity-number,
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) .card-quantity-control strong {
   color:#536348 !important;
 }
 .app-bottom-nav .bottom-nav-cart {
@@ -7560,7 +7561,7 @@ render();
 
 <style id="dolma-responsive-professional-layout-20261204">
 /* Unified responsive Dolma product cards: image/name right, actions left */
-#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] {
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) {
   direction:ltr !important;
   display:grid !important;
   grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr) !important;
@@ -7754,7 +7755,7 @@ render();
   text-align:center !important;
 }
 @media (min-width:761px) and (max-width:1100px) {
-  #subpage #items > .dolma-layout-card[data-product-id^="dolma-"] {
+  #subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) {
     grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr) !important;
     gap:18px !important;
     padding:18px !important;
@@ -7764,7 +7765,7 @@ render();
   }
 }
 @media (max-width:760px) {
-  #subpage #items > .dolma-layout-card[data-product-id^="dolma-"] {
+  #subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) {
     grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr) !important;
     gap:12px !important;
     padding:12px !important;
@@ -7774,7 +7775,7 @@ render();
   }
 }
 @media (max-width:420px) {
-  #subpage #items > .dolma-layout-card[data-product-id^="dolma-"] {
+  #subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="grape-"]) {
     grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr) !important;
     gap:9px !important;
     padding:10px !important;
