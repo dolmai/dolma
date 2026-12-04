@@ -6853,3 +6853,25 @@ render();
   border-radius:0 0 50% 50% / 0 0 100% 100%!important;
 }
 </style>
+
+<style id="homepage-category-curved-underlines-test-20261204">
+/* Experimental brand divider beneath each homepage category label only. */
+#categories .card h2 {
+  position:relative!important;
+  justify-content:center!important;
+  padding-bottom:11px!important;
+  margin-bottom:2px!important;
+}
+#categories .card h2::after {
+  content:""!important;
+  position:absolute!important;
+  width:64%!important;
+  max-width:92px!important;
+  height:9px!important;
+  left:18%!important;
+  bottom:0!important;
+  border-bottom:2px solid #d9d2b8!important;
+  border-radius:0 0 50% 50% / 0 0 100% 100%!important;
+  pointer-events:none!important;
+}
+</style>
