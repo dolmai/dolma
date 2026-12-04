@@ -4808,7 +4808,7 @@ const groups = {
   },
   grape: {
     title:'ورق العنب – كلاسيك',
-    ingredients:['أرز (العنبر)','زيت الزيتون (الأصلي)','نعناع','طماطم','ليمون','دبس الرمان'],
+    ingredients:['أرز (العنبر)','زيت الزيتون (الأصلي)','نعناع','طماطم','ليمون','دبس الرمان','الحموضة مع الرمان (حسب الطلب)'],
     items:[
       {name:'بوكس 10 حبات', detail:'', price:'5,000 د.ع', image:'https://ik.imagekit.io/fxkqibl4l/FEB516C4-DDC7-4990-8454-4385C5CDE2B6.png'},
       {name:'بوكس 15 حبة', detail:'', price:'8,000 د.ع', image:'https://ik.imagekit.io/fxkqibl4l/E5FE94F7-8CFE-4C4A-94F9-1FCB06C97E3D.png'},
@@ -7841,3 +7841,30 @@ render();
   grid-column:auto !important;
 }
 </style>
+
+
+/* Grape leaves ingredients: horizontal wrapping layout on all screen sizes */
+.grape-specs-grid {
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:wrap !important;
+  justify-content:center;
+  align-items:center;
+  gap:8px 10px !important;
+}
+.grape-specs-grid p {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:auto;
+  margin:0;
+  padding:6px 12px;
+  border-radius:18px;
+  background:#fff8ec;
+  font-size:15px;
+  line-height:1.4;
+}
+@media(max-width:600px) {
+  .grape-specs-grid {flex-direction:row !important;gap:7px !important}
+  .grape-specs-grid p {font-size:14px;padding:6px 10px}
+}
