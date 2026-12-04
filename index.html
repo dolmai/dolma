@@ -5981,44 +5981,68 @@ render();
 
 
 <style id="dolma-cart-neon-motion">
-/* Slow flowing neon inside the glass cart button */
+/* Visible rotating neon color field, clipped to the glass cart circle */
 .app-bottom-nav .bottom-nav-cart {
-  background-size:240% 240% !important;
-  background-position:0% 50% !important;
-  animation:
-    dolmaCartNeonFlow 6s ease-in-out infinite,
-    dolmaCartGlowPulse 4.2s ease-in-out infinite !important;
-  will-change:background-position,box-shadow;
+  position:relative !important;
+  isolation:isolate !important;
+  overflow:hidden !important;
+  background:
+    radial-gradient(circle at 28% 18%,rgba(255,255,255,.72),transparent 29%),
+    linear-gradient(145deg,#82f86f 0%,#45d98b 42%,#e84eaa 74%,#fa86c8 100%) !important;
 }
-@keyframes dolmaCartNeonFlow {
-  0%,100% { background-position:0% 50%; }
-  50% { background-position:100% 50%; }
+.app-bottom-nav .bottom-nav-cart::before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:-38%;
+  border-radius:50%;
+  pointer-events:none;
+  background:conic-gradient(
+    from 0deg,
+    #baff75 0deg,
+    #55f28c 58deg,
+    #36dfbd 112deg,
+    #e85dbb 176deg,
+    #ff4da7 232deg,
+    #f5a1d4 278deg,
+    #baff75 360deg
+  );
+  filter:blur(9px) saturate(1.28);
+  opacity:.98;
+  animation:dolmaCartNeonSpin 5.5s linear infinite;
+  will-change:transform;
 }
-@keyframes dolmaCartGlowPulse {
-  0%,100% {
-    box-shadow:
-      0 0 0 3px rgba(255,255,255,.52),
-      0 0 15px rgba(123,255,88,.62),
-      0 0 25px rgba(255,79,184,.48),
-      0 12px 26px rgba(80,63,78,.24),
-      inset 0 2px 5px rgba(255,255,255,.75),
-      inset 0 -5px 12px rgba(115,35,100,.20) !important;
-  }
-  50% {
-    box-shadow:
-      0 0 0 3px rgba(255,255,255,.66),
-      0 0 24px rgba(123,255,88,.88),
-      0 0 38px rgba(255,79,184,.72),
-      0 12px 28px rgba(80,63,78,.25),
-      inset 0 2px 7px rgba(255,255,255,.86),
-      inset 0 -5px 14px rgba(115,35,100,.24) !important;
-  }
+.app-bottom-nav .bottom-nav-cart::after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:0;
+  border-radius:50%;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 27% 17%,rgba(255,255,255,.62),transparent 34%),
+    linear-gradient(135deg,rgba(255,255,255,.08),transparent 52%,rgba(255,255,255,.13));
+  animation:dolmaCartGlassShimmer 3.8s ease-in-out infinite;
+}
+.app-bottom-nav .bottom-nav-cart > * {
+  position:relative;
+  z-index:2;
+}
+.app-bottom-nav .bottom-nav-cart .cart-count {
+  z-index:3 !important;
+}
+@keyframes dolmaCartNeonSpin {
+  from { transform:rotate(0deg) scale(1.04); }
+  to { transform:rotate(360deg) scale(1.04); }
+}
+@keyframes dolmaCartGlassShimmer {
+  0%,100% { opacity:.58; }
+  50% { opacity:.98; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .app-bottom-nav .bottom-nav-cart {
+  .app-bottom-nav .bottom-nav-cart::before,
+  .app-bottom-nav .bottom-nav-cart::after {
     animation:none !important;
-    background-position:50% 50% !important;
-    will-change:auto;
   }
 }
 </style>
