@@ -6155,6 +6155,62 @@ render();
 .site-header .header-actions{display:none!important}
 .site-header{min-height:100px!important;padding:22px 14px!important}
 @media(max-width:760px){.site-header{min-height:88px!important;padding:17px 12px!important}}
+
+<style id="dolma-assistant-sand-glass-cart-static">
+/* Keep the smiley assistant as the only colorful glass control */
+#qwen-assistant .qwen-assistant-fab {
+  overflow:hidden!important;
+  isolation:isolate!important;
+  border:1.5px solid rgba(255,255,255,.92)!important;
+  background:
+    radial-gradient(ellipse at 24% 26%,rgba(255,239,190,.96) 0%,rgba(255,239,190,0) 44%),
+    radial-gradient(ellipse at 78% 25%,rgba(239,171,194,.88) 0%,rgba(239,171,194,0) 48%),
+    radial-gradient(ellipse at 35% 82%,rgba(143,205,169,.92) 0%,rgba(143,205,169,0) 50%),
+    radial-gradient(ellipse at 82% 78%,rgba(157,190,220,.88) 0%,rgba(157,190,220,0) 48%),
+    linear-gradient(135deg,#e9dfc8,#d9e8d9 52%,#ead6e2)!important;
+  box-shadow:0 5px 18px rgba(70,75,62,.18),inset 0 2px 7px rgba(255,255,255,.82),inset 0 -3px 9px rgba(86,91,77,.10)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+}
+#qwen-assistant .qwen-assistant-fab::before {
+  inset:0!important;
+  background:radial-gradient(ellipse at 28% 24%,rgba(255,255,255,.34),transparent 48%),radial-gradient(ellipse at 72% 76%,rgba(255,255,255,.18),transparent 52%)!important;
+  filter:blur(5px)!important;
+  opacity:1!important;
+  animation:none!important;
+}
+#qwen-assistant .qwen-assistant-fab::after {
+  background:linear-gradient(145deg,rgba(255,255,255,.34),transparent 48%,rgba(255,255,255,.12))!important;
+  animation:none!important;
+}
+#qwen-assistant .qwen-assistant-fab svg {
+  stroke:#fff!important;
+  filter:drop-shadow(0 1px 3px rgba(65,66,59,.45))!important;
+}
+/* Stop the cart's neon spin and shimmer; retain its size and click behavior */
+.app-bottom-nav .bottom-nav-cart {
+  background:linear-gradient(145deg,#e9eee8,#dfe8df)!important;
+  color:#536b57!important;
+  border:1.5px solid rgba(255,255,255,.96)!important;
+  box-shadow:0 4px 13px rgba(52,73,56,.12),inset 0 1px 0 #fff!important;
+  filter:none!important;
+}
+.app-bottom-nav .bottom-nav-cart::before,
+.app-bottom-nav .bottom-nav-cart::after {
+  display:none!important;
+  animation:none!important;
+  opacity:0!important;
+}
+.app-bottom-nav .bottom-nav-cart .cart-fab-label {
+  color:#536b57!important;
+  text-shadow:none!important;
+}
+.app-bottom-nav .bottom-nav-cart .cart-fab-icon {
+  stroke:#536b57!important;
+  filter:none!important;
+}
+</style>
+
 </style>
 
 </body>
