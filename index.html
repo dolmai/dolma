@@ -6688,3 +6688,69 @@ render();
   transform:translate(-3px,8px)!important;
 }
 </style>
+ 
+<style id="header-final-olive-compact-20261204">
+/* Final header-only override: outranks older header experiments above. */
+.site-header {
+  box-sizing:border-box!important;
+  height:110px!important;
+  min-height:110px!important;
+  max-height:110px!important;
+  padding:4px 14px!important;
+  gap:0!important;
+  background:linear-gradient(110deg,#aab97a 0%,#c6d49a 50%,#aab97a 100%)!important;
+  box-shadow:0 6px 18px rgba(91,111,49,.16)!important;
+}
+.site-header .logo {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+.site-header .logo .brand-logo-image {
+  display:block!important;
+  width:clamp(300px,36vw,390px)!important;
+  height:102px!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+@media(max-width:900px) {
+  .site-header {
+    height:106px!important;
+    min-height:106px!important;
+    max-height:106px!important;
+  }
+  .site-header .logo .brand-logo-image {
+    height:98px!important;
+  }
+}
+@media(max-width:760px) {
+  .site-header {
+    height:96px!important;
+    min-height:96px!important;
+    max-height:96px!important;
+    padding:3px 10px!important;
+  }
+  .site-header .logo .brand-logo-image {
+    width:clamp(235px,70vw,285px)!important;
+    height:90px!important;
+  }
+}
+@media(max-width:380px) {
+  .site-header {
+    height:90px!important;
+    min-height:90px!important;
+    max-height:90px!important;
+  }
+  .site-header .logo .brand-logo-image {
+    width:228px!important;
+    height:84px!important;
+  }
+}
+</style>
+
