@@ -5979,5 +5979,49 @@ render();
 }
 </style>
 
+
+<style id="dolma-cart-neon-motion">
+/* Slow flowing neon inside the glass cart button */
+.app-bottom-nav .bottom-nav-cart {
+  background-size:240% 240% !important;
+  background-position:0% 50% !important;
+  animation:
+    dolmaCartNeonFlow 6s ease-in-out infinite,
+    dolmaCartGlowPulse 4.2s ease-in-out infinite !important;
+  will-change:background-position,box-shadow;
+}
+@keyframes dolmaCartNeonFlow {
+  0%,100% { background-position:0% 50%; }
+  50% { background-position:100% 50%; }
+}
+@keyframes dolmaCartGlowPulse {
+  0%,100% {
+    box-shadow:
+      0 0 0 3px rgba(255,255,255,.52),
+      0 0 15px rgba(123,255,88,.62),
+      0 0 25px rgba(255,79,184,.48),
+      0 12px 26px rgba(80,63,78,.24),
+      inset 0 2px 5px rgba(255,255,255,.75),
+      inset 0 -5px 12px rgba(115,35,100,.20) !important;
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px rgba(255,255,255,.66),
+      0 0 24px rgba(123,255,88,.88),
+      0 0 38px rgba(255,79,184,.72),
+      0 12px 28px rgba(80,63,78,.25),
+      inset 0 2px 7px rgba(255,255,255,.86),
+      inset 0 -5px 14px rgba(115,35,100,.24) !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .app-bottom-nav .bottom-nav-cart {
+    animation:none !important;
+    background-position:50% 50% !important;
+    will-change:auto;
+  }
+}
+</style>
+
 </body>
 </html>
