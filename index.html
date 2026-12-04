@@ -4808,9 +4808,7 @@ const groups = {
   },
   grape: {
     title:'ورق العنب – كلاسيك',
-    rice:'تمن العنبر',
-    filling:'خضراوات فقط، بدون لحم',
-    flavor:'نكهة كلاسيكية متوازنة بين الحامض والحلو',
+    ingredients:['أرز (العنبر)','زيت الزيتون (الأصلي)','نعناع','طماطم','ليمون','دبس الرمان'],
     items:[
       {name:'بوكس 10 حبات', detail:'', price:'5,000 د.ع', image:'https://ik.imagekit.io/fxkqibl4l/FEB516C4-DDC7-4990-8454-4385C5CDE2B6.png'},
       {name:'بوكس 15 حبة', detail:'', price:'8,000 د.ع', image:'https://ik.imagekit.io/fxkqibl4l/E5FE94F7-8CFE-4C4A-94F9-1FCB06C97E3D.png'},
@@ -5647,13 +5645,10 @@ function render() {
     document.getElementById('items').innerHTML = key === 'grape'
       ? `
           <div class="grape-specs">
-            <h2>مواصفات ورق العنب الكلاسيك</h2>
+            <h2>المكونات:</h2>
             <div class="grape-specs-grid">
-              <p><b>نوع الرز:</b> ${groups.grape.rice}</p>
-              <p><b>الحشوة:</b> ${groups.grape.filling}</p>
-              <p><b>النكهة:</b> ${groups.grape.flavor}</p>
+              ${groups.grape.ingredients.map(ingredient => `<p>${ingredient}</p>`).join('')}
             </div>
-            <p class="grape-includes">جميع البوكسات تشمل البطاطا والصوص</p>
           </div>
           ${groups.grape.items.map((item,index)=>productCard(key,item,index)).join('')}
         `
