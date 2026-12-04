@@ -7015,3 +7015,53 @@ render();
   pointer-events:none!important;
 }
 </style>
+
+<style id="homepage-category-uniform-white-edge-and-shadow-20261204">
+/* One fixed-size white curved surface for every category title, independent of label length. */
+#categories .card h2 {
+  position:relative!important;
+  display:flex!important;
+  width:max-content!important;
+  max-width:100%!important;
+  margin:0 auto!important;
+  padding:0 10px 11px!important;
+  background:transparent!important;
+  isolation:isolate!important;
+  z-index:0!important;
+}
+#categories .card h2::before {
+  content:""!important;
+  position:absolute!important;
+  z-index:-1!important;
+  pointer-events:none!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  bottom:0!important;
+  width:clamp(138px,23vw,168px)!important;
+  max-width:calc(100vw - 24px)!important;
+  height:42px!important;
+  border-radius:0 0 50% 50% / 0 0 100% 100%!important;
+  background:linear-gradient(to top,
+    rgba(255,255,255,.98) 0%,
+    rgba(255,255,255,.90) 34%,
+    rgba(255,255,255,.60) 68%,
+    rgba(255,255,255,0) 100%)!important;
+  box-shadow:none!important;
+}
+#categories .card h2::after {
+  content:""!important;
+  position:absolute!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  bottom:0!important;
+  width:clamp(138px,23vw,168px)!important;
+  max-width:calc(100vw - 24px)!important;
+  height:8px!important;
+  border:0!important;
+  border-bottom:2px solid #d9d2b8!important;
+  border-radius:0 0 50% 50% / 0 0 100% 100%!important;
+  background:transparent!important;
+  box-shadow:0 4px 6px rgba(66,58,39,.13)!important;
+  pointer-events:none!important;
+}
+</style>
