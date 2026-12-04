@@ -6590,8 +6590,14 @@ render();
 
 <style id="dolma-cart-count-pop-position">
 /* Hide the quantity while the cart is empty; pop it up at the marked upper-center position. */
-.app-bottom-nav .bottom-nav-cart .cart-count[hidden] {
+.app-bottom-nav .bottom-nav-cart .cart-count[hidden],
+.app-bottom-nav .bottom-nav-cart:not(.has-items) .cart-count {
   display:none!important;
+}
+.app-bottom-nav .bottom-nav-cart.has-items .cart-count {
+  display:flex!important;
+  opacity:1!important;
+  visibility:visible!important;
 }
 .app-bottom-nav .bottom-nav-cart .cart-count {
   top:13px!important;
@@ -6617,7 +6623,7 @@ render();
   transform-origin:center!important;
   transition:opacity .18s ease,visibility .18s ease,transform .3s cubic-bezier(.2,1.65,.45,1)!important;
 }
-.app-bottom-nav .bottom-nav-cart .cart-count.is-popping:not([hidden]) {
+.app-bottom-nav .bottom-nav-cart.has-items .cart-count.is-popping:not([hidden]) {
   visibility:visible!important;
   animation:dolmaCartCountPop .52s cubic-bezier(.16,1.4,.35,1) both!important;
 }
