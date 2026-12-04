@@ -6507,3 +6507,35 @@ render();
   #categories .card h2 {font-size:16px !important;}
 }
 </style>
+
+
+<style id="dolma-cart-count-badge-fix">
+/* Keep the cart quantity badge pinned to the upper-right edge of the cart button. */
+.app-bottom-nav .bottom-nav-cart {
+  position:relative!important;
+  overflow:visible!important;
+}
+.app-bottom-nav .bottom-nav-cart .cart-count {
+  position:absolute!important;
+  top:-5px!important;
+  right:-5px!important;
+  left:auto!important;
+  bottom:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:25px!important;
+  width:auto!important;
+  height:25px!important;
+  padding:0 6px!important;
+  border:2px solid #fff!important;
+  border-radius:999px!important;
+  background:#62610b!important;
+  color:#fff!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  box-shadow:0 2px 7px rgba(39,45,20,.22)!important;
+  transform:none!important;
+}
+</style>
