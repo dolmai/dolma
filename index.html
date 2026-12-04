@@ -6347,5 +6347,34 @@ render();
 
 
 
+
+<style id="dolma-mobile-main-width-fix">
+/* Keep the homepage layout inside the mobile viewport without changing inner scrollers. */
+@media (max-width:760px) {
+  main {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    overflow-x:clip;
+  }
+  .home {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    margin-inline:auto;
+  }
+  .home-search-section,
+  .hero,
+  .service-strip,
+  .home > .section {
+    max-width:calc(100% - 22px);
+    min-width:0;
+    box-sizing:border-box;
+  }
+  .home > .section {
+    width:100%;
+  }
+}
+</style>
 </body>
 </html>
