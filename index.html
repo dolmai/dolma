@@ -6545,14 +6545,14 @@ render();
 
 
 <style id="dolma-pearl-horizontal-cards-20261204">
-/* Pearl-white horizontal cards for Dolma only; image stays on the right in RTL */
+/* Pearl-white horizontal cards: larger thumbnail on the RIGHT in RTL */
 #subpage #items > .dolma-horizontal-card[data-product-id^="dolma-"] {
   direction:rtl !important;
   display:grid !important;
-  grid-template-columns:minmax(0,1fr) 116px !important;
+  grid-template-columns:158px minmax(0,1fr) !important;
   align-items:center !important;
-  gap:14px !important;
-  padding:13px !important;
+  gap:15px !important;
+  padding:14px !important;
   margin-block:11px !important;
   border:1px solid rgba(255,255,255,.96) !important;
   border-radius:25px !important;
@@ -6561,19 +6561,19 @@ render();
   overflow:hidden !important;
 }
 #subpage #items > .dolma-horizontal-card .dolma-product-image {
-  grid-column:2 !important;
+  grid-column:1 !important;
   grid-row:1 !important;
-  width:116px !important;
-  height:116px !important;
+  width:158px !important;
+  height:158px !important;
   max-width:100% !important;
   object-fit:contain !important;
   margin:0 !important;
   border:0 !important;
-  border-radius:19px !important;
+  border-radius:21px !important;
   background:transparent !important;
 }
 #subpage #items > .dolma-horizontal-card .dolma-product-info {
-  grid-column:1 !important;
+  grid-column:2 !important;
   grid-row:1 !important;
   min-width:0 !important;
   display:flex !important;
@@ -6634,13 +6634,13 @@ render();
 }
 @media(max-width:380px) {
   #subpage #items > .dolma-horizontal-card[data-product-id^="dolma-"] {
-    grid-template-columns:minmax(0,1fr) 96px !important;
+    grid-template-columns:132px minmax(0,1fr) !important;
     gap:10px !important;
     padding:10px !important;
   }
   #subpage #items > .dolma-horizontal-card .dolma-product-image {
-    width:96px !important;
-    height:106px !important;
+    width:132px !important;
+    height:142px !important;
   }
 }
 </style>
