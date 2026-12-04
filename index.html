@@ -4384,12 +4384,7 @@ body {
     <a href="#faq">الأسئلة</a>
     <a href="#about">عنّا</a>
   </nav>
-  <div class="header-actions">
-    <button class="header-icon-button" id="header-support-open" type="button" aria-label="فتح المساعد والدعم" title="الدعم">الدعم</button>
-    <a class="header-icon-button" href="#orders" aria-label="الانتقال إلى الطلبات" title="الطلبات">طلباتي</a>
-    <button class="header-icon-button" id="header-search-open" type="button" aria-label="البحث عن صنف" title="بحث">بحث</button>
-    <button class="header-icon-button menu-toggle" id="site-menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="site-navigation" title="القائمة">القائمة</button>
-  </div>
+  
 </header>
 
 <main>
@@ -6153,6 +6148,13 @@ svg {display:none !important;}
 @media(prefers-reduced-motion:reduce){
 #qwen-assistant .qwen-assistant-fab::before,#qwen-assistant .qwen-assistant-fab::after{animation:none!important}
 }
+</style>
+
+
+<style id="dolma-remove-top-actions">
+.site-header .header-actions{display:none!important}
+.site-header{min-height:100px!important;padding:22px 14px!important}
+@media(max-width:760px){.site-header{min-height:88px!important;padding:17px 12px!important}}
 </style>
 
 </body>
