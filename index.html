@@ -6351,14 +6351,30 @@ render();
 
 
 <style id="category-dishes-clean">
-/* Category dish images: no circular frame, border, mask, or decorative ring */
+/* Larger category tiles and floating dish images; keep the 2 + 2 + 1 layout */
+#categories .cards {
+  width:min(100%,860px) !important;
+  column-gap:clamp(20px,5vw,64px) !important;
+  row-gap:clamp(24px,4vw,38px) !important;
+  padding:16px 10px 26px !important;
+}
+#categories .card {
+  width:100% !important;
+  max-width:320px !important;
+  gap:15px !important;
+  overflow:visible !important;
+}
+#categories .card:nth-child(5) {
+  width:calc(50% - 8px) !important;
+  max-width:320px !important;
+}
 #categories .card img.category-thumb,
 #categories .card:hover img.category-thumb,
 #categories .card:focus img.category-thumb,
 #categories .card:active img.category-thumb {
   display:block !important;
-  width:clamp(150px,22vw,205px) !important;
-  height:clamp(150px,22vw,205px) !important;
+  width:clamp(190px,25vw,230px) !important;
+  height:clamp(190px,25vw,230px) !important;
   max-width:100% !important;
   flex:0 0 auto !important;
   aspect-ratio:1 / 1 !important;
@@ -6383,19 +6399,40 @@ render();
 #categories .card:hover img.category-thumb {
   transform:translateY(-3px) scale(1.025) !important;
 }
-#categories .card {overflow:visible !important;}
+#categories .card h2 {
+  font-size:clamp(19px,2.2vw,23px) !important;
+  gap:7px !important;
+}
+#categories .card .tile-icon {width:22px !important;height:22px !important;flex-basis:22px !important;}
 @media(max-width:760px) {
+  #categories .cards {
+    width:100% !important;
+    column-gap:14px !important;
+    row-gap:24px !important;
+    padding:14px 6px 24px !important;
+  }
+  #categories .card {
+    max-width:290px !important;
+    gap:12px !important;
+  }
+  #categories .card:nth-child(5) {
+    width:calc(50% - 7px) !important;
+    max-width:290px !important;
+  }
   #categories .card img.category-thumb,
   #categories .card:hover img.category-thumb {
-    width:clamp(142px,39vw,176px) !important;
-    height:clamp(142px,39vw,176px) !important;
+    width:clamp(160px,43vw,190px) !important;
+    height:clamp(160px,43vw,190px) !important;
   }
+  #categories .card h2 {font-size:clamp(17px,4.7vw,20px) !important;}
+  #categories .card .tile-icon {width:19px !important;height:19px !important;flex-basis:19px !important;}
 }
 @media(max-width:360px) {
   #categories .card img.category-thumb,
   #categories .card:hover img.category-thumb {
-    width:clamp(132px,38vw,150px) !important;
-    height:clamp(132px,38vw,150px) !important;
+    width:clamp(148px,42vw,160px) !important;
+    height:clamp(148px,42vw,160px) !important;
   }
+  #categories .card h2 {font-size:16px !important;}
 }
 </style>
