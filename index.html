@@ -4520,6 +4520,172 @@ body {
 }
 </style>
 
+
+<style id="dolma-cart-redesign-20261205">
+/* Complete cart structure: coordinated cream, olive and warm brown palette */
+#cart-overlay.cart-overlay {
+  position:fixed!important;inset:0!important;z-index:100!important;
+  display:none;align-items:center!important;justify-content:center!important;
+  padding:20px!important;background:rgba(38,29,20,.68)!important;
+  backdrop-filter:blur(7px)!important;overflow:hidden!important;
+}
+#cart-overlay.cart-overlay.open {display:flex!important;animation:cartNewFade .2s ease both}
+#cart-overlay .cart-panel-redesign {
+  display:flex!important;flex-direction:column!important;
+  width:min(100%,620px)!important;height:min(900px,92dvh)!important;max-height:92dvh!important;
+  min-height:0!important;padding:0!important;overflow:hidden!important;
+  border:1px solid #e5d5bd!important;border-radius:26px!important;
+  background:#fbf6ec!important;color:#4a2817!important;
+  box-shadow:0 24px 80px rgba(29,20,12,.32)!important;
+}
+#cart-overlay .cart-head {
+  position:relative!important;top:auto!important;z-index:2!important;flex:0 0 auto!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+  margin:0!important;padding:19px 22px 17px!important;
+  border-radius:0!important;background:linear-gradient(115deg,#4a2817 0%,#5a4d0c 100%)!important;
+  color:#fff8ed!important;box-shadow:none!important;
+}
+#cart-overlay .cart-head-copy {min-width:0}
+#cart-overlay .cart-eyebrow {display:block;margin-bottom:4px;color:#e7c58b;font-size:12px;font-weight:800;letter-spacing:.3px}
+#cart-overlay .cart-head h2 {margin:0!important;color:#fff8ed!important;font-size:26px!important;line-height:1.25}
+#cart-overlay .cart-head p {margin:4px 0 0;color:#f4e7d2;font-size:13px;font-weight:500}
+#cart-overlay .cart-close {flex:0 0 40px;width:40px!important;height:40px!important;border:1px solid #ffffff44!important;border-radius:13px!important;background:#ffffff16!important;color:#fff!important;font-size:26px!important}
+#cart-overlay .cart-progress {flex:0 0 auto!important;margin:0!important;padding:13px 20px!important;background:#f3ead9!important;border-bottom:1px solid #e8dcc8!important}
+#cart-overlay .cart-progress .order-step {font-size:12px!important;color:#8d806f!important;white-space:nowrap}
+#cart-overlay .cart-progress .order-step.active {color:#5a5a13!important;font-weight:900}
+#cart-overlay .cart-progress .order-step-number {background:#e4d7c0!important;color:#6c5c3b!important}
+#cart-overlay .cart-progress .order-step.active .order-step-number {background:#69600a!important;color:#fff8ed!important}
+#cart-overlay .cart-progress .order-step-line {background:#d9cbb4!important}
+#cart-overlay .cart-scroll-area {
+  flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+  padding:15px 18px 20px!important;scrollbar-width:thin;scrollbar-color:#cdbb9e transparent;
+}
+#cart-overlay .cart-section,#cart-overlay .cart-summary {
+  display:block;margin:0 0 13px!important;padding:16px!important;
+  border:1px solid #e8dcc8!important;border-radius:18px!important;
+  background:#fffdf8!important;box-shadow:0 4px 13px rgba(73,48,24,.045)!important;
+}
+#cart-overlay .cart-section-heading {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;
+}
+#cart-overlay .cart-section-heading h3 {margin:1px 0 0!important;color:#4a2817!important;font-size:19px!important;font-weight:900!important;line-height:1.35}
+#cart-overlay .cart-section-kicker {color:#8d806f;font-size:11px;font-weight:700}
+#cart-overlay .cart-section-mark {
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;
+  border-radius:11px;background:#f3ead9;color:#716323;font-size:12px;font-weight:900;
+}
+#cart-overlay #cart-items {margin:0!important;padding:0!important}
+#cart-overlay .cart-empty {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  min-height:142px;margin:0!important;padding:18px!important;border:1px dashed #ddcfb7!important;
+  border-radius:14px!important;background:#faf4e9!important;color:#775f49!important;line-height:1.6;
+}
+#cart-overlay .empty-cart-icon {width:38px;height:38px;margin:0 0 3px!important;stroke:#857742!important}
+#cart-overlay .empty-cart-title {font-size:16px;color:#4a2817}
+#cart-overlay .empty-cart-message {font-size:13px;text-align:center}
+#cart-overlay .cart-line {
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;
+  gap:10px!important;margin:8px 0!important;padding:12px!important;
+  border:1px solid #eee3d2!important;border-radius:14px!important;background:#fffaf1!important;
+}
+#cart-overlay .cart-line > div:first-child {min-width:0}
+#cart-overlay .cart-line-name {font-size:16px!important;color:#4a2817!important;line-height:1.45}
+#cart-overlay .cart-line-price,#cart-overlay .cart-line-unit {margin-top:3px!important;color:#8b765b!important;font-size:12px!important}
+#cart-overlay .cart-line > strong {color:#5c5b13!important;font-size:15px!important;white-space:nowrap}
+#cart-overlay .cart-controls {display:flex!important;align-items:center!important;gap:6px!important;direction:ltr!important}
+#cart-overlay .cart-controls button {
+  display:inline-flex;align-items:center;justify-content:center;width:32px!important;height:32px!important;
+  border:1px solid #e5d8c2!important;border-radius:10px!important;background:#f4ead9!important;
+  color:#4a2817!important;font-size:18px!important;font-weight:900!important;
+}
+#cart-overlay .cart-controls .remove-item {width:auto!important;padding:0 9px!important;border:1px solid #ead7d0!important;background:#f7eae5!important;color:#8b4435!important;font-size:12px!important}
+#cart-overlay .cart-undo-toast {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding:9px 11px;border-radius:12px;background:#f4ead9;color:#4a2817;font-size:13px}
+#cart-overlay .cart-undo-toast[hidden] {display:none!important}
+#cart-overlay .cart-undo-toast button {border:0;background:transparent;color:#69600a;font-weight:900}
+#cart-overlay .customer-fields {margin:0 0 13px!important;padding:16px!important}
+#cart-overlay .customer-fields h3 {display:none}
+#cart-overlay .customer-field {margin:10px 0 0!important}
+#cart-overlay .customer-field label {display:block;margin:0 0 6px!important;color:#5d4937;font-size:14px;font-weight:800}
+#cart-overlay .field-control {
+  display:flex;align-items:center;gap:10px;min-width:0;padding:0 11px!important;
+  border:1px solid #e4d6c2!important;border-radius:12px!important;background:#fff!important;
+}
+#cart-overlay .field-control:focus-within {border-color:#81792f!important;box-shadow:0 0 0 3px rgba(105,96,10,.09)!important}
+#cart-overlay .field-control svg {flex:0 0 20px;width:20px;height:20px;stroke:#80743b!important}
+#cart-overlay .field-control input,#cart-overlay .field-control textarea {
+  display:block;width:100%;min-width:0;padding:11px 0!important;border:0!important;outline:0!important;
+  background:transparent!important;color:#4a2817!important;font:600 15px Tajawal,sans-serif!important;
+}
+#cart-overlay .field-control textarea {min-height:70px;resize:vertical}
+#cart-overlay .field-note {margin:8px 0 0!important;color:#8c7a65!important;font-size:12px!important;line-height:1.6}
+#cart-overlay .order-note-field {background:linear-gradient(145deg,#fffdf8,#f8f3e8)!important}
+#cart-overlay .note-control {align-items:flex-start!important;padding:8px 11px!important}
+#cart-overlay .note-control svg {margin-top:10px}
+#cart-overlay .note-control textarea {min-height:86px!important;line-height:1.6}
+#cart-overlay .delivery-choice {margin:0 0 13px!important;padding:16px!important}
+#cart-overlay .delivery-choice label {display:none!important}
+#cart-overlay .delivery-choice select {
+  display:block;width:100%;min-height:48px;padding:11px 12px!important;
+  border:1px solid #e4d6c2!important;border-radius:12px!important;background:#fff!important;
+  color:#4a2817!important;font:700 14px Tajawal,sans-serif!important;
+}
+#cart-overlay .cart-summary {margin:0 0 12px!important;padding:16px!important;background:#f2e7d3!important;border-color:#e2d1b4!important}
+#cart-overlay .cart-summary .cart-section-heading {margin-bottom:8px}
+#cart-overlay .cart-summary-row {display:flex;justify-content:space-between;gap:12px;margin:8px 0!important;color:#6d5843;font-size:14px;font-weight:700}
+#cart-overlay .cart-summary-row strong {color:#4a2817;white-space:nowrap}
+#cart-overlay .cart-summary-row.total {margin:12px 0 0!important;padding-top:12px!important;border-top:1px solid #d9c5a5!important;color:#5b5b12;font-size:17px!important}
+#cart-overlay .cart-summary-row.total strong {color:#59580d;font-size:21px!important;font-weight:900}
+#cart-overlay .cart-hint {margin:0!important;padding:0 3px 4px!important;color:#8a7966;font-size:12px;line-height:1.6}
+#cart-overlay .cart-footer {
+  position:relative;z-index:3;flex:0 0 auto!important;margin:0!important;padding:11px 18px calc(13px + env(safe-area-inset-bottom))!important;
+  border-top:1px solid #e8dcc8!important;background:rgba(255,253,248,.98)!important;
+  box-shadow:0 -6px 18px rgba(64,43,23,.055)!important;
+}
+#cart-overlay .cart-footer p {margin:0 0 8px!important;color:#867660;font-size:12px;font-weight:700;text-align:center}
+#cart-overlay .send-order-btn {
+  display:flex!important;align-items:center;justify-content:center;gap:9px;width:100%!important;
+  min-height:52px!important;margin:0!important;padding:11px 16px!important;
+  border:1px solid #777024!important;border-radius:15px!important;
+  background:linear-gradient(120deg,#69600a,#514b08)!important;color:#fff8ed!important;
+  box-shadow:0 5px 13px rgba(82,76,12,.18)!important;font-size:17px!important;font-weight:900!important;
+}
+#cart-overlay .send-order-btn:active {transform:scale(.99)}
+#cart-overlay [hidden] {display:none!important}
+#order-review-overlay .review-note {
+  margin:12px 0;padding:12px 14px;border:1px solid #e4d6c2;border-radius:13px;
+  background:#f8f0e2;color:#5a4b37;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+@keyframes cartNewFade {from{opacity:0}to{opacity:1}}
+@media(max-width:760px) {
+  #cart-overlay.cart-overlay {align-items:flex-end!important;padding:0!important}
+  #cart-overlay .cart-panel-redesign {
+    width:100%!important;height:min(92dvh,880px)!important;max-height:92dvh!important;
+    border-radius:24px 24px 0 0!important;border-bottom:0!important;
+  }
+  #cart-overlay .cart-head {padding:16px 17px 14px!important}
+  #cart-overlay .cart-head h2 {font-size:23px!important}
+  #cart-overlay .cart-progress {padding:11px 12px!important}
+  #cart-overlay .cart-progress .order-step {font-size:11px!important}
+  #cart-overlay .cart-scroll-area {padding:12px 12px 16px!important}
+  #cart-overlay .cart-section,#cart-overlay .cart-summary {padding:13px!important;border-radius:15px!important}
+  #cart-overlay .cart-section-heading h3 {font-size:17px!important}
+  #cart-overlay .cart-line {grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;padding:10px!important}
+  #cart-overlay .cart-controls {gap:4px!important}
+  #cart-overlay .cart-controls button {width:29px!important;height:30px!important}
+  #cart-overlay .cart-controls .remove-item {padding:0 7px!important}
+  #cart-overlay .cart-line > strong {grid-column:1/-1;text-align:left}
+  #cart-overlay .cart-footer {padding:9px 12px calc(11px + env(safe-area-inset-bottom))!important}
+  #cart-overlay .send-order-btn {min-height:49px!important;font-size:16px!important}
+}
+@media(max-width:390px) {
+  #cart-overlay .cart-line {grid-template-columns:minmax(0,1fr) auto!important}
+  #cart-overlay .cart-line-name {font-size:14px!important}
+  #cart-overlay .cart-controls button {width:27px!important;height:29px!important}
+  #cart-overlay .cart-controls .remove-item {font-size:11px!important}
+}
+</style>
+
 </head>
 
 <body>
@@ -4673,60 +4839,108 @@ body {
 </nav>
 
 <div class="cart-overlay" id="cart-overlay" aria-hidden="true">
-  <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
-    <div class="cart-head">
-      <h2 id="cart-title"><svg class="cart-title-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="19" r="1.3"/><circle cx="18" cy="19" r="1.3"/></svg>سلة الطلبات</h2>
-      <button class="cart-close" type="button" id="close-cart" aria-label="إغلاق">×</button>
-    </div>
-    <div class="order-steps" aria-label="مراحل الطلب">
+  <section class="cart-panel cart-panel-redesign" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <header class="cart-head">
+      <div class="cart-head-copy">
+        <span class="cart-eyebrow">دولمة ست البيت</span>
+        <h2 id="cart-title">سلة الطلبات</h2>
+        <p>راجع اختياراتك قبل إرسال الطلب</p>
+      </div>
+      <button class="cart-close" type="button" id="close-cart" aria-label="إغلاق السلة">×</button>
+    </header>
+
+    <div class="order-steps cart-progress" aria-label="مراحل الطلب">
       <span class="order-step active"><span class="order-step-number">1</span> السلة</span><i class="order-step-line"></i>
       <span class="order-step"><span class="order-step-number">2</span> المراجعة</span><i class="order-step-line"></i>
-      <span class="order-step"><span class="order-step-number">3</span> تأكيد الطلب</span>
+      <span class="order-step"><span class="order-step-number">3</span> التأكيد</span>
     </div>
-    <p id="cart-storage-status" class="cart-storage-status" role="status" hidden></p>
-    <div id="cart-items"></div>
-    <div class="cart-undo-toast" id="cart-undo-toast" hidden role="status" aria-live="polite">
-      <span>تم حذف الصنف من السلة</span>
-      <button type="button" id="cart-undo-button">تراجع</button>
-    </div>
-    <div class="customer-fields">
-      <h3>معلومات الزبون</h3>
-      <div class="customer-field">
-        <label for="customer-name">الاسم الكامل</label>
-        <div class="field-control">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>
-          <input id="customer-name" name="name" type="text" autocomplete="name" placeholder="اكتب اسمك الكامل" required>
+
+    <div class="cart-scroll-area">
+      <p id="cart-storage-status" class="cart-storage-status" role="status" hidden></p>
+
+      <section class="cart-section cart-items-section" aria-labelledby="cart-items-heading">
+        <div class="cart-section-heading">
+          <div><span class="cart-section-kicker">اختياراتك</span><h3 id="cart-items-heading">الأصناف والكميات</h3></div>
+          <span class="cart-section-mark">01</span>
         </div>
-      </div>
-      <div class="customer-field">
-        <label for="customer-phone">رقم الهاتف</label>
-        <div class="field-control">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 17 21H7a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 7 3Z"/><path d="M10 17.5h4"/></svg>
-          <input id="customer-phone" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx" required>
+        <div id="cart-items"></div>
+        <div class="cart-undo-toast" id="cart-undo-toast" hidden role="status" aria-live="polite">
+          <span>تم حذف الصنف من السلة</span>
+          <button type="button" id="cart-undo-button">تراجع</button>
         </div>
-      </div>
-      <div class="customer-field">
-        <label for="customer-address">العنوان مع أقرب نقطة دالة</label>
-        <div class="field-control">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-          <textarea id="customer-address" name="address" autocomplete="street-address" placeholder="المنطقة، الشارع، وأقرب نقطة دالة" required></textarea>
+      </section>
+
+      <section class="cart-section customer-fields" aria-labelledby="customer-fields-heading">
+        <div class="cart-section-heading">
+          <div><span class="cart-section-kicker">حتى نوصلك الطلب</span><h3 id="customer-fields-heading">معلومات الزبون</h3></div>
+          <span class="cart-section-mark">02</span>
         </div>
-      </div>
-      <p class="field-note">اكتب أقرب علامة معروفة حتى يوصل الطلب بسهولة.</p>
+        <div class="customer-field">
+          <label for="customer-name">الاسم الكامل</label>
+          <div class="field-control">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>
+            <input id="customer-name" name="name" type="text" autocomplete="name" placeholder="اكتب اسمك الكامل" required>
+          </div>
+        </div>
+        <div class="customer-field">
+          <label for="customer-phone">رقم الهاتف</label>
+          <div class="field-control">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 17 21H7a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 7 3Z"/><path d="M10 17.5h4"/></svg>
+            <input id="customer-phone" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx" required>
+          </div>
+        </div>
+        <div class="customer-field">
+          <label for="customer-address">العنوان مع أقرب نقطة دالة</label>
+          <div class="field-control">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <textarea id="customer-address" name="address" autocomplete="street-address" placeholder="المنطقة، الشارع، وأقرب نقطة دالة" required></textarea>
+          </div>
+        </div>
+        <p class="field-note">اكتب أقرب علامة معروفة حتى يوصل الطلب بسهولة.</p>
+      </section>
+
+      <section class="cart-section order-note-field" aria-labelledby="customer-note-heading">
+        <div class="cart-section-heading">
+          <div><span class="cart-section-kicker">اختياري</span><h3 id="customer-note-heading">ملاحظة على الطلب</h3></div>
+          <span class="cart-section-mark">03</span>
+        </div>
+        <div class="field-control note-control">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.7A2.5 2.5 0 0 1 4 14.5Z"/><path d="M8 8h8M8 12h5"/></svg>
+          <textarea id="customer-note" name="note" maxlength="500" placeholder="مثلاً: بدون بصل، أو الاتصال قبل التوصيل..."></textarea>
+        </div>
+        <p class="field-note">أي توجيه أو تفصيل يخص طلبك اكتبه هنا، ويوصلنا مع الطلب على تيليگرام.</p>
+      </section>
+
+      <section class="cart-section delivery-choice" aria-labelledby="delivery-area-heading">
+        <div class="cart-section-heading">
+          <div><span class="cart-section-kicker">محافظة الديوانية فقط</span><h3 id="delivery-area-heading">منطقة التوصيل</h3></div>
+          <span class="cart-section-mark">04</span>
+        </div>
+        <select id="delivery-area">
+          <option value="3000">داخل مركز محافظة الديوانية — 3,000 دينار</option>
+          <option value="5000">الأقضية والنواحي — 5,000 دينار</option>
+        </select>
+      </section>
+
+      <section class="cart-summary" aria-label="ملخص الحساب">
+        <div class="cart-section-heading">
+          <div><span class="cart-section-kicker">تفاصيل الحساب</span><h3>ملخص الطلب</h3></div>
+          <span class="cart-section-mark">05</span>
+        </div>
+        <div class="cart-summary-row"><span>مجموع الأصناف</span><strong id="cart-subtotal">0 د.ع</strong></div>
+        <div class="cart-summary-row"><span>أجور التوصيل</span><strong id="cart-delivery">3,000 د.ع</strong></div>
+        <div class="cart-summary-row total"><span>المجموع النهائي</span><strong id="cart-total">3,000 د.ع</strong></div>
+      </section>
+      <p class="cart-hint">الطلب والتوصيل حصراً داخل محافظة الديوانية.</p>
     </div>
-    <div class="delivery-choice">
-      <label for="delivery-area">منطقة التوصيل</label>
-      <select id="delivery-area">
-        <option value="3000">داخل مركز محافظة الديوانية — 3,000 دينار</option>
-        <option value="5000">الأقضية والنواحي — 5,000 دينار</option>
-      </select>
-    </div>
-    <div class="cart-summary">
-      <div class="cart-summary-row"><span>مجموع الأصناف</span><strong id="cart-subtotal">0 د.ع</strong></div>
-      <div class="cart-summary-row"><span>أجور التوصيل</span><strong id="cart-delivery">3,000 د.ع</strong></div>
-      <div class="cart-summary-row total"><span>المجموع النهائي</span><strong id="cart-total">3,000 د.ع</strong></div>
-    </div>
-    <button type="button" class="add-cart-btn send-order-btn" id="send-order-whatsapp"><svg class="order-review-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5h8a2 2 0 0 1 2 2v13H6v-13a2 2 0 0 1 2-2Z"/><path d="M9 4.5v-1h6v1M9 10h6M9 14h6M9 18h3"/></svg><span>مراجعة الطلب</span></button>
+
+    <footer class="cart-footer">
+      <p>كل التفاصيل صحيحة؟ انتقل لمراجعة طلبك</p>
+      <button type="button" class="send-order-btn" id="send-order-whatsapp">
+        <svg class="order-review-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5h8a2 2 0 0 1 2 2v13H6v-13a2 2 0 0 1 2-2Z"/><path d="M9 4.5v-1h6v1M9 10h6M9 14h6M9 18h3"/></svg>
+        <span>مراجعة الطلب</span>
+      </button>
+    </footer>
   </section>
 </div>
 
@@ -4749,6 +4963,7 @@ body {
         <div class="review-total-row final"><span>المجموع النهائي</span><strong id="review-total"></strong></div>
       </div>
       <div class="review-customer" id="review-customer"></div>
+      <div class="review-note" id="review-note" hidden></div>
       <div class="review-actions" id="review-actions">
         <button type="button" class="review-edit" id="review-edit">رجوع للتعديل</button>
         <button type="button" class="review-confirm" id="review-confirm"><svg class="order-review-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span>متابعة للتأكيد</span></button>
@@ -4896,7 +5111,7 @@ let deliveryFee = 3000;
 const customerStorageKey = 'dolmaCustomerDetails';
 try {
   const savedCustomer = JSON.parse(localStorage.getItem(customerStorageKey) || '{}');
-  ['name','phone','address'].forEach(key=>{
+  ['name','phone','address','note'].forEach(key=>{
     const field = document.getElementById('customer-' + key);
     if (field && typeof savedCustomer[key] === 'string') field.value = savedCustomer[key];
   });
@@ -4911,7 +5126,7 @@ try {
   if (field) field.addEventListener('input',()=>{
     try {
       const details = {};
-      ['name','phone','address'].forEach(item=>{
+      ['name','phone','address','note'].forEach(item=>{
         details[item] = document.getElementById('customer-' + item).value;
       });
       localStorage.setItem(customerStorageKey,JSON.stringify(details));
@@ -5023,7 +5238,7 @@ function renderCart() {
     cartFab.classList.toggle('has-items', hasItems);
     cartFab.setAttribute('aria-label', hasItems ? 'فتح سلة الطلبات، ' + cartQuantity() + ' قطعة' : 'فتح السلة');
   }
-  ['.customer-fields','.delivery-choice','.cart-summary','.cart-hint'].forEach(selector=>{
+  ['.customer-fields','.order-note-field','.delivery-choice','.cart-summary','.cart-hint'].forEach(selector=>{
     const section = document.querySelector(selector);
     if (section) section.hidden = !hasItems;
   });
@@ -5245,6 +5460,7 @@ function collectOrderData() {
     name:nameField.value.trim(),
     phone:phoneDigits,
     address:addressField.value.trim(),
+    note:(document.getElementById('customer-note')?.value || '').trim(),
     area, subtotal, total, delivery:deliveryFee,
     lines:cart.map((item,index)=>({number:index+1,id:item.id,name:item.name,qty:item.qty,amount:item.price*item.qty}))
   };
@@ -5266,6 +5482,8 @@ function openReview() {
   document.getElementById('review-total').textContent = money(data.total);
   document.getElementById('review-customer').textContent =
     'الاسم: ' + data.name + ' | الهاتف: ' + data.phone + ' | العنوان: ' + data.address + ' | منطقة التوصيل: ' + data.area;
+  const reviewNote = document.getElementById('review-note');
+  if (reviewNote) { reviewNote.hidden = !data.note; reviewNote.textContent = data.note ? 'ملاحظة الزبون: ' + data.note : ''; }
   document.querySelector('#order-review-overlay .review-body').style.display='block';
   document.getElementById('review-actions').style.display='flex';
   document.getElementById('final-order-confirmation').hidden = true;
@@ -5313,6 +5531,7 @@ async function sendReviewedOrder() {
     },
     deliveryFee: data.delivery,
     area: data.area,
+    note: data.note || '',
     items: data.lines.map(item => ({ id: item.id, qty: item.qty }))
   };
 
@@ -5375,6 +5594,7 @@ async function sendReviewedOrder() {
     'رقم الهاتف: ' + data.phone,
     'العنوان: ' + data.address,
     'منطقة التوصيل: ' + data.area,
+    ...(data.note ? ['ملاحظة الزبون: ' + data.note] : []),
     '━━━━━━━━━━━━━━━━━━━━',
     '',
     '*تفاصيل الطلب:*',
