@@ -4543,7 +4543,7 @@ body {
 <nav class="app-bottom-nav" aria-label="تنقل المتجر" dir="rtl">
   <a href="#home" class="bottom-nav-link" data-bottom-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1Z"/></svg><span>الرئيسية</span></a>
   <button class="cart-fab bottom-nav-cart" type="button" id="open-cart" aria-label="فتح سلة الطلبات">
-    <svg class="cart-fab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.5L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.4" fill="currentColor"/><circle cx="18" cy="19" r="1.4" fill="currentColor"/></svg><span class="cart-count" id="cart-count">0</span>
+    <svg class="cart-fab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.5L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.4" fill="currentColor"/><circle cx="18" cy="19" r="1.4" fill="currentColor"/></svg><span class="cart-fab-label">السلة</span><span class="cart-count" id="cart-count">0</span>
   </button>
   <a href="#orders" class="bottom-nav-link" data-bottom-nav="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>طلباتي</span></a>
 </nav>
@@ -6297,5 +6297,50 @@ render();
 
 </style>
 
+
+<style id="dolma-cart-original-static-restore">
+/* Restore the original cart bubble appearance, before motion effects */
+.app-bottom-nav .bottom-nav-cart {
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;width:104px!important;height:104px!important;min-width:104px!important;min-height:104px!important;
+  margin:-28px 0 -16px!important;padding:12px 8px!important;
+  border:2px solid rgba(255,255,255,.96)!important;border-radius:50%!important;color:#fff!important;
+  background:
+    radial-gradient(circle at 28% 18%,rgba(255,255,255,.76),transparent 27%),
+    linear-gradient(145deg,rgba(139,255,111,.96) 0%,rgba(58,190,82,.93) 38%,rgba(228,70,165,.95) 72%,rgba(255,126,205,.96) 100%)!important;
+  box-shadow:0 0 0 3px rgba(255,255,255,.52),0 0 17px rgba(123,255,88,.78),0 0 30px rgba(255,79,184,.62),0 12px 26px rgba(80,63,78,.24),inset 0 2px 5px rgba(255,255,255,.75),inset 0 -5px 12px rgba(115,35,100,.20)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(165%)!important;backdrop-filter:blur(16px) saturate(165%)!important;
+  transform:translateY(-2px)!important;transition:transform .2s ease,filter .2s ease,box-shadow .2s ease!important;
+}
+.app-bottom-nav .bottom-nav-cart::before,.app-bottom-nav .bottom-nav-cart::after {
+  content:none!important;display:none!important;animation:none!important;
+}
+.app-bottom-nav .bottom-nav-cart:active {transform:translateY(1px) scale(.97)!important;filter:saturate(1.12)!important}
+.app-bottom-nav .bottom-nav-cart .cart-fab-icon {
+  display:block!important;position:relative!important;z-index:2!important;
+  width:36px!important;height:36px!important;flex:0 0 36px!important;
+  stroke:#fff!important;stroke-width:1.9!important;filter:drop-shadow(0 1px 2px rgba(63,39,60,.22))!important;
+}
+.app-bottom-nav .bottom-nav-cart .cart-fab-label {
+  display:block!important;position:relative!important;z-index:2!important;
+  color:#fff!important;font-size:16px!important;font-weight:900!important;line-height:1.1!important;
+  text-shadow:0 1px 3px rgba(65,35,64,.25)!important;
+}
+.app-bottom-nav .bottom-nav-cart .cart-count {
+  top:5px!important;right:5px!important;z-index:3!important;min-width:23px!important;height:23px!important;padding:0 5px!important;
+  border:1.5px solid rgba(255,255,255,.98)!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#ff8acb,#e72b91)!important;color:#fff!important;font-size:11px!important;
+  box-shadow:0 2px 9px rgba(191,35,119,.30)!important;
+}
+@media(max-width:760px){
+ .app-bottom-nav .bottom-nav-cart{width:94px!important;height:94px!important;min-width:94px!important;min-height:94px!important;margin:-25px 0 -14px!important}
+ .app-bottom-nav .bottom-nav-cart .cart-fab-icon{width:33px!important;height:33px!important;flex-basis:33px!important}
+ .app-bottom-nav .bottom-nav-cart .cart-fab-label{font-size:15px!important}
+}
+@media(max-width:360px){
+ .app-bottom-nav .bottom-nav-cart{width:86px!important;height:86px!important;min-width:86px!important;min-height:86px!important}
+}
+</style>
 </body>
 </html>
