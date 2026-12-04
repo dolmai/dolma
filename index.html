@@ -6047,5 +6047,91 @@ render();
 }
 </style>
 
+
+<style id="dolma-bot-neon-glass">
+/* Lower the support assistant and give it the matching neon-glass finish */
+#qwen-assistant .qwen-assistant-fab {
+  right:16px !important;
+  bottom:calc(104px + env(safe-area-inset-bottom)) !important;
+  z-index:34 !important;
+  width:60px !important;
+  height:60px !important;
+  min-width:60px !important;
+  min-height:60px !important;
+  overflow:hidden !important;
+  isolation:isolate !important;
+  border:1.5px solid rgba(255,255,255,.94) !important;
+  border-radius:50% !important;
+  color:#fff !important;
+  background:
+    radial-gradient(circle at 28% 18%,rgba(255,255,255,.78),transparent 30%),
+    linear-gradient(145deg,#8df47b,#49c98a 48%,#e66ab2 100%) !important;
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,.48),
+    0 0 13px rgba(135,255,117,.62),
+    0 0 24px rgba(244,105,190,.48),
+    0 8px 22px rgba(48,69,54,.22),
+    inset 0 2px 5px rgba(255,255,255,.72) !important;
+  -webkit-backdrop-filter:blur(17px) saturate(165%) !important;
+  backdrop-filter:blur(17px) saturate(165%) !important;
+}
+#qwen-assistant .qwen-assistant-fab::before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:-42%;
+  border-radius:50%;
+  pointer-events:none;
+  background:conic-gradient(from 0deg,#c6ff8b,#52efa0,#46d9d2,#ef73c1,#ff9bd1,#c6ff8b);
+  filter:blur(8px) saturate(1.25);
+  opacity:.9;
+  animation:dolmaBotNeonSpin 8s linear infinite;
+}
+#qwen-assistant .qwen-assistant-fab::after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:0;
+  border-radius:50%;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 28% 16%,rgba(255,255,255,.48),transparent 43%);
+  animation:dolmaBotGlassPulse 4s ease-in-out infinite;
+}
+#qwen-assistant .qwen-assistant-fab svg {
+  position:relative;
+  z-index:2;
+  width:30px !important;
+  height:30px !important;
+  stroke:#fff !important;
+  filter:drop-shadow(0 1px 3px rgba(57,42,67,.28));
+}
+#qwen-assistant .qwen-assistant-fab:active {
+  transform:scale(.95) !important;
+}
+@keyframes dolmaBotNeonSpin {
+  from {transform:rotate(0deg) scale(1.05);}
+  to {transform:rotate(360deg) scale(1.05);}
+}
+@keyframes dolmaBotGlassPulse {
+  0%,100% {opacity:.52;}
+  50% {opacity:1;}
+}
+@media(max-width:520px) {
+  #qwen-assistant .qwen-assistant-fab {
+    right:12px !important;
+    bottom:calc(104px + env(safe-area-inset-bottom)) !important;
+  }
+  #qwen-assistant .qwen-assistant-panel {
+    bottom:calc(174px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #qwen-assistant .qwen-assistant-fab::before,
+  #qwen-assistant .qwen-assistant-fab::after {
+    animation:none !important;
+  }
+}
+</style>
+
 </body>
 </html>
