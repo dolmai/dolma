@@ -4832,6 +4832,7 @@ const groups = {
   },
   basbousa: {
     title:'أسعار البسبوسة',
+    ingredients:['حليب جوز الهند','سميد','زيت','فانيلا'],
     items:[
       {name:'بسبوسة بالقشطة – قالب', detail:'', price:'10,000 د.ع'},
       {name:'طبق بسبوسة – حجم صغير', detail:'', price:'1,000 د.ع'}
@@ -5643,7 +5644,7 @@ function render() {
     document.getElementById('title').textContent =
       groups[key].title;
 
-    document.getElementById('items').innerHTML = ['grape','dolma'].includes(key)
+    document.getElementById('items').innerHTML = ['grape','dolma','basbousa'].includes(key)
       ? `
           <div class="grape-specs">
             <h2>المكونات:</h2>
