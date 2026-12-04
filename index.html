@@ -6930,3 +6930,38 @@ render();
   isolation:isolate!important;
 }
 </style>
+
+<style id="homepage-category-fade-curved-shadow-20261204">
+/* Remove rectangular halo; use a curved, header-like white fade with a subtle lower shadow. */
+#categories .card h2 {
+  position:relative!important;
+  background:transparent!important;
+  isolation:isolate!important;
+  z-index:0!important;
+}
+#categories .card h2::before {
+  content:""!important;
+  position:absolute!important;
+  z-index:-1!important;
+  pointer-events:none!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  bottom:-3px!important;
+  width:112%!important;
+  height:25px!important;
+  border-radius:0 0 50% 50% / 0 0 100% 100%!important;
+  background:linear-gradient(to top,
+    rgba(255,255,255,.96) 0%,
+    rgba(255,255,255,.78) 42%,
+    rgba(255,255,255,.34) 76%,
+    rgba(255,255,255,0) 100%)!important;
+  box-shadow:0 5px 8px rgba(66,58,39,.10)!important;
+}
+#categories .card h2::after {
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  border-bottom:2px solid #d9d2b8!important;
+  background:transparent!important;
+  clip-path:none!important;
+}
+</style>
