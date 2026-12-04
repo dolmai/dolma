@@ -6815,3 +6815,22 @@ render();
   }
 }
 </style>
+
+<style id="header-curved-bottom-accent-20261204">
+/* Replace the straight divider with a shallow curved accent, lifted at both ends. */
+.site-header {
+  position:relative!important;
+  border-bottom:0!important;
+}
+.site-header::after {
+  content:""!important;
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  bottom:-1px!important;
+  height:12px!important;
+  border-bottom:2px solid #d9d2b8!important;
+  border-radius:0 0 50% 50% / 0 0 100% 100%!important;
+  pointer-events:none!important;
+}
+</style>
