@@ -7465,3 +7465,35 @@ render();
   #subpage #items > .dolma-layout-card .add-cart-btn {min-height:42px !important;font-size:11px !important;}
 }
 </style>
+
+
+<style id="dolma-right-image-left-actions-20261204">
+/* Confirmed Dolma layout: image and curved name on the right; price and cart on the left */
+#subpage #items > .dolma-layout-card[data-product-id^="dolma-"] {
+  direction:ltr !important;
+  grid-template-columns:132px minmax(0,1fr) !important;
+}
+#subpage #items > .dolma-layout-card .dolma-product-media {
+  grid-column:2 !important;
+  grid-row:1 !important;
+}
+#subpage #items > .dolma-layout-card .dolma-product-info {
+  grid-column:1 !important;
+  grid-row:1 !important;
+  direction:ltr !important;
+  align-items:flex-start !important;
+  text-align:left !important;
+}
+#subpage #items > .dolma-layout-card .product-detail {
+  direction:rtl !important;
+  text-align:left !important;
+}
+#subpage #items > .dolma-layout-card .product-price {
+  align-self:flex-start !important;
+}
+@media(max-width:380px) {
+  #subpage #items > .dolma-layout-card[data-product-id^="dolma-"] {
+    grid-template-columns:120px minmax(0,1fr) !important;
+  }
+}
+</style>
