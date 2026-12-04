@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dolma-shell-v23';
+const CACHE_NAME = 'dolma-shell-v24';
 const APP_SHELL = [
   './',
   './index.html',
