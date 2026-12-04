@@ -4371,20 +4371,7 @@ body {
 </style>
 
 
-<style id="dolma-image-only-hero-slider">
-.hero.hero-slider{display:block;position:relative;direction:ltr;overflow:hidden;min-height:0;aspect-ratio:2.25/1;padding:0;background:#526e5b}
-.hero-slider-track,.hero-slide{position:absolute;inset:0;width:100%;height:100%}
-.hero-slide{opacity:0;visibility:hidden;transition:opacity .55s ease}
-.hero-slide.is-active{opacity:1;visibility:visible}
-.hero-slide img{display:block;width:100%;height:100%;min-height:0!important;object-fit:cover;object-position:center}
-.hero-slider-arrow{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(255,255,255,.72);color:#31523b;font-size:30px;line-height:1;display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.hero-slider-prev{left:14px}.hero-slider-next{right:14px}
-.hero-slider-dots{position:absolute;z-index:3;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:7px}
-.hero-slider-dot{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.58);box-shadow:0 1px 4px rgba(0,0,0,.22)}
-.hero-slider-dot.is-active{width:22px;border-radius:8px;background:#fff}
-@media(max-width:760px){.hero.hero-slider{width:calc(100% - 22px);aspect-ratio:1.9/1;min-height:0!important;border-radius:28px}.hero-slider-arrow{width:34px;height:34px;font-size:25px}.hero-slider-prev{left:9px}.hero-slider-next{right:9px}.hero-slider-dots{bottom:9px}}
-@media(prefers-reduced-motion:reduce){.hero-slide{transition:none}}
-</style>
+
 </head>
 
 <body>
@@ -4411,15 +4398,18 @@ body {
   <div class="search-results" id="home-search-results" aria-live="polite"></div>
 </section>
 
-<section class="hero hero-slider" id="home-hero-slider" aria-label="معرض صور الأكلات">
-  <div class="hero-slider-track">
-    <div class="hero-slide is-active">
-      <img src="https://images.pexels.com/photos/31953510/pexels-photo-31953510.jpeg?cs=srgb&amp;dl=pexels-nur-tok-1105432560-31953510.jpg&amp;fm=jpg" alt="دولمة عراقية" width="1000" height="850" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">
-    </div>
+<section class="hero" aria-label="دولمة عراقية">
+  <div class="hero-copy">
+    <span class="hero-kicker">من مطبخنا إلى مائدتكم</span>
+    <h1><span class="hero-highlight">دولمة</span> عراقية</h1>
+    <p>مذاق البيت الأصيل، محضّر بمحبة</p>
+    <a class="hero-order-cta" href="#dolma">اطلبها الآن <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+    <span class="hero-caption">تصفّح الأصناف واختار طلبك بسهولة</span>
   </div>
-  <button class="hero-slider-arrow hero-slider-prev" type="button" aria-label="الصورة السابقة">‹</button>
-  <button class="hero-slider-arrow hero-slider-next" type="button" aria-label="الصورة التالية">›</button>
-  <div class="hero-slider-dots" aria-label="اختيار الصورة"></div>
+  <div class="hero-media">
+    <img src="https://images.pexels.com/photos/31953510/pexels-photo-31953510.jpeg?cs=srgb&amp;dl=pexels-nur-tok-1105432560-31953510.jpg&amp;fm=jpg" alt="صحن دولمة عراقية مشكلة" width="1000" height="850" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">
+    <span class="hero-image-glow" aria-hidden="true"></span>
+  </div>
 </section>
 
 <section class="section" id="categories">
@@ -6389,24 +6379,6 @@ render();
 }
 </style>
 
-<script id="dolma-image-only-slider-logic">
-(()=>{
- const root=document.getElementById('home-hero-slider');
- if(!root)return;
- const slides=[...root.querySelectorAll('.hero-slide')];
- const dots=root.querySelector('.hero-slider-dots');
- const prev=root.querySelector('.hero-slider-prev');
- const next=root.querySelector('.hero-slider-next');
- if(slides.length<2){prev.hidden=true;next.hidden=true;return;}
- let active=0,timer;
- slides.forEach((slide,index)=>{const dot=document.createElement('button');dot.type='button';dot.className='hero-slider-dot'+(index===0?' is-active':'');dot.setAttribute('aria-label','عرض الصورة '+(index+1));dot.addEventListener('click',()=>show(index));dots.appendChild(dot);});
- const allDots=[...dots.children];
- function show(index){active=(index+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('is-active',i===active));allDots.forEach((d,i)=>d.classList.toggle('is-active',i===active));restart();}
- function restart(){clearInterval(timer);timer=setInterval(()=>show(active+1),5000);}
- prev.addEventListener('click',()=>show(active-1));next.addEventListener('click',()=>show(active+1));
- root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);
- restart();
-})();
-</script>
+
 </body>
 </html>
