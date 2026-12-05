@@ -5285,6 +5285,7 @@ function fillCheckoutAddress(address,force=false){
     const area=document.getElementById('delivery-area');
     if(area&&(!checkoutTouched.address||force)){area.value=String(address.areaFee);deliveryFee=address.areaFee;try{localStorage.setItem('dolmaDeliveryArea',String(address.areaFee));}catch(_){}}
   }
+  if(typeof renderCart==='function')renderCart();
 }
 function renderAccountAddressPicker(){
   const wrap=document.getElementById('account-address-picker'),select=document.getElementById('account-address-select');
