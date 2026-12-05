@@ -5097,6 +5097,7 @@ const groups = {
   },
   lahanah: {
     title:'دولمة لهانة',
+    ingredients:['أرز (العنبر)','لحم (فريش وليس مجمد)','بصل','طماطم','مقدوس','بهارات','محاشي (اختياري حسب الطلب)','لهانة'],
     items:[
       {name:'نفر لهانة', detail:'يكفي لشخص', price:'5,000 دينار', image:'https://ik.imagekit.io/fxkqibl4l/BB951FD0-C89B-44DF-90A4-BBC16453C1E4.png'},
       {name:'كيلو لهانة', detail:'', price:'8,000 دينار', image:'https://ik.imagekit.io/fxkqibl4l/9FA34AB8-B207-4160-8663-8F254F68F638.png'},
@@ -5948,7 +5949,7 @@ function render() {
     document.getElementById('title').textContent =
       groups[key].title;
 
-    document.getElementById('items').innerHTML = ['grape','dolma','basbousa','cakes'].includes(key)
+    document.getElementById('items').innerHTML = ['grape','dolma','lahanah','basbousa','cakes'].includes(key)
       ? `
           <div class="grape-specs">
             <h2>المكونات:</h2>
