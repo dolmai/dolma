@@ -33,6 +33,19 @@
 
 
 </script>
+<script>
+/* Remove ChatGPT tracking from the visible URL without breaking in-page navigation. */
+(function () {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('utm_source') === 'chatgpt.com') {
+      url.searchParams.delete('utm_source');
+      const cleanUrl = url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : '') + url.hash;
+      window.history.replaceState(window.history.state, '', cleanUrl);
+    }
+  } catch (_) {}
+})();
+</script>
 <style>
 :root {
   --cream:#fbf0df;
