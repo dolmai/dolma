@@ -41,7 +41,7 @@ const rateLimit = async (db, key, max, windowSeconds) => {
 const getCustomer = async (request, env) => {
   const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if (!/^[a-f0-9]{64}$/i.test(token)) return null;
-  return env.DB.prepare("SELECT c.id,c.email,c.full_name AS name,c.phone FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?").bind(await hash(token),Math.floor(Date.now()/1000)).first();
+  return env.DB.prepare("SELECT c.id,c.email,c.full_name AS name,c.phone,c.gender,c.avatar_id FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?").bind(await hash(token),Math.floor(Date.now()/1000)).first();
 };
 const normalizePhone = value => String(value||"").replace(/[^0-9]/g,"");
 const validPhone = value => /^07[0-9]{9}$/.test(normalizePhone(value)) || /^9647[0-9]{9}$/.test(normalizePhone(value));
@@ -125,6 +125,39 @@ export default {
     return json({message:"تم تسجيل الخروج."},200,allowedOrigin,env);
    }
 
+   if (path === "/api/customer/email-change/request") {
+    const customer=await getCustomer(request,env); if(!customer)return json({error:"يلزم تسجيل الدخول أولاً."},401,allowedOrigin,env);
+    const email=normalizeEmail(body.email),now=Math.floor(Date.now()/1000);
+    if(!validEmail(email))return json({error:"أدخل بريداً إلكترونياً صحيحاً."},400,allowedOrigin,env);
+    if(email===customer.email)return json({error:"هذا هو بريدك الحالي بالفعل."},400,allowedOrigin,env);
+    const exists=await env.DB.prepare("SELECT id FROM customers WHERE email=? AND id<>?").bind(email,customer.id).first();
+    if(exists)return json({error:"هذا البريد مرتبط بحساب آخر."},409,allowedOrigin,env);
+    if(!(await rateLimit(env.DB,"email-change-customer:"+customer.id,6,3600))||!(await rateLimit(env.DB,"email-change-target:"+await hash(email),4,3600)))return json({error:"طلبات كثيرة. حاول لاحقاً."},429,allowedOrigin,env);
+    const latest=await env.DB.prepare("SELECT created_at FROM customer_email_change_challenges WHERE customer_id=? AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1").bind(customer.id).first();
+    if(latest&&now-latest.created_at<30)return json({error:"انتظر 30 ثانية قبل طلب رمز جديد."},429,allowedOrigin,env);
+    const code=generateOtp(),id=hex(bytes(16)),codeHash=await hmac(env.AUTH_PEPPER,customer.id+":"+email+":"+code);
+    await env.DB.prepare("UPDATE customer_email_change_challenges SET consumed_at=? WHERE customer_id=? AND consumed_at IS NULL").bind(now,customer.id).run();
+    await env.DB.prepare("INSERT INTO customer_email_change_challenges(id,customer_id,new_email,code_hash,expires_at,created_at) VALUES(?,?,?,?,?,?)").bind(id,customer.id,email,codeHash,now+600,now).run();
+    const sent=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"authorization":"Bearer "+env.RESEND_API_KEY,"content-type":"application/json"},body:JSON.stringify({from:env.MAIL_FROM||"Dolma Support <support@dolma.cc>",to:[email],subject:"تأكيد تغيير البريد الإلكتروني في دولمة",text:"طلبت تغيير البريد الإلكتروني لحسابك في دولمة. رمز التحقق: "+code+"\nصالح لمدة 10 دقائق. لا تشارك الرمز مع أي شخص. إذا لم تطلب التغيير، تجاهل الرسالة."})});
+    if(!sent.ok){await env.DB.prepare("UPDATE customer_email_change_challenges SET consumed_at=? WHERE id=?").bind(now,id).run();return json({error:"تعذر إرسال رمز التحقق إلى البريد الجديد."},502,allowedOrigin,env);}
+    return json({message:"أرسلنا رمز التحقق إلى البريد الجديد."},200,allowedOrigin,env);
+   }
+   if (path === "/api/customer/email-change/confirm") {
+    const customer=await getCustomer(request,env); if(!customer)return json({error:"يلزم تسجيل الدخول أولاً."},401,allowedOrigin,env);
+    const code=String(body.code||"").replace(/\D/g,""),now=Math.floor(Date.now()/1000);
+    if(!/^\d{6}$/.test(code))return json({error:"أدخل رمز التحقق المكوّن من 6 أرقام."},400,allowedOrigin,env);
+    const challenge=await env.DB.prepare("SELECT * FROM customer_email_change_challenges WHERE customer_id=? AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1").bind(customer.id).first();
+    if(!challenge||challenge.expires_at<now||challenge.attempts>=5)return json({error:"الرمز منتهي أو غير صالح. اطلب رمزاً جديداً."},400,allowedOrigin,env);
+    const existing=await env.DB.prepare("SELECT id FROM customers WHERE email=? AND id<>?").bind(challenge.new_email,customer.id).first();
+    if(existing)return json({error:"هذا البريد أصبح مرتبطاً بحساب آخر. اطلب رمزاً لبريد مختلف."},409,allowedOrigin,env);
+    const supplied=await hmac(env.AUTH_PEPPER,customer.id+":"+challenge.new_email+":"+code);
+    if(supplied!==challenge.code_hash){await env.DB.prepare("UPDATE customer_email_change_challenges SET attempts=attempts+1 WHERE id=? AND consumed_at IS NULL AND attempts<5").bind(challenge.id).run();return json({error:"رمز التحقق غير صحيح."},400,allowedOrigin,env);}
+    const consumed=await env.DB.prepare("UPDATE customer_email_change_challenges SET consumed_at=? WHERE id=? AND consumed_at IS NULL AND expires_at>=? AND attempts<5").bind(now,challenge.id,now).run();
+    if((consumed.meta?.changes??0)!==1)return json({error:"الرمز مستخدم أو منتهي."},400,allowedOrigin,env);
+    const updatedAt=new Date().toISOString();
+    await env.DB.prepare("UPDATE customers SET email=?,email_verified_at=?,updated_at=? WHERE id=?").bind(challenge.new_email,updatedAt,updatedAt,customer.id).run();
+    return json({message:"تم تغيير البريد الإلكتروني والتحقق منه.",email:challenge.new_email,customer:{...customer,email:challenge.new_email}},200,allowedOrigin,env);
+   }
    if (path === "/api/customer/account") {
     const customer=await getCustomer(request,env); if(!customer)return json({error:"يلزم تسجيل الدخول أولاً."},401,allowedOrigin,env);
     const [a,f,p]=await Promise.all([
@@ -138,10 +171,26 @@ export default {
     const customer=await getCustomer(request,env); if(!customer)return json({error:"يلزم تسجيل الدخول أولاً."},401,allowedOrigin,env);
     if(body.action==="get")return json({customer},200,allowedOrigin,env);
     if(!(await rateLimit(env.DB,"customer-write:"+customer.id,40,3600)))return json({error:"وصلت للحد المؤقت من التعديلات. حاول لاحقاً."},429,allowedOrigin,env);
-    const name=String(body.name||"").trim(),phone=normalizePhone(body.phone);
-    if(name.length<2||name.length>70||!validPhone(phone))return json({error:"تأكد من الاسم ورقم الهاتف العراقي."},400,allowedOrigin,env);
-    await env.DB.prepare("UPDATE customers SET full_name=?,phone=?,updated_at=? WHERE id=?").bind(name,phone,new Date().toISOString(),customer.id).run();
-    return json({message:"تم حفظ بياناتك.",customer:{...customer,name,phone}},200,allowedOrigin,env);
+    const now=new Date().toISOString();
+    if(body.action==="profile"){
+      const name=String(body.name||"").trim().slice(0,70),gender=body.gender==="male"||body.gender==="female"?body.gender:null,avatarId=String(body.avatarId||"avatar-01");
+      if(name.length<2||!/^avatar-(0[1-9]|10)$/.test(avatarId))return json({error:"تحقق من الاسم والصورة الشخصية."},400,allowedOrigin,env);
+      await env.DB.prepare("UPDATE customers SET full_name=?,gender=?,avatar_id=?,updated_at=? WHERE id=?").bind(name,gender,avatarId,now,customer.id).run();
+      return json({message:"تم حفظ بيانات الحساب.",customer:{...customer,name,gender,avatar_id:avatarId}},200,allowedOrigin,env);
+    }
+    if(body.action==="phone"){
+      const rawPhone=String(body.phone||"").trim(),phone=normalizePhone(rawPhone);
+      if(rawPhone&&!validPhone(phone))return json({error:"أدخل رقم هاتف عراقي صحيح أو اترك الحقل فارغاً."},400,allowedOrigin,env);
+      await env.DB.prepare("UPDATE customers SET phone=?,updated_at=? WHERE id=?").bind(phone||null,now,customer.id).run();
+      return json({message:"تم حفظ رقم الهاتف.",customer:{...customer,phone:phone||null}},200,allowedOrigin,env);
+    }
+    if(body.action==="save"){
+      const name=String(body.name||"").trim(),phone=normalizePhone(body.phone);
+      if(name.length<2||name.length>70||!validPhone(phone))return json({error:"تأكد من الاسم ورقم الهاتف العراقي."},400,allowedOrigin,env);
+      await env.DB.prepare("UPDATE customers SET full_name=?,phone=?,updated_at=? WHERE id=?").bind(name,phone,now,customer.id).run();
+      return json({message:"تم حفظ بياناتك.",customer:{...customer,name,phone}},200,allowedOrigin,env);
+    }
+    return json({error:"العملية غير معروفة."},400,allowedOrigin,env);
    }
    if (path === "/api/customer/addresses") {
     const customer=await getCustomer(request,env); if(!customer)return json({error:"يلزم تسجيل الدخول أولاً."},401,allowedOrigin,env);
