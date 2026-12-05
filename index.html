@@ -5995,33 +5995,33 @@ function itemIcon(key,item,index) {
 function productCard(key,item,index) {
   const productId=key+'-'+index;
   const saved=dolmaFavoriteIds.has(productId);
-  const favoriteButton = \`<button class="product-favorite-toggle" type="button" data-favorite-toggle data-product-id="\${productId}" aria-pressed="\${saved}"><span aria-hidden="true">\${saved?'♥':'♡'}</span><span>\${saved?'محفوظ بمفضلتك':'حفظ بالمفضلة'}</span></button>\`;
-  const addButton = \`<div class="product-action" data-product-action data-cart-key="\${key}" data-cart-index="\${index}">
-    <button class="add-cart-btn" type="button" data-add-cart data-cart-key="\${key}" data-cart-index="\${index}"><svg class="add-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span>أضف للسلة</span></button>
-  </div>\`;
+  const favoriteButton = `<button class="product-favorite-toggle" type="button" data-favorite-toggle data-product-id="${productId}" aria-pressed="${saved}"><span aria-hidden="true">${saved?'♥':'♡'}</span><span>${saved?'محفوظ بمفضلتك':'حفظ بالمفضلة'}</span></button>`;
+  const addButton = `<div class="product-action" data-product-action data-cart-key="${key}" data-cart-index="${index}">
+    <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}"><svg class="add-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span>أضف للسلة</span></button>
+  </div>`;
   if (key === 'dolma' || key === 'grape' || key === 'lahanah') {
-    return \`<article class="item product-card dolma-horizontal-card dolma-layout-card" data-product-id="\${productId}">
+    return `<article class="item product-card dolma-horizontal-card dolma-layout-card" data-product-id="${productId}">
       <div class="dolma-product-media">
-        \${item.image ? '<img class="dolma-product-image" src="' + item.image + '" alt="' + item.name + '" loading="lazy" decoding="async">' : '<div class="dolma-product-image" aria-hidden="true"></div>'}
-        <div class="dolma-product-name"><b>\${item.name}</b></div>
+        ${item.image ? '<img class="dolma-product-image" src="' + item.image + '" alt="' + item.name + '" loading="lazy" decoding="async">' : '<div class="dolma-product-image" aria-hidden="true"></div>'}
+        <div class="dolma-product-name"><b>${item.name}</b></div>
       </div>
       <div class="dolma-product-info">
-        \${key === 'grape' ? '<span class="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>' : ''}
-        \${item.detail ? \`<span class="product-detail">\${item.detail}</span>\` : ''}
-        <strong class="product-price">\${item.price}</strong>
-        \${favoriteButton}
-        \${addButton}
+        ${key === 'grape' ? '<span class="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>' : ''}
+        ${item.detail ? `<span class="product-detail">${item.detail}</span>` : ''}
+        <strong class="product-price">${item.price}</strong>
+        ${favoriteButton}
+        ${addButton}
       </div>
-    </article>\`;
+    </article>`;
   }
-  return \`<article class="item product-card" data-product-id="\${productId}">
-    <b>\${item.name}</b>
-    \${key === 'grape' ? '<span class="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>' : ''}
-    \${item.detail ? \`<span class="product-detail">\${item.detail}</span>\` : ''}
-    <strong class="product-price">\${item.price}</strong>
-    \${favoriteButton}
-    \${addButton}
-  </article>\`;
+  return `<article class="item product-card" data-product-id="${productId}">
+    <b>${item.name}</b>
+    ${key === 'grape' ? '<span class="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>' : ''}
+    ${item.detail ? `<span class="product-detail">${item.detail}</span>` : ''}
+    <strong class="product-price">${item.price}</strong>
+    ${favoriteButton}
+    ${addButton}
+  </article>`;
 }
 
 function render() {
