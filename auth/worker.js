@@ -69,6 +69,7 @@ export default {
       .bind(id,email,purpose,purpose==="signup"?name:null,codeHash,now+600,now).run();
     const sent = await fetch("https://api.resend.com/emails",{method:"POST",headers:{"authorization":"Bearer "+env.RESEND_API_KEY,"content-type":"application/json"},body:JSON.stringify({
       from: env.MAIL_FROM || "Dolma Support <support@dolma.cc>",to:[email],subject:"رمز التحقق لحسابك في دولمة",
+      text:`أهلاً بيك في دولمة. رمز التحقق الخاص بحسابك هو: ${code}\nالرمز صالح لمدة 10 دقائق، ولا تشاركه ويا أي شخص. إذا ما طلبت هذا الرمز، تجاهل الرسالة.`,
       html:`<div dir="rtl" style="font-family:Arial,sans-serif;color:#203b2c;max-width:520px;margin:auto;padding:28px"><h2>أهلاً بيك في دولمة</h2><p>هذا رمز التحقق الخاص بحسابك:</p><div style="font-size:34px;font-weight:bold;letter-spacing:10px;background:#f3f6ef;padding:18px;text-align:center;border-radius:14px">${code}</div><p>الرمز صالح لمدة 10 دقائق، ولا تشاركه ويا أي شخص.</p></div>`
     })});
     if (!sent.ok) { await env.DB.prepare("UPDATE otp_challenges SET consumed_at=? WHERE id=?").bind(now,id).run(); return json({error:"تعذر إرسال البريد حالياً. حاول لاحقاً."},502,allowedOrigin,env); }
