@@ -4806,7 +4806,7 @@ body {
       </div>
     </a>
 
-    <a class="card" href="#lahana">
+    <a class="card" href="#lahanah">
       <img class="category-thumb" src="https://ik.imagekit.io/fxkqibl4l/BA131DB9-94BB-4068-A382-6CCA82599328.png" alt="دولمة لهانة" width="1024" height="1024" loading="lazy" decoding="async">
       <div>
         <h2><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.2 9H5.2z"/><path d="M3 10h18M8 7c0-2 1.8-3 4-3s4 1 4 3"/></svg>دولمة لهانة</h2>
@@ -5937,8 +5937,8 @@ function render() {
     document.getElementById('items').innerHTML=utilityContent;
     if(key === 'featured') renderFeaturedProducts();
   } else if(groups[key]) {
-    document.querySelector('.order-guide').style.display = key === 'lahana' ? 'none' : '';
-    document.querySelector('.subpage-search').style.display = key === 'lahana' ? 'none' : '';
+    document.querySelector('.order-guide').style.display = key === 'lahanah' ? 'none' : '';
+    document.querySelector('.subpage-search').style.display = key === 'lahanah' ? 'none' : '';
     document.getElementById('items').className='items';
     home.style.display='none';
     page.classList.remove('active');
@@ -6203,7 +6203,7 @@ render();
   function syncBottomNavigation() {
     const hash = window.location.hash || '#home';
     let active = 'home';
-    if (hash === '#categories' || hash === '#dolma' || hash === '#grape' || hash === '#pastries' || hash === '#cakes' || hash === '#basbousa') active = 'categories';
+    if (hash === '#categories' || hash === '#dolma' || hash === '#lahanah' || hash === '#grape' || hash === '#pastries' || hash === '#cakes' || hash === '#basbousa') active = 'categories';
     else if (hash === '#orders') active = 'orders';
     else if (hash === '#about') active = 'account';
     document.querySelectorAll('[data-bottom-nav]').forEach(function (link) {
