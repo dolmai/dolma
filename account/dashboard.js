@@ -42,6 +42,8 @@
     try{
       if(addHistory&&location.hash!=="#"+name)history.pushState({accountPanel:name},"","#"+name);
     }catch(_){}
+    const activeView=document.querySelector('[data-account-view="'+name+'"]');
+    if(activeView)activeView.focus({preventScroll:true});
     const dashboard=$("accountDashboard");
     if(dashboard)dashboard.scrollIntoView({behavior:"smooth",block:"start"});
   }
