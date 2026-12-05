@@ -5908,9 +5908,11 @@ if(saveCurrentAddressButton)saveCurrentAddressButton.addEventListener('click',as
   if(name.length<2||address.length<8||!/^(\+?964|0)?7[0-9]{9}$/.test(phone.replace(/[\s()-]/g,''))){feedback.textContent='أكمل الاسم ورقم الهاتف العراقي والعنوان أولاً.';return;}
   saveCurrentAddressButton.disabled=true;feedback.textContent='جارٍ حفظ العنوان...';
   try{
-    await customerApi('/api/customer/addresses',{action:'save',label,recipientName:name,phone,areaFee,address,isDefault:!(dolmaCustomerBundle?.addresses||[]).length});
+    const saved=await customerApi('/api/customer/addresses',{action:'save',label,recipientName:name,phone,areaFee,address,isDefault:!(dolmaCustomerBundle?.addresses||[]).length});
     const data=await customerApi('/api/customer/account',{});
     dolmaCustomerBundle=data;renderAccountAddressPicker();
+    const selected=(dolmaCustomerBundle.addresses||[]).find(item=>item.id===saved.id);
+    if(selected){document.getElementById('account-address-select').value=selected.id;fillCheckoutAddress(selected,true);}
     feedback.textContent='تم حفظ العنوان بحسابك.';
   }catch(error){feedback.textContent=error.message;}
   finally{saveCurrentAddressButton.disabled=false;}
