@@ -6991,6 +6991,157 @@ render();
 }
 </style>
 
+
+<style id="dolma-editorial-footer-20261205">
+#site-footer {
+  position:relative;
+  isolation:isolate;
+  margin-top:48px;
+  padding:42px clamp(18px,5vw,72px) 22px;
+  color:#465b49;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.98),transparent 42%),
+    radial-gradient(ellipse at 88% 100%,rgba(225,235,222,.68),transparent 45%),
+    linear-gradient(145deg,#fbfcf8 0%,#f4f4eb 52%,#f8f1eb 100%);
+  border-top:1px solid rgba(255,255,255,.95);
+  box-shadow:0 -10px 34px rgba(76,91,70,.055),inset 0 1px 0 rgba(255,255,255,.95);
+}
+#site-footer .footer-inner {width:min(100%,1180px);margin:0 auto}
+#site-footer .footer-brand {
+  display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
+  padding:0 0 28px;border-bottom:1px solid rgba(104,126,99,.17);
+}
+#site-footer .footer-brand-copy {max-width:390px}
+#site-footer .footer-brand-name {margin:0;color:#405943;font-size:25px;font-weight:900;line-height:1.35}
+#site-footer .footer-tagline {margin:7px 0 0;color:#7a8878;font-size:14px;line-height:1.8}
+#site-footer .footer-help {
+  display:inline-flex;align-items:center;justify-content:center;min-height:42px;
+  padding:9px 18px;border:1px solid rgba(255,255,255,.98);border-radius:14px;
+  background:linear-gradient(145deg,#fff 0%,#f5f7f0 58%,#e9efe6 100%);
+  color:#526b55;font:800 14px Tajawal,sans-serif;
+  box-shadow:0 5px 15px rgba(70,91,69,.09),inset 0 1px 0 #fff;
+  cursor:pointer;white-space:nowrap;
+}
+#site-footer .footer-groups {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,4vw,54px);
+  padding:27px 0 30px;
+}
+#site-footer .footer-group {min-width:0}
+#site-footer .footer-group summary {
+  list-style:none;margin:0 0 13px;color:#435b47;font-size:15px;font-weight:900;
+  cursor:default;
+}
+#site-footer .footer-group summary::-webkit-details-marker {display:none}
+#site-footer .footer-links {display:grid;gap:10px}
+#site-footer .footer-links a {
+  width:fit-content;max-width:100%;color:#788477;font-size:14px;line-height:1.55;
+  text-decoration:none;transition:color .16s ease,transform .16s ease;
+}
+#site-footer .footer-links a:hover {color:#405943;transform:translateX(-2px)}
+#site-footer a:focus-visible,#site-footer button:focus-visible {
+  outline:2px solid #849b7d;outline-offset:4px;border-radius:5px;
+}
+#site-footer .footer-bottom {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding-top:17px;border-top:1px solid rgba(104,126,99,.17);
+  color:#929b8e;font-size:12px;
+}
+#site-footer .footer-bottom p {margin:0}
+@media(max-width:700px) {
+  #site-footer {margin-top:32px;padding:30px 18px calc(28px + env(safe-area-inset-bottom,0px))}
+  #site-footer .footer-brand {display:block;padding-bottom:21px}
+  #site-footer .footer-brand-name {font-size:22px}
+  #site-footer .footer-help {margin-top:15px}
+  #site-footer .footer-groups {grid-template-columns:1fr;gap:0;padding:12px 0 22px}
+  #site-footer .footer-group {border-bottom:1px solid rgba(104,126,99,.15)}
+  #site-footer .footer-group summary {
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-height:51px;margin:0;font-size:14px;cursor:pointer;
+  }
+  #site-footer .footer-group summary::after {
+    content:"+";color:#879782;font-size:20px;font-weight:500;line-height:1;
+  }
+  #site-footer .footer-group[open] summary::after {content:"−"}
+  #site-footer .footer-links {padding:0 2px 17px;gap:12px}
+  #site-footer .footer-links a {font-size:14px}
+  #site-footer .footer-bottom {justify-content:center;text-align:center;padding-top:15px}
+}
+@media(min-width:701px) {
+  #site-footer .footer-group:not([open]) > .footer-links {display:grid}
+  #site-footer .footer-group summary {pointer-events:none}
+  #site-footer .footer-group summary::after {display:none}
+}
+</style>
+
+<footer id="site-footer" dir="rtl" aria-label="تذييل دولمة ست البيت">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-brand-copy">
+        <h2 class="footer-brand-name">دولمة ست البيت</h2>
+        <p class="footer-tagline">نكهة البيت العراقي، محضّرة بعناية وحب.</p>
+      </div>
+      <button class="footer-help" id="footer-assistant-open" type="button">اسأل مساعد المتجر</button>
+    </div>
+
+    <div class="footer-groups">
+      <details class="footer-group">
+        <summary>تسوّق</summary>
+        <div class="footer-links">
+          <a href="#categories">المنيو</a>
+          <a href="#dolma">الدولمة</a>
+          <a href="#lahana">دولمة لهانة</a>
+          <a href="#grape">ورق العنب</a>
+          <a href="#pastries">الفطائر</a>
+          <a href="#cakes">الكيك</a>
+          <a href="#basbousa">البسبوسة</a>
+        </div>
+      </details>
+
+      <details class="footer-group">
+        <summary>خدمة الزبائن</summary>
+        <div class="footer-links">
+          <a href="#orders">طلباتي</a>
+          <a href="#faq">الأسئلة الشائعة</a>
+          <a href="#delivery">الطلب والتوصيل</a>
+        </div>
+      </details>
+
+      <details class="footer-group">
+        <summary>معلومات المتجر</summary>
+        <div class="footer-links">
+          <a href="#home">الرئيسية</a>
+          <a href="#categories">جميع الأصناف</a>
+          <a href="#delivery">مناطق التوصيل</a>
+        </div>
+      </details>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 دولمة ست البيت — جميع الحقوق محفوظة.</p>
+      <p>الطلب والتوصيل داخل محافظة الديوانية</p>
+    </div>
+  </div>
+</footer>
+<script>
+(function () {
+  const contactButton = document.getElementById('footer-assistant-open');
+  const assistantButton = document.getElementById('qwen-assistant-open');
+  if (contactButton && assistantButton) {
+    contactButton.addEventListener('click', function () { assistantButton.click(); });
+  }
+  const footer = document.getElementById('site-footer');
+  if (footer) {
+    footer.querySelectorAll('a[href^="#"]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        footer.querySelectorAll('.footer-group[open]').forEach(function (group) {
+          group.removeAttribute('open');
+        });
+      });
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
 
