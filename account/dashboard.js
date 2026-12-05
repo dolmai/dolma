@@ -28,6 +28,7 @@
   }
   function showPanel(name,addHistory=true){
     const allowed=["overview","profile","settings","favorites","preferences","support","security"];
+    if(name==="addresses")name="settings";
     if(!allowed.includes(name))name="overview";
     document.querySelectorAll("[data-account-view]").forEach(el=>{
       const active=el.dataset.accountView===name;
@@ -59,9 +60,6 @@
     localStorage.removeItem("dolmaFavorites");
   }
   function renderOverview(){
-    const name=state.customer?.name||"";
-    $("account-title").textContent=name?"أهلاً بيك، "+name:"أهلاً بيك";
-    $("dashboard-email").textContent=state.customer?.email||"اختار القسم اللي تريد تديره. كل قسم يفتح بصفحته الخاصة.";
     $("addressCount").textContent=state.addresses.length;
     $("favoriteCount").textContent=state.favorites.length;
   }
