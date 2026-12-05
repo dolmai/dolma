@@ -15,6 +15,7 @@
 <meta property="og:description" content="أكلات بيتية وحلويات محضّرة بعناية، مع الطلب والتوصيل داخل محافظة الديوانية.">
 <meta property="og:url" content="https://dollma.pages.dev/">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -339,7 +340,8 @@ nav {display:flex;gap:22px;font-weight:700;font-size:14px}
 
 /* Enforce one font across every element and pseudo-element */
 *, *::before, *::after {
-  font-family: 'Tajawal', sans-serif !important;
+  /* Tajawal stays primary; Noto supplies missing Arabic-script glyphs such as U+06AF. */
+  font-family: 'Tajawal', 'Noto Sans Arabic', sans-serif !important;
 }
 
 .qty-picker {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0 8px;padding:10px 12px;background:#f8eddd;border:1px solid #e5d0b2;border-radius:13px}
@@ -1420,7 +1422,7 @@ button:focus-visible,a:focus-visible {
 
 /* Distinct display font for the main brand heading only */
 .hero h1 {
-  font-family:'Lalezar',sans-serif !important;
+  font-family:'Lalezar','Noto Sans Arabic',sans-serif !important;
   font-weight:400 !important;
   line-height:1.35 !important;
 }
