@@ -5283,13 +5283,17 @@ function fillCheckoutAddress(address,force=false){
   });
   if(address.areaFee===3000||address.areaFee===5000){
     const area=document.getElementById('delivery-area');
-    if(area&&!checkoutTouched.address){area.value=String(address.areaFee);deliveryFee=address.areaFee;try{localStorage.setItem('dolmaDeliveryArea',String(address.areaFee));}catch(_){}}
+    if(area&&(!checkoutTouched.address||force)){area.value=String(address.areaFee);deliveryFee=address.areaFee;try{localStorage.setItem('dolmaDeliveryArea',String(address.areaFee));}catch(_){}}
   }
 }
 function renderAccountAddressPicker(){
   const wrap=document.getElementById('account-address-picker'),select=document.getElementById('account-address-select');
   if(!wrap||!select)return;
   const addresses=dolmaCustomerBundle?.addresses||[];
+  const customer=dolmaCustomerBundle?.customer||{};
+  const profileName=document.getElementById('customer-name'),profilePhone=document.getElementById('customer-phone');
+  if(profileName&&customer.name&&!checkoutTouched.name)profileName.value=customer.name;
+  if(profilePhone&&customer.phone&&!checkoutTouched.phone)profilePhone.value=customer.phone;
   if(!addresses.length){wrap.hidden=true;return;}
   select.replaceChildren(new Option('اختَر عنوان التوصيل',''));
   addresses.forEach(address=>select.add(new Option((Number(address.isDefault)===1?'★ ':'')+address.label+' — '+address.address,address.id)));
@@ -5989,7 +5993,7 @@ function itemIcon(key,item,index) {
 
 
 function productCard(key,item,index) {
-  const favoriteButton = `<button class="product-favorite-toggle" type="button" data-favorite-toggle data-product-id="${key}-${index}" aria-pressed="false"><span aria-hidden="true">♡</span><span>حفظ بالمفضلة</span></button>`;
+  const favoriteButton = `<button class="product-favorite-toggle" type="button" data-favorite-toggle data-product-id="${key}-${index}" aria-pressed="\${dolmaFavoriteIds.has(key+'-'+index)}"><span aria-hidden="true">\${dolmaFavoriteIds.has(key+'-'+index)?'♥':'♡'}</span><span>\${dolmaFavoriteIds.has(key+'-'+index)?'محفوظ بمفضلتك':'حفظ بالمفضلة'}</span></button>`;
   const addButton = `<div class="product-action" data-product-action data-cart-key="${key}" data-cart-index="${index}">
     <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}"><svg class="add-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span>أضف للسلة</span></button>
   </div>`;
