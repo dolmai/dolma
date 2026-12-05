@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f8f4">
-<meta name="description" content="حسابك في دولمة ست البيت — تسجيل دخول آمن ومتابعة طلباتك.">
+<meta name="description" content="حسابك في دولمة ست البيت — تسجيل دخول وإنشاء حساب آمن.">
 <title>حسابي | دولمة ست البيت</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,7 +96,7 @@ a{color:inherit;text-decoration:none}
     <span class="brand-mark"><svg viewBox="0 0 512 512" fill="none" aria-hidden="true"><path d="M112 272c18 104 73 158 144 158s126-54 144-158" stroke="#f4bf70" stroke-width="25" stroke-linecap="round"/><path d="M145 260h222" stroke="#fff8ed" stroke-width="22" stroke-linecap="round"/><path d="M190 214c-16-24-9-48 15-62m45 62c-16-24-9-48 15-62m45 62c-16-24-9-48 15-62" stroke="#f4bf70" stroke-width="16" stroke-linecap="round"/><text x="256" y="356" text-anchor="middle" font-size="104" font-weight="700" fill="#fff8ed">د</text></svg></span>
     <span class="brand-name">دولمة ست البيت<span class="brand-sub">نكهة البيت.. بكل حب</span></span>
   </a>
-  <a class="home-link" href="/#orders"><span>العودة إلى طلباتي كضيف</span><span aria-hidden="true">←</span></a>
+  <a class="home-link" href="../"><span>العودة للرئيسية</span><span aria-hidden="true">←</span></a>
 </header>
 
 <main class="main">
@@ -104,11 +104,11 @@ a{color:inherit;text-decoration:none}
     <div class="glow"></div>
     <div class="story-content">
       <span class="eyebrow">مساحتك الخاصة في دولمة</span>
-      <h1>كل طلباتك،<br><em>بمكان واحد.</em></h1>
-      <p class="story-copy">أنشئ حسابك وخلي تجربتك أسهل. تابع طلباتك، واحتفظ ببياناتك، وارجع إلها بأي وقت.</p>
+      <h1>حسابك،<br><em>بمكان آمن.</em></h1>
+      <p class="story-copy">أنشئ حسابك أو سجّل دخولك بسهولة، وخلّي بيانات حسابك محفوظة حتى ترجع إلها بأي وقت.</p>
       <div class="perks">
-        <div class="perk"><span class="perk-icon">✓</span><span>تابع حالة طلباتك بسهولة</span></div>
-        <div class="perk"><span class="perk-icon">⌁</span><span>بياناتك محفوظة لطلبات أسرع</span></div>
+        <div class="perk"><span class="perk-icon">✓</span><span>بيانات حسابك محفوظة بأمان</span></div>
+        <div class="perk"><span class="perk-icon">⌁</span><span>وصول سريع إلى حسابك</span></div>
         <div class="perk"><span class="perk-icon">◇</span><span>دخول آمن برمز تحقق إلى بريدك</span></div>
       </div>
     </div>
@@ -121,7 +121,7 @@ a{color:inherit;text-decoration:none}
         <div class="card-heading">
           <span class="card-kicker">أهلاً بيك في دولمة</span>
           <h2 id="heading">سجّل دخولك</h2>
-          <p id="subheading">استخدم بريدك الإلكتروني حتى تدخل إلى حسابك وتتابع طلباتك.</p>
+          <p id="subheading">استخدم بريدك الإلكتروني حتى تدخل إلى حسابك.</p>
         </div>
         <div class="mode-switch" role="tablist" aria-label="نوع العملية">
           <button class="mode-btn active" id="loginTab" type="button" role="tab" aria-selected="true">تسجيل الدخول</button>
@@ -166,7 +166,7 @@ a{color:inherit;text-decoration:none}
           <button class="primary" type="submit">تأكيد الرمز والمتابعة</button>
         </form>
         <div class="resend-row"><span id="timerText">إعادة الإرسال بعد 00:30</span><button class="text-btn" id="resendBtn" type="button" disabled>إعادة إرسال الرمز</button></div>
-        <div class="demo-state" id="demoState">هذه معاينة لتصميم الواجهة فقط. إرسال OTP والتحقق الفعلي يتفعّلان بعد ربط خدمة البريد والخادم الآمن.</div>
+        <div class="demo-state" id="demoState">أدخل رمز التحقق الذي وصل إلى بريدك الإلكتروني.</div>
       </div>
     </div>
   </section>
@@ -177,8 +177,8 @@ a{color:inherit;text-decoration:none}
  const $ = id => document.getElementById(id);
  let mode = 'login', countdown = 30, timer = null, currentEmail = '', busy = false;
  const API = 'https://dolma-customer-auth-dev.bblaock.workers.dev';
- const request = async (path, data) => {
-   const response = await fetch(API + path, {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+ const request = async (path, data = {}, extraHeaders = {}) => {
+   const response = await fetch(API + path, {method:'POST',headers:{'content-type':'application/json',...extraHeaders},body:JSON.stringify(data)});
    const result = await response.json().catch(()=>({error:'تعذر قراءة رد الخادم.'}));
    if(!response.ok) throw new Error(result.error || 'صار خطأ. حاول مرة ثانية.');
    return result;
@@ -206,7 +206,7 @@ a{color:inherit;text-decoration:none}
    $('nameField').classList.toggle('hidden',!signup);
    $('fullName').required = signup;
    $('heading').textContent = signup ? 'أنشئ حسابك' : 'سجّل دخولك';
-   $('subheading').textContent = signup ? 'خطوة بسيطة وتكون جزء من عائلة دولمة.' : 'استخدم بريدك الإلكتروني حتى تدخل إلى حسابك وتتابع طلباتك.';
+   $('subheading').textContent = signup ? 'خطوة بسيطة وتكون جزء من عائلة دولمة.' : 'استخدم بريدك الإلكتروني حتى تدخل إلى حسابك.';
    $('continueBtn').innerHTML = signup ? 'إنشاء الحساب والمتابعة <span aria-hidden="true">←</span>' : 'المتابعة بالبريد الإلكتروني <span aria-hidden="true">←</span>';
    setFeedback('');
  }
@@ -252,20 +252,65 @@ a{color:inherit;text-decoration:none}
    $('demoState').textContent='جارٍ التحقق...';
    try {
      const result=await request('/api/auth/verify-code',{email:currentEmail,code});
-     sessionStorage.setItem('dolma_customer_token',result.token);
-     $('demoState').textContent='تم التحقق بنجاح. حسابك صار جاهز.';
-     $('heading').textContent='أهلاً بيك، '+(result.customer.name||'');
-     $('subheading').textContent='تم تسجيل الدخول إلى حسابك بنجاح.';
-     verify.classList.remove('active'); entry.classList.add('active');
-     $('entryForm').style.display='none'; document.querySelector('.mode-switch').style.display='none';
-     const done=document.createElement('div'); done.className='notice'; done.textContent='حسابك مفعّل. تگدر ترجع للمتجر وتكمل طلبك.'; $('entryStep').appendChild(done);
+     localStorage.setItem('dolma_customer_token',result.token);
+     localStorage.setItem('dolma_customer',JSON.stringify(result.customer));
+     clearInterval(timer);
+     renderAuthenticated(result.customer);
    } catch(error) { $('demoState').textContent=error.message; $('otp0').focus(); }
  });
+ function renderAuthenticated(customer){
+   entry.classList.add('active'); verify.classList.remove('active');
+   $('heading').textContent='أهلاً بيك، '+(customer.name||'');
+   $('subheading').textContent='حسابك مفعّل، وتگدر ترجع لحسابك بأي وقت.';
+   $('entryForm').style.display='none';
+   document.querySelector('.mode-switch').style.display='none';
+   document.querySelector('.notice').style.display='none';
+   document.querySelector('.terms').style.display='none';
+   let profile=$('accountProfile');
+   if(!profile){
+     profile=document.createElement('div'); profile.id='accountProfile'; profile.className='notice';
+     profile.style.cssText='display:block;margin-top:18px;color:#456b4c;background:#f2f8f0;border-color:#d5e5d4;text-align:center';
+     $('entryStep').appendChild(profile);
+   }
+   profile.replaceChildren();
+   const email=document.createElement('div'); email.textContent=customer.email||'';
+   email.style.cssText='direction:ltr;font-weight:800;margin-bottom:12px';
+   const status=document.createElement('p'); status.textContent='تم تسجيل الدخول بنجاح. بيانات حسابك محفوظة.';
+   status.style.cssText='margin:0 0 14px';
+   const logout=document.createElement('button'); logout.type='button'; logout.textContent='تسجيل الخروج';
+   logout.style.cssText='border:1px solid #cbdcc9;border-radius:10px;background:white;color:#456b4c;padding:10px 18px;font:800 13px Tajawal;cursor:pointer';
+   logout.addEventListener('click',async()=>{
+     const token=localStorage.getItem('dolma_customer_token');
+     try{if(token)await request('/api/auth/logout',{}, {Authorization:'Bearer '+token});}catch(_){}
+     localStorage.removeItem('dolma_customer_token');
+     localStorage.removeItem('dolma_customer');
+     sessionStorage.removeItem('dolma_customer_token');
+     window.location.reload();
+   });
+   profile.append(email,status,logout);
+ }
+ async function restoreSession(){
+   let token=localStorage.getItem('dolma_customer_token');
+   const legacy=sessionStorage.getItem('dolma_customer_token');
+   if(!token&&legacy){token=legacy;localStorage.setItem('dolma_customer_token',legacy);}
+   sessionStorage.removeItem('dolma_customer_token');
+   if(!token)return;
+   try{
+     const result=await request('/api/auth/me',{}, {Authorization:'Bearer '+token});
+     if(!result.customer)throw new Error('invalid_session');
+     localStorage.setItem('dolma_customer',JSON.stringify(result.customer));
+     renderAuthenticated(result.customer);
+   }catch(_){
+     localStorage.removeItem('dolma_customer_token');
+     localStorage.removeItem('dolma_customer');
+   }
+ }
  function startTimer(){
    clearInterval(timer);countdown=30;$('resendBtn').disabled=true;renderTimer();
    timer=setInterval(()=>{countdown--;renderTimer();if(countdown<=0){clearInterval(timer);$('resendBtn').disabled=false;$('timerText').textContent='تگدر تطلب رمز جديد هسه';}},1000);
  }
  function renderTimer(){ $('timerText').textContent='إعادة الإرسال بعد 00:'+String(countdown).padStart(2,'0'); }
+ restoreSession();
  $('resendBtn').addEventListener('click',async()=>{ $('resendBtn').disabled=true; try { await request('/api/auth/request-code',{email:currentEmail,purpose:mode,name:$('fullName').value.trim()}); $('demoState').textContent='تم إرسال رمز جديد إلى بريدك.'; startTimer(); } catch(error) { $('demoState').textContent=error.message; $('resendBtn').disabled=false; } });
 })();
 </script>
