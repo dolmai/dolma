@@ -1893,8 +1893,8 @@ button,.btn{accent-color:var(--leaf-olive)}
 }
 #send-order-whatsapp[hidden] {display:none!important}
 
-/* Practical cart improvements: persistent total and undo after removal */
-.cart-summary {
+/* Legacy cart only: the redesigned cart keeps its total in normal document flow. */
+.cart-panel:not(.cart-panel-redesign) .cart-summary {
   position:sticky;
   bottom:74px;
   z-index:4;
@@ -2607,7 +2607,7 @@ button {
   .cart-fab {
     bottom: max(14px, env(safe-area-inset-bottom, 0px));
   }
-  #cart-overlay.open > .cart-panel {
+  #cart-overlay.open > .cart-panel:not(.cart-panel-redesign) {
     max-height: calc(100vh - 36px) !important;
     max-height: calc(100dvh - max(12px, env(safe-area-inset-top, 0px)) - max(24px, env(safe-area-inset-bottom, 0px))) !important;
   }
@@ -2666,7 +2666,7 @@ button {
   padding:max(8px,env(safe-area-inset-top,0px)) 8px max(8px,env(safe-area-inset-bottom,0px))!important;
   overscroll-behavior:none!important;
 }
-#cart-overlay.open > .cart-panel {
+#cart-overlay.open > .cart-panel:not(.cart-panel-redesign) {
   display:flex!important;
   flex-direction:column!important;
   width:min(100%,620px)!important;
@@ -2682,18 +2682,18 @@ button {
   overscroll-behavior:contain!important;
   touch-action:pan-y!important;
 }
-#cart-overlay.open .cart-head {
+#cart-overlay.open > .cart-panel:not(.cart-panel-redesign) .cart-head {
   position:sticky!important;
   top:0!important;
   z-index:5!important;
   flex:0 0 auto!important;
 }
-#cart-overlay.open .cart-summary {
+#cart-overlay.open > .cart-panel:not(.cart-panel-redesign) .cart-summary {
   position:sticky!important;
   bottom:74px!important;
   z-index:4!important;
 }
-#cart-overlay.open #send-order-whatsapp {
+#cart-overlay.open > .cart-panel:not(.cart-panel-redesign) #send-order-whatsapp {
   position:sticky!important;
   bottom:0!important;
   z-index:6!important;
@@ -5182,7 +5182,7 @@ try {
     deliveryFee = Number(savedDelivery);
   }
 } catch(e) {}
-['name','phone','address'].forEach(key=>{
+['name','phone','address','note'].forEach(key=>{
   const field = document.getElementById('customer-' + key);
   if (field) field.addEventListener('input',()=>{
     try {
@@ -5277,8 +5277,8 @@ function clearCartAfterConfirmedSubmission() {
   cartUndoTimer = null;
   saveCart();
   renderCart();
-  const panel = document.querySelector('#cart-overlay .cart-panel');
-  if (panel) panel.scrollTop = 0;
+  const scrollArea = document.querySelector('#cart-overlay .cart-scroll-area');
+  if (scrollArea) scrollArea.scrollTop = 0;
 }
 function renderCart() {
   const count = document.getElementById('cart-count');
@@ -5370,8 +5370,8 @@ function syncModalScrollLock() {
 }
 function openCart() {
   const overlay = document.getElementById('cart-overlay');
-  const panel = overlay.querySelector('.cart-panel');
-  if (panel) panel.scrollTop = 0;
+  const scrollArea = overlay.querySelector('.cart-scroll-area');
+  if (scrollArea) scrollArea.scrollTop = 0;
   lastCartTrigger = document.activeElement;
   overlay.classList.add('open');
   const cartFab = document.getElementById('open-cart');
