@@ -85,11 +85,13 @@
       state.favorites=Array.isArray(data.favorites)?data.favorites:[];
       state.preferences=data.preferences||state.preferences;
       renderAll();
+      feedback("dashboardLoadFeedback","");
       const requested=location.hash.replace("#","");
       showPanel(["overview","profile","addresses","favorites","preferences","support","security"].includes(requested)?requested:"overview");
     }catch(error){
-      feedback("profileFeedback","تعذر تحميل بيانات الحساب: "+error.message);
+      feedback("dashboardLoadFeedback","تعذر تحميل بيانات الحساب: "+error.message);
     }finally{
+      $("dashboardLoadFeedback").classList.remove("success");
       $("accountDashboard").removeAttribute("aria-busy");
     }
   }
