@@ -101,6 +101,7 @@ a{color:inherit;text-decoration:none}
 @media(max-width:380px){.shell{width:calc(100% - 22px)}.auth-card{padding:22px 16px}.otp{gap:6px}.otp input{height:52px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="./dashboard.css">
 </head>
 <body>
 <div class="shell">
@@ -184,8 +185,128 @@ a{color:inherit;text-decoration:none}
       </div>
     </div>
   </section>
+
+<section class="account-dashboard hidden" id="accountDashboard" aria-labelledby="account-title">
+  <div class="dash-hero">
+    <div class="dash-hero-copy">
+      <span class="dash-kicker">مساحتك الشخصية في دولمة</span>
+      <h1 id="account-title">أهلاً بيك</h1>
+      <p id="dashboard-email">إدارة بياناتك وعناوين التوصيل وأصنافك المفضلة من مكان واحد.</p>
+    </div>
+    <div class="dash-hero-actions">
+      <button class="dash-button" type="button" data-open-panel="addresses">＋ عنوان جديد</button>
+      <a class="dash-button primary" href="../">تصفح الأصناف ←</a>
+    </div>
+  </div>
+  <div class="dash-layout">
+    <nav class="dash-nav" aria-label="أقسام الحساب">
+      <button type="button" class="active" data-account-panel="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>نظرة عامة</button>
+      <button type="button" data-account-panel="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>ملفي الشخصي</button>
+      <button type="button" data-account-panel="addresses"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>عناويني</button>
+      <button type="button" data-account-panel="favorites"><svg viewBox="0 0 24 24"><path d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/></svg>مفضلتي</button>
+      <button type="button" data-account-panel="preferences"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>تفضيلاتي بالأكل</button>
+      <button type="button" data-account-panel="support"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 13h3v6H6a2 2 0 0 1-2-2Zm16 0h-3v6h1a2 2 0 0 0 2-2Z"/><path d="M17 19c-.8 1.3-2 2-4 2"/></svg>المساعدة والدعم</button>
+      <button type="button" data-account-panel="security"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>الأمان والخصوصية</button>
+    </nav>
+    <div class="dash-panel-wrap">
+      <section class="account-panel" data-account-view="overview">
+        <div class="panel-head"><div><span class="panel-eyebrow">ملخص حسابك</span><h2>كل أمورك بمكان واحد</h2><p>اختصارات لبياناتك وعناوينك وأصنافك المفضلة.</p></div></div>
+        <div class="overview-grid">
+          <div class="overview-stat"><span>العناوين المحفوظة</span><strong id="addressCount">0</strong></div>
+          <div class="overview-stat"><span>الأصناف المفضلة</span><strong id="favoriteCount">0</strong></div>
+          <div class="overview-stat"><span>حالة الحساب</span><strong style="font-size:16px;margin-top:12px">مفعّل</strong></div>
+        </div>
+        <div class="overview-card">
+          <h3>بيانات الحساب</h3>
+          <div class="overview-row"><span>الاسم</span><strong id="overviewName">—</strong></div>
+          <div class="overview-row"><span>البريد</span><strong id="overviewEmail">—</strong></div>
+          <div class="overview-row"><span>الهاتف</span><strong id="overviewPhone">لم يضاف بعد</strong></div>
+        </div>
+        <div class="overview-card" style="margin-top:12px">
+          <h3>عنوان التوصيل الافتراضي</h3>
+          <div id="overviewAddress" class="empty-state">ما عندك عنوان محفوظ بعد. أضف عنوان حتى تنملي معلومات التوصيل تلقائياً بالسلة.</div>
+        </div>
+      </section>
+      <section class="account-panel" data-account-view="profile" hidden>
+        <div class="panel-head"><div><span class="panel-eyebrow">بياناتك الأساسية</span><h2>ملفي الشخصي</h2><p>استخدم اسم واضح ورقم هاتف يمكن التواصل عليه بخصوص التوصيل.</p></div></div>
+        <form id="profileForm" class="account-form">
+          <div class="account-field"><label for="profileName">الاسم الكامل</label><input id="profileName" name="name" maxlength="70" autocomplete="name" required></div>
+          <div class="account-field"><label for="profilePhone">رقم الهاتف العراقي</label><input id="profilePhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx" required><p class="account-hint">اكتب الرقم بصيغة 07xxxxxxxxx.</p></div>
+          <div class="account-field full"><label for="profileEmail">البريد الإلكتروني</label><input id="profileEmail" type="email" readonly><p class="account-hint">البريد مرتبط بتسجيل الدخول والتحقق. تغييره يحتاج عملية تحقق مستقلة.</p></div>
+          <div class="account-field full form-actions"><button class="dash-button primary" type="submit">حفظ التغييرات</button></div>
+        </form>
+        <div id="profileFeedback" class="account-feedback" role="status" aria-live="polite"></div>
+      </section>
+      <section class="account-panel" data-account-view="addresses" hidden>
+        <div class="panel-head"><div><span class="panel-eyebrow">توصيل أسهل بالمرة الجاية</span><h2>عناويني المحفوظة</h2><p>احفظ لحد 8 عناوين، وحدد العنوان الافتراضي حتى يظهر تلقائياً في السلة.</p></div><button class="dash-button primary" id="addAddressButton" type="button">＋ إضافة عنوان</button></div>
+        <form id="addressForm" class="address-editor">
+          <h3 id="addressFormTitle">إضافة عنوان جديد</h3>
+          <input type="hidden" id="addressId">
+          <div class="account-form">
+            <div class="account-field"><label for="addressLabel">اسم العنوان</label><input id="addressLabel" maxlength="30" placeholder="البيت، العمل..." required></div>
+            <div class="account-field"><label for="addressRecipient">اسم المستلم</label><input id="addressRecipient" maxlength="70" autocomplete="name" required></div>
+            <div class="account-field"><label for="addressPhone">رقم الهاتف</label><input id="addressPhone" type="tel" inputmode="tel" placeholder="07xxxxxxxxx" required></div>
+            <div class="account-field"><label for="addressAreaFee">منطقة التوصيل</label><select id="addressAreaFee"><option value="3000">مركز الديوانية — 3,000 د.ع</option><option value="5000">الأقضية والنواحي — 5,000 د.ع</option></select></div>
+            <div class="account-field full"><label for="addressText">العنوان وأقرب نقطة دالة</label><textarea id="addressText" maxlength="300" placeholder="المنطقة، الشارع، الزقاق، وأقرب علامة معروفة" required></textarea></div>
+            <div class="account-field full"><label class="account-check"><input type="checkbox" id="addressIsDefault"> تعيين هذا العنوان كافتراضي</label></div>
+            <div class="account-field full form-actions"><button class="dash-button primary" type="submit">حفظ العنوان</button><button class="dash-button" type="button" id="cancelAddressButton">إلغاء</button></div>
+          </div>
+          <div id="addressFeedback" class="account-feedback" role="status" aria-live="polite"></div>
+        </form>
+        <div id="addressesList" class="address-list"></div>
+      </section>
+      <section class="account-panel" data-account-view="favorites" hidden>
+        <div class="panel-head"><div><span class="panel-eyebrow">الأصناف اللي تحبها</span><h2>مفضلتي</h2><p>احفظ الأصناف من صفحة المنتجات حتى ترجع إلها وتضيفها للسلة بسرعة.</p></div><a class="dash-button" href="../">تصفح المنتجات ←</a></div>
+        <div id="favoritesList" class="favorite-list"></div>
+      </section>
+      <section class="account-panel" data-account-view="preferences" hidden>
+        <div class="panel-head"><div><span class="panel-eyebrow">خلّي طلبك أقرب لذوقك</span><h2>تفضيلاتي بالأكل</h2><p>هاي التفضيلات تنضاف كتذكير بملاحظة السلة، وتگدر تعدلها قبل إرسال كل طلب.</p></div></div>
+        <form id="preferencesForm" class="account-form">
+          <div class="account-field"><label for="preferenceAcidity">درجة الحموضة</label><select id="preferenceAcidity"><option value="light">خفيفة</option><option value="normal">معتدلة</option><option value="extra">حامضة أكثر</option></select></div>
+          <div class="account-field"><label for="preferenceSpice">درجة البهارات</label><select id="preferenceSpice"><option value="mild">خفيفة</option><option value="normal">معتدلة</option><option value="hot">حارة</option></select></div>
+          <div class="account-field full"><label for="preferenceAvoid">مكونات ما تفضلها</label><textarea id="preferenceAvoid" maxlength="300" placeholder="مثلاً: بدون بصل، أو بدون نعناع..."></textarea><p class="account-hint">اكتب تفضيلاتك العامة، مو معلومات طبية أو تعليمات للحساسية.</p></div>
+          <div class="account-field full"><label for="preferenceNotes">ملاحظات تحضير إضافية</label><textarea id="preferenceNotes" maxlength="300" placeholder="مثلاً: تقليل الزيت أو إضافة دبس الرمان حسب الطلب..."></textarea></div>
+          <div class="account-field full form-actions"><button class="dash-button primary" type="submit">حفظ تفضيلاتي</button></div>
+        </form>
+        <div id="preferencesFeedback" class="account-feedback" role="status" aria-live="polite"></div>
+        <div class="preference-note">التفضيلات ما تغيّر مكونات الصنف تلقائياً ولا تضمن تلبية طلب خاص؛ راجع ملاحظة السلة وتأكد من التفاصيل قبل الإرسال.</div>
+      </section>
+      <section class="account-panel" data-account-view="support" hidden>
+        <div class="panel-head"><div><span class="panel-eyebrow">نحن بالخدمة</span><h2>المساعدة والدعم</h2><p>اختار طريقة التواصل المناسبة، واكتب تفاصيل المشكلة حتى نساعدك بسرعة.</p></div></div>
+        <div class="support-grid">
+          <a class="support-card" href="https://wa.me/9647880029517?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%AF%D9%88%D9%84%D9%85%D8%A9" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.1A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8.5 8.5c.7 2.7 2.3 4.3 5 5"/></svg><span><strong>تواصل عبر واتساب</strong><small>للاستفسارات والمساعدة المباشرة</small></span></a>
+          <a class="support-card" href="mailto:support@dolma.cc"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span><strong>البريد الإلكتروني</strong><small>support@dolma.cc</small></span></a>
+        </div>
+        <h3 style="margin:0 0 11px;color:#415648;font-size:16px">أسئلة شائعة</h3>
+        <div class="faq-list">
+          <details><summary>وين التوصيل متوفر؟</summary><p>التوصيل حالياً داخل محافظة الديوانية. تظهر أجور المنطقة في السلة قبل تأكيد الطلب.</p></details>
+          <details><summary>شلون أحفظ عنواني للمرة الجاية؟</summary><p>افتح قسم «عناويني»، أضف الاسم ورقم الهاتف والعنوان ومنطقة التوصيل، وبعدها عيّنه كافتراضي.</p></details>
+          <details><summary>هل لازم أسجل دخول حتى أطلب؟</summary><p>لا. تگدر تكمل الطلب كضيف. الحساب اختياري ويساعدك تحفظ عناوينك ومفضلتك وتفضيلاتك.</p></details>
+          <details><summary>شلون أعدل تفاصيل طلبي؟</summary><p>راجع البيانات والسلة قبل الإرسال. بعد الإرسال، تواصل ويانه مباشرة عبر واتساب لتوضيح أي تغيير.</p></details>
+        </div>
+      </section>
+      <section class="account-panel" data-account-view="security" hidden>
+        <div class="panel-head"><div><span class="panel-eyebrow">بياناتك تبقى تحت سيطرتك</span><h2>الأمان والخصوصية</h2><p>تگدر تنهي جلستك أو تطلب حذف بيانات حسابك.</p></div></div>
+        <div class="overview-card">
+          <h3>جلسة الحساب</h3>
+          <p style="margin:0 0 13px;color:#718075;font-size:12px;line-height:1.8">تسجيل الخروج ينهي الجلسة الحالية على هذا المتصفح.</p>
+          <button class="dash-button" id="accountLogoutButton" type="button">تسجيل الخروج</button>
+        </div>
+        <div class="security-warning" style="margin-top:13px"><strong>حذف الحساب نهائياً</strong><br>سيتم حذف ملفك الشخصي وعناوينك ومفضلتك وتفضيلاتك وجلسات الدخول. هذا الإجراء لا يمكن التراجع عنه، ولا يحذف سجلات الطلبات الموجودة في نظام الطلبات المنفصل.</div>
+        <div style="margin-top:13px"><button class="dash-button danger" id="requestDeleteCode" type="button">طلب رمز حذف الحساب</button></div>
+        <form id="deleteAccountForm" class="delete-step">
+          <p>أرسلنا رمز تأكيد إلى بريدك المسجل. أدخل الرمز حتى نكمل الحذف. الرمز صالح لمدة 10 دقائق.</p>
+          <div class="account-field"><label for="deleteAccountCode">رمز التأكيد</label><input id="deleteAccountCode" class="account-delete-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+          <div class="form-actions"><button class="dash-button danger" type="submit">حذف الحساب نهائياً</button><button class="dash-button" type="button" id="cancelDelete">إلغاء</button></div>
+          <div id="deleteFeedback" class="account-feedback" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</section>
 </main>
 </div>
+<script src="./dashboard.js"></script>
 <script>
 (() => {
  const $ = id => document.getElementById(id);
@@ -271,39 +392,12 @@ a{color:inherit;text-decoration:none}
      localStorage.setItem('dolma_customer_token',result.token);
      localStorage.setItem('dolma_customer',JSON.stringify(result.customer));
      clearInterval(timer);
-     renderAuthenticated(result.customer);
+     await renderAuthenticated(result.customer);
    } catch(error) { $('demoState').textContent=error.message; $('otp0').focus(); }
  });
- function renderAuthenticated(customer){
+ async function renderAuthenticated(customer){
    entry.classList.add('active'); verify.classList.remove('active'); showStep(true);
-   $('heading').textContent='أهلاً بيك، '+(customer.name||'');
-   $('subheading').textContent='حسابك مفعّل، وتگدر ترجع لحسابك بأي وقت.';
-   $('entryForm').style.display='none';
-   document.querySelector('.mode-switch').style.display='none';
-   document.querySelector('.notice').style.display='none';
-   document.querySelector('.terms').style.display='none';
-   let profile=$('accountProfile');
-   if(!profile){
-     profile=document.createElement('div'); profile.id='accountProfile'; profile.className='notice';
-     profile.style.cssText='display:block;margin-top:18px;color:#456b4c;background:#f2f8f0;border-color:#d5e5d4;text-align:center';
-     $('entryStep').appendChild(profile);
-   }
-   profile.replaceChildren();
-   const email=document.createElement('div'); email.textContent=customer.email||'';
-   email.style.cssText='direction:ltr;font-weight:800;margin-bottom:12px';
-   const status=document.createElement('p'); status.textContent='تم تسجيل الدخول بنجاح. بيانات حسابك محفوظة.';
-   status.style.cssText='margin:0 0 14px';
-   const logout=document.createElement('button'); logout.type='button'; logout.textContent='تسجيل الخروج';
-   logout.style.cssText='border:1px solid #cbdcc9;border-radius:10px;background:white;color:#456b4c;padding:10px 18px;font:800 13px Tajawal;cursor:pointer';
-   logout.addEventListener('click',async()=>{
-     const token=localStorage.getItem('dolma_customer_token');
-     try{if(token)await request('/api/auth/logout',{}, {Authorization:'Bearer '+token});}catch(_){}
-     localStorage.removeItem('dolma_customer_token');
-     localStorage.removeItem('dolma_customer');
-     sessionStorage.removeItem('dolma_customer_token');
-     window.location.reload();
-   });
-   profile.append(email,status,logout);
+   await window.renderCustomerDashboard(customer);
  }
  async function restoreSession(){
    let token=localStorage.getItem('dolma_customer_token');
@@ -315,7 +409,7 @@ a{color:inherit;text-decoration:none}
      const result=await request('/api/auth/me',{}, {Authorization:'Bearer '+token});
      if(!result.customer)throw new Error('invalid_session');
      localStorage.setItem('dolma_customer',JSON.stringify(result.customer));
-     renderAuthenticated(result.customer);
+     await renderAuthenticated(result.customer);
    }catch(_){
      localStorage.removeItem('dolma_customer_token');
      localStorage.removeItem('dolma_customer');
