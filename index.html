@@ -4974,6 +4974,11 @@ body {
           <div><span class="cart-section-kicker">حتى نوصلك الطلب</span><h3 id="customer-fields-heading">معلومات الزبون</h3></div>
           <span class="cart-section-mark">02</span>
         </div>
+<div class="account-address-picker" id="account-address-picker" hidden>
+  <label for="account-address-select">العنوان المحفوظ من حسابك</label>
+  <select id="account-address-select"><option value="">اختَر عنوان التوصيل</option></select>
+  <a href="/account/#addresses">إدارة عناويني ←</a>
+</div>
         <div class="customer-field">
           <label for="customer-name">الاسم الكامل</label>
           <div class="field-control">
@@ -5240,6 +5245,96 @@ try {
   });
 });
 
+const DOLMA_AUTH_API='https://dolma-customer-auth-dev.bblaock.workers.dev';
+const dolmaFavoritesKey='dolmaFavorites';
+let dolmaFavoriteIds=new Set();
+let dolmaCustomerBundle=null;
+let dolmaCustomerLoadPromise=null;
+const checkoutTouched={name:false,phone:false,address:false,note:false};
+try{
+  const savedFavorites=JSON.parse(localStorage.getItem(dolmaFavoritesKey)||'[]');
+  if(Array.isArray(savedFavorites))dolmaFavoriteIds=new Set(savedFavorites.filter(id=>/^(dolma|lahanah|grape|pastries|cakes|basbousa)-\d+$/.test(id)));
+}catch(_){}
+function saveGuestFavorites(){try{localStorage.setItem(dolmaFavoritesKey,JSON.stringify([...dolmaFavoriteIds]));}catch(_){}}
+function syncFavoriteButtons(){
+  document.querySelectorAll('[data-favorite-toggle]').forEach(button=>{
+    const selected=dolmaFavoriteIds.has(button.dataset.productId);
+    button.setAttribute('aria-pressed',String(selected));
+    const label=button.querySelectorAll('span')[1];
+    if(label)label.textContent=selected?'محفوظ بمفضلتك':'حفظ بالمفضلة';
+    const icon=button.querySelector('span:first-child');
+    if(icon)icon.textContent=selected?'♥':'♡';
+  });
+}
+async function customerApi(path,data){
+  const token=localStorage.getItem('dolma_customer_token')||sessionStorage.getItem('dolma_customer_token');
+  if(!token)throw new Error('سجّل دخولك حتى تحفظ بياناتك.');
+  const response=await fetch(DOLMA_AUTH_API+path,{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(data||{}),cache:'no-store'});
+  const result=await response.json().catch(()=>({error:'تعذر قراءة رد الحساب.'}));
+  if(!response.ok)throw new Error(result.error||'تعذر تنفيذ العملية.');
+  return result;
+}
+function fillCheckoutAddress(address,force=false){
+  if(!address)return;
+  const values={name:address.recipientName||dolmaCustomerBundle?.customer?.name||'',phone:address.phone||dolmaCustomerBundle?.customer?.phone||'',address:address.address||''};
+  Object.entries(values).forEach(([key,value])=>{
+    const field=document.getElementById('customer-'+key);
+    if(field&&value&&(!checkoutTouched[key]||force))field.value=value;
+  });
+  if(address.areaFee===3000||address.areaFee===5000){
+    const area=document.getElementById('delivery-area');
+    if(area&&!checkoutTouched.address){area.value=String(address.areaFee);deliveryFee=address.areaFee;try{localStorage.setItem('dolmaDeliveryArea',String(address.areaFee));}catch(_){}}
+  }
+}
+function renderAccountAddressPicker(){
+  const wrap=document.getElementById('account-address-picker'),select=document.getElementById('account-address-select');
+  if(!wrap||!select)return;
+  const addresses=dolmaCustomerBundle?.addresses||[];
+  if(!addresses.length){wrap.hidden=true;return;}
+  select.replaceChildren(new Option('اختَر عنوان التوصيل',''));
+  addresses.forEach(address=>select.add(new Option((Number(address.isDefault)===1?'★ ':'')+address.label+' — '+address.address,address.id)));
+  const defaultAddress=addresses.find(a=>Number(a.isDefault)===1)||addresses[0];
+  select.value=defaultAddress.id;
+  wrap.hidden=false;
+  fillCheckoutAddress(defaultAddress);
+}
+async function restoreDolmaCustomer(){
+  const token=localStorage.getItem('dolma_customer_token')||sessionStorage.getItem('dolma_customer_token');
+  if(!token){dolmaCustomerBundle=null;renderAccountAddressPicker();return null;}
+  if(dolmaCustomerLoadPromise)return dolmaCustomerLoadPromise;
+  dolmaCustomerLoadPromise=(async()=>{
+    try{
+      let data=await customerApi('/api/customer/account',{});
+      const guestIds=[...dolmaFavoriteIds];
+      if(guestIds.length){
+        for(const productId of guestIds){try{await customerApi('/api/customer/favorites',{action:'add',productId});}catch(_){}}
+        dolmaFavoriteIds=new Set((data.favorites||[]).map(f=>f.productId).concat(guestIds));
+        saveGuestFavorites();
+        data=await customerApi('/api/customer/account',{});
+      }else dolmaFavoriteIds=new Set((data.favorites||[]).map(f=>f.productId));
+      dolmaCustomerBundle=data;
+      renderAccountAddressPicker();
+      const pref=data.preferences||{};
+      const noteField=document.getElementById('customer-note');
+      if(noteField&&!checkoutTouched.note&&!noteField.value.trim()){
+        const acidity={light:'حموضة خفيفة',normal:'حموضة معتدلة',extra:'حموضة أعلى'}[pref.acidity||'normal'];
+        const spice={mild:'بهارات خفيفة',normal:'بهارات معتدلة',hot:'بهارات حارة'}[pref.spice||'normal'];
+        const notes=[pref.acidity&&pref.acidity!=='normal'?acidity:'',pref.spice&&pref.spice!=='normal'?spice:'',pref.avoidIngredients?'مكونات لا أفضلها: '+pref.avoidIngredients:'',pref.preparationNotes||''].filter(Boolean);
+        if(notes.length)noteField.value=notes.join(' | ');
+      }
+      syncFavoriteButtons();
+      return data;
+    }catch(error){
+      if(/انتهت الجلسة|يلزم تسجيل الدخول|سجّل دخولك/i.test(error.message)){
+        localStorage.removeItem('dolma_customer_token');localStorage.removeItem('dolma_customer');sessionStorage.removeItem('dolma_customer_token');
+      }
+      dolmaCustomerBundle=null;renderAccountAddressPicker();return null;
+    }finally{dolmaCustomerLoadPromise=null;}
+  })();
+  return dolmaCustomerLoadPromise;
+}
+
+
 
 function normalizeSearchText(value) {
   return String(value || '').toLowerCase().normalize('NFD')
@@ -5414,6 +5509,7 @@ function syncModalScrollLock() {
   body.classList.toggle('modal-open', shouldLock);
 }
 function openCart() {
+  if(!dolmaCustomerBundle&&(localStorage.getItem('dolma_customer_token')||sessionStorage.getItem('dolma_customer_token')))restoreDolmaCustomer();
   const overlay = document.getElementById('cart-overlay');
   const scrollArea = overlay.querySelector('.cart-scroll-area');
   if (scrollArea) scrollArea.scrollTop = 0;
@@ -5450,7 +5546,20 @@ function replayMotion(element,className) {
   element.classList.add(className);
   element.addEventListener('animationend',()=>element.classList.remove(className),{once:true});
 }
-document.addEventListener('click',event=>{
+document.addEventListener('click',async event=>{
+
+  const favoriteToggle=event.target.closest('[data-favorite-toggle]');
+  if(favoriteToggle){
+    const productId=favoriteToggle.dataset.productId;
+    const removing=dolmaFavoriteIds.has(productId);
+    const token=localStorage.getItem('dolma_customer_token')||sessionStorage.getItem('dolma_customer_token');
+    try{
+      if(token)await customerApi('/api/customer/favorites',{action:removing?'remove':'add',productId});
+      if(removing)dolmaFavoriteIds.delete(productId);else dolmaFavoriteIds.add(productId);
+      saveGuestFavorites();syncFavoriteButtons();
+    }catch(error){alert(error.message);}
+    return;
+  }
   const cardQty = event.target.closest('[data-card-qty]');
   if (cardQty) {
     const entry=cart.find(item=>item.id===cardQty.dataset.cartId);
@@ -5764,7 +5873,20 @@ document.getElementById('delivery-area').addEventListener('change',event=>{
   renderCart();
 });
 document.getElementById('customer-phone').addEventListener('input',event=>event.target.setCustomValidity(''));
+
+const accountAddressSelect=document.getElementById('account-address-select');
+if(accountAddressSelect)accountAddressSelect.addEventListener('change',()=>{
+  const address=(dolmaCustomerBundle?.addresses||[]).find(item=>item.id===accountAddressSelect.value);
+  if(address)fillCheckoutAddress(address,true);
+});
+['name','phone','address','note'].forEach(key=>{
+  const field=document.getElementById('customer-'+key);
+  if(field)field.addEventListener('input',()=>{checkoutTouched[key]=true;});
+});
+
 window.addEventListener('storage',event=>{
+  if(event.key==='dolma_customer_token'){dolmaCustomerLoadPromise=null;restoreDolmaCustomer();}
+
   if (event.key === 'dolmaCart') {
     try { cart = sanitizeCart(JSON.parse(event.newValue || '[]')); }
     catch(e) { cart = []; }
@@ -5779,6 +5901,8 @@ window.addEventListener('storage',event=>{
 });
 renderCart();
 renderFeaturedProducts();
+syncFavoriteButtons();
+restoreDolmaCustomer();
 const sectionSearch=document.getElementById('subpage-product-search');
 if(sectionSearch) sectionSearch.addEventListener('input',()=>renderSearchResults(sectionSearch.value,'subpage-search-results'));
 const homeSearch=document.getElementById('home-product-search');
@@ -5865,6 +5989,7 @@ function itemIcon(key,item,index) {
 
 
 function productCard(key,item,index) {
+  const favoriteButton = `<button class="product-favorite-toggle" type="button" data-favorite-toggle data-product-id="${key}-${index}" aria-pressed="false"><span aria-hidden="true">♡</span><span>حفظ بالمفضلة</span></button>`;
   const addButton = `<div class="product-action" data-product-action data-cart-key="${key}" data-cart-index="${index}">
     <button class="add-cart-btn" type="button" data-add-cart data-cart-key="${key}" data-cart-index="${index}"><svg class="add-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span>أضف للسلة</span></button>
   </div>`;
@@ -5878,7 +6003,7 @@ function productCard(key,item,index) {
         ${key === 'grape' ? '<span class="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>' : ''}
         ${item.detail ? `<span class="product-detail">${item.detail}</span>` : ''}
         <strong class="product-price">${item.price}</strong>
-        ${addButton}
+        ${favoriteButton}\n        ${favoriteButton}\n    ${addButton}
       </div>
     </article>`;
   }
@@ -8336,5 +8461,18 @@ render();
   .grape-specs-grid {flex-direction:row !important;gap:7px !important}
   .grape-specs-grid p {font-size:14px;padding:6px 10px}
 }
+
+
+/* Saved account addresses + product favorites */
+.account-address-picker{margin:0 0 16px;padding:13px;border:1px solid #dce8d9;border-radius:13px;background:linear-gradient(120deg,#f4f8f1,#fff)}
+.account-address-picker[hidden]{display:none}
+.account-address-picker label{display:block;margin-bottom:7px;color:#49634e;font-size:13px;font-weight:900}
+.account-address-picker select{width:100%;padding:11px 12px;border:1px solid #d9e5d7;border-radius:10px;background:#fff;color:#344d3e;font:700 14px Tajawal}
+.account-address-picker a{display:inline-block;margin-top:8px;color:#58745d;font-size:11px;font-weight:900}
+.product-favorite-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;margin:9px 0 2px;padding:7px 11px;border:1px solid #e0e8dc;border-radius:11px;background:#fbfdf9;color:#627966;font:800 12px Tajawal;cursor:pointer;transition:.18s}
+.product-favorite-toggle>span:first-child{font-size:18px;line-height:1}
+.product-favorite-toggle:hover{border-color:#b9cbb7;background:#f1f7ee}
+.product-favorite-toggle[aria-pressed="true"]{border-color:#d9c4c0;background:#fff5f2;color:#a35449}
+.product-favorite-toggle[aria-pressed="true"]>span:first-child{color:#b75b50}
 
 </style>
