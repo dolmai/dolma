@@ -5323,11 +5323,11 @@ async function restoreDolmaCustomer(){
       let data=await customerApi('/api/customer/account',{});
       const guestIds=[...dolmaFavoriteIds];
       if(guestIds.length){
-        for(const productId of guestIds){try{await customerApi('/api/customer/favorites',{action:'add',productId});}catch(_){}}
-        dolmaFavoriteIds=new Set((data.favorites||[]).map(f=>f.productId).concat(guestIds));
-        saveGuestFavorites();
+        for(const productId of guestIds)await customerApi('/api/customer/favorites',{action:'add',productId});
+        localStorage.removeItem(dolmaFavoritesKey);
         data=await customerApi('/api/customer/account',{});
-      }else dolmaFavoriteIds=new Set((data.favorites||[]).map(f=>f.productId));
+      }
+      dolmaFavoriteIds=new Set((data.favorites||[]).map(f=>f.productId));
       dolmaCustomerBundle=data;
       renderAccountAddressPicker();
       const pref=data.preferences||{};
@@ -5572,7 +5572,8 @@ document.addEventListener('click',async event=>{
     try{
       if(token)await customerApi('/api/customer/favorites',{action:removing?'remove':'add',productId});
       if(removing)dolmaFavoriteIds.delete(productId);else dolmaFavoriteIds.add(productId);
-      saveGuestFavorites();syncFavoriteButtons();
+      if(token)localStorage.removeItem(dolmaFavoritesKey);else saveGuestFavorites();
+      syncFavoriteButtons();
     }catch(error){alert(error.message);}
     return;
   }
