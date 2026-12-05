@@ -177,7 +177,19 @@ a{color:inherit;text-decoration:none}
 <script>
 (() => {
  const $ = id => document.getElementById(id);
- let mode = 'login', countdown = 30, timer = null, currentEmail = '';
+ let mode = 'login', countdown = 30, timer = null, currentEmail = '', busy = false;
+ const API = 'https://dolma-customer-auth-dev.bblaock.workers.dev';
+ const request = async (path, data) => {
+   const response = await fetch(API + path, {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+   const result = await response.json().catch(()=>({error:'تعذر قراءة رد الخادم.'}));
+   if(!response.ok) throw new Error(result.error || 'صار خطأ. حاول مرة ثانية.');
+   return result;
+ };
+ const setBusy = value => {
+   busy = value;
+   $('continueBtn').disabled = value;
+   $('continueBtn').style.opacity = value ? '.65' : '1';
+ };
  const entry = $('entryStep'), verify = $('verifyStep');
  function setMode(next){
    mode = next;
@@ -194,17 +206,21 @@ a{color:inherit;text-decoration:none}
  }
  $('loginTab').addEventListener('click',()=>setMode('login'));
  $('signupTab').addEventListener('click',()=>setMode('signup'));
- $('entryForm').addEventListener('submit',e=>{
-   e.preventDefault();
+ $('entryForm').addEventListener('submit',async e=>{
+   e.preventDefault(); if(busy) return;
    const email = $('email').value.trim();
-   if(mode==='signup' && !$('fullName').value.trim()){ $('fullName').focus(); return; }
+   const name = $('fullName').value.trim();
+   if(mode==='signup' && name.length<2){ $('fullName').focus(); return; }
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $('email').focus(); $('email').setCustomValidity('أدخل بريد إلكتروني صحيح'); $('email').reportValidity(); $('email').setCustomValidity(''); return; }
-   currentEmail = email;
-   $('targetEmail').textContent = email;
-   entry.classList.remove('active'); verify.classList.add('active');
-   $('demoState').textContent = 'معاينة فقط: لم يتم إرسال رمز حقيقي بعد. سيتم تفعيل الإرسال والتحقق بعد ربط الخادم بخدمة البريد.';
-   $('otp0').focus();
-   startTimer();
+   setBusy(true);
+   try {
+     await request('/api/auth/request-code',{email,purpose:mode,name});
+     currentEmail=email; $('targetEmail').textContent=email;
+     entry.classList.remove('active'); verify.classList.add('active');
+     $('demoState').textContent='أرسلنا رمز التحقق إلى بريدك. الرمز صالح لمدة 10 دقائق.';
+     otpInputs.forEach(input=>input.value=''); $('otp0').focus(); startTimer();
+   } catch(error) { $('demoState').textContent=error.message; $('demoState').style.display='block'; entry.classList.add('active'); verify.classList.remove('active'); }
+   finally { setBusy(false); }
  });
  $('backBtn').addEventListener('click',()=>{verify.classList.remove('active');entry.classList.add('active');clearInterval(timer);});
  const otpInputs = [...document.querySelectorAll('.otp input')];
@@ -223,17 +239,28 @@ a{color:inherit;text-decoration:none}
      if(pasted){e.preventDefault();pasted.split('').forEach((digit,j)=>{if(otpInputs[j])otpInputs[j].value=digit;});otpInputs[Math.min(pasted.length,5)].focus();}
    });
  });
- $('otpForm').addEventListener('submit',e=>{
+ $('otpForm').addEventListener('submit',async e=>{
    e.preventDefault();
-   $('demoState').textContent = 'التحقق الفعلي غير مفعّل في هذه النسخة. بعد ربط الخادم، سيتم التحقق من الرمز وإكمال الدخول بأمان.';
-   $('otp0').focus();
+   const code=otpInputs.map(input=>input.value).join('');
+   if(!/^\d{6}$/.test(code)){ $('demoState').textContent='أدخل الأرقام الستة كاملة.'; return; }
+   $('demoState').textContent='جارٍ التحقق...';
+   try {
+     const result=await request('/api/auth/verify-code',{email:currentEmail,code});
+     sessionStorage.setItem('dolma_customer_token',result.token);
+     $('demoState').textContent='تم التحقق بنجاح. حسابك صار جاهز.';
+     $('heading').textContent='أهلاً بيك، '+(result.customer.name||'');
+     $('subheading').textContent='تم تسجيل الدخول إلى حسابك بنجاح.';
+     verify.classList.remove('active'); entry.classList.add('active');
+     $('entryForm').style.display='none'; document.querySelector('.mode-switch').style.display='none';
+     const done=document.createElement('div'); done.className='notice'; done.textContent='حسابك مفعّل. تگدر ترجع للمتجر وتكمل طلبك.'; $('entryStep').appendChild(done);
+   } catch(error) { $('demoState').textContent=error.message; $('otp0').focus(); }
  });
  function startTimer(){
    clearInterval(timer);countdown=30;$('resendBtn').disabled=true;renderTimer();
    timer=setInterval(()=>{countdown--;renderTimer();if(countdown<=0){clearInterval(timer);$('resendBtn').disabled=false;$('timerText').textContent='تگدر تطلب رمز جديد هسه';}},1000);
  }
  function renderTimer(){ $('timerText').textContent='إعادة الإرسال بعد 00:'+String(countdown).padStart(2,'0'); }
- $('resendBtn').addEventListener('click',()=>{$('demoState').textContent='معاينة فقط: إعادة الإرسال الفعلية ستتوفر بعد ربط خدمة البريد.';startTimer();});
+ $('resendBtn').addEventListener('click',async()=>{ $('resendBtn').disabled=true; try { await request('/api/auth/request-code',{email:currentEmail,purpose:mode,name:$('fullName').value.trim()}); $('demoState').textContent='تم إرسال رمز جديد إلى بريدك.'; startTimer(); } catch(error) { $('demoState').textContent=error.message; $('resendBtn').disabled=false; } });
 })();
 </script>
 </body>
