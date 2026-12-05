@@ -1,0 +1,9 @@
+-- Customer account center schema migration for dolma-customer-auth-dev.
+ALTER TABLE customers ADD COLUMN phone TEXT;
+CREATE TABLE IF NOT EXISTS customer_addresses (id TEXT PRIMARY KEY,customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,label TEXT NOT NULL,recipient_name TEXT NOT NULL,phone TEXT NOT NULL,area_fee INTEGER NOT NULL CHECK(area_fee IN (3000,5000)),address TEXT NOT NULL,is_default INTEGER NOT NULL DEFAULT 0 CHECK(is_default IN (0,1)),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+CREATE INDEX IF NOT EXISTS idx_customer_addresses_customer ON customer_addresses(customer_id,is_default DESC,created_at DESC);
+CREATE TABLE IF NOT EXISTS customer_favorites (customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,product_id TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),PRIMARY KEY(customer_id,product_id));
+CREATE INDEX IF NOT EXISTS idx_customer_favorites_customer ON customer_favorites(customer_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS customer_preferences (customer_id TEXT PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,acidity TEXT NOT NULL DEFAULT 'normal' CHECK(acidity IN ('light','normal','extra')),spice TEXT NOT NULL DEFAULT 'normal' CHECK(spice IN ('mild','normal','hot')),avoid_ingredients TEXT NOT NULL DEFAULT '',preparation_notes TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+CREATE TABLE IF NOT EXISTS customer_delete_challenges (id TEXT PRIMARY KEY,customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,code_hash TEXT NOT NULL,expires_at INTEGER NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,consumed_at INTEGER,created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_customer_delete_challenges_customer ON customer_delete_challenges(customer_id,created_at DESC);
