@@ -4393,6 +4393,9 @@ body {
 .hero.hero-image-only{display:block!important;grid-template-columns:1fr!important;min-height:0!important;height:auto!important;padding:0!important;overflow:hidden;width:calc(100% - 22px)!important;margin:0 auto 18px!important;border-radius:28px!important}
 .hero.hero-image-only .hero-media{display:block!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:inherit!important;aspect-ratio:1.9/1!important;overflow:hidden}
 .hero.hero-image-only .hero-media img{display:block!important;width:100%!important;height:100%!important;min-height:0!important;object-fit:cover!important;object-position:center!important}
+.hero.hero-image-only .hero-media img{opacity:1;transition:opacity .35s ease}
+.hero.hero-image-only .hero-media img.is-fading{opacity:0}
+@media(prefers-reduced-motion:reduce){.hero.hero-image-only .hero-media img{transition:none}}
 @media(min-width:761px){.hero.hero-image-only{width:calc(100% - 40px)!important;max-width:1400px!important}.hero.hero-image-only .hero-media{aspect-ratio:2.8/1!important}}
 </style>
 
@@ -4830,11 +4833,42 @@ body {
   <div class="search-results" id="home-search-results" aria-live="polite"></div>
 </section>
 
-<section class="hero hero-image-only" aria-label="صورة دولمة عراقية">
+<section class="hero hero-image-only" aria-label="صور أطباق دولمة ست البيت" data-hero-slider>
   <div class="hero-media">
-    <img src="https://ik.imagekit.io/fxkqibl4l/E6785FB8-7E77-438C-A654-7D5C406ADCA2.png" alt="دولمة عراقية" width="1000" height="850" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">
+    <img id="hero-slider-image" src="https://ik.imagekit.io/fxkqibl4l/F2DBDABF-174C-40DA-95B4-EF382A1CB1AC.png" alt="فطائر طازجة من دولمة ست البيت" width="1000" height="850" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">
   </div>
 </section>
+<script>
+(function () {
+  const image = document.getElementById('hero-slider-image');
+  if (!image || image.dataset.sliderReady === 'true') return;
+
+  const slides = [
+    'https://ik.imagekit.io/fxkqibl4l/F2DBDABF-174C-40DA-95B4-EF382A1CB1AC.png',
+    'https://ik.imagekit.io/fxkqibl4l/8FD7595C-0F4B-4A41-AD02-FA1375FF4D77.png',
+    'https://ik.imagekit.io/fxkqibl4l/CC3A7AA5-21DB-4E9F-82E0-5D3B5C73F63E.png',
+    'https://ik.imagekit.io/fxkqibl4l/964AC2A4-BF9B-43FE-ACEB-F8078A1A3340.png',
+    'https://ik.imagekit.io/fxkqibl4l/A68F1DC9-31F6-4F4E-A10C-FAB369AD37DA.png'
+  ];
+
+  image.dataset.sliderReady = 'true';
+  slides.slice(1).forEach(function (src) {
+    const preload = new Image();
+    preload.src = src;
+  });
+
+  let activeSlide = 0;
+  window.setInterval(function () {
+    image.classList.add('is-fading');
+    window.setTimeout(function () {
+      activeSlide = (activeSlide + 1) % slides.length;
+      image.src = slides[activeSlide];
+      image.alt = 'أطباق طازجة من دولمة ست البيت';
+      image.classList.remove('is-fading');
+    }, 350);
+  }, 5000);
+})();
+</script>
 
 <section class="freshness-notice" aria-label="ملاحظة حول تحضير الطلبات">
   <div class="freshness-notice-mark" aria-hidden="true">
