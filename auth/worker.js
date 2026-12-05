@@ -177,6 +177,7 @@ export default {
       if(!id&&Number(total?.n||0)>=8)return json({error:"تگدر تحفظ 8 عناوين كحد أقصى."},400,allowedOrigin,env);
       if(id){const owned=await env.DB.prepare("SELECT id FROM customer_addresses WHERE id=? AND customer_id=?").bind(id,customer.id).first();if(!owned)return json({error:"العنوان غير موجود."},404,allowedOrigin,env);}
       if(!total?.n)isDefault=true;
+      if(id && !isDefault){const current=await env.DB.prepare("SELECT is_default FROM customer_addresses WHERE id=? AND customer_id=?").bind(id,customer.id).first();if(current?.is_default)isDefault=true;}
       if(isDefault)await env.DB.prepare("UPDATE customer_addresses SET is_default=0 WHERE customer_id=?").bind(customer.id).run();
       const addressId=id||hex(bytes(16)),now=new Date().toISOString();
       if(id)await env.DB.prepare("UPDATE customer_addresses SET label=?,recipient_name=?,phone=?,area_fee=?,address=?,is_default=?,updated_at=? WHERE id=? AND customer_id=?").bind(label,recipientName,phone,areaFee,address,isDefault?1:0,now,addressId,customer.id).run();
