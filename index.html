@@ -4833,43 +4833,6 @@ body {
   <div class="search-results" id="home-search-results" aria-live="polite"></div>
 </section>
 
-<section class="hero hero-image-only" aria-label="صور أطباق دولمة ست البيت" data-hero-slider>
-  <div class="hero-media">
-    <img id="hero-slider-image" src="https://ik.imagekit.io/fxkqibl4l/F2DBDABF-174C-40DA-95B4-EF382A1CB1AC.png" alt="فطائر طازجة من دولمة ست البيت" width="1000" height="850" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">
-  </div>
-</section>
-<script>
-(function () {
-  const image = document.getElementById('hero-slider-image');
-  if (!image || image.dataset.sliderReady === 'true') return;
-
-  const slides = [
-    'https://ik.imagekit.io/fxkqibl4l/F2DBDABF-174C-40DA-95B4-EF382A1CB1AC.png',
-    'https://ik.imagekit.io/fxkqibl4l/8FD7595C-0F4B-4A41-AD02-FA1375FF4D77.png',
-    'https://ik.imagekit.io/fxkqibl4l/CC3A7AA5-21DB-4E9F-82E0-5D3B5C73F63E.png',
-    'https://ik.imagekit.io/fxkqibl4l/964AC2A4-BF9B-43FE-ACEB-F8078A1A3340.png',
-    'https://ik.imagekit.io/fxkqibl4l/A68F1DC9-31F6-4F4E-A10C-FAB369AD37DA.png'
-  ];
-
-  image.dataset.sliderReady = 'true';
-  slides.slice(1).forEach(function (src) {
-    const preload = new Image();
-    preload.src = src;
-  });
-
-  let activeSlide = 0;
-  window.setInterval(function () {
-    image.classList.add('is-fading');
-    window.setTimeout(function () {
-      activeSlide = (activeSlide + 1) % slides.length;
-      image.src = slides[activeSlide];
-      image.alt = 'أطباق طازجة من دولمة ست البيت';
-      image.classList.remove('is-fading');
-    }, 350);
-  }, 5000);
-})();
-</script>
-
 <section class="freshness-notice" aria-label="ملاحظة حول تحضير الطلبات">
   <div class="freshness-notice-mark" aria-hidden="true">
     <svg viewBox="0 0 32 32"><path d="M25.8 5.5C16.2 5.2 8.1 8.4 7 16.1c-.5 3.8 2.1 6.6 5.7 6.1 7.7-.9 10.9-9 13.1-16.7Z"/><path d="M5.5 27c3.7-7.1 8.2-11.3 15.1-15.4"/></svg>
