@@ -1,7 +1,15 @@
 const cors = (origin, env) => {
-  const allowed = new Set(["https://dolma.cc", "https://www.dolma.cc", "https://dollma.pages.dev"]);
-  if (env.ALLOWED_ORIGIN) allowed.add(env.ALLOWED_ORIGIN);
-  return allowed.has(origin) ? origin : "";
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== "https:") return "";
+    const host = url.hostname.toLowerCase();
+    const allowed = host === "dolma.cc" || host === "www.dolma.cc" ||
+      host === "dollma.pages.dev" || host.endsWith(".dollma.pages.dev") ||
+      (env.ALLOWED_ORIGIN && origin === env.ALLOWED_ORIGIN);
+    return allowed ? origin : "";
+  } catch {
+    return "";
+  }
 };
 const json = (data, status = 200, origin = "", env = {}) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
@@ -9,6 +17,12 @@ const json = (data, status = 200, origin = "", env = {}) => new Response(JSON.st
     "access-control-allow-methods": "GET,POST,OPTIONS", "vary": "Origin" }
 });
 const bytes = n => crypto.getRandomValues(new Uint8Array(n));
+const generateOtp = () => {
+  const limit = 0x100000000 - (0x100000000 % 1000000);
+  const value = new Uint32Array(1);
+  do { crypto.getRandomValues(value); } while (value[0] >= limit);
+  return String(value[0] % 1000000).padStart(6, "0");
+};
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
 const hash = async value => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
 const hmac = async (pepper, value) => {
@@ -48,13 +62,13 @@ export default {
     const latest = await env.DB.prepare("SELECT created_at FROM otp_challenges WHERE email=? ORDER BY created_at DESC LIMIT 1").bind(email).first();
     const now = Math.floor(Date.now()/1000);
     if (latest && now - latest.created_at < 30) return json({error:"انتظر 30 ثانية قبل طلب رمز جديد."},429,allowedOrigin,env);
-    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6,"0");
+    const code = generateOtp();
     const id = hex(bytes(16)), codeHash = await hmac(env.AUTH_PEPPER,email+":"+code);
     await env.DB.prepare("UPDATE otp_challenges SET consumed_at=? WHERE email=? AND consumed_at IS NULL").bind(now,email).run();
     await env.DB.prepare("INSERT INTO otp_challenges(id,email,purpose,full_name,code_hash,expires_at,created_at) VALUES(?,?,?,?,?,?,?)")
       .bind(id,email,purpose,purpose==="signup"?name:null,codeHash,now+600,now).run();
     const sent = await fetch("https://api.resend.com/emails",{method:"POST",headers:{"authorization":"Bearer "+env.RESEND_API_KEY,"content-type":"application/json"},body:JSON.stringify({
-      from: env.MAIL_FROM || "دولمة ست البيت <support@dolma.cc>",to:[email],subject:"رمز التحقق لحسابك في دولمة",
+      from: env.MAIL_FROM || "Dolma Support <support@dolma.cc>",to:[email],subject:"رمز التحقق لحسابك في دولمة",
       html:`<div dir="rtl" style="font-family:Arial,sans-serif;color:#203b2c;max-width:520px;margin:auto;padding:28px"><h2>أهلاً بيك في دولمة</h2><p>هذا رمز التحقق الخاص بحسابك:</p><div style="font-size:34px;font-weight:bold;letter-spacing:10px;background:#f3f6ef;padding:18px;text-align:center;border-radius:14px">${code}</div><p>الرمز صالح لمدة 10 دقائق، ولا تشاركه ويا أي شخص.</p></div>`
     })});
     if (!sent.ok) { await env.DB.prepare("UPDATE otp_challenges SET consumed_at=? WHERE id=?").bind(now,id).run(); return json({error:"تعذر إرسال البريد حالياً. حاول لاحقاً."},502,allowedOrigin,env); }
@@ -66,9 +80,14 @@ export default {
     const challenge=await env.DB.prepare("SELECT * FROM otp_challenges WHERE email=? AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1").bind(email).first();
     const now=Math.floor(Date.now()/1000);
     if (!challenge || challenge.expires_at<now || challenge.attempts>=5) return json({error:"الرمز منتهي أو غير صحيح. اطلب رمزاً جديداً."},400,allowedOrigin,env);
-    const supplied=await hmac(email+":"+code);
-    if (supplied !== challenge.code_hash) { await env.DB.prepare("UPDATE otp_challenges SET attempts=attempts+1 WHERE id=?").bind(challenge.id).run(); return json({error:"الرمز غير صحيح."},400,allowedOrigin,env); }
-    await env.DB.prepare("UPDATE otp_challenges SET consumed_at=? WHERE id=?").bind(now,challenge.id).run();
+    const supplied=await hmac(env.AUTH_PEPPER,email+":"+code);
+    if (supplied !== challenge.code_hash) {
+      await env.DB.prepare("UPDATE otp_challenges SET attempts=attempts+1 WHERE id=? AND consumed_at IS NULL AND attempts<5").bind(challenge.id).run();
+      return json({error:"الرمز غير صحيح."},400,allowedOrigin,env);
+    }
+    const consumed = await env.DB.prepare("UPDATE otp_challenges SET consumed_at=? WHERE id=? AND consumed_at IS NULL AND expires_at>=? AND attempts<5")
+      .bind(now,challenge.id,now).run();
+    if ((consumed.meta?.changes ?? 0) !== 1) return json({error:"الرمز مستخدم أو منتهي. اطلب رمزاً جديداً."},400,allowedOrigin,env);
     let customer=await env.DB.prepare("SELECT id,email,full_name FROM customers WHERE email=?").bind(email).first();
     if (challenge.purpose==="signup") {
       if (customer) return json({error:"الحساب موجود مسبقاً. سجّل دخولك."},409,allowedOrigin,env);
@@ -96,6 +115,7 @@ export default {
    }
    return json({error:"Not found"},404,allowedOrigin,env);
   } catch (error) {
+   console.error("Customer auth worker error", error);
    return json({error:"حدث خطأ داخلي. حاول لاحقاً."},500,allowedOrigin,env);
   }
  }
