@@ -4977,7 +4977,13 @@ body {
 <div class="account-address-picker" id="account-address-picker" hidden>
   <label for="account-address-select">العنوان المحفوظ من حسابك</label>
   <select id="account-address-select"><option value="">اختَر عنوان التوصيل</option></select>
+  <p id="account-address-empty" hidden>ما عندك عنوان محفوظ بعد. املأ بيانات التوصيل أدناه واحفظها بحسابك.</p>
+  <div class="account-address-save-row">
+    <input id="account-address-label" type="text" maxlength="30" placeholder="اسم العنوان: البيت، العمل..." aria-label="اسم العنوان المحفوظ">
+    <button type="button" id="save-current-address">حفظ بيانات التوصيل بحسابي</button>
+  </div>
   <a href="/account/#addresses">إدارة عناويني ←</a>
+  <span id="account-address-feedback" role="status" aria-live="polite"></span>
 </div>
         <div class="customer-field">
           <label for="customer-name">الاسم الكامل</label>
@@ -5289,18 +5295,24 @@ function fillCheckoutAddress(address,force=false){
 function renderAccountAddressPicker(){
   const wrap=document.getElementById('account-address-picker'),select=document.getElementById('account-address-select');
   if(!wrap||!select)return;
+  const token=localStorage.getItem('dolma_customer_token')||sessionStorage.getItem('dolma_customer_token');
   const addresses=dolmaCustomerBundle?.addresses||[];
   const customer=dolmaCustomerBundle?.customer||{};
   const profileName=document.getElementById('customer-name'),profilePhone=document.getElementById('customer-phone');
   if(profileName&&customer.name&&!checkoutTouched.name)profileName.value=customer.name;
   if(profilePhone&&customer.phone&&!checkoutTouched.phone)profilePhone.value=customer.phone;
-  if(!addresses.length){wrap.hidden=true;return;}
+  if(!token){wrap.hidden=true;return;}
+  wrap.hidden=false;
+  const empty=document.getElementById('account-address-empty');
+  empty.hidden=addresses.length>0;
+  select.hidden=addresses.length===0;
   select.replaceChildren(new Option('اختَر عنوان التوصيل',''));
   addresses.forEach(address=>select.add(new Option((Number(address.isDefault)===1?'★ ':'')+address.label+' — '+address.address,address.id)));
-  const defaultAddress=addresses.find(a=>Number(a.isDefault)===1)||addresses[0];
-  select.value=defaultAddress.id;
-  wrap.hidden=false;
-  fillCheckoutAddress(defaultAddress);
+  if(addresses.length){
+    const defaultAddress=addresses.find(a=>Number(a.isDefault)===1)||addresses[0];
+    select.value=defaultAddress.id;
+    fillCheckoutAddress(defaultAddress);
+  }
 }
 async function restoreDolmaCustomer(){
   const token=localStorage.getItem('dolma_customer_token')||sessionStorage.getItem('dolma_customer_token');
@@ -5883,6 +5895,26 @@ if(accountAddressSelect)accountAddressSelect.addEventListener('change',()=>{
   const address=(dolmaCustomerBundle?.addresses||[]).find(item=>item.id===accountAddressSelect.value);
   if(address)fillCheckoutAddress(address,true);
 });
+
+const saveCurrentAddressButton=document.getElementById('save-current-address');
+if(saveCurrentAddressButton)saveCurrentAddressButton.addEventListener('click',async()=>{
+  const name=document.getElementById('customer-name').value.trim();
+  const phone=document.getElementById('customer-phone').value.trim();
+  const address=document.getElementById('customer-address').value.trim();
+  const areaFee=Number(document.getElementById('delivery-area').value)===5000?5000:3000;
+  const label=document.getElementById('account-address-label').value.trim()||'البيت';
+  const feedback=document.getElementById('account-address-feedback');
+  if(name.length<2||address.length<8||!/^(\+?964|0)?7[0-9]{9}$/.test(phone.replace(/[\s()-]/g,''))){feedback.textContent='أكمل الاسم ورقم الهاتف العراقي والعنوان أولاً.';return;}
+  saveCurrentAddressButton.disabled=true;feedback.textContent='جارٍ حفظ العنوان...';
+  try{
+    await customerApi('/api/customer/addresses',{action:'save',label,recipientName:name,phone,areaFee,address,isDefault:!(dolmaCustomerBundle?.addresses||[]).length});
+    const data=await customerApi('/api/customer/account',{});
+    dolmaCustomerBundle=data;renderAccountAddressPicker();
+    feedback.textContent='تم حفظ العنوان بحسابك.';
+  }catch(error){feedback.textContent=error.message;}
+  finally{saveCurrentAddressButton.disabled=false;}
+});
+
 ['name','phone','address','note'].forEach(key=>{
   const field=document.getElementById('customer-'+key);
   if(field)field.addEventListener('input',()=>{checkoutTouched[key]=true;});
@@ -8482,5 +8514,21 @@ render();
 .product-favorite-toggle:hover{border-color:#b9cbb7;background:#f1f7ee}
 .product-favorite-toggle[aria-pressed="true"]{border-color:#d9c4c0;background:#fff5f2;color:#a35449}
 .product-favorite-toggle[aria-pressed="true"]>span:first-child{color:#b75b50}
+
+.account-address-picker{margin:0 0 16px;padding:13px;border:1px solid #dce8d9;border-radius:13px;background:linear-gradient(120deg,#f4f8f1,#fff)}
+.account-address-picker[hidden]{display:none}
+.account-address-picker label{display:block;margin-bottom:7px;color:#49634e;font-size:13px;font-weight:900}
+.account-address-picker select{width:100%;padding:11px 12px;border:1px solid #d9e5d7;border-radius:10px;background:#fff;color:#344d3e;font:700 14px Tajawal}
+.account-address-picker a{display:inline-block;margin-top:8px;color:#58745d;font-size:11px;font-weight:900}
+.product-favorite-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;margin:9px 0 2px;padding:7px 11px;border:1px solid #e0e8dc;border-radius:11px;background:#fbfdf9;color:#627966;font:800 12px Tajawal;cursor:pointer;transition:.18s}
+.product-favorite-toggle>span:first-child{font-size:18px;line-height:1}
+.product-favorite-toggle:hover{border-color:#b9cbb7;background:#f1f7ee}
+.product-favorite-toggle[aria-pressed="true"]{border-color:#d9c4c0;background:#fff5f2;color:#a35449}
+.product-favorite-toggle[aria-pressed="true"]>span:first-child{color:#b75b50}
+.account-address-save-row{display:flex;gap:7px;margin-top:9px}
+.account-address-save-row input{min-width:0;flex:1;padding:9px 10px;border:1px solid #d9e5d7;border-radius:9px;background:#fff;color:#344d3e;font:600 12px Tajawal}
+.account-address-save-row button{padding:9px 12px;border:0;border-radius:9px;background:#47634c;color:#fff;font:800 11px Tajawal;cursor:pointer}
+#account-address-empty{margin:8px 0 0;color:#748177;font-size:11px;line-height:1.7}
+#account-address-feedback{display:block;margin-top:7px;color:#5d765f;font-size:11px;font-weight:800}
 
 </style>
