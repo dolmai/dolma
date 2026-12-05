@@ -24,13 +24,28 @@
   function feedback(id,message,success=false){
     const el=$(id);if(!el)return;el.textContent=message;el.classList.toggle("show",!!message);el.classList.toggle("success",!!success);
   }
-  function showPanel(name){
-    document.querySelectorAll("[data-account-view]").forEach(el=>el.hidden=el.dataset.accountView!==name);
-    document.querySelectorAll("[data-account-panel]").forEach(el=>el.classList.toggle("active",el.dataset.accountPanel===name));
-    const active=document.querySelector('[data-account-panel="'+name+'"]');
-    if(active)active.focus({preventScroll:true});
-    try{history.replaceState(null,"","#"+name);}catch(_){}
+  function showPanel(name,addHistory=true){
+    const allowed=["overview","profile","addresses","favorites","preferences","support","security"];
+    if(!allowed.includes(name))name="overview";
+    document.querySelectorAll("[data-account-view]").forEach(el=>{
+      const active=el.dataset.accountView===name;
+      el.hidden=!active;
+      if(active)el.setAttribute("aria-current","page");
+      else el.removeAttribute("aria-current");
+    });
+    document.querySelectorAll("[data-account-panel]").forEach(el=>{
+      const active=el.dataset.accountPanel===name;
+      el.classList.toggle("active",active);
+      if(active)el.setAttribute("aria-current","page");
+      else el.removeAttribute("aria-current");
+    });
+    try{
+      if(addHistory&&location.hash!=="#"+name)history.pushState({accountPanel:name},"","#"+name);
+    }catch(_){}
+    const dashboard=$("accountDashboard");
+    if(dashboard)dashboard.scrollIntoView({behavior:"smooth",block:"start"});
   }
+  window.addEventListener("popstate",()=>showPanel(location.hash.slice(1)||"overview",false));
   function readGuestFavorites(){
     try{const v=JSON.parse(localStorage.getItem("dolmaFavorites")||"[]");return Array.isArray(v)?v.filter(id=>Object.prototype.hasOwnProperty.call(products,id)).slice(0,30):[];}catch(_){return[];}
   }
@@ -40,17 +55,11 @@
     localStorage.removeItem("dolmaFavorites");
   }
   function renderOverview(){
-    $("account-title").textContent="أهلاً بيك، "+(state.customer?.name||"");
-    $("dashboard-email").textContent=state.customer?.email||"";
+    const name=state.customer?.name||"";
+    $("account-title").textContent=name?"أهلاً بيك، "+name:"أهلاً بيك";
+    $("dashboard-email").textContent=state.customer?.email||"اختار القسم اللي تريد تديره. كل قسم يفتح بصفحته الخاصة.";
     $("addressCount").textContent=state.addresses.length;
     $("favoriteCount").textContent=state.favorites.length;
-    $("overviewName").textContent=state.customer?.name||"—";
-    $("overviewEmail").textContent=state.customer?.email||"—";
-    $("overviewPhone").textContent=state.customer?.phone||"لم يضاف بعد";
-    const def=state.addresses.find(a=>Number(a.isDefault)===1)||state.addresses[0];
-    const target=$("overviewAddress");
-    if(!def){target.className="empty-state";target.textContent="ما عندك عنوان محفوظ بعد. أضف عنوان حتى تنملي معلومات التوصيل تلقائياً بالسلة.";return;}
-    target.className="overview-row";target.innerHTML="<span>"+escapeHtml(def.label)+"</span><strong>"+escapeHtml(def.address)+"</strong>";
   }
   function renderAddresses(){
     const list=$("addressesList");
