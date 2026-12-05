@@ -147,7 +147,7 @@
     try{
       await api("/api/customer/addresses",{action:"save",id:$("addressId").value,label:$("addressLabel").value,recipientName:$("addressRecipient").value,phone:$("addressPhone").value,areaFee:Number($("addressAreaFee").value),address:$("addressText").value,isDefault:$("addressIsDefault").checked});
       $("addressForm").classList.remove("open");await reloadBundle();showPanel("settings");
-      feedback("profileFeedback","تم حفظ العنوان.",true);
+      feedback("settingsAddressFeedback","تم حفظ العنوان.",true);
     }catch(e){feedback("addressFeedback",e.message);}
     finally{button.disabled=false;}
   });
