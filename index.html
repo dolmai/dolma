@@ -5098,7 +5098,7 @@ const groups = {
   lahanah: {
     title:'دولمة لهانة',
     items:[
-      {name:'نفر لهانة', detail:'يكفي لشخص', price:'5,000 دينار'},
+      {name:'نفر لهانة', detail:'يكفي لشخص', price:'5,000 دينار', image:'https://ik.imagekit.io/fxkqibl4l/BB951FD0-C89B-44DF-90A4-BBC16453C1E4.png'},
       {name:'كيلو لهانة', detail:'', price:'8,000 دينار'},
       {name:'جدر صغير لهانة', detail:'يكفي لشخصين', price:'10,000 دينار'},
       {name:'جدر وسط لهانة', detail:'يكفي 3 أشخاص', price:'15,000 دينار'},
@@ -5847,7 +5847,7 @@ function productCard(key,item,index) {
   if (key === 'dolma' || key === 'grape' || key === 'lahanah') {
     return `<article class="item product-card dolma-horizontal-card dolma-layout-card" data-product-id="${key}-${index}">
       <div class="dolma-product-media">
-        ${key === 'lahanah' ? '<div class="dolma-product-image" aria-hidden="true"></div>' : '<img class="dolma-product-image" src="' + (item.image || '') + '" alt="' + item.name + '" loading="lazy" decoding="async">'}
+        ${item.image ? '<img class="dolma-product-image" src="' + item.image + '" alt="' + item.name + '" loading="lazy" decoding="async">' : '<div class="dolma-product-image" aria-hidden="true"></div>'}
         <div class="dolma-product-name"><b>${item.name}</b></div>
       </div>
       <div class="dolma-product-info">
