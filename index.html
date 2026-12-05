@@ -4817,7 +4817,7 @@ body {
   </a>
   <nav id="site-navigation" class="site-navigation" aria-label="التنقل الرئيسي">
     <a href="#home">الرئيسية</a>
-    <a href="#orders" id="header-orders-link">حسابي</a>
+    <a href="/account/" id="header-orders-link">حسابي</a>
     <a href="#faq">الأسئلة</a>
     <a href="#about">عنّا</a>
   </nav>
@@ -4924,21 +4924,7 @@ body {
 
 </main>
 
-<div id="orders-section-holder" hidden>
-<section class="section customer-orders-section" id="طلباتي" aria-labelledby="account-section-title">
-  
-  <div class="customer-orders-content">
-    <div style="max-width:520px;margin:0 auto;padding:22px;border:1px solid #dce8dc;border-radius:18px;background:linear-gradient(145deg,#fff,#f5f8f3);text-align:center;box-shadow:0 8px 24px #344d3e12">
-      <strong id="account-section-title" style="display:block;color:#344d3e;font-size:20px;margin-bottom:8px">حسابك في دولمة</strong>
-      <p style="margin:0 0 18px;color:#68776d;font-size:14px;line-height:1.8">اختَر تسجيل الدخول إلى حسابك أو إنشاء حساب جديد بالبريد الإلكتروني.</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <a href="/account/?mode=login" style="display:block;padding:13px 10px;border-radius:12px;background:#344d3e;color:#fff;text-decoration:none;font-weight:800">تسجيل الدخول</a>
-        <a href="/account/?mode=signup" style="display:block;padding:13px 10px;border-radius:12px;background:#fff;color:#344d3e;border:1px solid #cbdcc9;text-decoration:none;font-weight:800">إنشاء حساب</a>
-      </div>
-    </div>
-  </div>
-</section>
-</div>
+
 
 
 
@@ -4948,7 +4934,7 @@ body {
   <button class="cart-fab bottom-nav-cart" type="button" id="open-cart" aria-label="فتح سلة الطلبات">
     <svg class="cart-fab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.5L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.4" fill="currentColor"/><circle cx="18" cy="19" r="1.4" fill="currentColor"/></svg><span class="cart-fab-label">السلة</span><span class="cart-count" id="cart-count">0</span>
   </button>
-  <a href="#orders" class="bottom-nav-link" data-bottom-nav="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>حسابي</span></a>
+  <a href="/account/" class="bottom-nav-link" data-bottom-nav="account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>حسابي</span></a>
 </nav>
 
 <div class="cart-overlay" id="cart-overlay" aria-hidden="true">
@@ -5907,13 +5893,11 @@ function productCard(key,item,index) {
 
 function render() {
   let key = location.hash.slice(1);
+  if (key === 'orders') { window.location.replace('/account/'); return; }
   let home = document.querySelector('.home');
   let page = document.getElementById('subpage');
   const cartFab = document.getElementById('open-cart');
-  const ordersSection = document.getElementById('طلباتي');
-  const ordersHolder = document.getElementById('orders-section-holder');
   cartFab.style.display = key === 'about' ? 'none' : '';
-  if(ordersSection&&ordersHolder&&ordersSection.parentElement!==ordersHolder)ordersHolder.appendChild(ordersSection);
 
   if(key === 'orders') {
     document.querySelector('.order-guide').style.display='none';
@@ -6242,7 +6226,7 @@ render();
     const hash = window.location.hash || '#home';
     let active = 'home';
     if (hash === '#categories' || hash === '#dolma' || hash === '#lahanah' || hash === '#grape' || hash === '#pastries' || hash === '#cakes' || hash === '#basbousa') active = 'categories';
-    else if (hash === '#orders') active = 'orders';
+    else if (window.location.pathname.startsWith('/account')) active = 'account';
     else if (hash === '#about') active = 'account';
     document.querySelectorAll('[data-bottom-nav]').forEach(function (link) {
       const selected = link.getAttribute('data-bottom-nav') === active;
