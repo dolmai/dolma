@@ -11,11 +11,10 @@ const json = (data, status = 200, origin = "", env = {}) => new Response(JSON.st
 const bytes = n => crypto.getRandomValues(new Uint8Array(n));
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
 const hash = async value => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
-const hmac = async value => {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(thisPepper), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+const hmac = async (pepper, value) => {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pepper), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
   return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
 };
-let thisPepper = "";
 const normalizeEmail = value => String(value || "").trim().toLowerCase();
 const validEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
 const rateLimit = async (db, key, max, windowSeconds) => {
@@ -34,7 +33,6 @@ export default {
   if (!allowedOrigin) return json({error:"Origin not allowed"},403);
   if (request.method !== "POST") return json({error:"Method not allowed"},405,allowedOrigin,env);
   if (!env.DB || !env.RESEND_API_KEY || !env.AUTH_PEPPER) return json({error:"الخدمة قيد الإعداد حالياً."},503,allowedOrigin,env);
-  thisPepper = env.AUTH_PEPPER;
   let body; try { body = await request.json(); } catch { return json({error:"بيانات غير صالحة."},400,allowedOrigin,env); }
   const path = new URL(request.url).pathname;
   try {
@@ -51,7 +49,7 @@ export default {
     const now = Math.floor(Date.now()/1000);
     if (latest && now - latest.created_at < 30) return json({error:"انتظر 30 ثانية قبل طلب رمز جديد."},429,allowedOrigin,env);
     const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6,"0");
-    const id = hex(bytes(16)), codeHash = await hmac(email+":"+code);
+    const id = hex(bytes(16)), codeHash = await hmac(env.AUTH_PEPPER,email+":"+code);
     await env.DB.prepare("UPDATE otp_challenges SET consumed_at=? WHERE email=? AND consumed_at IS NULL").bind(now,email).run();
     await env.DB.prepare("INSERT INTO otp_challenges(id,email,purpose,full_name,code_hash,expires_at,created_at) VALUES(?,?,?,?,?,?,?)")
       .bind(id,email,purpose,purpose==="signup"?name:null,codeHash,now+600,now).run();
