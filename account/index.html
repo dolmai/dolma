@@ -187,80 +187,51 @@ a{color:inherit;text-decoration:none}
   </section>
 
 <section class="account-dashboard hidden" id="accountDashboard" aria-labelledby="account-title">
-  <div class="dash-hero">
-    <div class="dash-hero-copy">
-      <span class="dash-kicker">مساحتك الشخصية في دولمة</span>
-      <h1 id="account-title">أهلاً بيك</h1>
-      <p id="dashboard-email">إدارة بياناتك وعناوين التوصيل وأصنافك المفضلة من مكان واحد.</p>
-    </div>
-    <div class="dash-hero-actions">
-      <button class="dash-button" type="button" data-open-panel="addresses">＋ عنوان جديد</button>
-      <a class="dash-button primary" href="../">تصفح الأصناف ←</a>
-    </div>
-  </div>
   <div id="dashboardLoadFeedback" class="account-feedback" role="status" aria-live="polite"></div>
-  <div class="dash-layout">
-    <nav class="dash-nav" aria-label="أقسام الحساب">
-      <button type="button" class="active" data-account-panel="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>نظرة عامة</button>
-      <button type="button" data-account-panel="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>ملفي الشخصي</button>
-      <button type="button" data-account-panel="addresses"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>عناويني</button>
-      <button type="button" data-account-panel="favorites"><svg viewBox="0 0 24 24"><path d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/></svg>مفضلتي</button>
-      <button type="button" data-account-panel="preferences"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>تفضيلاتي بالأكل</button>
-      <button type="button" data-account-panel="support"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 13h3v6H6a2 2 0 0 1-2-2Zm16 0h-3v6h1a2 2 0 0 0 2-2Z"/><path d="M17 19c-.8 1.3-2 2-4 2"/></svg>المساعدة والدعم</button>
-      <button type="button" data-account-panel="security"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>الأمان والخصوصية</button>
-    </nav>
-    <div class="dash-panel-wrap">
-      <section class="account-panel" data-account-view="overview">
-        <div class="panel-head"><div><span class="panel-eyebrow">ملخص حسابك</span><h2>كل أمورك بمكان واحد</h2><p>اختصارات لبياناتك وعناوينك وأصنافك المفضلة.</p></div></div>
-        <div class="overview-grid">
-          <div class="overview-stat"><span>العناوين المحفوظة</span><strong id="addressCount">0</strong></div>
-          <div class="overview-stat"><span>الأصناف المفضلة</span><strong id="favoriteCount">0</strong></div>
-          <div class="overview-stat"><span>حالة الحساب</span><strong style="font-size:16px;margin-top:12px">مفعّل</strong></div>
-        </div>
-        <div class="overview-card">
-          <h3>بيانات الحساب</h3>
-          <div class="overview-row"><span>الاسم</span><strong id="overviewName">—</strong></div>
-          <div class="overview-row"><span>البريد</span><strong id="overviewEmail">—</strong></div>
-          <div class="overview-row"><span>الهاتف</span><strong id="overviewPhone">لم يضاف بعد</strong></div>
-        </div>
-        <div class="overview-card" style="margin-top:12px">
-          <h3>عنوان التوصيل الافتراضي</h3>
-          <div id="overviewAddress" class="empty-state">ما عندك عنوان محفوظ بعد. أضف عنوان حتى تنملي معلومات التوصيل تلقائياً بالسلة.</div>
-        </div>
-      </section>
-      <section class="account-panel" data-account-view="profile" hidden>
-        <div class="panel-head"><div><span class="panel-eyebrow">بياناتك الأساسية</span><h2>ملفي الشخصي</h2><p>استخدم اسم واضح ورقم هاتف يمكن التواصل عليه بخصوص التوصيل.</p></div></div>
-        <form id="profileForm" class="account-form">
-          <div class="account-field"><label for="profileName">الاسم الكامل</label><input id="profileName" name="name" maxlength="70" autocomplete="name" required></div>
-          <div class="account-field"><label for="profilePhone">رقم الهاتف العراقي</label><input id="profilePhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx" required><p class="account-hint">اكتب الرقم بصيغة 07xxxxxxxxx.</p></div>
-          <div class="account-field full"><label for="profileEmail">البريد الإلكتروني</label><input id="profileEmail" type="email" readonly><p class="account-hint">البريد مرتبط بتسجيل الدخول والتحقق. تغييره يحتاج عملية تحقق مستقلة.</p></div>
-          <div class="account-field full form-actions"><button class="dash-button primary" type="submit">حفظ التغييرات</button></div>
-        </form>
-        <div id="profileFeedback" class="account-feedback" role="status" aria-live="polite"></div>
-      </section>
-      <section class="account-panel" data-account-view="addresses" hidden>
-        <div class="panel-head"><div><span class="panel-eyebrow">توصيل أسهل بالمرة الجاية</span><h2>عناويني المحفوظة</h2><p>احفظ لحد 8 عناوين، وحدد العنوان الافتراضي حتى يظهر تلقائياً في السلة.</p></div><button class="dash-button primary" id="addAddressButton" type="button">＋ إضافة عنوان</button></div>
-        <form id="addressForm" class="address-editor">
-          <h3 id="addressFormTitle">إضافة عنوان جديد</h3>
-          <input type="hidden" id="addressId">
-          <div class="account-form">
-            <div class="account-field"><label for="addressLabel">اسم العنوان</label><input id="addressLabel" maxlength="30" placeholder="البيت، العمل..." required></div>
-            <div class="account-field"><label for="addressRecipient">اسم المستلم</label><input id="addressRecipient" maxlength="70" autocomplete="name" required></div>
-            <div class="account-field"><label for="addressPhone">رقم الهاتف</label><input id="addressPhone" type="tel" inputmode="tel" placeholder="07xxxxxxxxx" required></div>
-            <div class="account-field"><label for="addressAreaFee">منطقة التوصيل</label><select id="addressAreaFee"><option value="3000">مركز الديوانية — 3,000 د.ع</option><option value="5000">الأقضية والنواحي — 5,000 د.ع</option></select></div>
-            <div class="account-field full"><label for="addressText">العنوان وأقرب نقطة دالة</label><textarea id="addressText" maxlength="300" placeholder="المنطقة، الشارع، الزقاق، وأقرب علامة معروفة" required></textarea></div>
-            <div class="account-field full"><label class="account-check"><input type="checkbox" id="addressIsDefault"> تعيين هذا العنوان كافتراضي</label></div>
-            <div class="account-field full form-actions"><button class="dash-button primary" type="submit">حفظ العنوان</button><button class="dash-button" type="button" id="cancelAddressButton">إلغاء</button></div>
-          </div>
-          <div id="addressFeedback" class="account-feedback" role="status" aria-live="polite"></div>
-        </form>
-        <div id="addressesList" class="address-list"></div>
-      </section>
-      <section class="account-panel" data-account-view="favorites" hidden>
-        <div class="panel-head"><div><span class="panel-eyebrow">الأصناف اللي تحبها</span><h2>مفضلتي</h2><p>احفظ الأصناف من صفحة المنتجات حتى ترجع إلها وتضيفها للسلة بسرعة.</p></div><a class="dash-button" href="../">تصفح المنتجات ←</a></div>
-        <div id="favoritesList" class="favorite-list"></div>
-      </section>
-      <section class="account-panel" data-account-view="preferences" hidden>
+  <div class="dash-layout"><div class="dash-panel-wrap">
+<section tabindex="-1" class="account-panel account-home-panel" data-account-view="overview">
+<div class="panel-head"><div><span class="panel-eyebrow">حساب الزبون</span><h2>أهلاً بيك</h2><p>اختار القسم المطلوب.</p></div></div>
+<div class="account-primary-actions">
+<button type="button" class="account-destination" data-account-panel="profile"><span class="destination-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.3 7-5.3s6.3 1.8 7 5.3"/></g></svg></span><span class="destination-copy"><strong>حسابي</strong><small>الصورة الشخصية والاسم والجنس</small></span><span class="destination-arrow">←</span></button>
+<button type="button" class="account-destination" data-account-panel="settings"><span class="destination-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g></svg></span><span class="destination-copy"><strong>الإعدادات</strong><small>البريد الإلكتروني والهاتف وعناوين التوصيل</small></span><span class="destination-meta" id="addressCount">0</span><span class="destination-arrow">←</span></button>
+<button type="button" class="account-destination" data-account-panel="favorites"><span class="destination-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/></g></svg></span><span class="destination-copy"><strong>مفضلتي</strong><small>الأصناف المحفوظة وأسعارها وصورها</small></span><span class="destination-meta" id="favoriteCount">0</span><span class="destination-arrow">←</span></button>
+</div>
+<div class="account-secondary"><h3>خدمات إضافية</h3><div class="account-secondary-actions">
+<button type="button" class="secondary-account-link" data-account-panel="preferences"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 6v5m10-5v9M4 18h16M7 16v2"/></g></svg><span>تفضيلات الأكل</span></button>
+<button type="button" class="secondary-account-link" data-account-panel="support"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.5 1.5c-1 1.2-2.1 1.4-2.1 3"/><path d="M12 17.5h.01"/></g></svg><span>المساعدة والدعم</span></button>
+<button type="button" class="secondary-account-link" data-account-panel="security"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></g></svg><span>الأمان والخصوصية</span></button>
+</div></div></section>
+<section tabindex="-1" class="account-panel" data-account-view="profile" hidden>
+<div class="panel-backline"><button class="back-to-account" type="button" data-account-panel="overview">→ الرئيسية</button></div>
+<div class="panel-head"><div><span class="panel-eyebrow">حسابي</span><h2>ملفي الشخصي</h2></div></div>
+<form id="profileForm" class="account-form">
+<div class="account-field full"><label>الصورة الشخصية</label><div id="avatarChoices" class="avatar-choices" role="group" aria-label="اختيار صورة الحساب"></div><input type="hidden" id="profileAvatar" value="avatar-01"></div>
+<div class="account-field full"><label for="profileName">الاسم الكامل</label><input id="profileName" name="name" maxlength="70" autocomplete="name" required></div>
+<div class="account-field full"><label>الجنس</label><div class="gender-options"><label class="gender-option"><input type="radio" name="profileGender" value="male" required><span>ذكر</span></label><label class="gender-option"><input type="radio" name="profileGender" value="female"><span>أنثى</span></label></div></div>
+<div class="account-field full form-actions"><button class="dash-button primary" type="submit">حفظ بيانات الحساب</button></div></form>
+<div id="profileFeedback" class="account-feedback" role="status" aria-live="polite"></div></section>
+<section tabindex="-1" class="account-panel" data-account-view="settings" hidden>
+<div class="panel-backline"><button class="back-to-account" type="button" data-account-panel="overview">→ الرئيسية</button></div>
+<div class="panel-head"><div><span class="panel-eyebrow">الإعدادات</span><h2>بيانات التواصل والتوصيل</h2></div></div>
+<div class="settings-stack">
+<section class="settings-card"><h3>البريد الإلكتروني</h3><p>راح يتغير البريد بعد إدخال رمز التحقق المرسل إلى البريد الجديد.</p>
+<form id="emailChangeRequestForm" class="settings-inline-form"><div class="account-field"><label for="newEmail">البريد الإلكتروني</label><input id="newEmail" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required></div><button class="dash-button primary" type="submit">إرسال رمز التحقق</button></form>
+<form id="emailChangeVerifyForm" class="settings-inline-form hidden"><div class="account-field"><label for="emailChangeCode">رمز التحقق</label><input id="emailChangeCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required></div><button class="dash-button primary" type="submit">تأكيد وحفظ البريد</button></form><div id="emailChangeFeedback" class="account-feedback" role="status" aria-live="polite"></div></section>
+<section class="settings-card"><h3>رقم الهاتف</h3><form id="phoneSettingsForm" class="settings-inline-form"><div class="account-field"><label for="settingsPhone">رقم الهاتف العراقي</label><input id="settingsPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx"></div><button class="dash-button primary" type="submit">حفظ رقم الهاتف</button></form><div id="phoneSettingsFeedback" class="account-feedback" role="status" aria-live="polite"></div></section>
+<section class="settings-card"><div class="settings-address-head"><div><h3>عناوين التوصيل</h3><p>أضف عنواناً أو عدّله وحدد العنوان الافتراضي.</p></div><button class="dash-button primary" id="addAddressButton" type="button">＋ إضافة عنوان</button></div>
+<form id="addressForm" class="address-editor"><h3 id="addressFormTitle">إضافة عنوان جديد</h3><input type="hidden" id="addressId"><div class="account-form">
+<div class="account-field"><label for="addressLabel">اسم العنوان</label><input id="addressLabel" maxlength="30" placeholder="البيت، العمل..." required></div>
+<div class="account-field"><label for="addressRecipient">اسم المستلم</label><input id="addressRecipient" maxlength="70" autocomplete="name" required></div>
+<div class="account-field"><label for="addressPhone">رقم الهاتف</label><input id="addressPhone" type="tel" inputmode="tel" placeholder="07xxxxxxxxx" required></div>
+<div class="account-field"><label for="addressAreaFee">منطقة التوصيل</label><select id="addressAreaFee"><option value="3000">مركز الديوانية — 3,000 د.ع</option><option value="5000">الأقضية والنواحي — 5,000 د.ع</option></select></div>
+<div class="account-field full"><label for="addressText">العنوان وأقرب نقطة دالة</label><textarea id="addressText" maxlength="300" placeholder="المنطقة، الشارع، الزقاق، وأقرب علامة معروفة" required></textarea></div>
+<div class="account-field full"><label class="account-check"><input type="checkbox" id="addressIsDefault"> تعيين هذا العنوان كافتراضي</label></div>
+<div class="account-field full form-actions"><button class="dash-button primary" type="submit">حفظ العنوان</button><button class="dash-button" type="button" id="cancelAddressButton">إلغاء</button></div></div>
+<div id="addressFeedback" class="account-feedback" role="status" aria-live="polite"></div></form><div id="addressesList" class="address-list"></div><div id="settingsAddressFeedback" class="account-feedback" role="status" aria-live="polite"></div></section>
+</div></section>
+<section tabindex="-1" class="account-panel" data-account-view="favorites" hidden><div class="panel-backline"><button class="back-to-account" type="button" data-account-panel="overview">→ الرئيسية</button></div><div class="panel-head"><div><span class="panel-eyebrow">الأصناف اللي اخترتها</span><h2>مفضلتي</h2></div><a class="dash-button" href="../">تصفح المنتجات ←</a></div><div id="favoritesList" class="favorite-list"></div></section>
+<section tabindex="-1" class="account-panel" data-account-view="preferences" hidden>
+        <div class="panel-backline"><button class="back-to-account" type="button" data-account-panel="overview"><span aria-hidden="true">→</span> الرئيسية</button></div>
         <div class="panel-head"><div><span class="panel-eyebrow">خلّي طلبك أقرب لذوقك</span><h2>تفضيلاتي بالأكل</h2><p>هاي التفضيلات تنضاف كتذكير بملاحظة السلة، وتگدر تعدلها قبل إرسال كل طلب.</p></div></div>
         <form id="preferencesForm" class="account-form">
           <div class="account-field"><label for="preferenceAcidity">درجة الحموضة</label><select id="preferenceAcidity"><option value="light">خفيفة</option><option value="normal">معتدلة</option><option value="extra">حامضة أكثر</option></select></div>
@@ -272,7 +243,8 @@ a{color:inherit;text-decoration:none}
         <div id="preferencesFeedback" class="account-feedback" role="status" aria-live="polite"></div>
         <div class="preference-note">التفضيلات ما تغيّر مكونات الصنف تلقائياً ولا تضمن تلبية طلب خاص؛ راجع ملاحظة السلة وتأكد من التفاصيل قبل الإرسال.</div>
       </section>
-      <section class="account-panel" data-account-view="support" hidden>
+<section tabindex="-1" class="account-panel" data-account-view="support" hidden>
+        <div class="panel-backline"><button class="back-to-account" type="button" data-account-panel="overview"><span aria-hidden="true">→</span> الرئيسية</button></div>
         <div class="panel-head"><div><span class="panel-eyebrow">نحن بالخدمة</span><h2>المساعدة والدعم</h2><p>اختار طريقة التواصل المناسبة، واكتب تفاصيل المشكلة حتى نساعدك بسرعة.</p></div></div>
         <div class="support-grid">
           <a class="support-card" href="https://wa.me/9647880029517?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%AF%D9%88%D9%84%D9%85%D8%A9" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.1A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8.5 8.5c.7 2.7 2.3 4.3 5 5"/></svg><span><strong>تواصل عبر واتساب</strong><small>للاستفسارات والمساعدة المباشرة</small></span></a>
@@ -286,7 +258,8 @@ a{color:inherit;text-decoration:none}
           <details><summary>شلون أعدل تفاصيل طلبي؟</summary><p>راجع البيانات والسلة قبل الإرسال. بعد الإرسال، تواصل ويانه مباشرة عبر واتساب لتوضيح أي تغيير.</p></details>
         </div>
       </section>
-      <section class="account-panel" data-account-view="security" hidden>
+<section tabindex="-1" class="account-panel" data-account-view="security" hidden>
+        <div class="panel-backline"><button class="back-to-account" type="button" data-account-panel="overview"><span aria-hidden="true">→</span> الرئيسية</button></div>
         <div class="panel-head"><div><span class="panel-eyebrow">بياناتك تبقى تحت سيطرتك</span><h2>الأمان والخصوصية</h2><p>تگدر تنهي جلستك أو تطلب حذف بيانات حسابك.</p></div></div>
         <div class="overview-card">
           <h3>جلسة الحساب</h3>
@@ -302,9 +275,7 @@ a{color:inherit;text-decoration:none}
           <div id="deleteFeedback" class="account-feedback" role="status" aria-live="polite"></div>
         </form>
       </section>
-    </div>
-  </div>
-</section>
+</div></div></section>
 </main>
 </div>
 <script src="./dashboard.js"></script>
