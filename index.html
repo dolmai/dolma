@@ -7085,19 +7085,6 @@ render();
 
     <div class="footer-groups">
       <details class="footer-group">
-        <summary>تسوّق</summary>
-        <div class="footer-links">
-          <a href="#categories">المنيو</a>
-          <a href="#dolma">الدولمة</a>
-          <a href="#lahana">دولمة لهانة</a>
-          <a href="#grape">ورق العنب</a>
-          <a href="#pastries">الفطائر</a>
-          <a href="#cakes">الكيك</a>
-          <a href="#basbousa">البسبوسة</a>
-        </div>
-      </details>
-
-      <details class="footer-group">
         <summary>خدمة الزبائن</summary>
         <div class="footer-links">
           <a href="#orders">طلباتي</a>
@@ -7136,6 +7123,10 @@ render();
         footer.querySelectorAll('.footer-group[open]').forEach(function (group) {
           group.removeAttribute('open');
         });
+        // The hash router swaps page content; return the viewport to the new page's start.
+        window.setTimeout(function () {
+          window.scrollTo(0, 0);
+        }, 80);
       });
     });
   }
