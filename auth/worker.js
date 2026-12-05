@@ -153,18 +153,24 @@ export default {
     if(body.action==="delete"){
       const id=String(body.id||"");
       if(!/^[a-f0-9]{32}$/.test(id))return json({error:"العنوان غير صالح."},400,allowedOrigin,env);
-      const old=await env.DB.prepare("SELECT is_default FROM customer_addresses WHERE id=? AND customer_id=?").bind(id,customer.id).first();
+      const old=await env.DB.prepare("SELECT id FROM customer_addresses WHERE id=? AND customer_id=?").bind(id,customer.id).first();
       if(!old)return json({error:"العنوان غير موجود."},404,allowedOrigin,env);
-      await env.DB.prepare("DELETE FROM customer_addresses WHERE id=? AND customer_id=?").bind(id,customer.id).run();
-      if(old.is_default){const next=await env.DB.prepare("SELECT id FROM customer_addresses WHERE customer_id=? ORDER BY created_at DESC LIMIT 1").bind(customer.id).first();if(next)await env.DB.prepare("UPDATE customer_addresses SET is_default=1,updated_at=? WHERE id=? AND customer_id=?").bind(new Date().toISOString(),next.id,customer.id).run();}
+      const now=new Date().toISOString();
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM customer_addresses WHERE id=? AND customer_id=?").bind(id,customer.id),
+        env.DB.prepare("UPDATE customer_addresses SET is_default=CASE WHEN id=(SELECT id FROM customer_addresses WHERE customer_id=? ORDER BY is_default DESC,created_at DESC LIMIT 1) THEN 1 ELSE 0 END,updated_at=? WHERE customer_id=?").bind(customer.id,now,customer.id)
+      ]);
       return json({message:"تم حذف العنوان."},200,allowedOrigin,env);
     }
     if(body.action==="default"){
       const id=String(body.id||"");
       const found=await env.DB.prepare("SELECT id FROM customer_addresses WHERE id=? AND customer_id=?").bind(id,customer.id).first();
       if(!found)return json({error:"العنوان غير موجود."},404,allowedOrigin,env);
-      await env.DB.prepare("UPDATE customer_addresses SET is_default=0 WHERE customer_id=?").bind(customer.id).run();
-      await env.DB.prepare("UPDATE customer_addresses SET is_default=1,updated_at=? WHERE id=? AND customer_id=?").bind(new Date().toISOString(),id,customer.id).run();
+      const now=new Date().toISOString();
+      await env.DB.batch([
+        env.DB.prepare("UPDATE customer_addresses SET is_default=0 WHERE customer_id=?").bind(customer.id),
+        env.DB.prepare("UPDATE customer_addresses SET is_default=1,updated_at=? WHERE id=? AND customer_id=?").bind(now,id,customer.id)
+      ]);
       return json({message:"تم تعيين العنوان الافتراضي."},200,allowedOrigin,env);
     }
     if(body.action==="save"){
@@ -175,13 +181,14 @@ export default {
       if(id&&!/^[a-f0-9]{32}$/.test(id))return json({error:"العنوان غير صالح."},400,allowedOrigin,env);
       const total=await env.DB.prepare("SELECT COUNT(*) AS n FROM customer_addresses WHERE customer_id=?").bind(customer.id).first();
       if(!id&&Number(total?.n||0)>=8)return json({error:"تگدر تحفظ 8 عناوين كحد أقصى."},400,allowedOrigin,env);
-      if(id){const owned=await env.DB.prepare("SELECT id FROM customer_addresses WHERE id=? AND customer_id=?").bind(id,customer.id).first();if(!owned)return json({error:"العنوان غير موجود."},404,allowedOrigin,env);}
+      if(id){const owned=await env.DB.prepare("SELECT id,is_default AS isDefault FROM customer_addresses WHERE id=? AND customer_id=?").bind(id,customer.id).first();if(!owned)return json({error:"العنوان غير موجود."},404,allowedOrigin,env);if(Number(owned.isDefault)===1)isDefault=true;}
       if(!total?.n)isDefault=true;
-      if(id && !isDefault){const current=await env.DB.prepare("SELECT is_default FROM customer_addresses WHERE id=? AND customer_id=?").bind(id,customer.id).first();if(current?.is_default)isDefault=true;}
-      if(isDefault)await env.DB.prepare("UPDATE customer_addresses SET is_default=0 WHERE customer_id=?").bind(customer.id).run();
       const addressId=id||hex(bytes(16)),now=new Date().toISOString();
-      if(id)await env.DB.prepare("UPDATE customer_addresses SET label=?,recipient_name=?,phone=?,area_fee=?,address=?,is_default=?,updated_at=? WHERE id=? AND customer_id=?").bind(label,recipientName,phone,areaFee,address,isDefault?1:0,now,addressId,customer.id).run();
-      else await env.DB.prepare("INSERT INTO customer_addresses(id,customer_id,label,recipient_name,phone,area_fee,address,is_default,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(addressId,customer.id,label,recipientName,phone,areaFee,address,isDefault?1:0,now,now).run();
+      const statements=[];
+      if(isDefault)statements.push(env.DB.prepare("UPDATE customer_addresses SET is_default=0 WHERE customer_id=?").bind(customer.id));
+      if(id)statements.push(env.DB.prepare("UPDATE customer_addresses SET label=?,recipient_name=?,phone=?,area_fee=?,address=?,is_default=?,updated_at=? WHERE id=? AND customer_id=?").bind(label,recipientName,phone,areaFee,address,isDefault?1:0,now,addressId,customer.id));
+      else statements.push(env.DB.prepare("INSERT INTO customer_addresses(id,customer_id,label,recipient_name,phone,area_fee,address,is_default,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(addressId,customer.id,label,recipientName,phone,areaFee,address,isDefault?1:0,now,now));
+      await env.DB.batch(statements);
       return json({message:"تم حفظ العنوان.",id:addressId},200,allowedOrigin,env);
     }
     return json({error:"العملية غير معروفة."},400,allowedOrigin,env);
