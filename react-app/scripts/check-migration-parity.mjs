@@ -54,7 +54,7 @@ const reactCategoriesEnd = catalog.indexOf("export const featuredIds", reactCate
 assert.ok(legacyGroupsStart >= 0 && legacyGroupsEnd > legacyGroupsStart, "Legacy categories were not found");
 assert.ok(reactCategoriesStart >= 0 && reactCategoriesEnd > reactCategoriesStart, "React categories were not found");
 const legacyCategoryIds = [...legacyStore.slice(legacyGroupsStart, legacyGroupsEnd).matchAll(/^  ([a-z]+):\s*\{/gm)].map((match) => match[1]);
-const reactCategoryIds = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(/^ \{ id:"([^"]+)"/gm)].map((match) => match[1]);
+const reactCategoryIds = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(/^\{ id:"([^"]+)"/gm)].map((match) => match[1]);
 assert.deepEqual(reactCategoryIds, legacyCategoryIds, "React category order or IDs differ from production");
 
 const legacyIngredients = new Map(
