@@ -77,17 +77,7 @@
       return '<article class="favorite-card"><div class="favorite-card-main"><div class="favorite-thumb">'+thumb+'</div><div class="favorite-product-copy"><strong>'+escapeHtml(meta[0])+'</strong><span class="favorite-price">'+escapeHtml(meta[1])+'</span></div></div><button type="button" class="favorite-heart-remove" data-favorite-remove="'+escapeHtml(id)+'" aria-label="إزالة '+escapeHtml(meta[0])+' من المفضلة" title="إزالة من المفضلة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/></svg></button></article>';
     }).join("");
   }
-  function renderAvatarChoices(selected){
-    const host=$("avatarChoices");if(!host)return;
-    host.style.setProperty("--avatar-sprite",'url("./avatars-sprite.webp")');
-    host.innerHTML=Array.from({length:20},(_,i)=>{
-      const id="avatar-"+String(i+1).padStart(2,"0"),active=id===(selected||"avatar-01");
-      const x=(i%5)*25,y=Math.floor(i/5)*(100/3);
-      return '<button type="button" class="avatar-choice'+(active?" selected":"")+'" data-avatar-choice="'+id+'" aria-pressed="'+active+'" aria-label="الصورة الشخصية '+(i+1)+'"><span class="avatar-face" aria-hidden="true" style="background-position:'+x+'% '+y+'%"></span><span>'+(i+1)+'</span></button>';
-    }).join("");
-    $("profileAvatar").value=selected||"avatar-01";
-  }
-  function renderProfile(){$("profileName").value=state.customer?.name||"";const gender=state.customer?.gender||"";document.querySelectorAll('input[name="profileGender"]').forEach(el=>{el.checked=el.value===gender;});renderAvatarChoices(state.customer?.avatar_id||state.customer?.avatarId||"avatar-01");}
+  function renderProfile(){$("profileName").value=state.customer?.name||"";const gender=state.customer?.gender||"";document.querySelectorAll('input[name="profileGender"]').forEach(el=>{el.checked=el.value===gender;});}
   function renderSettings(){$("settingsPhone").value=state.customer?.phone||"";$("newEmail").value=state.customer?.email||"";$("emailChangeVerifyForm").classList.add("hidden");$("emailChangeRequestForm").classList.remove("hidden");$("emailChangeCode").value="";}
   function renderPreferences(){
     $("preferenceAcidity").value=state.preferences.acidity||"normal";
@@ -126,7 +116,6 @@
     const edit=event.target.closest("[data-address-edit]");if(edit){const a=state.addresses.find(x=>x.id===edit.dataset.addressEdit);if(a)openAddressForm(a);return;}
     const makeDefault=event.target.closest("[data-address-default]");if(makeDefault){try{await api("/api/customer/addresses",{action:"default",id:makeDefault.dataset.addressDefault});await reloadBundle();}catch(e){alert(e.message);}return;}
     const remove=event.target.closest("[data-address-delete]");if(remove){if(!confirm("تحذف هذا العنوان؟"))return;try{await api("/api/customer/addresses",{action:"delete",id:remove.dataset.addressDelete});await reloadBundle();}catch(e){alert(e.message);}return;}
-    const avatar=event.target.closest("[data-avatar-choice]");if(avatar){renderAvatarChoices(avatar.dataset.avatarChoice);return;}
     const fav=event.target.closest("[data-favorite-remove]");if(fav){try{await api("/api/customer/favorites",{action:"remove",productId:fav.dataset.favoriteRemove});state.favorites=state.favorites.filter(x=>x.productId!==fav.dataset.favoriteRemove);renderFavorites();renderOverview();}catch(e){alert(e.message);}return;}
   });
   async function reloadBundle(){const data=await api("/api/customer/account",{});state.customer=data.customer||state.customer;state.addresses=data.addresses||[];state.favorites=data.favorites||[];state.preferences=data.preferences||state.preferences;renderAll();}
@@ -159,7 +148,7 @@
   $("profileForm").addEventListener("submit",async event=>{
     event.preventDefault();const button=$("profileForm").querySelector('[type="submit"]');button.disabled=true;
     const gender=document.querySelector('input[name="profileGender"]:checked')?.value||"";
-    try{const data=await api("/api/customer/profile",{action:"profile",name:$("profileName").value,gender,avatarId:$("profileAvatar").value});state.customer=data.customer||state.customer;renderOverview();feedback("profileFeedback","تم حفظ بيانات الحساب.",true);}
+    try{const data=await api("/api/customer/profile",{action:"profile",name:$("profileName").value,gender});state.customer=data.customer||state.customer;renderOverview();feedback("profileFeedback","تم حفظ بيانات الحساب.",true);}
     catch(e){feedback("profileFeedback",e.message);}finally{button.disabled=false;}
   });
   $("phoneSettingsForm").addEventListener("submit",async event=>{
