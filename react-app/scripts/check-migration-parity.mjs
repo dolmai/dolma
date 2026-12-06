@@ -169,7 +169,7 @@ assert.ok(apiConfig.includes("dolma-orders-react-preview.bblaock.workers.dev"), 
 assert.ok(apiConfig.includes("dolma-orders.bblaock.workers.dev"), "Production React build must retain the production orders Worker");
 assert.ok(reactStore.includes('fetch(ORDERS_API+"/order"'), "Checkout does not use the environment-specific orders API");
 assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
-assert.ok(inbox.includes("isPreviewDeployment"), "Admin inbox must switch to safe demo mode on React preview");
+assert.ok(reactInbox.includes("isPreviewDeployment"), "Admin inbox must switch to safe demo mode on React preview");
 assert.ok(previewOrdersWorker.includes('const PREVIEW_ORIGIN = "https://dolma-react-preview.pages.dev";'), "Preview orders Worker origin is not restricted to the exact preview host");
 assert.ok(previewOrdersWorker.includes('env.PREVIEW_ONLY !== "true"'), "Preview orders Worker is missing its explicit isolation guard");
 assert.ok(previewOrdersWorker.includes('INSERT INTO orders'), "Preview orders Worker does not persist test orders");
