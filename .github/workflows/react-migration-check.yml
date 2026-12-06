@@ -25,6 +25,7 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run typecheck
+      - run: npm run check:parity
       - run: npm run build
       - name: Verify generated React routes
         run: |
