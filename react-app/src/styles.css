@@ -448,3 +448,7 @@ button:focus-visible{outline:3px solid rgba(126, 165, 117, .48);outline-offset:3
   0%,100% {opacity:.52;}
   50% {opacity:1;}
 }
+
+/* Account and inbox base selectors retained in Tailwind's base layer. */
+
+
