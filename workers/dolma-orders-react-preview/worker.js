@@ -37,7 +37,7 @@ const allowed = (origin) => { try { const url = new URL(origin); return url.prot
 const headersFor = (origin) => ({
   "Access-Control-Allow-Origin": allowed(origin) ? origin : "null",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept",
+  "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization",
   "Access-Control-Max-Age": "86400",
   "Vary": "Origin"
 });
@@ -70,6 +70,22 @@ async function applyRateLimit(db, key, limit) {
 
 async function createPreviewOrder(request, env, origin) {
   if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405, origin);
+  const authorization = request.headers.get("Authorization") || "";
+  if (!/^Bearer\\s+\\S+$/i.test(authorization) || !env.AUTH_API) {
+    return json({ ok: false, error: "يلزم تسجيل الدخول بحسابك قبل إرسال الطلب." }, 401, origin);
+  }
+  let accountResponse;
+  try {
+    accountResponse = await fetch(env.AUTH_API + "/api/auth/me", {
+      headers: { Authorization: authorization, Accept: "application/json" },
+      signal: AbortSignal.timeout(8000)
+    });
+  } catch {
+    return json({ ok: false, error: "تعذر التحقق من حسابك حالياً. حاول مرة ثانية." }, 503, origin);
+  }
+  if (!accountResponse.ok) {
+    return json({ ok: false, error: "انتهت جلسة حسابك. سجّل الدخول من جديد." }, 401, origin);
+  }
   const raw = await request.text();
   if (raw.length > 16384) return json({ ok: false, error: "Payload too large" }, 413, origin);
 
