@@ -207,3 +207,135 @@
 }
 
 .orders-lookup-message{margin:10px 0;padding:10px 12px;border:1px solid #e2ebdf;border-radius:12px;background:#f2f7ef;color:#526c54;font-size:12px;font-weight:750;line-height:1.7}
+
+
+/* Responsive authentication layout: prevent iOS input auto-zoom and horizontal drift */
+.account-auth{
+  width:100%;
+  max-width:100%;
+  min-height:100vh;
+  min-height:100svh;
+  padding:clamp(12px,2.5vw,28px) clamp(12px,3vw,32px);
+  overflow-x:clip;
+}
+.account-auth,.account-auth *{box-sizing:border-box}
+.account-auth .account-home{display:inline-flex;align-items:center;min-height:42px}
+.account-auth .auth-layout{
+  width:min(100%,1160px);
+  min-width:0;
+  min-height:calc(100svh - 105px);
+  margin:0 auto;
+  padding:clamp(12px,2vw,24px) 0 clamp(16px,3vw,34px);
+  grid-template-columns:minmax(0,1fr) minmax(320px,440px);
+  gap:clamp(24px,4vw,64px);
+  align-items:center;
+}
+.account-auth .auth-story,.account-auth .auth-card{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+.account-auth .auth-story{overflow-wrap:anywhere}
+.account-auth .auth-card{
+  justify-self:center;
+  padding:clamp(22px,3vw,38px);
+}
+.account-auth .auth-card form{width:100%;min-width:0}
+.account-auth .auth-card label{min-width:0}
+.account-auth .auth-card input{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:50px;
+  font-size:16px;
+  line-height:1.45;
+  -webkit-text-size-adjust:100%;
+  appearance:none;
+}
+.account-auth .auth-card input:focus{
+  border-color:#789477;
+  outline:3px solid #78947724;
+  outline-offset:1px;
+}
+.account-auth .auth-card input[type="email"],
+.account-auth .auth-card input[autocomplete="one-time-code"]{
+  direction:ltr;
+  text-align:left;
+  font-variant-numeric:tabular-nums;
+}
+.account-auth .account-primary,
+.account-auth .auth-switch button,
+.account-auth .auth-actions button{min-height:46px}
+@media (min-width:601px) and (max-width:1024px){
+  .account-auth .auth-layout{
+    width:min(100%,620px);
+    min-height:unset;
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+    padding:18px 0 28px;
+  }
+  .account-auth .auth-story{
+    min-height:unset;
+    padding:22px 26px;
+    border-radius:22px;
+  }
+  .account-auth .auth-story h1{
+    margin:8px 0 0;
+    font-size:clamp(26px,4vw,34px);
+    line-height:1.4;
+  }
+  .account-auth .auth-story p,
+  .account-auth .auth-story ul{display:none}
+  .account-auth .auth-card{
+    width:min(100%,520px);
+    padding:clamp(22px,4vw,34px);
+    border-radius:22px;
+  }
+}
+@media (max-width:600px){
+  .account-auth{
+    min-height:100vh;
+    min-height:100svh;
+    padding:calc(10px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  }
+  .account-auth .account-home{min-height:40px;padding:8px 11px;font-size:12px}
+  .account-auth .auth-layout{
+    display:grid;
+    width:100%;
+    min-height:unset;
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+    padding:12px 0 20px;
+  }
+  .account-auth .auth-story{
+    min-height:unset;
+    padding:17px 19px;
+    border-radius:19px;
+  }
+  .account-auth .auth-story>span{font-size:12px}
+  .account-auth .auth-story h1{
+    margin:7px 0 0;
+    font-size:clamp(23px,6vw,29px);
+    line-height:1.4;
+  }
+  .account-auth .auth-story p,
+  .account-auth .auth-story ul{display:none}
+  .account-auth .auth-card{
+    width:100%;
+    padding:clamp(18px,5vw,24px);
+    border-radius:20px;
+  }
+  .account-auth .auth-card h2{font-size:clamp(22px,6vw,26px);line-height:1.4}
+  .account-auth .auth-card>p{font-size:13px;line-height:1.7}
+  .account-auth .auth-card form{gap:14px}
+  .account-auth .auth-card label{gap:8px;font-size:13px}
+  .account-auth .auth-card input{min-height:50px;padding:12px;font-size:16px}
+  .account-auth .auth-switch{margin:16px 0}
+  .account-auth .auth-switch button{min-height:44px;padding:9px 7px;font-size:13px}
+  .account-auth .account-primary{width:100%;min-height:49px}
+  .account-auth .auth-actions{flex-wrap:wrap}
+  .account-auth .auth-actions button{min-width:0;flex:1 1 120px;padding:9px 7px;font-size:12px}
+  .account-auth .auth-feedback,
+  .account-auth .account-feedback{overflow-wrap:anywhere;font-size:12px}
+}
