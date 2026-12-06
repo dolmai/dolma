@@ -62,13 +62,13 @@ const legacyIngredients = new Map(
     .map((match) => [match[1], [...match[2].matchAll(/'([^']*)'/g)].map((item) => item[1])]),
 );
 const reactCategoryBlocks = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(
-  /^  \\{\\s*\\n([\\s\\S]*?)^  \\},?$/gm,
+  /^  \{\s*\n([\s\S]*?)^  \},?$/gm,
 )];
 const reactIngredients = new Map(
   reactCategoryBlocks
     .map((match) => {
-      const category = match[1].match(/^\\s*id:\\s*"([^"]+)"/m)?.[1];
-      const values = match[1].match(/^\\s*ingredients:\\s*\\[([^\\]]*)\\]/m)?.[1];
+      const category = match[1].match(/^\s*id:\s*"([^"]+)"/m)?.[1];
+      const values = match[1].match(/^\s*ingredients:\s*\[([^\]]*)\]/m)?.[1];
       if (!category || values === undefined) return null;
       return [category, [...values.matchAll(/"([^"]*)"/g)].map((item) => item[1])];
     })
