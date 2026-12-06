@@ -557,12 +557,10 @@ button {
   }
 }
 
-/* Product card composition preview — image right, details left. */
+/* Product card layout — isolated from legacy dolma-horizontal/layout utility rules. */
 #root #subpage #items > article.product-card-composition {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-  grid-template-areas: "info media" !important;
-  direction: ltr !important;
   align-items: center !important;
   gap: clamp(12px, 3vw, 22px) !important;
   min-height: 0 !important;
@@ -570,7 +568,8 @@ button {
 }
 
 #root #subpage #items > article.product-card-composition > .dolma-product-media {
-  grid-area: media !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -594,15 +593,15 @@ button {
 }
 
 #root #subpage #items > article.product-card-composition .dolma-product-name {
-  position: relative !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   width: 100% !important;
   max-width: clamp(126px, 40vw, 190px) !important;
   min-height: 42px !important;
-  margin: 8px auto 0 !important;
-  padding: 8px 8px 10px !important;
+  margin: 10px auto 0 !important;
+  padding: 8px 9px 10px !important;
+  border: 0 !important;
   border-radius: 0 0 48% 48% / 0 0 90% 90% !important;
   background: linear-gradient(to bottom, rgba(255,255,255,.97), rgba(255,255,255,.78)) !important;
   box-shadow: 0 5px 11px rgba(66,58,39,.075) !important;
@@ -623,7 +622,8 @@ button {
 }
 
 #root #subpage #items > article.product-card-composition > .dolma-product-info {
-  grid-area: info !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
@@ -634,6 +634,15 @@ button {
   min-height: 0 !important;
   direction: rtl !important;
   text-align: right !important;
+}
+
+#root #subpage #items > article.product-card-composition .product-detail {
+  display: block !important;
+  margin: 0 !important;
+  color: #76664f !important;
+  font-size: clamp(12px, 3vw, 14px) !important;
+  line-height: 1.5 !important;
+  overflow-wrap: anywhere !important;
 }
 
 #root #subpage #items > article.product-card-composition .product-price {
@@ -703,7 +712,7 @@ button {
   margin: 0 !important;
 }
 
-/* Preserve a clear two-column balance on narrow phones without crushing either side. */
+/* Keep both columns usable on narrow phones. */
 @media (max-width: 380px) {
   #root #subpage #items > article.product-card-composition {
     gap: 9px !important;

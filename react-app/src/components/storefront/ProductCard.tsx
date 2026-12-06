@@ -59,7 +59,7 @@ export function ProductCard({
 
   if (horizontal) {
     return (
-      <article className={tw("item product-card dolma-horizontal-card dolma-layout-card product-card-composition")} data-product-id={product.id}>
+      <article className={tw("item product-card product-card-composition")} data-product-id={product.id}>
         <div className={tw("dolma-product-media")}>
           {product.image ? (
             <img className={tw("dolma-product-image")} src={product.image} alt={product.name} loading="lazy" decoding="async" />
