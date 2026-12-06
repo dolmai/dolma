@@ -7,7 +7,7 @@ import {
 
 export function Glyph({
   kind,
-  className={tw("")},
+  className = "",
 }: {
   kind: "home" | "cart" | "user" | "search" | "close" | "plus" | "minus" | "heart";
   className?: string;
