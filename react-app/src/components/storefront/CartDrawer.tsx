@@ -1,7 +1,7 @@
 import { tw } from "../../tailwind";
 import type { CartItem, CustomerDetails } from "../../types";
 import { findProduct, money } from "../../data/catalog";
-import { ArrowLeftIcon, MinusIcon, PlusIcon, SmileySadIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowLeft, Minus, Plus, Frown, X } from "lucide-react";
 import { MapPinIconPlaceholder, PhoneIconPlaceholder, UserIconPlaceholder } from "./StorefrontPrimitives";
 
 type SavedAddress = {
@@ -74,7 +74,7 @@ export default function CartDrawer({
             <p>راجع اختياراتك قبل إرسال الطلب</p>
           </div>
           <button className={tw("cart-close")} type="button" id="close-cart" onClick={onClose} aria-label="إغلاق السلة">
-            <XIcon size={21} aria-hidden="true" weight="regular" />
+            <X size={21} aria-hidden="true" />
           </button>
         </header>
         <div className={tw("order-steps cart-progress")} aria-label="مراحل الطلب">
@@ -94,7 +94,7 @@ export default function CartDrawer({
             <div id="cart-items">
               {!cart.length ? (
                 <div className={tw("cart-empty")}>
-                  <SmileySadIcon className={tw("empty-cart-icon empty-sad-icon")} size={52} role="img" aria-label="السلة فارغة" weight="regular" />
+                  <Frown className={tw("empty-cart-icon empty-sad-icon")} size={52} role="img" aria-label="السلة فارغة" />
                   <strong className={tw("empty-cart-title")}>أنت لم تطلب شيئاً بعد!</strong>
                   <span className={tw("empty-cart-message")}>تصفّح الأقسام وأضف الأصناف اللي تحبها إلى السلة.</span>
                 </div>
@@ -111,11 +111,11 @@ export default function CartDrawer({
                     </div>
                     <div className={tw("cart-controls")}>
                       <button type="button" data-cart-action="plus" onClick={() => onSetQuantity(item.productId, item.quantity + 1)} aria-label={grape ? "زيادة عدد البوكسات" : "زيادة الكمية"} disabled={item.quantity >= 99}>
-                        <PlusIcon size={16} aria-hidden="true" weight="regular" />
+                        <Plus size={16} aria-hidden="true" />
                       </button>
                       <strong aria-label={grape ? "عدد البوكسات" : "الكمية"}>{item.quantity}</strong>
                       <button type="button" data-cart-action="minus" onClick={() => onSetQuantity(item.productId, item.quantity - 1)} aria-label={grape ? "تقليل عدد البوكسات" : "تقليل الكمية"}>
-                        <MinusIcon size={16} aria-hidden="true" weight="regular" />
+                        <Minus size={16} aria-hidden="true" />
                       </button>
                       <button type="button" className={tw("remove-item")} data-cart-action="remove" onClick={() => onRemove(item.productId)} aria-label="حذف الصنف">حذف</button>
                     </div>
@@ -152,7 +152,7 @@ export default function CartDrawer({
                   <input id="account-address-label" value={addressLabel} onChange={event => onAddressLabelChange(event.target.value)} maxLength={30} placeholder="اسم العنوان: البيت، العمل..." aria-label="اسم العنوان المحفوظ" />
                   <button type="button" id="save-current-address" onClick={() => void onSaveAddress()}>حفظ بيانات التوصيل بحسابي</button>
                 </div>
-                <a href="/account/#addresses">إدارة عناويني <ArrowLeftIcon className={tw("inline-interface-icon")} size={13} aria-hidden="true" weight="regular" /></a>
+                <a href="/account/#addresses">إدارة عناويني <ArrowLeft className={tw("inline-interface-icon")} size={13} aria-hidden="true" /></a>
                 <span id="account-address-feedback" role="status" aria-live="polite">{addressFeedback}</span>
               </div>
             )}
