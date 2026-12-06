@@ -205,3 +205,5 @@
   .account-orders-form{grid-template-columns:minmax(0,1fr)}
   .account-orders-form .account-primary{width:100%}
 }
+
+.orders-lookup-message{margin:10px 0;padding:10px 12px;border:1px solid #e2ebdf;border-radius:12px;background:#f2f7ef;color:#526c54;font-size:12px;font-weight:750;line-height:1.7}
