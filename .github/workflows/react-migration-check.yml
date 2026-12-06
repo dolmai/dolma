@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - "react-app/**"
+      - "auth/worker.js"
+      - "workers/**"
       - ".github/workflows/react-migration-check.yml"
   push:
     branches:
