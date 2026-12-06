@@ -1,11 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowClockwiseIcon,
   ArrowLeftIcon,
-  CheckCircleIcon,
   PlusIcon,
   ClockIcon,
-  CookingPotIcon,
   EnvelopeSimpleIcon,
   GenderFemaleIcon,
   GenderMaleIcon,
@@ -18,24 +16,15 @@ import {
   ReceiptIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
-  TruckIcon,
   UserIcon,
   XIcon,
-  XCircleIcon
 } from "@phosphor-icons/react";
 import { ORDERS_API } from "./config/endpoints";
 import { findProduct, money } from "./data/catalog";
 import { normalizeIraqiPhone } from "./utils/phone";
 import { api, clearToken, defaults, names, normalizePanel, readToken, saveToken, type AccountSaveResponse, type Address, type Bundle, type Customer, type CustomerOrder } from "./components/account/accountUtils";
 import AccountIcon from "./components/account/AccountIcon";
-const orderStatusDetails:Record<string,{label:string;icon:ReactNode}>={
-  new:{label:"تم استلام الطلب",icon:<ClockIcon size={19} weight="regular"/>},
-  accepted:{label:"تم قبول الطلب",icon:<CheckCircleIcon size={19} weight="regular"/>},
-  rejected:{label:"تم رفض الطلب",icon:<XCircleIcon size={19} weight="regular"/>},
-  preparing:{label:"جاري التحضير",icon:<CookingPotIcon size={19} weight="regular"/>},
-  ready:{label:"جاهز للتوصيل",icon:<PackageIcon size={19} weight="regular"/>},
-  delivered:{label:"تم التوصيل",icon:<TruckIcon size={19} weight="regular"/>}
-};
+import AccountOrderCard from "./components/account/AccountOrderCard";
 export default function AccountApp(){
  const [token,setToken]=useState(readToken),[customer,setCustomer]=useState<Customer>({}),[bundle,setBundle]=useState<Bundle>({customer:{},addresses:[],favorites:[],preferences:defaults});
  const [panel,setPanel]=useState(()=>normalizePanel(location.hash.slice(1))),[menuOpen,setMenuOpen]=useState(false),[mode,setMode]=useState<"login"|"signup">(new URLSearchParams(location.search).get("mode")==="signup"?"signup":"login"),[step,setStep]=useState<"entry"|"verify">("entry");
@@ -98,7 +87,7 @@ export default function AccountApp(){
    <form className="account-orders-form" onSubmit={submitOrderLookup}><label>رقم الهاتف المستخدم عند الطلب<input type="tel" inputMode="tel" dir="ltr" autoComplete="tel" maxLength={16} value={ordersPhone} onChange={event=>setOrdersPhone(event.target.value)} placeholder="07xxxxxxxxx" required/><small>اكتب الرقم نفسه حتى لو صار عندك حساب جديد.</small></label><button className="account-primary" disabled={ordersBusy}>{ordersBusy?"دا نبحث...":"عرض طلباتي"}</button></form>
    {ordersMessage&&<p className={ordersSearched?"orders-lookup-message":"account-feedback"}>{ordersMessage}</p>}
    {ordersSearched&&orders.length===0&&<div className="orders-empty"><span><ReceiptIcon size={22} weight="regular"/></span><b>ما لقينا طلبات مرتبطة بهذا الرقم</b><p>راجع الرقم اللي كتبته وقت تأكيد الطلب. الطلبات المنفذة قبل إنشاء حسابك تظهر هنا أيضاً عند استخدام نفس رقم التواصل.</p></div>}
-   {orders.map(order=>{const status=orderStatusDetails[order.status]||{label:"قيد المتابعة",icon:<ClockIcon size={19} weight="regular"/>};return <article className="account-order-card" key={order.id}><div className="account-order-top"><div><small>رقم الطلب</small><b>#{order.id}</b></div><span className={"account-order-status status-"+order.status}>{status.icon}<strong>{status.label}</strong></span></div>{order.items?.length?<ul>{order.items.map((item,index)=><li key={index}>{item}</li>)}</ul>:null}<div className="account-order-bottom"><span>الإجمالي شامل التوصيل</span><b>{Number(order.total||0).toLocaleString("en-US")} د.ع</b></div>{order.createdAt&&<small className="account-order-date">تاريخ الطلب: {order.createdAt.slice(0,10)}</small>}</article>})}
+   {orders.map(order=><AccountOrderCard key={order.id} order={order}/>)}
    {ordersSearched&&orders.length>0&&<p className="account-order-auto">تتحدث حالة الطلب تلقائياً عند بقاء الصفحة مفتوحة.</p>}
   </section>}
  {panel==="support"&&<div className="account-panel-card"><h2>المساعدة والدعم</h2><p>تواصل ويانه للاستفسارات المتعلقة بالطلبات أو الحساب.</p><a className="account-primary support-link" href="https://wa.me/9647880029517" target="_blank" rel="noreferrer">التواصل عبر واتساب</a><p className="support-email">البريد الإلكتروني: <a href="mailto:support@dolma.cc">support@dolma.cc</a></p></div>}

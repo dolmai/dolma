@@ -4,11 +4,11 @@ import assert from "node:assert/strict";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const legacy = JSON.parse(await read("./fixtures/legacy-baseline.json"));
 const [
-  reactHome, reactEntry, reactShellStyles, reactCatalogStyles, reactCheckoutStyles, reactAssistantStyles, reactStore, reactInbox, reactAccount, accountUtils, categorySection,
+  reactHome, reactEntry, reactShellStyles, reactCatalogStyles, reactCheckoutStyles, reactAssistantStyles, reactStore, reactInbox, reactAccount, accountUtils, categorySection, accountOrderCard,
   assistant, catalog, cartUtils, authWorker, serviceWorker, previewOrdersWorker, qwenWorker, apiConfig,
 ] = await Promise.all([
   read("../index.html"), read("../src/main.tsx"), read("../src/styles/shell.css"), read("../src/styles/catalog.css"), read("../src/styles/checkout.css"), read("../src/styles/assistant.css"),
-  read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"), read("../src/components/account/accountUtils.ts"), read("../src/components/storefront/CategorySection.tsx"),
+  read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"), read("../src/components/account/accountUtils.ts"), read("../src/components/storefront/CategorySection.tsx"), read("../src/components/account/AccountOrderCard.tsx"),
   read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../src/utils/cart.ts"), read("../../auth/worker.js"),
   read("../public/sw.js"), read("../../workers/dolma-orders-react-preview/worker.js"),
   read("../../workers/dolma-customer-ai-qwen-dev/worker.js"), read("../src/config/endpoints.ts"),
@@ -159,7 +159,7 @@ assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order l
 assert.ok(reactAccount.includes('className="account-menu-toggle"') && reactAccount.includes('className="account-menu-drawer"'), "Customer account navigation must stay inside the hamburger menu");
 assert.match(accountUtils, /value\s*===\s*"overview"\)\s*return\s*"orders"/, "Customer account must open on order tracking by default");
 assert.ok(reactAccount.includes('ORDERS_API+"/customer/orders?phone="'), "Customer account must query order history by phone");
-assert.ok(reactAccount.includes('orderStatusDetails:Record<string,{label:string;icon:ReactNode}>'), "Customer account is missing Phosphor order status labels and icons");
+assert.match(accountOrderCard, /orderStatusDetails\s*:\s*Record<string,\s*\{\s*label:\s*string;\s*icon:\s*ReactNode\s*\}>/, "Customer account is missing Phosphor order status labels and icons");
 assert.ok(!reactAccount.includes("فتح متابعة الطلبات في المتجر"), "Order tracking must be available directly in the customer account");
 assert.ok(reactInbox.includes("isPreviewDeployment"), "Admin inbox must switch to safe demo mode on React preview");
 assert.ok(previewOrdersWorker.includes('const PREVIEW_ORIGIN = "https://dolma-react-preview.pages.dev";'), "Preview orders Worker origin is not restricted to the exact preview host");
