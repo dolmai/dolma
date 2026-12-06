@@ -1,3 +1,4 @@
+import { tw } from "../../tailwind";
 import { HeartIcon } from "@phosphor-icons/react";
 import { money, products } from "../../data/catalog";
 import { Glyph } from "./Glyph";
@@ -23,7 +24,7 @@ export function ProductCard({
   const favoriteButton = (
     <button
       type="button"
-      className={favorite ? "product-favorite-toggle is-favorite" : "product-favorite-toggle"}
+      className={tw(favorite ? "product-favorite-toggle is-favorite" : "product-favorite-toggle")}
       onClick={toggle}
       aria-pressed={favorite}
     >
@@ -33,12 +34,12 @@ export function ProductCard({
   );
   const quantity = (
     <>
-      <span className="card-quantity-label">{isGrapeBox ? "عدد البوكسات" : "الكمية"}</span>
-      <div className="card-quantity-control" aria-label={isGrapeBox ? "عدد البوكسات في السلة" : "الكمية في السلة"}>
+      <span className={tw("card-quantity-label")}>{isGrapeBox ? "عدد البوكسات" : "الكمية"}</span>
+      <div className={tw("card-quantity-control")} aria-label={isGrapeBox ? "عدد البوكسات في السلة" : "الكمية في السلة"}>
         <button type="button" aria-label="زيادة الكمية" disabled={qty >= 99} onClick={() => change(Math.min(99, qty + 1))}>
           <Glyph kind="plus" />
         </button>
-        <strong className="card-quantity-number" aria-live="polite">{qty}</strong>
+        <strong className={tw("card-quantity-number")} aria-live="polite">{qty}</strong>
         <button type="button" aria-label="تقليل الكمية" onClick={() => change(Math.max(0, qty - 1))}>
           <Glyph kind="minus" />
         </button>
@@ -46,10 +47,10 @@ export function ProductCard({
     </>
   );
   const cartAction = (
-    <div className="product-action" data-product-action data-cart-key={categoryKey}>
+    <div className={tw("product-action")} data-product-action data-cart-key={categoryKey}>
       {qty ? quantity : (
-        <button type="button" className="add-cart-btn" onClick={add}>
-          <Glyph kind="cart" className="add-cart-icon" />
+        <button type="button" className={tw("add-cart-btn")} onClick={add}>
+          <Glyph kind="cart" className={tw("add-cart-icon")} />
           <span>أضف للسلة</span>
         </button>
       )}
@@ -58,19 +59,19 @@ export function ProductCard({
 
   if (horizontal) {
     return (
-      <article className="item product-card dolma-horizontal-card dolma-layout-card" data-product-id={product.id}>
-        <div className="dolma-product-media">
+      <article className={tw("item product-card dolma-horizontal-card dolma-layout-card")} data-product-id={product.id}>
+        <div className={tw("dolma-product-media")}>
           {product.image ? (
-            <img className="dolma-product-image" src={product.image} alt={product.name} loading="lazy" decoding="async" />
+            <img className={tw("dolma-product-image")} src={product.image} alt={product.name} loading="lazy" decoding="async" />
           ) : (
-            <div className="dolma-product-image" aria-hidden="true" />
+            <div className={tw("dolma-product-image")} aria-hidden="true" />
           )}
-          <div className="dolma-product-name"><b>{product.name}</b></div>
+          <div className={tw("dolma-product-name")}><b>{product.name}</b></div>
         </div>
-        <div className="dolma-product-info">
-          {isGrapeBox && <span className="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>}
-          {product.detail && <span className="product-detail">{product.detail}</span>}
-          <strong className="product-price">{money(product.price)}</strong>
+        <div className={tw("dolma-product-info")}>
+          {isGrapeBox && <span className={tw("product-detail")}>سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>}
+          {product.detail && <span className={tw("product-detail")}>{product.detail}</span>}
+          <strong className={tw("product-price")}>{money(product.price)}</strong>
           {favoriteButton}
           {cartAction}
         </div>
@@ -79,11 +80,11 @@ export function ProductCard({
   }
 
   return (
-    <article className="item product-card" data-product-id={product.id}>
+    <article className={tw("item product-card")} data-product-id={product.id}>
       <b>{product.name}</b>
-      {isGrapeBox && <span className="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>}
-      {product.detail && <span className="product-detail">{product.detail}</span>}
-      <strong className="product-price">{money(product.price)}</strong>
+      {isGrapeBox && <span className={tw("product-detail")}>سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>}
+      {product.detail && <span className={tw("product-detail")}>{product.detail}</span>}
+      <strong className={tw("product-price")}>{money(product.price)}</strong>
       {favoriteButton}
       {qty ? quantity : cartAction}
     </article>
