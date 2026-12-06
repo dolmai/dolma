@@ -77,11 +77,16 @@
       return '<article class="favorite-card"><div class="favorite-card-main"><div class="favorite-thumb">'+thumb+'</div><div class="favorite-product-copy"><strong>'+escapeHtml(meta[0])+'</strong><span class="favorite-price">'+escapeHtml(meta[1])+'</span></div></div><button type="button" class="favorite-heart-remove" data-favorite-remove="'+escapeHtml(id)+'" aria-label="إزالة '+escapeHtml(meta[0])+' من المفضلة" title="إزالة من المفضلة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/></svg></button></article>';
     }).join("");
   }
-  const avatarPalettes=[
-    ["#e9e2d2","#b9784e","#3d3029","M13 27c0-13 7-20 19-20s19 7 19 20v5H13z"],["#d9e8df","#edc4a0","#5b4035","M12 28c1-16 9-22 20-22s19 7 20 22l-4 3H15z"],["#efe0e0","#a86645","#241f22","M12 27C13 12 21 5 32 5s19 7 21 22l-5 7H17z"],["#e3e9d8","#d89a69","#6c4a2f","M12 28C12 13 20 7 32 7s20 6 20 21v8H12z"],["#e8e0ef","#8e543b","#342923","M11 28C12 10 21 4 32 4s20 8 21 24l-5 6H16z"],["#dce7ee","#e5b995","#57443a","M12 28C12 13 20 6 32 6s20 7 20 22l-5 4H17z"],["#f0e7d2","#b86e4c","#45302b","M12 28C12 12 21 5 32 5s20 8 20 23l-5 7H17z"],["#dcebe4","#d7a27d","#493a36","M12 28C12 12 21 7 32 7s20 5 20 21l-5 6H17z"],["#ebe2d7","#9b6247","#302720","M12 28C12 13 20 6 32 6s20 7 20 22l-5 5H17z"],["#e4e6f0","#edc9a7","#75513d","M12 28C12 12 20 6 32 6s20 7 20 22l-5 5H17z"]
-  ];
-  function avatarSvg(i){const [bg,skin,hair,cap]=avatarPalettes[i];return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="'+bg+'"/><path d="M9 63c2-13 10-19 23-19s21 6 23 19" fill="#6c8c70"/><path d="M25 39h14v10H25z" fill="'+skin+'"/><ellipse cx="32" cy="29" rx="15" ry="18" fill="'+skin+'"/><path d="'+cap+'" fill="'+hair+'"/><path d="M18 31c-2 12-1 20 4 24M46 31c2 12 1 20-4 24" stroke="'+hair+'" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="26" cy="30" r="1.4" fill="#332a25"/><circle cx="38" cy="30" r="1.4" fill="#332a25"/><path d="M28 37q4 3 8 0" stroke="#8b4e43" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>';}
-  function renderAvatarChoices(selected){const host=$("avatarChoices");if(!host)return;host.innerHTML=avatarPalettes.map((_,i)=>{const id="avatar-"+String(i+1).padStart(2,"0"),active=id===(selected||"avatar-01");return '<button type="button" class="avatar-choice'+(active?" selected":"")+'" data-avatar-choice="'+id+'" aria-pressed="'+active+'" aria-label="الصورة الشخصية '+(i+1)+'">'+avatarSvg(i)+'<span>'+(i+1)+'</span></button>';}).join("");$("profileAvatar").value=selected||"avatar-01";}
+  function renderAvatarChoices(selected){
+    const host=$("avatarChoices");if(!host)return;
+    host.style.setProperty("--avatar-sprite",'url("./avatars-sprite.webp")');
+    host.innerHTML=Array.from({length:20},(_,i)=>{
+      const id="avatar-"+String(i+1).padStart(2,"0"),active=id===(selected||"avatar-01");
+      const x=(i%5)*25,y=Math.floor(i/5)*(100/3);
+      return '<button type="button" class="avatar-choice'+(active?" selected":"")+'" data-avatar-choice="'+id+'" aria-pressed="'+active+'" aria-label="الصورة الشخصية '+(i+1)+'"><span class="avatar-face" aria-hidden="true" style="background-position:'+x+'% '+y+'%"></span><span>'+(i+1)+'</span></button>';
+    }).join("");
+    $("profileAvatar").value=selected||"avatar-01";
+  }
   function renderProfile(){$("profileName").value=state.customer?.name||"";const gender=state.customer?.gender||"";document.querySelectorAll('input[name="profileGender"]').forEach(el=>{el.checked=el.value===gender;});renderAvatarChoices(state.customer?.avatar_id||state.customer?.avatarId||"avatar-01");}
   function renderSettings(){$("settingsPhone").value=state.customer?.phone||"";$("newEmail").value=state.customer?.email||"";$("emailChangeVerifyForm").classList.add("hidden");$("emailChangeRequestForm").classList.remove("hidden");$("emailChangeCode").value="";}
   function renderPreferences(){
