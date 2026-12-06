@@ -1,0 +1,30 @@
+name: React migration build
+on:
+  pull_request:
+    paths:
+      - "react-app/**"
+      - ".github/workflows/react-migration-check.yml"
+  push:
+    branches:
+      - "migration/react-vite-foundation"
+    paths:
+      - "react-app/**"
+      - ".github/workflows/react-migration-check.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: react-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: react-app/package-lock.json
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run build
