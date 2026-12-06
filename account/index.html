@@ -361,15 +361,35 @@ a{color:inherit;text-decoration:none}
    $('demoState').textContent='جارٍ التحقق...';
    try {
      const result=await request('/api/auth/verify-code',{email:currentEmail,code});
-     localStorage.setItem('dolma_customer_token',result.token);
-     localStorage.setItem('dolma_customer',JSON.stringify(result.customer));
+     try {
+       localStorage.setItem('dolma_customer_token',result.token);
+       sessionStorage.removeItem('dolma_customer_token');
+     } catch(storageError) {
+       try { sessionStorage.setItem('dolma_customer_token',result.token); }
+       catch(_) { throw new Error('تم التحقق بنجاح، لكن المتصفح منع حفظ جلسة الدخول. فعّل تخزين الموقع أو افتحه بمتصفح عادي ثم حاول مجدداً.'); }
+     }
+     try { localStorage.setItem('dolma_customer',JSON.stringify(result.customer)); } catch(_) {}
      clearInterval(timer);
+     $('demoState').textContent='تم التحقق بنجاح. جارٍ فتح حسابك...';
      await renderAuthenticated(result.customer);
-   } catch(error) { $('demoState').textContent=error.message; $('otp0').focus(); }
+   } catch(error) {
+     $('demoState').textContent=error.message || 'تم التحقق، لكن تعذر فتح الحساب. حدّث الصفحة للمحاولة مجدداً.';
+     $('otp0').focus();
+   }
  });
  async function renderAuthenticated(customer){
-   entry.classList.add('active'); verify.classList.remove('active'); showStep(true);
+   if(typeof window.renderCustomerDashboard!=='function') {
+     throw new Error('تم التحقق، لكن واجهة الحساب لم تُحمّل بشكل صحيح. حدّث الصفحة وحاول مجدداً.');
+   }
    await window.renderCustomerDashboard(customer);
+   const dashboard=$('accountDashboard');
+   if(!dashboard || dashboard.classList.contains('hidden')) {
+     throw new Error('تم التحقق، لكن تعذر إظهار حسابك. حدّث الصفحة للمحاولة مجدداً.');
+   }
+   entry.classList.remove('active');
+   verify.classList.remove('active');
+   showStep(true);
+   dashboard.scrollIntoView({behavior:'smooth',block:'start'});
  }
  async function restoreSession(){
    let token=localStorage.getItem('dolma_customer_token');
