@@ -6,16 +6,15 @@ import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails } from "./types";
 import Assistant from "./Assistant";
 import { normalizeIraqiPhone } from "./utils/phone";
+import CategorySection from "./components/storefront/CategorySection";
 import { sanitizeCart } from "./utils/cart";
 import { normalizeSearchText } from "./utils/search";
 type SavedAddress = { id:string; label:string; recipientName:string; phone:string; address:string; areaFee:number; isDefault:number };
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
-const homeCategoryOrder=["dolma","lahanah","grape","pastries","cakes","basbousa"];
 const phone="9647880029517";
 import {
   Card,
-  CategoryGlyph,
   Glyph,
   MapPinIconPlaceholder,
   PhoneIconPlaceholder,
@@ -85,13 +84,7 @@ export default function App(){
     <div className="freshness-notice-copy"><span className="freshness-notice-kicker">من مطبخنا إلى مائدتكم</span><h2>نحضّر كل طلب طازجاً.. على موعدكم</h2><p>يرجى تقديم الطلب قبل يوم واحد على الأقل. جميع أكلاتنا تُحضّر داخل مطبخنا طازجة، ولا نقدّم أي أطعمة مجمّدة.</p></div>
     <span className="freshness-notice-side" aria-hidden="true">طازج دائماً</span>
    </section>
-   <section className="section" id="categories">
-    <div className="section-intro"><span></span><h2 className="heading">المنيو</h2><a className="show-all-categories" href="#dolma" onClick={event=>{event.preventDefault();choose("dolma");}}>عرض الكل <ArrowLeftIcon className="inline-interface-icon" size={15} aria-hidden="true" weight="regular"/></a></div>
-    <div className="cards">{[...categories].sort((left,right)=>homeCategoryOrder.indexOf(left.id)-homeCategoryOrder.indexOf(right.id)).map(categoryItem=><a className="card" key={categoryItem.id} href={"#"+categoryItem.id} onClick={event=>{event.preventDefault();choose(categoryItem.id);}}>
-     <img className="category-thumb" src={categoryItem.image} alt={categoryItem.imageAlt} width="1024" height="1024" loading="lazy" decoding="async"/>
-     <div><h2><CategoryGlyph id={categoryItem.id}/>{categoryItem.label}</h2><p>{categoryItem.description} <ArrowLeftIcon className="inline-interface-icon" size={13} aria-hidden="true" weight="regular"/></p></div>
-    </a>)}</div>
-   </section>
+   <CategorySection items={categories} onChoose={choose} />
   </div>}
   {!showHome&&<section key={currentHash} className="subpage active" id="subpage">
    <a className="back" href="#home" onClick={event=>{event.preventDefault();home();}}><ArrowLeftIcon className="inline-interface-icon" size={16} aria-hidden="true" weight="regular"/> العودة للأقسام الرئيسية</a>
