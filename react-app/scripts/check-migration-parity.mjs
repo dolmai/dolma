@@ -87,6 +87,8 @@ const legacyCategoryCards = [...legacyStore.matchAll(/<a class="card" href="#([^
 const reactCategoryCards = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(
   /id: "([^"]+)",[\s\S]*?label: "([^"]+)",[\s\S]*?description: "([^"]+)",[\s\S]*?image: img\("([^"]+)"\),[\s\S]*?imageAlt: "([^"]+)"/g,
 )].map((match) => ({id:match[1],label:match[2],description:match[3],image:match[4],alt:match[5]}));
+reactCategoryCards.sort((left,right)=>legacyCategoryCards.findIndex(item=>item.id===left.id)-legacyCategoryCards.findIndex(item=>item.id===right.id));
+assert.ok(reactStore.includes('const homeCategoryOrder=["dolma","lahanah","grape","pastries","cakes","basbousa"]'), "React homepage category order differs from production");
 assert.deepEqual(reactCategoryCards, legacyCategoryCards, "React category cards must retain original images, labels, descriptions and alt text");
 
 const legacyIngredients = new Map(
