@@ -77,8 +77,16 @@ for (const route of workerRoutes) {
   assert.ok(reactAccount.includes(route), "React account does not call Worker route: " + route);
 }
 
-const legacyFaqCount = [...legacyStore.matchAll(/<details(?:\\s|>)/g)].length;
-const reactFaqCount = [...reactStore.matchAll(/<details>/g)].length;
+const legacyFaqStart = legacyStore.indexOf('id="faq"');
+const reactFaqStart = reactStore.indexOf('id="faq"');
+assert.notEqual(legacyFaqStart, -1, "Legacy FAQ section was not found");
+assert.notEqual(reactFaqStart, -1, "React FAQ section was not found");
+const legacyFaqEnd = legacyStore.indexOf("</section>", legacyFaqStart);
+const reactFaqEnd = reactStore.indexOf("</section>", reactFaqStart);
+const legacyFaqBlock = legacyStore.slice(legacyFaqStart, legacyFaqEnd);
+const reactFaqBlock = reactStore.slice(reactFaqStart, reactFaqEnd);
+const legacyFaqCount = [...legacyFaqBlock.matchAll(/<details\\b/g)].length;
+const reactFaqCount = [...reactFaqBlock.matchAll(/<details\\b/g)].length;
 assert.equal(legacyFaqCount, 5, "Legacy FAQ count changed; review content before migration");
 assert.equal(reactFaqCount, legacyFaqCount, "React FAQ count differs from production");
 
