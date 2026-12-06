@@ -1,11 +1,11 @@
 import { tw } from "../../tailwind";
-import { LeafIcon } from "@phosphor-icons/react";
+import { Leaf } from "lucide-react";
 
 export default function FreshnessNotice() {
   return (
     <section className={tw("freshness-notice")} aria-label="ملاحظة حول تحضير الطلبات">
       <div className={tw("freshness-notice-mark")} aria-hidden="true">
-        <LeafIcon size={25} aria-hidden="true" weight="regular" />
+        <Leaf size={25} aria-hidden="true" />
       </div>
       <div className={tw("freshness-notice-copy")}>
         <span className={tw("freshness-notice-kicker")}>من مطبخنا إلى مائدتكم</span>
