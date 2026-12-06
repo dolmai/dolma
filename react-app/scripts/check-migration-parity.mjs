@@ -63,6 +63,13 @@ assert.ok(!reactHome.includes('id="site-navigation"') && !reactHome.includes('<h
 assert.ok((reactDesign.match(/Original production stylesheet block/g)||[]).length===57, "All 57 original production CSS blocks must be preserved in order for visual parity");
 assert.ok(reactStore.includes('className="app-bottom-nav"') && reactStore.includes('className="subpage active"'), "React storefront must keep the original navigation and subpage layout classes");
 assert.ok(reactStore.includes('id="site-navigation"') && reactStore.includes('id="home"'), "React storefront must render the original homepage navigation and home landmarks");
+assert.ok(
+  reactStore.includes('home:<svg className={className} viewBox="0 0 24 24"') &&
+  reactStore.includes('cart:<svg className={className} viewBox="0 0 24 24"') &&
+  reactStore.includes('user:<svg className={className} viewBox="0 0 24 24"') &&
+  reactStore.includes('M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2Z'),
+  "Bottom navigation must retain the exact original home, cart and account SVG icons",
+);
 assert.ok(reactStore.includes('className="freshness-notice"') && reactStore.includes('className="cards"'), "React storefront must retain the original homepage visual sections");
 assert.ok(reactHome.includes('<div id="root"></div>') && reactHome.includes('/src/main.tsx'), "Storefront entry must mount the React application, not the legacy HTML page");
 assert.ok(reactHome.includes('href="https://dolma.cc/"'), "React storefront canonical URL must use the official domain");
