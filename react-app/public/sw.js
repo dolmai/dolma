@@ -53,7 +53,7 @@ self.addEventListener('fetch', event => {
   }
 
   const isAppAsset = ['script', 'style', 'image', 'font'].includes(request.destination) ||
-    /\\.(?:m?js|css|woff2?|ttf|otf|svg|png|jpe?g|webp|avif)(?:\\?.*)?$/i.test(url.pathname + url.search);
+    /\.(?:m?js|css|woff2?|ttf|otf|svg|png|jpe?g|webp|avif)(?:\?.*)?$/i.test(url.pathname + url.search);
 
   event.respondWith(
     caches.match(request).then(async cached => {
