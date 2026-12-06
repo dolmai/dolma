@@ -2,7 +2,7 @@ import { tw } from "./tailwind";
 import { useEffect, useRef, useState } from "react";
 import { AI_API, ORDERS_API } from "./config/endpoints";
 import { normalizeIraqiPhone } from "./utils/phone";
-import { PaperPlaneTiltIcon, RobotIcon, XIcon } from "@phosphor-icons/react";
+import { Send, Bot, X } from "lucide-react";
 const CHAT=AI_API+"/web",ORDERS=ORDERS_API+"/customer/orders";
 type Message={text:string;who:"bot"|"user"};
 type Order={id:string|number;status:string;items?:string[];total:number;createdAt?:string};
@@ -17,16 +17,16 @@ export default function Assistant(){const [open,setOpen]=useState(false),[tab,se
  const lookup=async(e:React.FormEvent)=>{e.preventDefault();const p=normalizeIraqiPhone(phone);if(!/^07\d{9}$/.test(p)){setFeedback("تأكد من رقم الهاتف العراقي واكتبه بشكل صحيح.");return;}setPhone(p);setOrdersPhoneForRefresh(p);setBusy(true);setFeedback("لحظة، دا نتحقق من الطلبات المرتبطة بالرقم.");try{const r=await fetch(ORDERS+"?phone="+encodeURIComponent(p),{headers:{Accept:"application/json"}});const d=await r.json();if(!r.ok||d.ok!==true)throw new Error(d.error||"lookup_failed");setOrders(d.orders||[]);lastOrdersRefreshAt.current=Date.now();setFeedback(d.orders?.length?"تم العثور على "+d.orders.length+" طلب.":"اكتمل البحث.");}catch{setFeedback("تعذر جلب الطلبات حالياً. حاول مرة ثانية بعد شوي.");setOrders([]);}finally{setBusy(false);}};
  return <div id="qwen-assistant" dir="rtl">
   <button ref={fabRef} className={tw("qwen-assistant-fab")} id="qwen-assistant-open" type="button" aria-label="فتح المساعد الذكي" aria-expanded={open} aria-controls="qwen-assistant-panel" onClick={()=>setOpen(value=>!value)}>
-   <RobotIcon size={30} aria-hidden="true" weight="regular"/>
+   <Bot size={30} aria-hidden="true"/>
   </button>
   {open&&<>
    <button className={tw("qwen-assistant-backdrop open")} id="qwen-assistant-backdrop" type="button" onClick={()=>setOpen(false)} aria-label="إغلاق المساعد"/>
    <section className={tw("qwen-assistant-panel open")} id="qwen-assistant-panel" role="dialog" aria-label="مساعد دولمة ست البيت" aria-modal="false">
-    <header className={tw("qwen-assistant-head")}><div><strong>مساعد دولمة ست البيت</strong><small>مساعدك للطلبات والاستفسارات</small></div><button className={tw("qwen-assistant-close")} id="qwen-assistant-close" type="button" onClick={()=>setOpen(false)} aria-label="إغلاق"><XIcon size={18} aria-hidden="true" weight="regular"/></button></header>
+    <header className={tw("qwen-assistant-head")}><div><strong>مساعد دولمة ست البيت</strong><small>مساعدك للطلبات والاستفسارات</small></div><button className={tw("qwen-assistant-close")} id="qwen-assistant-close" type="button" onClick={()=>setOpen(false)} aria-label="إغلاق"><X size={18} aria-hidden="true"/></button></header>
     {tab==="chat"?<section className={tw("qwen-assistant-chat-view")} id="qwen-chat-view">
      <div className={tw("qwen-assistant-messages")} id="qwen-assistant-messages" ref={messagesRef} aria-live="polite">{messages.map((message,index)=><div key={index} className={tw("qwen-assistant-msg "+message.who)}>{message.text}</div>)}{busy&&<div className={tw("qwen-assistant-msg bot")}>دا أجهزلك الجواب...</div>}</div>
      <div className={tw("qwen-assistant-suggestions")} id="qwen-assistant-suggestions">{["شنو عندكم أكلات؟","شكد أجور التوصيل؟","شنو تنصحني لأربعة أشخاص؟"].map(question=><button key={question} type="button" onClick={()=>void ask(question)}>{question}</button>)}</div>
-     <form className={tw("qwen-assistant-compose")} id="qwen-assistant-form" onSubmit={event=>{event.preventDefault();void ask(input);}}><textarea id="qwen-assistant-input" ref={inputRef} value={input} maxLength={700} rows={1} onChange={event=>setInput(event.target.value)} placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"/><button className={tw("qwen-assistant-send")} id="qwen-assistant-send" type="submit" disabled={busy||!input.trim()} aria-label="إرسال"><PaperPlaneTiltIcon size={20} aria-hidden="true" weight="regular"/></button></form>
+     <form className={tw("qwen-assistant-compose")} id="qwen-assistant-form" onSubmit={event=>{event.preventDefault();void ask(input);}}><textarea id="qwen-assistant-input" ref={inputRef} value={input} maxLength={700} rows={1} onChange={event=>setInput(event.target.value)} placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"/><button className={tw("qwen-assistant-send")} id="qwen-assistant-send" type="submit" disabled={busy||!input.trim()} aria-label="إرسال"><Send size={20} aria-hidden="true"/></button></form>
      <div className={tw("qwen-assistant-note")}>المساعد الذكي قد يحتاج تأكيد الإدارة ببعض التفاصيل</div>
     </section>:<section className={tw("qwen-assistant-chat-view")} id="qwen-orders-view">
      <div className={tw("qwen-assistant-messages")}><div className={tw("qwen-assistant-msg bot")}>تابع طلباتك باستخدام نفس رقم الهاتف المستخدم وقت إرسال الطلب.</div></div>
