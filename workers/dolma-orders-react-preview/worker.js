@@ -33,7 +33,7 @@ const PRODUCTS = {
   "cakes-5": { name: "كيك بالنوتيلا", price: 13000, detail: "" }
 };
 
-const allowed = (origin) => origin === PREVIEW_ORIGIN;
+const allowed = (origin) => { try { const url = new URL(origin); return url.protocol === "https:" && (origin === PREVIEW_ORIGIN || url.hostname.endsWith(".dolma-react-preview.pages.dev")); } catch { return false; } };
 const headersFor = (origin) => ({
   "Access-Control-Allow-Origin": allowed(origin) ? origin : "null",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
