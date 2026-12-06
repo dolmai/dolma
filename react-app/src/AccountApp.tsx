@@ -26,7 +26,7 @@ import {
 import { ORDERS_API } from "./config/endpoints";
 import { findProduct, money } from "./data/catalog";
 import { normalizeIraqiPhone } from "./utils/phone";
-import { api, clearToken, defaults, names, normalizePanel, readToken, saveToken, type AccountSaveResponse, type Address, type Bundle, type Customer, type CustomerOrder, type Preferences } from "./components/account/accountUtils";
+import { api, clearToken, defaults, names, normalizePanel, readToken, saveToken, type AccountSaveResponse, type Address, type Bundle, type Customer, type CustomerOrder } from "./components/account/accountUtils";
 import AccountIcon from "./components/account/AccountIcon";
 const orderStatusDetails:Record<string,{label:string;icon:ReactNode}>={
   new:{label:"تم استلام الطلب",icon:<ClockIcon size={19} weight="regular"/>},
