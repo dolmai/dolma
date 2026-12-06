@@ -219,3 +219,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* Consistent alignment for Phosphor inline interface icons */
 .inline-interface-icon { display: inline-block; vertical-align: -0.18em; }
 .glyph-icon > svg { display: block; flex: 0 0 auto; }
+
+
+/* Account-required checkout invitation */
+.checkout-auth-dialog .favorite-auth-primary { text-align: center; }
+.checkout-auth-dialog .favorite-auth-secondary { text-align: center; }
+.checkout-auth-dialog small { display: block; margin-top: 14px; line-height: 1.8; text-align: center; }
