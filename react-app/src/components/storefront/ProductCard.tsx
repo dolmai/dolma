@@ -1,5 +1,5 @@
 import { tw } from "../../tailwind";
-import { HeartIcon } from "@phosphor-icons/react";
+import { Heart } from "lucide-react";
 import { money, products } from "../../data/catalog";
 import { Glyph } from "./Glyph";
 
@@ -28,7 +28,7 @@ export function ProductCard({
       onClick={toggle}
       aria-pressed={favorite}
     >
-      <span aria-hidden="true"><HeartIcon size={20} weight="regular" /></span>
+      <span aria-hidden="true"><Heart size={20} /></span>
       <span>{favorite ? "محفوظ بمفضلتك" : "حفظ بالمفضلة"}</span>
     </button>
   );
