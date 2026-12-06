@@ -190,22 +190,31 @@ a{color:inherit;text-decoration:none}
   <div id="dashboardLoadFeedback" class="account-feedback" role="status" aria-live="polite"></div>
   <div class="dash-layout"><div class="dash-panel-wrap">
 <section tabindex="-1" class="account-panel account-home-panel" data-account-view="overview">
-<div class="panel-head"><div><span class="panel-eyebrow">حساب الزبون</span><h2>أهلاً بيك</h2><p>اختار القسم المطلوب.</p></div></div>
-<div class="account-primary-actions">
-<button type="button" class="account-destination" data-account-panel="profile"><span class="destination-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.3 7-5.3s6.3 1.8 7 5.3"/></g></svg></span><span class="destination-copy"><strong>حسابي</strong><small>الصورة الشخصية والاسم والجنس</small></span><span class="destination-arrow">←</span></button>
-<button type="button" class="account-destination" data-account-panel="settings"><span class="destination-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g></svg></span><span class="destination-copy"><strong>الإعدادات</strong><small>البريد الإلكتروني والهاتف وعناوين التوصيل</small></span><span class="destination-meta" id="addressCount">0</span><span class="destination-arrow">←</span></button>
-<button type="button" class="account-destination" data-account-panel="favorites"><span class="destination-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/></g></svg></span><span class="destination-copy"><strong>مفضلتي</strong><small>الأصناف المحفوظة وأسعارها وصورها</small></span><span class="destination-meta" id="favoriteCount">0</span><span class="destination-arrow">←</span></button>
+<div class="account-welcome">
+  <div class="account-welcome-copy"><span class="panel-eyebrow">حساب الزبون</span><h2>هلا بيك، <span id="accountWelcomeName">زبون دولمة</span></h2><p>كل بياناتك وتفضيلاتك بمكان واحد، وإدارتها صارت أسهل.</p></div>
+  <div class="account-initial" id="accountInitial" aria-hidden="true">د</div>
 </div>
-<div class="account-secondary"><h3>خدمات إضافية</h3><div class="account-secondary-actions">
-<button type="button" class="secondary-account-link" data-account-panel="preferences"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 6v5m10-5v9M4 18h16M7 16v2"/></g></svg><span>تفضيلات الأكل</span></button>
-<button type="button" class="secondary-account-link" data-account-panel="support"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.5 1.5c-1 1.2-2.1 1.4-2.1 3"/><path d="M12 17.5h.01"/></g></svg><span>المساعدة والدعم</span></button>
-<button type="button" class="secondary-account-link" data-account-panel="security"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></g></svg><span>الأمان والخصوصية</span></button>
-</div></div></section>
-<section tabindex="-1" class="account-panel" data-account-view="profile" hidden>
+<div class="account-section-title"><h3>إدارة حسابك</h3><span>اختار القسم المطلوب</span></div>
+<div class="account-primary-actions">
+<button type="button" class="account-destination" data-account-panel="profile"><span class="destination-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.3 7-5.3s6.3 1.8 7 5.3"/></svg></span><span class="destination-copy"><strong>حسابي</strong><small>الاسم والمعلومات الشخصية</small></span><span class="destination-arrow">←</span></button>
+<button type="button" class="account-destination" data-account-panel="settings"><span class="destination-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="destination-copy"><strong>عناويني وإعداداتي</strong><small>بيانات التواصل وعناوين التوصيل</small></span><span class="destination-meta" id="addressCount">0</span><span class="destination-arrow">←</span></button>
+<button type="button" class="account-destination" data-account-panel="favorites"><span class="destination-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/></svg></span><span class="destination-copy"><strong>مفضلتي</strong><small>الأصناف المحفوظة وأسعارها وصورها</small></span><span class="destination-meta" id="favoriteCount">0</span><span class="destination-arrow">←</span></button>
+</div>
+<div class="account-section-title account-extra-title"><h3>خدمات إضافية</h3><span>خيارات تساعدك بتجربة أفضل</span></div>
+<div class="account-secondary-actions">
+<button class="secondary-account-link" type="button" data-account-panel="preferences"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 6v5m10-5v9M4 18h16M7 16v2"/></svg><span>تفضيلات الأكل</span></button>
+<button class="secondary-account-link" type="button" data-account-panel="support"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.5 1.5c-1 1.2-2.1 1.4-2.1 3M12 17.5h.01"/></svg><span>المساعدة والدعم</span></button>
+<button class="secondary-account-link" type="button" data-account-panel="security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><span>الأمان والخصوصية</span></button>
+</div>
+<article class="account-order-note">
+  <div class="account-order-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v11H3zM14 10h4l3 3v5h-7z"/><circle cx="7" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></div>
+  <div><strong>متابعة الطلبات</strong><p>طلبات الموقع الحالية تُرسل عبر واتساب، وماكو سجل طلبات مرتبط بالحساب حالياً. للاستفسار عن طلبك تواصل ويانه مباشرة.</p><a href="https://wa.me/9647880029517" target="_blank" rel="noopener noreferrer">التواصل عبر واتساب ←</a></div>
+</article>
+</section><section tabindex="-1" class="account-panel" data-account-view="profile" hidden>
 <div class="panel-backline"><button class="back-to-account" type="button" data-account-panel="overview">→ الرئيسية</button></div>
 <div class="panel-head"><div><span class="panel-eyebrow">حسابي</span><h2>ملفي الشخصي</h2></div></div>
 <form id="profileForm" class="account-form">
-<div class="account-field full"><label>الصورة الشخصية</label><div id="avatarChoices" class="avatar-choices" role="group" aria-label="اختيار صورة الحساب"></div><input type="hidden" id="profileAvatar" value="avatar-01"></div>
+
 <div class="account-field full"><label for="profileName">الاسم الكامل</label><input id="profileName" name="name" maxlength="70" autocomplete="name" required></div>
 <div class="account-field full"><label>الجنس</label><div class="gender-options"><label class="gender-option"><input type="radio" name="profileGender" value="male" required><span>ذكر</span></label><label class="gender-option"><input type="radio" name="profileGender" value="female"><span>أنثى</span></label></div></div>
 <div class="account-field full form-actions"><button class="dash-button primary" type="submit">حفظ بيانات الحساب</button></div></form>
@@ -278,7 +287,7 @@ a{color:inherit;text-decoration:none}
 </div></div></section>
 </main>
 </div>
-<script src="./dashboard.js?v=20261206-3"></script>
+<script src="./dashboard.js?v=20261206-4"></script>
 <script>
 (() => {
  const $ = id => document.getElementById(id);

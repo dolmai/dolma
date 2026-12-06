@@ -41,7 +41,7 @@ const rateLimit = async (db, key, max, windowSeconds) => {
 const getCustomer = async (request, env) => {
   const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if (!/^[a-f0-9]{64}$/i.test(token)) return null;
-  return env.DB.prepare("SELECT c.id,c.email,c.full_name AS name,c.phone,c.gender,c.avatar_id FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?").bind(await hash(token),Math.floor(Date.now()/1000)).first();
+  return env.DB.prepare("SELECT c.id,c.email,c.full_name AS name,c.phone,c.gender FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?").bind(await hash(token),Math.floor(Date.now()/1000)).first();
 };
 const normalizePhone = value => String(value||"").replace(/[^0-9]/g,"");
 const validPhone = value => /^07[0-9]{9}$/.test(normalizePhone(value)) || /^9647[0-9]{9}$/.test(normalizePhone(value));
@@ -173,10 +173,10 @@ export default {
     if(!(await rateLimit(env.DB,"customer-write:"+customer.id,40,3600)))return json({error:"وصلت للحد المؤقت من التعديلات. حاول لاحقاً."},429,allowedOrigin,env);
     const now=new Date().toISOString();
     if(body.action==="profile"){
-      const name=String(body.name||"").trim().slice(0,70),gender=body.gender==="male"||body.gender==="female"?body.gender:null,avatarId=String(body.avatarId||"avatar-01");
-      if(name.length<2||!/^avatar-(0[1-9]|1[0-9]|20)$/.test(avatarId))return json({error:"تحقق من الاسم والصورة الشخصية."},400,allowedOrigin,env);
-      await env.DB.prepare("UPDATE customers SET full_name=?,gender=?,avatar_id=?,updated_at=? WHERE id=?").bind(name,gender,avatarId,now,customer.id).run();
-      return json({message:"تم حفظ بيانات الحساب.",customer:{...customer,name,gender,avatar_id:avatarId}},200,allowedOrigin,env);
+      const name=String(body.name||"").trim().slice(0,70),gender=body.gender==="male"||body.gender==="female"?body.gender:null;
+      if(name.length<2)return json({error:"اكتب الاسم الكامل بشكل صحيح."},400,allowedOrigin,env);
+      await env.DB.prepare("UPDATE customers SET full_name=?,gender=?,updated_at=? WHERE id=?").bind(name,gender,now,customer.id).run();
+      return json({message:"تم حفظ بيانات الحساب.",customer:{...customer,name,gender}},200,allowedOrigin,env);
     }
     if(body.action==="phone"){
       const rawPhone=String(body.phone||"").trim(),phone=normalizePhone(rawPhone);
