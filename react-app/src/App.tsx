@@ -103,7 +103,7 @@ export default function App(){
  <main>
   {showHome&&<div className="home" id="home">
    <section className="search-section home-search-section" aria-label="البحث عن الأصناف">
-    <label className="search-field"><Glyph kind="search"/><input type="search" id="home-product-search" value={homeSearch} onChange={event=>setHomeSearch(event.target.value)} placeholder="ابحث عن صنف..." autoComplete="off"/>{homeSearch&&<button type="button" className="home-search-clear" onClick={()=>setHomeSearch("")} aria-label="مسح نص البحث" title="مسح البحث">×</button>}</label>
+    <label className="search-field"><Glyph kind="search"/><input type="search" id="home-product-search" value={homeSearch} onChange={event=>setHomeSearch(event.target.value)} placeholder="ابحث عن صنف..." autoComplete="off"/><button type="button" className="home-search-clear" id="home-search-clear" hidden={!homeSearch} onClick={()=>setHomeSearch("")} aria-label="مسح نص البحث" title="مسح البحث"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5 10.5 5H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-9.5L3 12.5Z"/><path d="m10 9 6 7m0-7-6 7"/></svg></button></label>
     <div className="search-results" id="home-search-results" aria-live="polite">{homeSearch&&<>{homeMatches.map(product=><button type="button" key={product.id} className="search-result" onClick={()=>{choose(product.id.split("-")[0]);setSearch(product.name);}}>{product.name}<small>{product.categoryLabel}</small></button>)}{!homeMatches.length&&<p className="search-empty">ما لكينا صنف بهذا الاسم.</p>}</>}</div>
    </section>
    <section className="freshness-notice" aria-label="ملاحظة حول تحضير الطلبات">
