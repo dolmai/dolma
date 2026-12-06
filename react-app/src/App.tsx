@@ -1,6 +1,6 @@
 import { AUTH_API, ORDERS_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeftIcon, ArrowUpIcon, BackspaceIcon } from "@phosphor-icons/react";
+import { ArrowUpIcon } from "@phosphor-icons/react";
 import { categories, featuredIds, findProduct, money } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails } from "./types";
@@ -15,6 +15,7 @@ import OrderReviewModal from "./components/storefront/OrderReviewModal";
 import StoreHeader from "./components/storefront/StoreHeader";
 import HomeSearchSection from "./components/storefront/HomeSearchSection";
 import StoreBottomNav from "./components/storefront/StoreBottomNav";
+import StoreSubpage from "./components/storefront/StoreSubpage";
 import AboutSection from "./components/storefront/AboutSection";
 import FeaturedSection from "./components/storefront/FeaturedSection";
 import DeliverySection from "./components/storefront/DeliverySection";
@@ -25,7 +26,6 @@ type SavedAddress = { id:string; label:string; recipientName:string; phone:strin
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
 const phone="9647880029517";
-import { Glyph } from "./components/storefront/StorefrontPrimitives";
 import CategoryProductList from "./components/storefront/CategoryProductList";
 
 export default function App(){
@@ -85,19 +85,13 @@ export default function App(){
    <FreshnessNotice />
    <CategorySection items={categories} onChoose={choose} />
   </div>}
-  {!showHome&&<section key={currentHash} className="subpage active" id="subpage">
-   <a className="back" href="#home" onClick={event=>{event.preventDefault();home();}}><ArrowLeftIcon className="inline-interface-icon" size={16} aria-hidden="true" weight="regular"/> العودة للأقسام الرئيسية</a>
-   <h1 id="title">{category?.title||pageTitle[currentHash]||"دولمة ست البيت"}</h1>
-   {category&&<p className="order-guide" style={{display:category.id==="lahanah"?"none":undefined}}>اضغط «أضف للسلة» وحدد الكمية، وراح ينضاف الصنف تلقائياً إلى سلتك.</p>}
-   {category&&category.id!=="lahanah"&&<section className="search-section subpage-search" aria-label="البحث عن الأصناف"><label className="search-field"><Glyph kind="search"/><input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="ابحث عن صنف..." autoComplete="off"/></label><div className="search-results" id="subpage-search-results" aria-live="polite"/></section>}
-   <div className={["featured","delivery","faq"].includes(currentHash)?"items utility-items":"items"} id="items">
-    <CategoryProductList category={category} products={shown} quantityFor={qty} favorites={favorites} onSetQuantity={setQty} onToggleFavorite={toggleFavorite}/>
-    {currentHash==="about"&&<AboutSection/>}
-    {currentHash==="featured"&&<FeaturedSection items={featured} onChoose={choose}/>}
-    {currentHash==="delivery"&&<DeliverySection/>}
-    {currentHash==="faq"&&<FaqSection/>}
-   </div>
-  </section>}
+  {!showHome&&<StoreSubpage
+  currentHash={currentHash} category={category} pageTitle={pageTitle}
+  featured={featured} search={search} onSearchChange={setSearch}
+  products={shown} quantityFor={qty} favorites={favorites}
+  onSetQuantity={setQty} onToggleFavorite={toggleFavorite}
+  onHome={home} onChoose={choose}
+/>}
  </main>
  <StoreBottomNav currentHash={currentHash} showHome={showHome} totalQty={totalQty} onHome={home} onOpenCart={()=>setCartOpen(true)}/>
  {cartOpen&&<CartDrawer
