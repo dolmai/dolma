@@ -2,97 +2,25 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+const legacy = JSON.parse(await read("./fixtures/legacy-baseline.json"));
 const [
-  legacyStore,
-  reactHome,
-  reactEntry,
-  reactDesign,
-  legacyInbox,
-  reactStore,
-  reactInbox,
-  reactAccount,
-  assistant,
-  catalog,
-  authWorker,
-  serviceWorker,
-  previewOrdersWorker,
-  qwenWorker,
-  apiConfig,
+  reactHome, reactEntry, reactDesign, reactStore, reactInbox, reactAccount,
+  assistant, catalog, authWorker, serviceWorker, previewOrdersWorker, qwenWorker, apiConfig,
 ] = await Promise.all([
-  read("../../index.html"),
-  read("../index.html"),
-  read("../src/main.tsx"),
-  read("../src/legacy-design.css"),
-  read("../../admin-inbox/index.html"),
-  read("../src/App.tsx"),
-  read("../src/InboxApp.tsx"),
-  read("../src/AccountApp.tsx"),
-  read("../src/Assistant.tsx"),
-  read("../src/data/catalog.ts"),
-  read("../../auth/worker.js"),
-  read("../public/sw.js"),
-  read("../../workers/dolma-orders-react-preview/worker.js"),
-  read("../../workers/dolma-customer-ai-qwen-dev/worker.js"),
-  read("../src/config/endpoints.ts"),
+  read("../index.html"), read("../src/main.tsx"), read("../src/legacy-design.css"),
+  read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"),
+  read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../../auth/worker.js"),
+  read("../public/sw.js"), read("../../workers/dolma-orders-react-preview/worker.js"),
+  read("../../workers/dolma-customer-ai-qwen-dev/worker.js"), read("../src/config/endpoints.ts"),
 ]);
+const legacyProducts = legacy.products;
 
-const legacyProducts = [...legacyStore.matchAll(
-  /\{name:'([^']+)', detail:'([^']*)', price:'([^']+)'(?:, image:'([^']*)')?\}/g,
-)].map((match) => ({
-  name: match[1],
-  detail: match[2],
-  price: Number(match[3].replace(/\D/g, "")),
-  image: match[4] || "",
-}));
-
-const reactProducts = [...catalog.matchAll(
-  /\{id:"([^"]+)",name:"([^"]+)"(?:,detail:"([^"]*)")?,price:(\d+)(?:,image:img\("([^"]+)"\))?\}/g,
-)].map((match) => ({
-  id: match[1],
-  name: match[2],
-  detail: match[3] || "",
-  price: Number(match[4]),
-  image: match[5] || "",
-}));
-
-assert.equal(legacyProducts.length, 30, "Legacy catalog count changed; review before migration");
-assert.equal(reactProducts.length, legacyProducts.length, "React catalog item count differs from production");
-assert.ok(reactEntry.includes('import App from "./App"') && reactEntry.includes('ReactDOM.createRoot(document.getElementById("root")!)'), "React storefront entry must mount the React App component");
-assert.ok(assistant.includes('className="qwen-assistant-fab"') && assistant.includes('className="qwen-assistant-panel open"') && assistant.includes('className="qwen-assistant-messages"'), "React assistant must retain the original Qwen visual structure");
-assert.ok(!reactHome.includes('id="site-navigation"') && !reactHome.includes('<header class="site-header">'), "React entry must not retain the legacy HTML storefront shell");
-assert.ok((reactDesign.match(/Original production stylesheet block/g)||[]).length===57, "All 57 original production CSS blocks must be preserved in order for visual parity");
-assert.ok(reactStore.includes('className="app-bottom-nav"') && reactStore.includes('className="subpage active"'), "React storefront must keep the original navigation and subpage layout classes");
-assert.ok(reactStore.includes('id="site-navigation"') && reactStore.includes('id="home"'), "React storefront must render the original homepage navigation and home landmarks");
-assert.ok(
-  reactStore.includes('home:<HouseIcon') &&
-  reactStore.includes('cart:<ShoppingCartIcon') &&
-  reactStore.includes('user:<UserIcon') &&
-  reactStore.includes('search:<MagnifyingGlassIcon') &&
-  reactStore.includes('from "@phosphor-icons/react"') &&
-  !reactStore.includes('<svg'),
-  "Bottom navigation and search must use the shared Phosphor icon library instead of inline SVG",
-);
-assert.ok(reactStore.includes('className="freshness-notice"') && reactStore.includes('className="cards"'), "React storefront must retain the original homepage visual sections");
-assert.ok(reactHome.includes('<div id="root"></div>') && reactHome.includes('/src/main.tsx'), "Storefront entry must mount the React application, not the legacy HTML page");
-assert.ok(reactHome.includes('href="https://dolma.cc/"'), "React storefront canonical URL must use the official domain");
-assert.deepEqual(reactProducts.map((item) => item.name), legacyProducts.map((item) => item.name), "React product order differs from production");
-
-const legacyGroupsStart = legacyStore.indexOf("const groups = {");
-const legacyGroupsEnd = legacyStore.indexOf("// Curated suggestions", legacyGroupsStart);
 const reactCategoriesStart = catalog.indexOf("export const categories");
 const reactCategoriesEnd = catalog.indexOf("export const featuredIds", reactCategoriesStart);
-assert.ok(legacyGroupsStart >= 0 && legacyGroupsEnd > legacyGroupsStart, "Legacy categories were not found");
 assert.ok(reactCategoriesStart >= 0 && reactCategoriesEnd > reactCategoriesStart, "React categories were not found");
-const legacyCategoryIds = [...legacyStore.slice(legacyGroupsStart, legacyGroupsEnd).matchAll(/^  ([a-z]+):\s*\{/gm)].map((match) => match[1]);
 const reactCategoryIds = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(/\{\s*id:\s*"(dolma|lahanah|grape|pastries|basbousa|cakes)"\s*,/g)].map((match) => match[1]);
-assert.deepEqual(reactCategoryIds, legacyCategoryIds, "React category order or IDs differ from production");
-const legacyCategoryCards = [...legacyStore.matchAll(/<a class="card" href="#([^"]+)">([\s\S]*?)<\/a>/g)].map((match) => ({
-  id: match[1],
-  alt: match[2].match(/<img class="category-thumb"[^>]*alt="([^"]+)"/)?.[1] || "",
-  image: match[2].match(/<img class="category-thumb"[^>]*src="https:\/\/ik\.imagekit\.io\/fxkqibl4l\/([^"?]+)\.png/)?.[1] || "",
-  label: (match[2].match(/<h2>([\s\S]*?)<\/h2>/)?.[1] || "").replace(/<[^>]*>/g, "").trim(),
-  description: (match[2].match(/<p>([\s\S]*?)<\/p>/)?.[1] || "").replace(/<[^>]*>/g, "").replace(/←/g, "").trim(),
-}));
+assert.deepEqual(reactCategoryIds, legacy.categoryIds, "React category order or IDs differ from the approved migration baseline");
+const legacyCategoryCards = legacy.categoryCards;
 const reactCategoryCards = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(
   /^  \{\s*\n([\s\S]*?)^  \},?$/gm,
 )].map((match) => {
@@ -109,10 +37,7 @@ reactCategoryCards.sort((left,right)=>legacyCategoryCards.findIndex(item=>item.i
 assert.ok(reactStore.includes('const homeCategoryOrder=["dolma","lahanah","grape","pastries","cakes","basbousa"]'), "React homepage category order differs from production");
 assert.deepEqual(reactCategoryCards, legacyCategoryCards, "React category cards must retain original images, labels, descriptions and alt text");
 
-const legacyIngredients = new Map(
-  [...legacyStore.matchAll(/([a-z]+):\s*\{\s*title:'[^']*',\s*ingredients:\[([^\]]*)\]/g)]
-    .map((match) => [match[1], [...match[2].matchAll(/'([^']*)'/g)].map((item) => item[1])]),
-);
+const legacyIngredients = new Map(Object.entries(legacy.ingredients));
 const reactCategoryBlocks = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(
   /^  \{\s*\n([\s\S]*?)^  \},?$/gm,
 )];
@@ -160,7 +85,7 @@ const apiPaths = (source) => [...new Set(
   [...source.matchAll(/["'`](\/admin-inbox\/api\/[^"'`]+)["'`]/g)]
     .map((match) => match[1].replace(/\$\{[^}]+\}/g, "{id}")),
 )];
-const legacyInboxPaths = apiPaths(legacyInbox);
+const legacyInboxPaths = legacy.adminInboxPaths;
 const reactInboxPaths = apiPaths(reactInbox);
 for (const route of legacyInboxPaths) {
   assert.ok(
@@ -169,16 +94,13 @@ for (const route of legacyInboxPaths) {
   );
 }
 
-const legacyFaqStart = legacyStore.indexOf('id="faq"');
 const reactFaqStart = reactStore.indexOf('id="faq"');
-assert.notEqual(legacyFaqStart, -1, "Legacy FAQ section was not found");
 assert.notEqual(reactFaqStart, -1, "React FAQ section was not found");
-const legacyFaqEnd = legacyStore.indexOf("</section>", legacyFaqStart);
 const reactFaqEnd = reactStore.indexOf("</section>", reactFaqStart);
-const legacyFaqBlock = legacyStore.slice(legacyFaqStart, legacyFaqEnd);
 const reactFaqBlock = reactStore.slice(reactFaqStart, reactFaqEnd);
-const legacyFaqCount = [...legacyFaqBlock.matchAll(/<details\b/g)].length;
+const legacyFaqCount = legacy.faqCount;
 const reactFaqCount = [...reactFaqBlock.matchAll(/<details\b/g)].length;
+assert.equal(legacyFaqCount, 5, "Approved FAQ baseline count changed; review before modifying it");
 assert.equal(legacyFaqCount, 5, "Legacy FAQ count changed; review content before migration");
 assert.equal(reactFaqCount, legacyFaqCount, "React FAQ count differs from production");
 

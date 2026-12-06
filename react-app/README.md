@@ -1,25 +1,25 @@
-# React + Vite migration workspace
+# React + Vite — active preview workspace
 
-This is the isolated React application for the Dolma storefront and customer-facing/support surfaces.
+This directory is the only frontend application to modify for the Dolma project.
 
 ## Routes
 - `/` — storefront, catalog, cart, checkout, customer assistant and order lookup.
 - `/account/` — customer sign-in, email OTP, profile, saved addresses, favorites, preferences and account security.
 - `/admin-inbox/` — Telegram Mini App conversation inbox, reply, photo attachment and conversation status.
 
-## Local development
+## Development and validation
 ```sh
 cd react-app
 npm install
-npm run dev
+npm run check:parity
 npm run typecheck
 npm run build
 npm run preview
 ```
 
-## Cutover safeguards
-- This build is not connected to production Cloudflare Pages yet.
-- Existing order, customer-auth, and AI Worker APIs remain external and unchanged.
-- D1 schema and migrations remain unchanged.
-- The legacy root pages remain available as a rollback reference until route parity and browser testing are complete.
-- Do not change production Pages settings or merge this branch until the preview has passed desktop, tablet and mobile checks.
+## Working boundary
+- All future frontend edits go to the dedicated Cloudflare Pages preview project `dolma-react-preview` through the `preview/react-only` branch.
+- Do not edit the production branch or production Pages project during normal development.
+- Legacy storefront, account, inbox, PWA shell and static assets are removed from this preview branch. The production branch remains untouched until an explicitly planned cutover.
+- Backend services under `auth/` and `workers/`, including D1 integrations and production endpoints, are retained and must not be deleted as legacy frontend files.
+- The previous site's parity baseline is retained only as structured test data under `scripts/fixtures/`; it is not served to visitors.
