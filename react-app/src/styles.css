@@ -617,7 +617,7 @@ button {
   width: 100% !important;
   max-width: clamp(126px, 40vw, 190px) !important;
   min-height: 42px !important;
-  margin: 0 auto 0 !important;
+  margin: 4px auto 0 !important;
   padding: 8px 9px 10px !important;
   border: 0 !important;
   border-radius: 0 0 48% 48% / 0 0 90% 90% !important;
