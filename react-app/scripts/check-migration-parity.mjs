@@ -7,7 +7,7 @@ const [
   reactHome, reactEntry, reactShellStyles, reactCatalogStyles, reactCheckoutStyles, reactAssistantStyles, reactStore, reactInbox, reactAccount, accountUtils, categorySection, accountOrderCard, faqSection,
   assistant, catalog, cartUtils, orderSubmission, authWorker, serviceWorker, previewOrdersWorker, qwenWorker, apiConfig,
 ] = await Promise.all([
-  read("../index.html"), read("../src/main.tsx"), read("../src/styles/shell.css"), read("../src/styles/catalog.css"), read("../src/styles/checkout.css"), read("../src/styles/assistant.css"),
+  read("../index.html"), read("../src/main.tsx"), read("../src/styles.css"), read("../src/tailwind.ts"), read("../src/components/storefront/CartDrawer.tsx"), read("../src/Assistant.tsx"),
   read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"), read("../src/components/account/accountUtils.ts"), read("../src/components/storefront/CategorySection.tsx"), read("../src/components/account/AccountOrderCard.tsx"), read("../src/components/storefront/FaqSection.tsx"),
   read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../src/utils/cart.ts"), read("../src/hooks/useOrderSubmission.ts"), read("../../auth/worker.js"),
   read("../public/sw.js"), read("../../workers/dolma-orders-react-preview/worker.js"),
