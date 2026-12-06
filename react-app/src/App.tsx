@@ -128,7 +128,11 @@ export default function App(){
   </section>}
  </main>
  <nav className="app-bottom-nav" aria-label="تنقل المتجر" dir="rtl">
-  <a href="#home" className="bottom-nav-link" data-bottom-nav="h {cartOpen&&<div className="cart-overlay open" id="cart-overlay" aria-hidden="false" onMouseDown={event=>{if(event.target===event.currentTarget)setCartOpen(false);}}>
+  <a href="#home" className="bottom-nav-link" data-bottom-nav="home" onClick={event=>{event.preventDefault();home();}}><Glyph kind="home"/><span>الرئيسية</span></a>
+  <button style={{display:currentHash==="about"?"none":undefined}} className={totalQty?"cart-fab bottom-nav-cart has-items":"cart-fab bottom-nav-cart"} type="button" id="open-cart" aria-label="فتح سلة الطلبات" onClick={()=>setCartOpen(true)}><Glyph kind="cart"/><span className="cart-fab-label">السلة</span><span className="cart-count" id="cart-count">{totalQty||""}</span></button>
+  <a href="/account/" className="bottom-nav-link" data-bottom-nav="account"><Glyph kind="user"/><span>حسابي</span></a>
+ </nav>
+ {cartOpen&&<div className="cart-overlay open" id="cart-overlay" aria-hidden="false" onMouseDown={event=>{if(event.target===event.currentTarget)setCartOpen(false);}}>
   <section className="cart-panel cart-panel-redesign" role="dialog" aria-modal="true" aria-labelledby="cart-title">
    <header className="cart-head"><div className="cart-head-copy"><span className="cart-eyebrow">دولمة ست البيت</span><h2 id="cart-title">سلة الطلبات</h2><p>راجع اختياراتك قبل إرسال الطلب</p></div><button className="cart-close" type="button" id="close-cart" onClick={()=>setCartOpen(false)} aria-label="إغلاق السلة">×</button></header>
    <div className="order-steps cart-progress" aria-label="مراحل الطلب"><span className="order-step active"><span className="order-step-number">1</span> السلة</span><i className="order-step-line"/><span className="order-step"><span className="order-step-number">2</span> المراجعة</span><i className="order-step-line"/><span className="order-step"><span className="order-step-number">3</span> التأكيد</span></div>
