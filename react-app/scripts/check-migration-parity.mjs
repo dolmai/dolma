@@ -1,0 +1,98 @@
+import { readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+const [
+  legacyStore,
+  reactStore,
+  reactAccount,
+  assistant,
+  catalog,
+  authWorker,
+  serviceWorker,
+] = await Promise.all([
+  read("../../index.html"),
+  read("../src/App.tsx"),
+  read("../src/AccountApp.tsx"),
+  read("../src/Assistant.tsx"),
+  read("../src/data/catalog.ts"),
+  read("../../auth/worker.js"),
+  read("../public/sw.js"),
+]);
+
+const legacyProducts = [...legacyStore.matchAll(
+  /\{name:'([^']+)', detail:'([^']*)', price:'([^']+)'(?:, image:'([^']*)')?\}/g,
+)].map((match) => ({
+  name: match[1],
+  price: Number(match[3].replace(/\D/g, "")),
+  image: match[4] || "",
+}));
+
+const reactProducts = [...catalog.matchAll(
+  /\{id:"([^"]+)",name:"([^"]+)"(?:,detail:"([^"]*)")?,price:(\d+)(?:,image:img\("([^"]+)"\))?\}/g,
+)].map((match) => ({
+  id: match[1],
+  name: match[2],
+  price: Number(match[4]),
+  image: match[5] || "",
+}));
+
+assert.equal(legacyProducts.length, 30, "Legacy catalog count changed; review before migration");
+assert.equal(reactProducts.length, legacyProducts.length, "React catalog item count differs from production");
+
+for (const oldProduct of legacyProducts) {
+  const product = reactProducts.find((item) => item.name === oldProduct.name);
+  assert.ok(product, "Missing React product: " + oldProduct.name);
+  assert.equal(product.price, oldProduct.price, "Price mismatch: " + oldProduct.name);
+  if (oldProduct.image) {
+    assert.ok(
+      oldProduct.image.endsWith("/" + product.image + ".png"),
+      "Image mismatch: " + oldProduct.name,
+    );
+  } else {
+    assert.equal(product.image, "", "Unexpected image added: " + oldProduct.name);
+  }
+}
+
+const workerRoutes = new Set(
+  [...authWorker.matchAll(
+    /(?:case\s+["']([^"']+)["']|pathname\s*===?\s*["']([^"']+)["']|path\s*===?\s*["']([^"']+)["'])/g,
+  )].map((match) => match[1] || match[2] || match[3]),
+);
+assert.equal(workerRoutes.size, 13, "Customer Auth Worker route inventory changed");
+for (const route of workerRoutes) {
+  assert.ok(reactAccount.includes(route), "React account does not call Worker route: " + route);
+}
+
+const legacyFaqCount = [...legacyStore.matchAll(/<summary[^>]*>/g)].length;
+const reactFaqCount = [...reactStore.matchAll(/<details>/g)].length;
+assert.equal(legacyFaqCount, 5, "Legacy FAQ count changed; review content before migration");
+assert.equal(reactFaqCount, legacyFaqCount, "React FAQ count differs from production");
+
+assert.ok(reactStore.includes('item.id==="string"'), "Legacy cart id migration is missing");
+assert.ok(reactStore.includes("item.qty"), "Legacy cart qty migration is missing");
+assert.ok(reactStore.includes('localStorage.setItem("dolmaDeliveryArea"'), "Delivery-area persistence is missing");
+assert.ok(
+  assistant.includes(String.raw\`/^07\\d{9}$/\`),
+  "Automatic order refresh phone validation regex is incorrect",
+);
+assert.ok(
+  assistant.includes("dolma-customer-ai-qwen-dev.bblaock.workers.dev/web"),
+  "Qwen Worker endpoint changed",
+);
+assert.ok(
+  assistant.includes("dolma-orders.bblaock.workers.dev/customer/orders"),
+  "Customer order lookup endpoint changed",
+);
+
+for (const route of ["./", "./account/", "./admin-inbox/"]) {
+  assert.ok(serviceWorker.includes(route), "PWA shell route missing: " + route);
+}
+assert.ok(serviceWorker.includes("dolma-shell-react-v3"), "PWA cache version was not bumped");
+assert.ok(serviceWorker.includes("isAppAsset"), "PWA static-asset caching is missing");
+
+console.log(
+  "Migration parity checks passed: " + legacyProducts.length + " products, " +
+  workerRoutes.size + " auth routes, " + legacyFaqCount +
+  " FAQ entries, cart compatibility, delivery persistence, order refresh, Qwen/order endpoints, and PWA routes.",
+);
