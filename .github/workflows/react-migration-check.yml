@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - "migration/react-vite-foundation"
+      - "migration/react-full-parity"
     paths:
       - "react-app/**"
       - ".github/workflows/react-migration-check.yml"
