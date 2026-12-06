@@ -14,7 +14,6 @@ import {
   ReceiptIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
-  UserIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { ORDERS_API } from "./config/endpoints";
