@@ -85,8 +85,17 @@ const legacyCategoryCards = [...legacyStore.matchAll(/<a class="card" href="#([^
   description: (match[2].match(/<p>([\s\S]*?)<\/p>/)?.[1] || "").replace(/<[^>]*>/g, "").replace(/←/g, "").trim(),
 }));
 const reactCategoryCards = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(
-  /id: "([^"]+)",[\s\S]*?label: "([^"]+)",[\s\S]*?description: "([^"]+)",[\s\S]*?image: img\("([^"]+)"\),[\s\S]*?imageAlt: "([^"]+)"/g,
-)].map((match) => ({id:match[1],label:match[2],description:match[3],image:match[4],alt:match[5]}));
+  /^  \{\s*\n([\s\S]*?)^  \},?$/gm,
+)].map((match) => {
+  const value = match[1];
+  return {
+    id: value.match(/^\s*id: "([^"]+)"/m)?.[1] || "",
+    label: value.match(/^\s*label: "([^"]+)"/m)?.[1] || "",
+    description: value.match(/^\s*description: "([^"]+)"/m)?.[1] || "",
+    image: value.match(/^\s*image: img\("([^"]+)"\)/m)?.[1] || "",
+    alt: value.match(/^\s*imageAlt: "([^"]+)"/m)?.[1] || "",
+  };
+});
 reactCategoryCards.sort((left,right)=>legacyCategoryCards.findIndex(item=>item.id===left.id)-legacyCategoryCards.findIndex(item=>item.id===right.id));
 assert.ok(reactStore.includes('const homeCategoryOrder=["dolma","lahanah","grape","pastries","cakes","basbousa"]'), "React homepage category order differs from production");
 assert.deepEqual(reactCategoryCards, legacyCategoryCards, "React category cards must retain original images, labels, descriptions and alt text");
