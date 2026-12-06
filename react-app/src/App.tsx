@@ -16,17 +16,12 @@ import StoreHeader from "./components/storefront/StoreHeader";
 import HomeSearchSection from "./components/storefront/HomeSearchSection";
 import StoreBottomNav from "./components/storefront/StoreBottomNav";
 import StoreSubpage from "./components/storefront/StoreSubpage";
-import AboutSection from "./components/storefront/AboutSection";
-import FeaturedSection from "./components/storefront/FeaturedSection";
-import DeliverySection from "./components/storefront/DeliverySection";
-import FaqSection from "./components/storefront/FaqSection";
 import { sanitizeCart } from "./utils/cart";
 import { normalizeSearchText } from "./utils/search";
 import { useOrderSubmission } from "./hooks/useOrderSubmission";
 type SavedAddress = { id:string; label:string; recipientName:string; phone:string; address:string; areaFee:number; isDefault:number };
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
-import CategoryProductList from "./components/storefront/CategoryProductList";
 
 export default function App(){
  const [active,setActive]=useState<string|null>(null),[currentHash,setCurrentHash]=useState(()=>location.hash.slice(1)||"home"),[homeSearch,setHomeSearch]=useState(""),[cart,setCart,cartPersistenceAvailable]=usePersistentState<CartItem[]>("dolmaCart",[],sanitizeCart),[customer,setCustomer]=usePersistentState<CustomerDetails>("dolmaCustomerDetails",blank),[favorites,setFavorites]=useState<string[]>([]),[favoriteAuthOpen,setFavoriteAuthOpen]=useState(false),[checkoutAuthOpen,setCheckoutAuthOpen]=useState(false);
