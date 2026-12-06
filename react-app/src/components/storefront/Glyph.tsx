@@ -1,3 +1,4 @@
+import { tw } from "../../tailwind";
 import type { ReactNode } from "react";
 import {
   DeviceMobileIcon, HeartIcon, HouseIcon, MagnifyingGlassIcon, MapPinIcon,
@@ -12,16 +13,16 @@ export function Glyph({
   className?: string;
 }) {
   const icons: Record<typeof kind, ReactNode> = {
-    home: <HouseIcon className={className} size={24} weight="regular" />,
-    cart: <ShoppingCartIcon className={className} size={22} weight="regular" />,
-    user: <UserIcon className={className} size={22} weight="regular" />,
-    search: <MagnifyingGlassIcon className={className} size={22} weight="regular" />,
-    close: <XIcon className={className} size={22} weight="regular" />,
-    plus: <PlusIcon className={className} size={20} weight="regular" />,
-    minus: <MinusIcon className={className} size={20} weight="regular" />,
-    heart: <HeartIcon className={className} size={22} weight="regular" />,
+    home: <HouseIcon className={tw(className)} size={24} weight="regular" />,
+    cart: <ShoppingCartIcon className={tw(className)} size={22} weight="regular" />,
+    user: <UserIcon className={tw(className)} size={22} weight="regular" />,
+    search: <MagnifyingGlassIcon className={tw(className)} size={22} weight="regular" />,
+    close: <XIcon className={tw(className)} size={22} weight="regular" />,
+    plus: <PlusIcon className={tw(className)} size={20} weight="regular" />,
+    minus: <MinusIcon className={tw(className)} size={20} weight="regular" />,
+    heart: <HeartIcon className={tw(className)} size={22} weight="regular" />,
   };
-  return <span className="glyph-icon" aria-hidden="true">{icons[kind]}</span>;
+  return <span className={tw("glyph-icon")} aria-hidden="true">{icons[kind]}</span>;
 }
 
 export const UserIconPlaceholder = () => <UserIcon size={22} aria-hidden="true" weight="regular" />;

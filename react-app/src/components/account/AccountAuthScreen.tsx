@@ -1,3 +1,4 @@
+import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { ArrowLeftIcon, HeartIcon, HouseIcon, MapPinIcon, ReceiptIcon, ShieldCheckIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 
@@ -26,55 +27,55 @@ export default function AccountAuthScreen({
   busy, resendIn, message, success, onEntry, onVerify, onResend,
 }: Props) {
   return (
-    <main className="account-auth" dir="rtl">
-      <a className="account-home" href="/">
-        <ArrowLeftIcon className="inline-interface-icon" size={15} aria-hidden="true" weight="regular" /> العودة للمتجر
+    <main className={tw("account-auth")} dir="rtl">
+      <a className={tw("account-home")} href="/">
+        <ArrowLeftIcon className={tw("inline-interface-icon")} size={15} aria-hidden="true" weight="regular" /> العودة للمتجر
       </a>
-      <section className="auth-layout">
-        <div className="auth-story">
-          <div className="auth-story-brand">
-            <span className="auth-story-brand-icon"><HouseIcon size={21} weight="regular" /></span>
+      <section className={tw("auth-layout")}>
+        <div className={tw("auth-story")}>
+          <div className={tw("auth-story-brand")}>
+            <span className={tw("auth-story-brand-icon")}><HouseIcon size={21} weight="regular" /></span>
             <span>دولمة ست البيت</span>
           </div>
           <h1>حسابك وطلباتك وكل تفضيلاتك بمكان واحد</h1>
           <p>مساحة خاصة تحفظ معلوماتك وتسهّل عليك متابعة طلباتك من لحظة الإرسال لحد التوصيل.</p>
-          <div className="auth-feature-grid">
-            <div className="auth-feature"><span><ReceiptIcon size={23} weight="regular" /></span><b>متابعة الطلبات</b><small>اعرف حالة طلبك</small></div>
-            <div className="auth-feature"><span><MapPinIcon size={23} weight="regular" /></span><b>عناوينك المحفوظة</b><small>اطلب بسهولة أكبر</small></div>
-            <div className="auth-feature"><span><HeartIcon size={23} weight="regular" /></span><b>أصنافك المفضلة</b><small>كل اختياراتك بمكان</small></div>
-            <div className="auth-feature"><span><SlidersHorizontalIcon size={23} weight="regular" /></span><b>تفضيلات التحضير</b><small>حسب ذوقك</small></div>
+          <div className={tw("auth-feature-grid")}>
+            <div className={tw("auth-feature")}><span><ReceiptIcon size={23} weight="regular" /></span><b>متابعة الطلبات</b><small>اعرف حالة طلبك</small></div>
+            <div className={tw("auth-feature")}><span><MapPinIcon size={23} weight="regular" /></span><b>عناوينك المحفوظة</b><small>اطلب بسهولة أكبر</small></div>
+            <div className={tw("auth-feature")}><span><HeartIcon size={23} weight="regular" /></span><b>أصنافك المفضلة</b><small>كل اختياراتك بمكان</small></div>
+            <div className={tw("auth-feature")}><span><SlidersHorizontalIcon size={23} weight="regular" /></span><b>تفضيلات التحضير</b><small>حسب ذوقك</small></div>
           </div>
-          <div className="auth-story-security"><ShieldCheckIcon size={19} weight="regular" /><span>دخول آمن برمز تحقق على بريدك الإلكتروني</span></div>
+          <div className={tw("auth-story-security")}><ShieldCheckIcon size={19} weight="regular" /><span>دخول آمن برمز تحقق على بريدك الإلكتروني</span></div>
         </div>
-        <div className="auth-card">
-          <span className="account-kicker">أهلاً بيك</span>
+        <div className={tw("auth-card")}>
+          <span className={tw("account-kicker")}>أهلاً بيك</span>
           <h2>{step === "entry" ? (mode === "signup" ? "أنشئ حسابك" : "سجّل دخولك") : "تأكيد البريد الإلكتروني"}</h2>
           <p>{step === "entry" ? "استخدم بريدك الإلكتروني حتى تدخل إلى حسابك." : "أدخل رمز التحقق المكوّن من 6 أرقام."}</p>
           {step === "entry" ? (
             <>
-              <div className="auth-switch">
-                <button className={mode === "login" ? "active" : ""} onClick={() => setMode("login")}>تسجيل الدخول</button>
-                <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>حساب جديد</button>
+              <div className={tw("auth-switch")}>
+                <button className={tw(mode === "login" ? "active" : "")} onClick={() => setMode("login")}>تسجيل الدخول</button>
+                <button className={tw(mode === "signup" ? "active" : "")} onClick={() => setMode("signup")}>حساب جديد</button>
               </div>
               <form onSubmit={onEntry}>
                 {mode === "signup" && <label>الاسم الكامل<input required minLength={2} value={name} onChange={event => setName(event.target.value)} /></label>}
                 <label>البريد الإلكتروني<input required type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} dir="ltr" value={email} onChange={event => setEmail(event.target.value)} /></label>
-                <button className="account-primary" disabled={busy}>{busy ? "جارٍ الإرسال..." : mode === "signup" ? "إنشاء الحساب والمتابعة" : "المتابعة بالبريد الإلكتروني"}</button>
+                <button className={tw("account-primary")} disabled={busy}>{busy ? "جارٍ الإرسال..." : mode === "signup" ? "إنشاء الحساب والمتابعة" : "المتابعة بالبريد الإلكتروني"}</button>
               </form>
             </>
           ) : (
             <form onSubmit={onVerify}>
-              <p className="otp-target">{email}</p>
+              <p className={tw("otp-target")}>{email}</p>
               <label>رمز التحقق<input required inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} /></label>
-              <button className="account-primary" disabled={busy || code.length !== 6}>{busy ? "جارٍ التحقق..." : "تأكيد وفتح الحساب"}</button>
-              <div className="auth-actions">
+              <button className={tw("account-primary")} disabled={busy || code.length !== 6}>{busy ? "جارٍ التحقق..." : "تأكيد وفتح الحساب"}</button>
+              <div className={tw("auth-actions")}>
                 <button type="button" onClick={() => setStep("entry")}>تغيير البريد</button>
                 <button type="button" disabled={busy || resendIn > 0} onClick={onResend}>{resendIn > 0 ? "إعادة الإرسال بعد " + resendIn + " ثانية" : "إعادة إرسال الرمز"}</button>
               </div>
             </form>
           )}
-          {message && <p className={success ? "account-feedback success" : "account-feedback"}>{message}</p>}
-          <p className="auth-terms">الدخول يتم برمز تحقق مؤقت، بدون كلمة مرور.</p>
+          {message && <p className={tw(success ? "account-feedback success" : "account-feedback")}>{message}</p>}
+          <p className={tw("auth-terms")}>الدخول يتم برمز تحقق مؤقت، بدون كلمة مرور.</p>
         </div>
       </section>
     </main>

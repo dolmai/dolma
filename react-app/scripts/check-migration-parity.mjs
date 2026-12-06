@@ -7,7 +7,7 @@ const [
   reactHome, reactEntry, reactShellStyles, reactCatalogStyles, reactCheckoutStyles, reactAssistantStyles, reactStore, reactInbox, reactAccount, accountUtils, categorySection, accountOrderCard, faqSection,
   assistant, catalog, cartUtils, orderSubmission, authWorker, serviceWorker, previewOrdersWorker, qwenWorker, apiConfig,
 ] = await Promise.all([
-  read("../index.html"), read("../src/main.tsx"), read("../src/styles/shell.css"), read("../src/styles/catalog.css"), read("../src/styles/checkout.css"), read("../src/styles/assistant.css"),
+  read("../index.html"), read("../src/main.tsx"), read("../src/styles.css"), read("../src/tailwind.ts"), read("../src/components/storefront/CartDrawer.tsx"), read("../src/Assistant.tsx"),
   read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"), read("../src/components/account/accountUtils.ts"), read("../src/components/storefront/CategorySection.tsx"), read("../src/components/account/AccountOrderCard.tsx"), read("../src/components/storefront/FaqSection.tsx"),
   read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../src/utils/cart.ts"), read("../src/hooks/useOrderSubmission.ts"), read("../../auth/worker.js"),
   read("../public/sw.js"), read("../../workers/dolma-orders-react-preview/worker.js"),
@@ -129,10 +129,12 @@ assert.ok(
   "Customer order lookup endpoint changed",
 );
 
-assert.ok(reactEntry.includes("./styles/shell.css") && !reactEntry.includes("legacy-design.css"), "React entry must use modular storefront styles, not the legacy stylesheet");
-assert.ok(reactCatalogStyles.includes(".product-card") && reactCatalogStyles.includes(".category-thumb"), "Catalog stylesheet is missing core product and category styles");
-assert.ok(reactCheckoutStyles.includes(".cart-panel") && reactCheckoutStyles.includes(".send-order-btn"), "Checkout stylesheet is missing core cart and order styles");
-assert.ok(reactAssistantStyles.includes("qwen-assistant"), "Assistant stylesheet is missing Qwen assistant styles");
+assert.ok(reactEntry.includes("./styles.css") && !reactEntry.includes("styles/shell.css") && !reactEntry.includes("refinement.css"), "React entry must load the unified Tailwind stylesheet only");
+assert.ok(reactShellStyles.includes('@import "tailwindcss"') && reactShellStyles.includes("@theme"), "Tailwind v4 and the shared theme tokens must be enabled");
+assert.ok(reactCatalogStyles.includes("const utilities: Record<string, string[]>") && reactCatalogStyles.includes("export function tw"), "Generated Tailwind utility mapping is missing");
+assert.ok(reactCheckoutStyles.includes('tw("cart-panel') && reactCheckoutStyles.includes('tw("cart-overlay'), "Cart and checkout components must use Tailwind utility mapping");
+assert.ok(reactAssistantStyles.includes('tw("qwen-assistant') && reactAssistantStyles.includes("qwen-assistant-panel"), "Assistant component must use Tailwind utility mapping");
+assert.ok(!reactEntry.includes("./styles/shell.css") && !reactEntry.includes("./styles/catalog.css") && !reactEntry.includes("./styles/checkout.css") && !reactEntry.includes("./styles/assistant.css"), "Legacy split CSS imports must stay removed");
 
 for (const route of ["./", "./account/", "./admin-inbox/"]) {
   assert.ok(serviceWorker.includes(route), "PWA shell route missing: " + route);
@@ -156,7 +158,7 @@ assert.ok(apiConfig.includes('window.location.hostname.endsWith("." + PREVIEW_HO
 assert.ok(apiConfig.includes("dolma-orders.bblaock.workers.dev"), "Production React build must retain the production orders Worker");
 assert.match(orderSubmission, /fetch\(ORDERS_API\s*\+\s*"\/order"/, "Checkout does not use the environment-specific orders API");
 assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
-assert.ok(reactAccount.includes('className="account-menu-toggle"') && reactAccount.includes('className="account-menu-drawer"'), "Customer account navigation must stay inside the hamburger menu");
+assert.ok(reactAccount.includes('tw("account-menu-toggle")') && reactAccount.includes('tw("account-menu-drawer")'), "Customer account navigation must stay inside the Tailwind-styled hamburger menu");
 assert.match(accountUtils, /value\s*===\s*"overview"\)\s*return\s*"orders"/, "Customer account must open on order tracking by default");
 assert.ok(reactAccount.includes('ORDERS_API+"/customer/orders?phone="'), "Customer account must query order history by phone");
 assert.match(accountOrderCard, /orderStatusDetails\s*:\s*Record<string,\s*\{\s*label:\s*string;\s*icon:\s*ReactNode\s*\}>/, "Customer account is missing Phosphor order status labels and icons");

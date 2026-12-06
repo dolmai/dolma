@@ -1,3 +1,4 @@
+import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { GenderFemaleIcon, GenderMaleIcon, UserIcon } from "@phosphor-icons/react";
 
@@ -15,13 +16,13 @@ type Props = {
 
 export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: Props) {
   return (
-    <form className="account-panel-card" onSubmit={onSubmit}>
+    <form className={tw("account-panel-card")} onSubmit={onSubmit}>
       <h2>البيانات الشخصية</h2>
-      <p className="account-save-note">عدّل معلوماتك واضغط حفظ؛ تنحفظ بحسابك وتبقى موجودة من أي جهاز.</p>
+      <p className={tw("account-save-note")}>عدّل معلوماتك واضغط حفظ؛ تنحفظ بحسابك وتبقى موجودة من أي جهاز.</p>
       <label htmlFor="profile-full-name">
         الاسم الكامل
         <input
-          className="profile-name-input"
+          className={tw("profile-name-input")}
           id="profile-full-name"
           name="name"
           type="text"
@@ -35,12 +36,12 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
           placeholder="اكتب اسمك الكامل"
         />
       </label>
-      <fieldset className="gender-fieldset">
+      <fieldset className={tw("gender-fieldset")}>
         <legend>الجنس</legend>
-        <div className="gender-choice" role="group" aria-label="اختيار الجنس">
+        <div className={tw("gender-choice")} role="group" aria-label="اختيار الجنس">
           <button
             type="button"
-            className={profile.gender === "male" ? "selected" : ""}
+            className={tw(profile.gender === "male" ? "selected" : "")}
             aria-pressed={profile.gender === "male"}
             onClick={() => setProfile((current) => ({ ...current, gender: "male" }))}
           >
@@ -49,7 +50,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
           </button>
           <button
             type="button"
-            className={profile.gender === "female" ? "selected" : ""}
+            className={tw(profile.gender === "female" ? "selected" : "")}
             aria-pressed={profile.gender === "female"}
             onClick={() => setProfile((current) => ({ ...current, gender: "female" }))}
           >
@@ -58,7 +59,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
           </button>
           <button
             type="button"
-            className={!profile.gender ? "selected" : ""}
+            className={tw(!profile.gender ? "selected" : "")}
             aria-pressed={!profile.gender}
             onClick={() => setProfile((current) => ({ ...current, gender: "" }))}
           >
@@ -67,7 +68,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
           </button>
         </div>
       </fieldset>
-      <button className="account-primary" disabled={saving}>
+      <button className={tw("account-primary")} disabled={saving}>
         {saving ? "جارٍ حفظ بياناتك..." : "حفظ البيانات"}
       </button>
     </form>

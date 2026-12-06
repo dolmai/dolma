@@ -1,3 +1,4 @@
+import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { PackageIcon, PhoneIcon } from "@phosphor-icons/react";
 
@@ -10,15 +11,15 @@ type Props = {
 
 export default function AccountContactPhone({ phone, setPhone, saving, onSubmit }: Props) {
   return (
-    <div className="account-panel-card contact-phone-card">
-      <div className="account-card-heading">
-        <span className="account-card-icon"><PhoneIcon size={23} weight="regular" /></span>
+    <div className={tw("account-panel-card contact-phone-card")}>
+      <div className={tw("account-card-heading")}>
+        <span className={tw("account-card-icon")}><PhoneIcon size={23} weight="regular" /></span>
         <div>
           <h2>رقم التواصل</h2>
-          <p className="account-save-note">هذا الرقم نستخدمه للتواصل وياك بخصوص التوصيل ومتابعة طلباتك.</p>
+          <p className={tw("account-save-note")}>هذا الرقم نستخدمه للتواصل وياك بخصوص التوصيل ومتابعة طلباتك.</p>
         </div>
       </div>
-      <div className="phone-order-explainer">
+      <div className={tw("phone-order-explainer")}>
         <PackageIcon size={20} weight="regular" />
         <p>إذا كنت طالب قبل إنشاء الحساب، اكتب هنا نفس الرقم اللي استخدمته وقت الطلب. من تحفظه، نبحث عن طلباتك ونربط ظهورها بحسابك.</p>
       </div>
@@ -38,7 +39,7 @@ export default function AccountContactPhone({ phone, setPhone, saving, onSubmit 
             placeholder="07xxxxxxxxx"
           />
         </label>
-        <button className="account-primary" disabled={saving}>
+        <button className={tw("account-primary")} disabled={saving}>
           {saving ? "جارٍ حفظ الرقم..." : "حفظ رقم التواصل"}
         </button>
       </form>

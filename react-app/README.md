@@ -1,4 +1,4 @@
-# React + Vite — active preview workspace
+# React + Vite — active frontend
 
 This directory is the only frontend application to modify for the Dolma project.
 
@@ -17,14 +17,17 @@ npm run build
 npm run preview
 ```
 
+## Tailwind CSS v4
+- Storefront, customer account and admin inbox component styles use Tailwind CSS v4 utilities.
+- Components call `tw(...)` from `src/tailwind.ts`. It preserves semantic DOM hooks while resolving them to generated Tailwind utility classes, including responsive and interaction variants.
+- `src/styles.css` is limited to Tailwind, shared theme tokens, global base rules, and required keyframes.
+- The former split CSS files for shell, catalog, checkout, assistant, account, inbox and refinements have been removed. Do not reintroduce component CSS files or style sheets; add new presentation through Tailwind classes.
+
 ## Working boundary
-- All future frontend edits go to the dedicated Cloudflare Pages preview project `dolma-react-preview` through the `migration/react-cleanup-final` branch while this cutover PR is under review.
-- Do not edit the production branch or production Pages project during normal development.
-- Legacy storefront, account, inbox, PWA shell and static assets are removed from this preview branch. The production branch remains untouched until an explicitly planned cutover.
-- Backend services under `auth/` and `workers/`, including D1 integrations and production endpoints, are retained and must not be deleted as legacy frontend files.
+- While PR #58 is under review, frontend work goes to the dedicated Cloudflare Pages preview project `dolma-react-preview` through the `migration/tailwind-complete` branch.
+- Do not edit the production Pages project or merge the production branch as part of ordinary preview work.
+- Backend services under `auth/` and `workers/`, D1 schemas/migrations, secrets and production integrations are separate from frontend migration and must be retained.
 - The previous site's parity baseline is retained only as structured test data under `scripts/fixtures/`; it is not served to visitors.
 
 ## Preview deployment
-The Cloudflare Pages preview project builds this branch from `react-app` using `npm run check:parity && npm run build` and publishes `dist` only. Production remains isolated.
-
-- Storefront styles are organized into shell, catalog, checkout, and assistant modules. Tailwind CSS v4 is enabled through the Vite plugin with shared theme tokens in the global stylesheet.
+The Cloudflare Pages preview project builds this branch from `react-app` using `npm run check:parity && npm run build` and publishes `dist` only. Production remains isolated while this change is reviewed.

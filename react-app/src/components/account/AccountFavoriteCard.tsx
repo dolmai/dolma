@@ -1,3 +1,4 @@
+import { tw } from "../../tailwind";
 import { HeartIcon } from "@phosphor-icons/react";
 
 export type AccountFavorite = {
@@ -14,18 +15,18 @@ type Props = {
 
 export default function AccountFavoriteCard({ favorite, onRemove }: Props) {
   return (
-    <article className="account-favorite-card">
-      <div className="account-favorite-media">
+    <article className={tw("account-favorite-card")}>
+      <div className={tw("account-favorite-media")}>
         {favorite.image
           ? <img src={favorite.image} alt={favorite.name} loading="lazy" />
           : <HeartIcon size={26} aria-hidden="true" weight="regular" />}
       </div>
-      <div className="account-favorite-copy">
+      <div className={tw("account-favorite-copy")}>
         <b>{favorite.name}</b>
         <span>{favorite.price}</span>
       </div>
       <button
-        className="danger-text"
+        className={tw("danger-text")}
         aria-label={"إزالة " + favorite.name + " من المفضلة"}
         onClick={onRemove}
       >

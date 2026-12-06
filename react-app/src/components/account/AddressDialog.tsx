@@ -1,3 +1,4 @@
+import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import type { Address, AddressDraft } from "./accountUtils";
 
@@ -23,18 +24,18 @@ export default function AddressDialog({
   if (!open) return null;
 
   return (
-    <div className="account-modal-backdrop" onMouseDown={event => {
+    <div className={tw("account-modal-backdrop")} onMouseDown={event => {
       if (event.target === event.currentTarget && saving !== "address") onClose();
     }}>
       <form
-        className="account-address-modal"
+        className={tw("account-address-modal")}
         role="dialog"
         aria-modal="true"
         aria-labelledby="account-address-dialog-title"
         onSubmit={onSubmit}
       >
         <h2 id="account-address-dialog-title">{editing ? "تعديل العنوان" : "إضافة عنوان"}</h2>
-        <p className="account-save-note">احفظ عنواناً مستقلاً لكل مكان تستلم منه، وتگدر تعيّن واحد افتراضي.</p>
+        <p className={tw("account-save-note")}>احفظ عنواناً مستقلاً لكل مكان تستلم منه، وتگدر تعيّن واحد افتراضي.</p>
         <label htmlFor="address-label">
           اسم العنوان
           <input
@@ -106,13 +107,13 @@ export default function AddressDialog({
             placeholder="المحلة، الزقاق، أقرب نقطة دالة..."
           />
         </label>
-        <label className="checkbox-label">
+        <label className={tw("checkbox-label")}>
           <input type="checkbox" checked={address.isDefault} onChange={event => setAddress(current => ({ ...current, isDefault: event.target.checked }))} />
           تعيين كعنوان افتراضي
         </label>
-        <div className="modal-actions">
-          <button type="button" className="account-secondary" disabled={saving === "address"} onClick={onClose}>إلغاء</button>
-          <button className="account-primary" disabled={saving === "address"}>
+        <div className={tw("modal-actions")}>
+          <button type="button" className={tw("account-secondary")} disabled={saving === "address"} onClick={onClose}>إلغاء</button>
+          <button className={tw("account-primary")} disabled={saving === "address"}>
             {saving === "address" ? "جارٍ حفظ العنوان..." : "حفظ العنوان"}
           </button>
         </div>
