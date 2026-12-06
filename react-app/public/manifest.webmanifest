@@ -11,10 +11,10 @@
   "theme_color": "#627b68",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "https://ik.imagekit.io/fxkqibl4l/373CF85F-3194-4121-9710-7F55EA0F858A.png?updatedAt=1796572054276",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

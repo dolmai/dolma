@@ -1,0 +1,286 @@
+{
+  "products": [
+    {
+      "name": "نفر دولمة",
+      "detail": "يكفي لشخص",
+      "price": 5000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/166E2ADD-DFE9-48A5-9821-0104CBDDE841.png"
+    },
+    {
+      "name": "كيلو دولمة",
+      "detail": "",
+      "price": 8000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/AFB2A967-DB49-4FC4-A28C-3203D543427F.png"
+    },
+    {
+      "name": "جدر صغير",
+      "detail": "يكفي لشخصين",
+      "price": 10000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/8654454F-9E31-414B-AFDE-B4CE74F015CA.png"
+    },
+    {
+      "name": "جدر وسط",
+      "detail": "يكفي 3 أشخاص",
+      "price": 15000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/BEF64745-0D87-49C4-9625-5C975570DB37.png"
+    },
+    {
+      "name": "جدر كبير – حجم عائلي",
+      "detail": "يكفي 5 إلى 6 أشخاص",
+      "price": 25000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/3618024C-7FCB-46D7-B4F2-8B963C9B83BB.png"
+    },
+    {
+      "name": "نفر لهانة",
+      "detail": "يكفي لشخص",
+      "price": 5000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/BB951FD0-C89B-44DF-90A4-BBC16453C1E4.png"
+    },
+    {
+      "name": "كيلو لهانة",
+      "detail": "",
+      "price": 8000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/9FA34AB8-B207-4160-8663-8F254F68F638.png"
+    },
+    {
+      "name": "جدر صغير لهانة",
+      "detail": "يكفي لشخصين",
+      "price": 10000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/1669F3BE-F9AD-4798-8EDC-A9498B58525F.png"
+    },
+    {
+      "name": "جدر وسط لهانة",
+      "detail": "يكفي 3 أشخاص",
+      "price": 15000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/BC6480A6-F43E-4FA4-88A4-77E0C6AF8F7B.png"
+    },
+    {
+      "name": "جدر كبير لهانة – حجم عائلي",
+      "detail": "يكفي 5 إلى 6 أشخاص",
+      "price": 25000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/03ECEE53-1C72-40C1-BC24-55476E84CD36.png"
+    },
+    {
+      "name": "بوكس 10 حبات",
+      "detail": "",
+      "price": 5000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/FEB516C4-DDC7-4990-8454-4385C5CDE2B6.png"
+    },
+    {
+      "name": "بوكس 15 حبة",
+      "detail": "",
+      "price": 8000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/E5FE94F7-8CFE-4C4A-94F9-1FCB06C97E3D.png"
+    },
+    {
+      "name": "بوكس 20 حبة",
+      "detail": "",
+      "price": 10000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/63A6A5B9-9A98-42D4-8EC0-BE448774D951.png"
+    },
+    {
+      "name": "بوكس 30 حبة",
+      "detail": "",
+      "price": 15000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/F02E3DC5-CA51-426F-9515-D8546A0AB7A1.png"
+    },
+    {
+      "name": "بوكس 40 حبة",
+      "detail": "",
+      "price": 20000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/936211A7-CD4D-4DC7-A8A3-7A61DCEDC48C.png"
+    },
+    {
+      "name": "بوكس 55 حبة",
+      "detail": "",
+      "price": 25000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/936211A7-CD4D-4DC7-A8A3-7A61DCEDC48C.png"
+    },
+    {
+      "name": "بوكس 100 حبة",
+      "detail": "",
+      "price": 55000,
+      "image": "https://ik.imagekit.io/fxkqibl4l/89C49B83-2EDE-4E2C-BF40-6BE807F9499C.png"
+    },
+    {
+      "name": "فطائر الدجاج",
+      "detail": "5 قطع",
+      "price": 3000,
+      "image": ""
+    },
+    {
+      "name": "فطائر الجبن",
+      "detail": "5 قطع",
+      "price": 3000,
+      "image": ""
+    },
+    {
+      "name": "لحم بعجين",
+      "detail": "5 قطع",
+      "price": 3000,
+      "image": ""
+    },
+    {
+      "name": "ميني بيتزا",
+      "detail": "5 قطع",
+      "price": 3000,
+      "image": ""
+    },
+    {
+      "name": "فطائر نوتيلا",
+      "detail": "5 قطع",
+      "price": 3500,
+      "image": ""
+    },
+    {
+      "name": "بسبوسة بالقشطة – قالب",
+      "detail": "",
+      "price": 10000,
+      "image": ""
+    },
+    {
+      "name": "طبق بسبوسة – حجم صغير",
+      "detail": "",
+      "price": 1000,
+      "image": ""
+    },
+    {
+      "name": "طبق كيك مقطع",
+      "detail": "",
+      "price": 3500,
+      "image": ""
+    },
+    {
+      "name": "ميني كيك بركاني",
+      "detail": "",
+      "price": 4000,
+      "image": ""
+    },
+    {
+      "name": "كيكة الدسباسيتو",
+      "detail": "",
+      "price": 5000,
+      "image": ""
+    },
+    {
+      "name": "كيك شاي – قالب",
+      "detail": "",
+      "price": 7000,
+      "image": ""
+    },
+    {
+      "name": "كيك اللوتس",
+      "detail": "",
+      "price": 13000,
+      "image": ""
+    },
+    {
+      "name": "كيك بالنوتيلا",
+      "detail": "",
+      "price": 13000,
+      "image": ""
+    }
+  ],
+  "categoryIds": [
+    "dolma",
+    "lahanah",
+    "grape",
+    "pastries",
+    "basbousa",
+    "cakes"
+  ],
+  "categoryCards": [
+    {
+      "id": "dolma",
+      "alt": "دولمة عراقية مشكلة",
+      "image": "D3AD99D1-9CA1-48AE-98F6-3B6A9D8DE5D0",
+      "label": "دولمة",
+      "description": "أنواع الدولمة المختلفة"
+    },
+    {
+      "id": "lahanah",
+      "alt": "دولمة لهانة",
+      "image": "BA131DB9-94BB-4068-A382-6CCA82599328",
+      "label": "دولمة لهانة",
+      "description": "عرض القسم"
+    },
+    {
+      "id": "grape",
+      "alt": "ورق عنب",
+      "image": "FBE48382-445D-401C-B113-BAA60531307A",
+      "label": "ورق عنب",
+      "description": "أنواع ورق العنب"
+    },
+    {
+      "id": "pastries",
+      "alt": "فطائر",
+      "image": "F0BAE711-6028-4661-8316-08A2A5C725A7",
+      "label": "فطائر",
+      "description": "أشهى أنواع الفطائر"
+    },
+    {
+      "id": "cakes",
+      "alt": "كيك",
+      "image": "CE4BF778-58F8-46A4-A006-15F36668AD29",
+      "label": "كيك",
+      "description": "أنواع الكيك المختلفة"
+    },
+    {
+      "id": "basbousa",
+      "alt": "بسبوسة",
+      "image": "EE7F65E7-CED1-490D-9269-3DFE8F96ADFB",
+      "label": "بسبوسة",
+      "description": "أنواع البسبوسة"
+    }
+  ],
+  "ingredients": {
+    "dolma": [
+      "أرز (العنبر)",
+      "لحم (فريش وليس مجمد)",
+      "بصل",
+      "طماطم",
+      "مقدوس",
+      "بهارات",
+      "محاشي (اختياري حسب الطلب)"
+    ],
+    "lahanah": [
+      "لهانة",
+      "أرز (العنبر)",
+      "لحم (فريش وليس مجمد)",
+      "بصل",
+      "طماطم",
+      "مقدوس",
+      "بهارات",
+      "محاشي (اختياري حسب الطلب)"
+    ],
+    "grape": [
+      "أرز (العنبر)",
+      "زيت الزيتون (الأصلي)",
+      "نعناع",
+      "طماطم",
+      "ليمون",
+      "دبس الرمان",
+      "الحموضة مع الرمان (حسب الطلب)"
+    ],
+    "basbousa": [
+      "حليب جوز الهند",
+      "سميد",
+      "زيت",
+      "فانيلا"
+    ],
+    "cakes": [
+      "طحين",
+      "بيض",
+      "زيت",
+      "حليب"
+    ]
+  },
+  "faqCount": 5,
+  "adminInboxPaths": [
+    "/admin-inbox/api/media/",
+    "/admin-inbox/api/conversations/",
+    "/admin-inbox/api/summary",
+    "/admin-inbox/api/conversations",
+    "/admin-inbox/api/conversations?"
+  ]
+}

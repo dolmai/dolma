@@ -10,6 +10,8 @@ on:
     branches:
       - "migration/react-vite-foundation"
       - "migration/react-full-parity"
+      - "preview/react-only"
+      - "migration/react-cleanup-final"
     paths:
       - "react-app/**"
       - ".github/workflows/react-migration-check.yml"

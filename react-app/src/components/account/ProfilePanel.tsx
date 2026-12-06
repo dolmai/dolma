@@ -1,0 +1,75 @@
+import type { Dispatch, FormEvent, SetStateAction } from "react";
+import { GenderFemaleIcon, GenderMaleIcon, UserIcon } from "@phosphor-icons/react";
+
+export type ProfileFormState = {
+  name: string;
+  gender: string;
+};
+
+type Props = {
+  profile: ProfileFormState;
+  setProfile: Dispatch<SetStateAction<ProfileFormState>>;
+  saving: boolean;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
+};
+
+export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: Props) {
+  return (
+    <form className="account-panel-card" onSubmit={onSubmit}>
+      <h2>البيانات الشخصية</h2>
+      <p className="account-save-note">عدّل معلوماتك واضغط حفظ؛ تنحفظ بحسابك وتبقى موجودة من أي جهاز.</p>
+      <label htmlFor="profile-full-name">
+        الاسم الكامل
+        <input
+          className="profile-name-input"
+          id="profile-full-name"
+          name="name"
+          type="text"
+          required
+          minLength={2}
+          maxLength={70}
+          autoComplete="name"
+          dir="auto"
+          value={profile.name}
+          onChange={(event) => setProfile((current) => ({ ...current, name: event.target.value }))}
+          placeholder="اكتب اسمك الكامل"
+        />
+      </label>
+      <fieldset className="gender-fieldset">
+        <legend>الجنس</legend>
+        <div className="gender-choice" role="group" aria-label="اختيار الجنس">
+          <button
+            type="button"
+            className={profile.gender === "male" ? "selected" : ""}
+            aria-pressed={profile.gender === "male"}
+            onClick={() => setProfile((current) => ({ ...current, gender: "male" }))}
+          >
+            <GenderMaleIcon size={23} weight="regular" />
+            <span>ذكر</span>
+          </button>
+          <button
+            type="button"
+            className={profile.gender === "female" ? "selected" : ""}
+            aria-pressed={profile.gender === "female"}
+            onClick={() => setProfile((current) => ({ ...current, gender: "female" }))}
+          >
+            <GenderFemaleIcon size={23} weight="regular" />
+            <span>أنثى</span>
+          </button>
+          <button
+            type="button"
+            className={!profile.gender ? "selected" : ""}
+            aria-pressed={!profile.gender}
+            onClick={() => setProfile((current) => ({ ...current, gender: "" }))}
+          >
+            <UserIcon size={22} weight="regular" />
+            <span>بدون تحديد</span>
+          </button>
+        </div>
+      </fieldset>
+      <button className="account-primary" disabled={saving}>
+        {saving ? "جارٍ حفظ بياناتك..." : "حفظ البيانات"}
+      </button>
+    </form>
+  );
+}
