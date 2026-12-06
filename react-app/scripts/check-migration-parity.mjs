@@ -113,8 +113,8 @@ assert.equal(legacyFaqCount, 5, "Approved FAQ baseline count changed; review bef
 assert.equal(legacyFaqCount, 5, "Legacy FAQ count changed; review content before migration");
 assert.equal(reactFaqCount, legacyFaqCount, "React FAQ count differs from production");
 
-assert.ok(cartUtils.includes('item.id==="string"'), "Legacy cart id migration is missing");
-assert.ok(cartUtils.includes("item.qty"), "Legacy cart qty migration is missing");
+assert.match(cartUtils, /typeof item\.id\s*===\s*"string"/, "Legacy cart id migration is missing");
+assert.match(cartUtils, /item\.qty/, "Legacy cart qty migration is missing");
 assert.ok(reactStore.includes('localStorage.setItem("dolmaDeliveryArea"'), "Delivery-area persistence is missing");
 assert.ok(
   assistant.includes("/^07\\d{9}$/"),
