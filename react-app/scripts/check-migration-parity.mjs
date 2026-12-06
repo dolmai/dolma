@@ -148,7 +148,7 @@ assert.ok(
   "Qwen Worker endpoint changed",
 );
 assert.ok(
-  assistant.includes("dolma-orders.bblaock.workers.dev/customer/orders"),
+  assistant.includes('ORDERS_API+"/customer/orders"') && apiConfig.includes("dolma-orders.bblaock.workers.dev"),
   "Customer order lookup endpoint changed",
 );
 
