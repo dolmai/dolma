@@ -23,14 +23,11 @@ import {
   XIcon,
   XCircleIcon
 } from "@phosphor-icons/react";
-import { AUTH_API, ORDERS_API } from "./config/endpoints";
+import { ORDERS_API } from "./config/endpoints";
 import { findProduct, money } from "./data/catalog";
 import { normalizeIraqiPhone } from "./utils/phone";
-const API=AUTH_API;
-type Address={id:string;label:string;recipientName:string;phone:string;areaFee:number;address:string;isDefault:number|boolean};
-type Customer={name?:string;email?:string;phone?:string;gender?:string};
-type Preferences={acidity:string;spice:string;avoidIngredients:string;preparationNotes:string};
-type CustomerOrder={id:string|number;status:string;items?:string[];total:number;deliveryFee?:number;createdAt?:string};
+import { api, clearToken, defaults, names, normalizePanel, readToken, saveToken, type AccountSaveResponse, type Address, type Bundle, type Customer, type CustomerOrder, type Preferences } from "./components/account/accountUtils";
+import AccountIcon from "./components/account/AccountIcon";
 const orderStatusDetails:Record<string,{label:string;icon:ReactNode}>={
   new:{label:"تم استلام الطلب",icon:<ClockIcon size={19} weight="regular"/>},
   accepted:{label:"تم قبول الطلب",icon:<CheckCircleIcon size={19} weight="regular"/>},
@@ -39,18 +36,6 @@ const orderStatusDetails:Record<string,{label:string;icon:ReactNode}>={
   ready:{label:"جاهز للتوصيل",icon:<PackageIcon size={19} weight="regular"/>},
   delivered:{label:"تم التوصيل",icon:<TruckIcon size={19} weight="regular"/>}
 };
-type Bundle={customer:Customer;addresses:Address[];favorites:{productId:string}[];preferences:Preferences};
-type AccountSaveResponse={customer?:Customer;email?:string;preferences?:Preferences;id?:string};
-const defaults:Preferences={acidity:"normal",spice:"normal",avoidIngredients:"",preparationNotes:""};
-const names:Record<string,string>={"dolma-0":"نفر دولمة","dolma-1":"كيلو دولمة","dolma-2":"جدر صغير","dolma-3":"جدر وسط","dolma-4":"جدر كبير","lahanah-0":"نفر لهانة","lahanah-1":"كيلو لهانة","lahanah-2":"جدر صغير لهانة","lahanah-3":"جدر وسط لهانة","lahanah-4":"جدر كبير لهانة","grape-0":"بوكس 10 حبات","grape-1":"بوكس 15 حبة","grape-2":"بوكس 20 حبة","grape-3":"بوكس 30 حبة","grape-4":"بوكس 40 حبة","grape-5":"بوكس 55 حبة","grape-6":"بوكس 100 حبة","pastries-0":"فطائر الدجاج","pastries-1":"فطائر الجبن","pastries-2":"لحم بعجين","pastries-3":"ميني بيتزا","pastries-4":"فطائر نوتيلا","basbousa-0":"بسبوسة بالقشطة","basbousa-1":"طبق بسبوسة","cakes-0":"طبق كيك مقطع","cakes-1":"ميني كيك بركاني","cakes-2":"كيكة الدسباسيتو","cakes-3":"كيك شاي","cakes-4":"كيك اللوتس","cakes-5":"كيك بالنوتيلا"};
-async function api(path:string,data:Record<string,unknown>={},token=""){const r=await fetch(API+path,{method:"POST",headers:{"content-type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(data),cache:"no-store"});const d=await r.json().catch(()=>({error:"تعذر قراءة رد الخادم."}));if(!r.ok)throw new Error(d.error||"تعذر تنفيذ العملية.");return d;}
-function readToken(){try{return localStorage.getItem("dolma_customer_token")||sessionStorage.getItem("dolma_customer_token")||"";}catch{return "";}}
-function saveToken(t:string){try{localStorage.setItem("dolma_customer_token",t);try{sessionStorage.removeItem("dolma_customer_token");}catch{}return;}catch{}try{sessionStorage.setItem("dolma_customer_token",t);}catch{}}
-function clearToken(){try{localStorage.removeItem("dolma_customer_token");localStorage.removeItem("dolma_customer");}catch{}try{sessionStorage.removeItem("dolma_customer_token");}catch{}}
-const ACCOUNT_PANELS=["overview","profile","settings","favorites","preferences","orders","support","faq","security"] as const;
-function normalizePanel(value:string){if(!value||value==="overview")return "orders";return value==="addresses"?"settings":ACCOUNT_PANELS.includes(value as typeof ACCOUNT_PANELS[number])?value:"orders";}
-import AccountIcon from "./components/account/AccountIcon";
-
 export default function AccountApp(){
  const [token,setToken]=useState(readToken),[customer,setCustomer]=useState<Customer>({}),[bundle,setBundle]=useState<Bundle>({customer:{},addresses:[],favorites:[],preferences:defaults});
  const [panel,setPanel]=useState(()=>normalizePanel(location.hash.slice(1))),[menuOpen,setMenuOpen]=useState(false),[mode,setMode]=useState<"login"|"signup">(new URLSearchParams(location.search).get("mode")==="signup"?"signup":"login"),[step,setStep]=useState<"entry"|"verify">("entry");
