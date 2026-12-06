@@ -27,7 +27,6 @@ export function ProductCard({
       className={tw(favorite ? "product-favorite-toggle is-favorite" : "product-favorite-toggle")}
       onClick={toggle}
       aria-pressed={favorite}
-      aria-label={favorite ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
     >
       <span aria-hidden="true"><Heart size={20} fill={favorite ? "currentColor" : "none"} /></span>
       <span>{favorite ? "محفوظ بمفضلتك" : "أضف للمفضلة"}</span>
@@ -60,7 +59,7 @@ export function ProductCard({
 
   if (horizontal) {
     return (
-      <article className={tw("item product-card dolma-horizontal-card dolma-layout-card")} data-product-id={product.id}>
+      <article className={tw("item product-card dolma-horizontal-card dolma-layout-card product-card-composition")} data-product-id={product.id}>
         <div className={tw("dolma-product-media")}>
           {product.image ? (
             <img className={tw("dolma-product-image")} src={product.image} alt={product.name} loading="lazy" decoding="async" />
