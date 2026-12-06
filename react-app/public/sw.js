@@ -3,11 +3,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon.svg',
-  './assets/sections/grape-leaves.webp',
-  './assets/sections/pastries.webp',
-  './assets/sections/cakes.webp',
-  './assets/sections/basbousa.webp'
+  './icon.svg'
 ];
 
 self.addEventListener('install', event => {
