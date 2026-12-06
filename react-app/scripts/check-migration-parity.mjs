@@ -170,6 +170,7 @@ assert.ok(qwenWorker.includes("WEB_ORIGINS.has(origin)"), "Qwen Worker CORS allo
 assert.ok(apiConfig.includes("dolma-customer-auth-dev.bblaock.workers.dev"), "React API config lost the customer Auth Worker");
 assert.ok(apiConfig.includes("dolma-customer-ai-qwen-dev.bblaock.workers.dev"), "React API config lost the Qwen Worker");
 assert.ok(apiConfig.includes("dolma-orders-react-preview.bblaock.workers.dev"), "React preview must use its isolated orders Worker");
+assert.ok(apiConfig.includes('window.location.hostname.endsWith("." + PREVIEW_HOST)'), "Cloudflare preview subdomains must stay on isolated preview APIs");
 assert.ok(apiConfig.includes("dolma-orders.bblaock.workers.dev"), "Production React build must retain the production orders Worker");
 assert.ok(reactStore.includes('fetch(ORDERS_API+"/order"'), "Checkout does not use the environment-specific orders API");
 assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
