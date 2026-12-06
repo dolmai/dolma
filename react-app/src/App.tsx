@@ -1,6 +1,6 @@
 import { AUTH_API, ORDERS_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeftIcon, ArrowUpIcon, BackspaceIcon, HeartIcon, LeafIcon, MinusIcon, PlusIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowUpIcon, BackspaceIcon } from "@phosphor-icons/react";
 import { categories, featuredIds, findProduct, money } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails } from "./types";
