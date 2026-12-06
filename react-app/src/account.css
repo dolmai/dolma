@@ -400,3 +400,96 @@
   .account-save-note{font-size:12px;}
   .account-address-modal{width:100%;padding:18px 15px;}
 }
+
+
+/* Phosphor icon baseline */
+.account-nav-icon,.account-card-icon svg,.auth-story svg,.auth-feature svg{display:block;flex:0 0 auto;}
+.account-nav-icon{width:21px;height:21px;}
+.account-card-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;}
+.account-card-heading h2{margin:0 0 5px;}
+.account-card-heading .account-save-note{margin:0;}
+.account-card-icon{display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:15px;background:linear-gradient(145deg,#edf4eb,#fff);color:#49684f;border:1px solid #e0e9dc;}
+.account-save-note{line-height:1.85;}
+
+/* Profile name is always visually aligned to the right, regardless of its script. */
+.account-content .profile-name-input{direction:auto;text-align:right;unicode-bidi:plaintext;}
+.gender-fieldset{min-width:0;margin:0;padding:0;border:0;}
+.gender-fieldset legend{margin-bottom:8px;color:#425348;font-size:13px;font-weight:800;}
+.gender-choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.gender-choice button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:54px;padding:10px 8px;border:1px solid #e0e8df;border-radius:13px;background:#fbfcfa;color:#56685a;font-size:14px;font-weight:850;}
+.gender-choice button svg{flex:0 0 auto;}
+.gender-choice button.selected{border-color:#8aa48a;background:#eef5ec;color:#355640;box-shadow:0 0 0 2px #78947718;}
+
+/* Current email stays visible; changing it is an explicit, separate action. */
+.current-email-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid #e5ece2;border-radius:15px;background:linear-gradient(120deg,#f7faf5,#fff);}
+.current-email-value{display:grid;gap:5px;min-width:0;}
+.current-email-value small{color:#798679;font-size:11px;font-weight:800;}
+.current-email-value b{max-width:100%;overflow-wrap:anywhere;color:#334b39;font-size:15px;font-weight:850;direction:ltr;text-align:left;}
+.email-change-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:42px;}
+.email-change-panel{margin-top:14px;padding:15px;border:1px solid #e7ede4;border-radius:15px;background:#fbfdf9;}
+.email-change-panel form{display:grid;gap:11px;margin:10px 0 0;}
+.email-change-panel .account-primary{width:100%;}
+
+/* Explain exactly how guest orders are found before asking for the phone number. */
+.phone-order-explainer{display:flex;align-items:flex-start;gap:10px;margin:12px 0 14px;padding:13px 14px;border:1px solid #e0e9dc;border-radius:14px;background:#f4f8f1;color:#536b55;}
+.phone-order-explainer svg{flex:0 0 20px;margin-top:2px;}
+.phone-order-explainer p{margin:0;font-size:13px;line-height:1.85;}
+.order-lookup-guide{margin:17px 0 18px;padding:16px;border:1px solid #e1eadd;border-radius:17px;background:linear-gradient(125deg,#f3f8f0,#fffdf7);}
+.order-lookup-guide-main{display:flex;align-items:flex-start;gap:12px;}
+.order-lookup-guide-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid #dfe9dc;border-radius:14px;background:#fff;color:#4d7053;}
+.order-lookup-guide-main>div{min-width:0;}
+.order-lookup-guide-main b{display:block;margin:1px 0 5px;color:#3d5842;font-size:15px;}
+.order-lookup-guide-main p{margin:0;color:#718073;font-size:13px;line-height:1.85;}
+.order-lookup-benefits{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0 0 56px;}
+.order-lookup-benefits span{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #e4ece1;border-radius:30px;background:#fff;color:#607263;font-size:11px;font-weight:800;}
+.account-orders-form label small{color:#869286;font-size:11px;font-weight:600;line-height:1.6;}
+.account-orders-form input{box-sizing:border-box;font-size:16px;}
+
+/* Compact, readable Phosphor status chips */
+.account-order-status{display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:70%;white-space:normal;}
+.account-order-status svg{flex:0 0 auto;}
+.account-order-status strong{font-size:12px;line-height:1.5;font-weight:900;}
+.account-order-status.status-new{background:#f1f4f0;color:#637365;}
+.account-order-status.status-accepted{background:#e9f4e8;color:#327047;}
+.account-order-status.status-rejected{background:#fff0ed;color:#a64b40;}
+.account-order-status.status-preparing{background:#fff6e5;color:#8b6b30;}
+.account-order-status.status-ready{background:#eaf3f6;color:#3e6f82;}
+.account-order-status.status-delivered{background:#e8f4e8;color:#327047;}
+.orders-empty>span{font-size:0;}
+.orders-empty>span svg{display:block;}
+
+/* A visual account overview rather than a plain promotional paragraph. */
+.auth-story-brand{display:flex;align-items:center;gap:10px;color:#e6eee5;font-weight:900;}
+.auth-story-brand-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff2c;border-radius:14px;background:#ffffff16;}
+.auth-story h1{max-width:650px;}
+.auth-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:12px 0 18px;}
+.auth-feature{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:10px;min-width:0;padding:12px;border:1px solid #ffffff28;border-radius:16px;background:#ffffff12;backdrop-filter:blur(8px);}
+.auth-feature>span{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#ffffff18;color:#f3dfb6;}
+.auth-feature b{color:#fff;font-size:13px;line-height:1.5;}
+.auth-feature small{color:#dce8dc;font-size:11px;line-height:1.5;}
+.auth-story-security{display:flex;align-items:center;gap:8px;color:#e2ecdf;font-size:12px;font-weight:800;}
+.auth-story-security svg{color:#f0dcae;}
+
+@media(max-width:600px){
+  .auth-story{padding:18px 17px!important;min-height:unset!important;border-radius:21px!important;}
+  .auth-story h1{font-size:clamp(22px,6vw,28px)!important;line-height:1.45!important;margin:10px 0 8px!important;}
+  .auth-story>p{display:block!important;margin:0 0 8px;font-size:12px;line-height:1.75;}
+  .auth-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 10px;}
+  .auth-feature{grid-template-columns:31px minmax(0,1fr);column-gap:7px;padding:8px;border-radius:12px;}
+  .auth-feature>span{width:31px;height:31px;border-radius:9px;}
+  .auth-feature>span svg{width:19px;height:19px;}
+  .auth-feature b{font-size:11px;}
+  .auth-feature small{font-size:10px;}
+  .auth-story-security{font-size:10px;}
+  .gender-choice{gap:6px;}
+  .gender-choice button{gap:5px;padding:9px 5px;font-size:12px;}
+  .current-email-row{align-items:flex-start;flex-direction:column;}
+  .email-change-toggle{width:100%;}
+  .order-lookup-guide{padding:13px;margin:13px 0;}
+  .order-lookup-guide-main b{font-size:13px;}
+  .order-lookup-guide-main p{font-size:12px;}
+  .order-lookup-benefits{margin-right:0;margin-left:0;}
+  .order-lookup-benefits span{font-size:10px;}
+  .account-order-status{max-width:68%;padding:7px 8px;}
+  .account-order-status strong{font-size:11px;}
+}
