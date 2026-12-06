@@ -77,6 +77,16 @@ assert.ok(reactCategoriesStart >= 0 && reactCategoriesEnd > reactCategoriesStart
 const legacyCategoryIds = [...legacyStore.slice(legacyGroupsStart, legacyGroupsEnd).matchAll(/^  ([a-z]+):\s*\{/gm)].map((match) => match[1]);
 const reactCategoryIds = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(/\{\s*id:\s*"(dolma|lahanah|grape|pastries|basbousa|cakes)"\s*,/g)].map((match) => match[1]);
 assert.deepEqual(reactCategoryIds, legacyCategoryIds, "React category order or IDs differ from production");
+const legacyCategoryCards = [...legacyStore.matchAll(/<a class="card" href="#([^"]+)">([\\s\\S]*?)<\\/a>/g)].map((match) => ({
+  id: match[1],
+  alt: match[2].match(/<img class="category-thumb"[^>]*alt="([^"]+)"/)?.[1] || "",
+  label: (match[2].match(/<h2>([\\s\\S]*?)<\\/h2>/)?.[1] || "").replace(/<[^>]*>/g, "").trim(),
+  description: (match[2].match(/<p>([\\s\\S]*?)<\\/p>/)?.[1] || "").replace(/<[^>]*>/g, "").replace(/←/g, "").trim(),
+}));
+const reactCategoryCards = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(
+  /id: "([^"]+)",[\\s\\S]*?label: "([^"]+)",[\\s\\S]*?description: "([^"]+)",[\\s\\S]*?image: img\\("[^"]+"\\),[\\s\\S]*?imageAlt: "([^"]+)"/g,
+)].map((match) => ({id:match[1],label:match[2],description:match[3],alt:match[4]}));
+assert.deepEqual(reactCategoryCards, legacyCategoryCards, "React category cards must retain original labels, descriptions and image alt text");
 
 const legacyIngredients = new Map(
   [...legacyStore.matchAll(/([a-z]+):\s*\{\s*title:'[^']*',\s*ingredients:\[([^\]]*)\]/g)]
