@@ -18,3 +18,5 @@
 @media(max-width:600px){.site-footer{padding:22px 15px 16px}.footer-brand{align-items:flex-start;flex-direction:column}.footer-groups{grid-template-columns:1fr}.footer-bottom{flex-direction:column;gap:6px}}
 
 .about-lead{color:#48644d;font-size:20px;font-weight:950;line-height:1.8}.about-page-closing{margin-top:18px;color:#536b57;font-weight:850;line-height:1.9}.about-care,.about-support{margin-top:18px;padding:18px 20px;border:1px solid #e2eade;border-radius:17px;background:linear-gradient(135deg,#f7faf4,#fff)}.about-care h3,.about-support h3{margin:0 0 9px;color:#4f6d55}.about-care p,.about-support p{line-height:1.95;color:#738176}.about-support{background:linear-gradient(135deg,#f7faf4,#fcf6f8)}.about-support strong{display:block;margin:12px 0;color:#506c55;line-height:1.9}.about-support .primary-button{display:inline-flex;margin-top:8px;text-decoration:none}
+
+.product-category-label{margin:-5px 0 0;color:#718b73;font-size:11px;font-weight:800;text-align:center}.quantity-label{color:#718177;font-size:11px;font-weight:800}.cart-line-total{color:#4f6d55!important;font-size:12px;font-weight:900}
