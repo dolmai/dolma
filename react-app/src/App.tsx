@@ -12,6 +12,9 @@ import StoreFooter from "./components/storefront/StoreFooter";
 import AuthDialogs from "./components/storefront/AuthDialogs";
 import CartDrawer from "./components/storefront/CartDrawer";
 import OrderReviewModal from "./components/storefront/OrderReviewModal";
+import StoreHeader from "./components/storefront/StoreHeader";
+import HomeSearchSection from "./components/storefront/HomeSearchSection";
+import StoreBottomNav from "./components/storefront/StoreBottomNav";
 import AboutSection from "./components/storefront/AboutSection";
 import FeaturedSection from "./components/storefront/FeaturedSection";
 import DeliverySection from "./components/storefront/DeliverySection";
@@ -75,18 +78,10 @@ export default function App(){
   finally{setOrderSending(false);}
  };
  return <div className="app-shell" dir="rtl">
- <header className="site-header">
-  <a className="logo" href="#home" onClick={event=>{event.preventDefault();home();}} aria-label="دولمة ست البيت - الرئيسية"><img className="brand-logo-image" src="https://ik.imagekit.io/fxkqibl4l/IMG_6539.png" alt="شعار دولمة ست البيت"/></a>
-  <nav id="site-navigation" className="site-navigation" aria-label="التنقل الرئيسي">
-   <a href="#home" onClick={event=>{event.preventDefault();home();}}>الرئيسية</a><a href="/account/">حسابي</a><a href="#faq">الأسئلة</a><a href="#about">عنّا</a>
-  </nav>
- </header>
+ <StoreHeader onHome={home}/>
  <main>
   {showHome&&<div className="home page-enter" id="home">
-   <section className="search-section home-search-section" aria-label="البحث عن الأصناف">
-    <label className="search-field"><Glyph kind="search"/><input type="search" id="home-product-search" value={homeSearch} onChange={event=>setHomeSearch(event.target.value)} placeholder="ابحث عن صنف..." autoComplete="off"/><button type="button" className="home-search-clear" id="home-search-clear" hidden={!homeSearch} onClick={()=>setHomeSearch("")} aria-label="مسح نص البحث" title="مسح البحث"><BackspaceIcon size={19} aria-hidden="true" weight="regular"/></button></label>
-    <div className="search-results" id="home-search-results" aria-live="polite">{homeSearch&&<>{homeMatches.map(product=><button type="button" key={product.id} className="search-result" onClick={()=>{choose(product.id.split("-")[0]);setSearch(product.name);}}>{product.name}<small>{product.categoryLabel}</small></button>)}{!homeMatches.length&&<p className="search-empty">ما لكينا صنف بهذا الاسم.</p>}</>}</div>
-   </section>
+   <HomeSearchSection value={homeSearch} results={homeMatches} onChange={setHomeSearch} onSearchProduct={product=>{choose(product.id.split("-")[0]);setSearch(product.name);}}/>
    <FreshnessNotice />
    <CategorySection items={categories} onChoose={choose} />
   </div>}
@@ -104,11 +99,7 @@ export default function App(){
    </div>
   </section>}
  </main>
- <nav className="app-bottom-nav" aria-label="تنقل المتجر" dir="rtl">
-  <a href="#home" className={showHome?"bottom-nav-link is-active":"bottom-nav-link"} aria-current={showHome?"page":undefined} data-bottom-nav="home" onClick={event=>{event.preventDefault();home();}}><Glyph kind="home"/><span>الرئيسية</span></a>
-  <button style={{display:currentHash==="about"?"none":undefined}} className={totalQty?"cart-fab bottom-nav-cart has-items":"cart-fab bottom-nav-cart"} type="button" id="open-cart" aria-label="فتح سلة الطلبات" onClick={()=>setCartOpen(true)}><Glyph kind="cart" className="cart-fab-icon"/><span className="cart-fab-label">السلة</span><span hidden={totalQty===0} className="cart-count" id="cart-count">{totalQty||""}</span></button>
-  <a href="/account/" className={currentHash==="about"?"bottom-nav-link is-active":"bottom-nav-link"} aria-current={currentHash==="about"?"page":undefined} data-bottom-nav="account"><Glyph kind="user"/><span>حسابي</span></a>
- </nav>
+ <StoreBottomNav currentHash={currentHash} showHome={showHome} totalQty={totalQty} onHome={home} onOpenCart={()=>setCartOpen(true)}/>
  {cartOpen&&<CartDrawer
   cart={cart} cartPersistenceAvailable={cartPersistenceAvailable} lastRemovedCartItem={lastRemovedCartItem}
   customer={customer} addresses={addresses} selectedAddressId={selectedAddressId}
