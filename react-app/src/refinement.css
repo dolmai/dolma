@@ -215,3 +215,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Consistent alignment for Phosphor inline interface icons */
+.inline-interface-icon { display: inline-block; vertical-align: -0.18em; }
+.glyph-icon > svg { display: block; flex: 0 0 auto; }
