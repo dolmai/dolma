@@ -1,6 +1,6 @@
 import { AUTH_API, ORDERS_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { BowlFoodIcon, CakeIcon, CookieIcon, HeartIcon, HouseIcon, LeafIcon, MagnifyingGlassIcon, MinusIcon, PizzaIcon, PlusIcon, ShoppingCartIcon, UserIcon, XIcon } from "@phosphor-icons/react";
+import { BowlFoodIcon, CakeIcon, CookieIcon, HeartIcon, LeafIcon, MagnifyingGlassIcon, MinusIcon, PizzaIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { categories, featuredIds, findProduct, money, products } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails } from "./types";
