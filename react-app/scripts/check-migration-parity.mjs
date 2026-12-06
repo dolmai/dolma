@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const [
   legacyStore,
+  legacyInbox,
   reactStore,
+  reactInbox,
   reactAccount,
   assistant,
   catalog,
@@ -12,7 +14,9 @@ const [
   serviceWorker,
 ] = await Promise.all([
   read("../../index.html"),
+  read("../../admin-inbox/index.html"),
   read("../src/App.tsx"),
+  read("../src/InboxApp.tsx"),
   read("../src/AccountApp.tsx"),
   read("../src/Assistant.tsx"),
   read("../src/data/catalog.ts"),
@@ -78,6 +82,19 @@ const workerRoutes = new Set(
 assert.equal(workerRoutes.size, 13, "Customer Auth Worker route inventory changed");
 for (const route of workerRoutes) {
   assert.ok(reactAccount.includes(route), "React account does not call Worker route: " + route);
+}
+
+const apiPaths = (source) => [...new Set(
+  [...source.matchAll(/["'`](\/admin-inbox\/api\/[^"'\`]+)["'`]/g)]
+    .map((match) => match[1].replace(/\$\{[^}]+\}/g, "{id}")),
+)];
+const legacyInboxPaths = apiPaths(legacyInbox);
+const reactInboxPaths = apiPaths(reactInbox);
+for (const route of legacyInboxPaths) {
+  assert.ok(
+    reactInboxPaths.some((candidate) => candidate.startsWith(route.split("?")[0]) || route.startsWith(candidate.split("?")[0])),
+    "React inbox is missing legacy API path: " + route,
+  );
 }
 
 const legacyFaqStart = legacyStore.indexOf('id="faq"');
