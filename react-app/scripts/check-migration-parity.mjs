@@ -45,6 +45,7 @@ const reactProducts = [...catalog.matchAll(
 
 assert.equal(legacyProducts.length, 30, "Legacy catalog count changed; review before migration");
 assert.equal(reactProducts.length, legacyProducts.length, "React catalog item count differs from production");
+assert.deepEqual(reactProducts.map((item) => item.name), legacyProducts.map((item) => item.name), "React product order differs from production");
 
 const legacyGroupsStart = legacyStore.indexOf("const groups = {");
 const legacyGroupsEnd = legacyStore.indexOf("// Curated suggestions", legacyGroupsStart);
