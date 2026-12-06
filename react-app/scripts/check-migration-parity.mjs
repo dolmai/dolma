@@ -5,11 +5,11 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const legacy = JSON.parse(await read("./fixtures/legacy-baseline.json"));
 const [
   reactHome, reactEntry, reactShellStyles, reactCatalogStyles, reactCheckoutStyles, reactAssistantStyles, reactStore, reactInbox, reactAccount,
-  assistant, catalog, authWorker, serviceWorker, previewOrdersWorker, qwenWorker, apiConfig,
+  assistant, catalog, cartUtils, authWorker, serviceWorker, previewOrdersWorker, qwenWorker, apiConfig,
 ] = await Promise.all([
   read("../index.html"), read("../src/main.tsx"), read("../src/styles/shell.css"), read("../src/styles/catalog.css"), read("../src/styles/checkout.css"), read("../src/styles/assistant.css"),
   read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"),
-  read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../../auth/worker.js"),
+  read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../src/utils/cart.ts"), read("../../auth/worker.js"),
   read("../public/sw.js"), read("../../workers/dolma-orders-react-preview/worker.js"),
   read("../../workers/dolma-customer-ai-qwen-dev/worker.js"), read("../src/config/endpoints.ts"),
 ]);
@@ -113,8 +113,8 @@ assert.equal(legacyFaqCount, 5, "Approved FAQ baseline count changed; review bef
 assert.equal(legacyFaqCount, 5, "Legacy FAQ count changed; review content before migration");
 assert.equal(reactFaqCount, legacyFaqCount, "React FAQ count differs from production");
 
-assert.ok(reactStore.includes('item.id==="string"'), "Legacy cart id migration is missing");
-assert.ok(reactStore.includes("item.qty"), "Legacy cart qty migration is missing");
+assert.ok(cartUtils.includes('item.id==="string"'), "Legacy cart id migration is missing");
+assert.ok(cartUtils.includes("item.qty"), "Legacy cart qty migration is missing");
 assert.ok(reactStore.includes('localStorage.setItem("dolmaDeliveryArea"'), "Delivery-area persistence is missing");
 assert.ok(
   assistant.includes("/^07\\d{9}$/"),
