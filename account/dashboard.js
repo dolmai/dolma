@@ -62,6 +62,9 @@
   function renderOverview(){
     $("addressCount").textContent=state.addresses.length;
     $("favoriteCount").textContent=state.favorites.length;
+    const name=String(state.customer?.name||"زبون دولمة").trim();
+    $("accountWelcomeName").textContent=name;
+    $("accountInitial").textContent=Array.from(name)[0]||"د";
   }
   function renderAddresses(){
     const list=$("addressesList");
