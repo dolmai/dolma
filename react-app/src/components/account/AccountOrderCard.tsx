@@ -1,28 +1,28 @@
 import { tw } from "../../tailwind";
 import type { ReactNode } from "react";
 import {
-  CheckCircleIcon,
-  ClockIcon,
-  CookingPotIcon,
-  PackageIcon,
-  TruckIcon,
-  XCircleIcon,
-} from "@phosphor-icons/react";
+  CheckCircle,
+  Clock,
+  CookingPot,
+  Package,
+  Truck,
+  XCircle,
+} from "lucide-react";
 import type { CustomerOrder } from "./accountUtils";
 
 const orderStatusDetails: Record<string, { label: string; icon: ReactNode }> = {
-  new: { label: "تم استلام الطلب", icon: <ClockIcon size={19} weight="regular" /> },
-  accepted: { label: "تم قبول الطلب", icon: <CheckCircleIcon size={19} weight="regular" /> },
-  rejected: { label: "تم رفض الطلب", icon: <XCircleIcon size={19} weight="regular" /> },
-  preparing: { label: "جاري التحضير", icon: <CookingPotIcon size={19} weight="regular" /> },
-  ready: { label: "جاهز للتوصيل", icon: <PackageIcon size={19} weight="regular" /> },
-  delivered: { label: "تم التوصيل", icon: <TruckIcon size={19} weight="regular" /> },
+  new: { label: "تم استلام الطلب", icon: <Clock size={19} /> },
+  accepted: { label: "تم قبول الطلب", icon: <CheckCircle size={19} /> },
+  rejected: { label: "تم رفض الطلب", icon: <XCircle size={19} /> },
+  preparing: { label: "جاري التحضير", icon: <CookingPot size={19} /> },
+  ready: { label: "جاهز للتوصيل", icon: <Package size={19} /> },
+  delivered: { label: "تم التوصيل", icon: <Truck size={19} /> },
 };
 
 export default function AccountOrderCard({ order }: { order: CustomerOrder }) {
   const status = orderStatusDetails[order.status] || {
     label: "قيد المتابعة",
-    icon: <ClockIcon size={19} weight="regular" />,
+    icon: <Clock size={19} />,
   };
 
   return (
