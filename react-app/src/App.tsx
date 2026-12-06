@@ -100,7 +100,7 @@ export default function App(){
     <span className="freshness-notice-side" aria-hidden="true">طازج دائماً</span>
    </section>
    <section className="section" id="categories">
-    <div className="section-intro"><span></span><h2 className="heading">المنيو</h2><a className="show-all-categories" href="#featured">عرض الأكثر طلباً <span aria-hidden="true">←</span></a></div>
+    <div className="section-intro"><span></span><h2 className="heading">المنيو</h2><a className="show-all-categories" href="#dolma" onClick={event=>{event.preventDefault();choose("dolma");}}>عرض الكل <span aria-hidden="true">←</span></a></div>
     <div className="cards">{categories.map(categoryItem=><a className="card" key={categoryItem.id} href={"#"+categoryItem.id} onClick={event=>{event.preventDefault();choose(categoryItem.id);}}>
      <img className="category-thumb" src={categoryItem.image} alt={categoryItem.label} width="1024" height="1024" loading="lazy" decoding="async"/>
      <div><h2>{categoryItem.label}</h2><p>{categoryItem.description} ←</p></div>
