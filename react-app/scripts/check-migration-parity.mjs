@@ -13,6 +13,7 @@ const [
   authWorker,
   serviceWorker,
   previewOrdersWorker,
+  qwenWorker,
   apiConfig,
 ] = await Promise.all([
   read("../../index.html"),
@@ -25,6 +26,7 @@ const [
   read("../../auth/worker.js"),
   read("../public/sw.js"),
   read("../../workers/dolma-orders-react-preview/worker.js"),
+  read("../../workers/dolma-customer-ai-qwen-dev/worker.js"),
   read("../src/config/endpoints.ts"),
 ]);
 
@@ -158,6 +160,9 @@ assert.ok(serviceWorker.includes("isAppAsset"), "PWA static-asset caching is mis
 
 
 assert.ok(authWorker.includes('host === "dolma-react-preview.pages.dev"'), "Auth Worker does not allow the exact React preview origin");
+assert.ok(qwenWorker.includes('https://dolma-react-preview.pages.dev'), "Qwen Worker is missing the exact React preview origin");
+assert.ok(qwenWorker.includes('https://dolma.cc') && qwenWorker.includes('https://www.dolma.cc'), "Qwen Worker is missing official storefront origins");
+assert.ok(qwenWorker.includes("WEB_ORIGINS.has(origin)"), "Qwen Worker CORS allowlist is not enforced");
 assert.ok(apiConfig.includes("dolma-customer-auth-dev.bblaock.workers.dev"), "React API config lost the customer Auth Worker");
 assert.ok(apiConfig.includes("dolma-customer-ai-qwen-dev.bblaock.workers.dev"), "React API config lost the Qwen Worker");
 assert.ok(apiConfig.includes("dolma-orders-react-preview.bblaock.workers.dev"), "React preview must use its isolated orders Worker");
