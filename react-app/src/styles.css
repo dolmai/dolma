@@ -22,3 +22,5 @@
 .product-category-label{margin:-5px 0 0;color:#718b73;font-size:11px;font-weight:800;text-align:center}.quantity-label{color:#718177;font-size:11px;font-weight:800}.cart-line-total{color:#4f6d55!important;font-size:12px;font-weight:900}
 
 .manage-addresses-link{grid-column:1/-1;justify-self:start;padding:2px 3px;color:#55745d;font-size:12px;font-weight:900;text-decoration:underline;text-underline-offset:3px}
+
+.text-only-product{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:22px}.text-only-product-title{margin:0;text-align:center;color:#354a39;font-size:20px;font-weight:900}.text-only-product .product-info{width:100%}
