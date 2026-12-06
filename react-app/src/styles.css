@@ -494,3 +494,95 @@ button {
 }
 
 /* Mobile storefront polish preview trigger. */
+
+
+/* Final mobile controls: beat the legacy fixed-fab selectors by targeting the actual button id. */
+#root .app-bottom-nav #open-cart,
+#root .app-bottom-nav #open-cart:not(.has-items),
+#root .app-bottom-nav #open-cart.has-items {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 54px !important;
+  min-width: 54px !important;
+  max-width: 54px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 1px solid rgba(255, 255, 255, .94) !important;
+  border-radius: 14px !important;
+  color: #fff !important;
+  background: linear-gradient(145deg, #78977e 0%, #506b58 100%) !important;
+  box-shadow: 0 4px 12px rgba(56, 83, 63, .18), inset 0 1px 0 rgba(255,255,255,.28) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+}
+
+#root .app-bottom-nav #open-cart::before,
+#root .app-bottom-nav #open-cart::after {
+  display: none !important;
+  content: none !important;
+}
+
+#root .app-bottom-nav #open-cart .cart-fab-icon {
+  display: block !important;
+  position: static !important;
+  width: 24px !important;
+  height: 24px !important;
+  flex: 0 0 24px !important;
+  margin: 0 !important;
+  transform: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  filter: none !important;
+}
+
+#root .app-bottom-nav #open-cart .cart-fab-label {
+  display: none !important;
+}
+
+#root .app-bottom-nav #open-cart .cart-count {
+  top: -5px !important;
+  right: -5px !important;
+  left: auto !important;
+  width: 18px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 !important;
+  border: 1.5px solid #fff !important;
+  border-radius: 50% !important;
+  color: #38533f !important;
+  background: #e5f1d9 !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+  box-shadow: 0 2px 6px rgba(35, 60, 39, .16) !important;
+}
+
+#root #qwen-assistant #qwen-assistant-open {
+  left: 14px !important;
+  right: auto !important;
+  bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+}
+
+@media (max-width: 760px) {
+  #root .app-bottom-nav #open-cart {
+    width: 54px !important;
+    min-width: 54px !important;
+    max-width: 54px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    border-radius: 14px !important;
+  }
+
+  #root #qwen-assistant #qwen-assistant-open {
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+  }
+}
