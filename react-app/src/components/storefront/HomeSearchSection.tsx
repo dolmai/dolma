@@ -1,5 +1,5 @@
 import { tw } from "../../tailwind";
-import { BackspaceIcon } from "@phosphor-icons/react";
+import { Delete } from "lucide-react";
 import type { Product } from "../../types";
 import { Glyph } from "./StorefrontPrimitives";
 
@@ -18,7 +18,7 @@ export default function HomeSearchSection({ value, results, onChange, onSearchPr
         <Glyph kind="search" />
         <input type="search" id="home-product-search" value={value} onChange={event => onChange(event.target.value)} placeholder="ابحث عن صنف..." autoComplete="off" />
         <button type="button" className={tw("home-search-clear")} id="home-search-clear" hidden={!value} onClick={() => onChange("")} aria-label="مسح نص البحث" title="مسح البحث">
-          <BackspaceIcon size={19} aria-hidden="true" weight="regular" />
+          <Delete size={19} aria-hidden="true" />
         </button>
       </label>
       <div className={tw("search-results")} id="home-search-results" aria-live="polite">
