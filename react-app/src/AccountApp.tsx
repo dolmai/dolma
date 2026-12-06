@@ -3,13 +3,8 @@ import {
   ArrowClockwiseIcon,
   ArrowLeftIcon,
   ClockIcon,
-  HeartIcon,
-  HouseIcon,
-  MapPinIcon,
   PhoneIcon,
   ReceiptIcon,
-  ShieldCheckIcon,
-  SlidersHorizontalIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { ORDERS_API } from "./config/endpoints";
@@ -27,6 +22,7 @@ import AccountAddressList from "./components/account/AccountAddressList";
 import AccountContactPhone from "./components/account/AccountContactPhone";
 import AccountEmailCard from "./components/account/AccountEmailCard";
 import AddressDialog from "./components/account/AddressDialog";
+import AccountAuthScreen from "./components/account/AccountAuthScreen";
 import PreferencesPanel from "./components/account/PreferencesPanel";
 export default function AccountApp(){
  const [token,setToken]=useState(readToken),[customer,setCustomer]=useState<Customer>({}),[bundle,setBundle]=useState<Bundle>({customer:{},addresses:[],favorites:[],preferences:defaults});
@@ -68,8 +64,13 @@ export default function AccountApp(){
  const nav=[["orders","متابعة الطلبات"],["profile","بياناتي"],["settings","العناوين والاتصال"],["favorites","المفضلة"],["preferences","تفضيلات الطعام"],["support","المساعدة"],["faq","أسئلة شائعة"],["security","الأمان"]];
  const favorites=useMemo(()=>bundle.favorites.map(f=>{const product=findProduct(f.productId);return {id:f.productId,name:product?.name||names[f.productId]||"صنف محفوظ",price:product?money(product.price):"السعر غير متوفر",image:product?.image||""};}),[bundle.favorites]);
  const removeFavorite=async(productId:string)=>{try{await auth("/api/customer/favorites",{action:"remove",productId});await load();}catch(error){setMessage(error instanceof Error?error.message:"تعذر الحذف.");}};
- if(!token)return <main className="account-auth" dir="rtl"><a className="account-home" href="/"><ArrowLeftIcon className="inline-interface-icon" size={15} aria-hidden="true" weight="regular"/> العودة للمتجر</a><section className="auth-layout"><div className="auth-story"><div className="auth-story-brand"><span className="auth-story-brand-icon"><HouseIcon size={21} weight="regular"/></span><span>دولمة ست البيت</span></div><h1>حسابك وطلباتك وكل تفضيلاتك بمكان واحد</h1><p>مساحة خاصة تحفظ معلوماتك وتسهّل عليك متابعة طلباتك من لحظة الإرسال لحد التوصيل.</p><div className="auth-feature-grid"><div className="auth-feature"><span><ReceiptIcon size={23} weight="regular"/></span><b>متابعة الطلبات</b><small>اعرف حالة طلبك</small></div><div className="auth-feature"><span><MapPinIcon size={23} weight="regular"/></span><b>عناوينك المحفوظة</b><small>اطلب بسهولة أكبر</small></div><div className="auth-feature"><span><HeartIcon size={23} weight="regular"/></span><b>أصنافك المفضلة</b><small>كل اختياراتك بمكان</small></div><div className="auth-feature"><span><SlidersHorizontalIcon size={23} weight="regular"/></span><b>تفضيلات التحضير</b><small>حسب ذوقك</small></div></div><div className="auth-story-security"><ShieldCheckIcon size={19} weight="regular"/><span>دخول آمن برمز تحقق على بريدك الإلكتروني</span></div></div><div className="auth-card"><span className="account-kicker">أهلاً بيك</span><h2>{step==="entry"?(mode==="signup"?"أنشئ حسابك":"سجّل دخولك"):"تأكيد البريد الإلكتروني"}</h2><p>{step==="entry"?"استخدم بريدك الإلكتروني حتى تدخل إلى حسابك.":"أدخل رمز التحقق المكوّن من 6 أرقام."}</p>{step==="entry"?<><div className="auth-switch"><button className={mode==="login"?"active":""} onClick={()=>setMode("login")}>تسجيل الدخول</button><button className={mode==="signup"?"active":""} onClick={()=>setMode("signup")}>حساب جديد</button></div><form onSubmit={entry}>{mode==="signup"&&<label>الاسم الكامل<input required minLength={2} value={name} onChange={e=>setName(e.target.value)}/></label>}<label>البريد الإلكتروني<input required type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} dir="ltr" value={email} onChange={e=>setEmail(e.target.value)}/></label><button className="account-primary" disabled={busy}>{busy?"جارٍ الإرسال...":mode==="signup"?"إنشاء الحساب والمتابعة":"المتابعة بالبريد الإلكتروني"}</button></form></>:<form onSubmit={verify}><p className="otp-target">{email}</p><label>رمز التحقق<input required inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,6))}/></label><button className="account-primary" disabled={busy||code.length!==6}>{busy?"جارٍ التحقق...":"تأكيد وفتح الحساب"}</button><div className="auth-actions"><button type="button" onClick={()=>setStep("entry")}>تغيير البريد</button><button type="button" disabled={busy||resendIn>0} onClick={resend}>{resendIn>0?"إعادة الإرسال بعد "+resendIn+" ثانية":"إعادة إرسال الرمز"}</button></div></form>}{message&&<p className={success?"account-feedback success":"account-feedback"}>{message}</p>}<p className="auth-terms">الدخول يتم برمز تحقق مؤقت، بدون كلمة مرور.</p></div></section></main>;
- return <main className="account-dashboard" dir="rtl">
+ if(!token)return <AccountAuthScreen
+  step={step} setStep={setStep} mode={mode} setMode={setMode}
+  name={name} setName={setName} email={email} setEmail={setEmail}
+  code={code} setCode={setCode} busy={busy} resendIn={resendIn}
+  message={message} success={success} onEntry={entry} onVerify={verify} onResend={resend}
+/>;
+return <main className="account-dashboard" dir="rtl">
   <header className="account-topbar">
    <a href="/" className="account-brand"><span className="brand-symbol">د</span><span><b>دولمة ست البيت</b><small>حساب الزبون</small></span></a>
    <div className="account-topbar-actions"><a href="/" className="account-home">العودة للمتجر <ArrowLeftIcon className="inline-interface-icon" size={15} aria-hidden="true" weight="regular"/></a><button type="button" className="account-menu-toggle" aria-label="فتح قائمة الحساب" aria-expanded={menuOpen} onClick={()=>setMenuOpen(value=>!value)}><AccountIcon name="menu"/></button></div>
