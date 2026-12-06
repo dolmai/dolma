@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { AI_API, ORDERS_API } from "./config/endpoints";
 import "./assistant.css";
-const CHAT="https://dolma-customer-ai-qwen-dev.bblaock.workers.dev/web",ORDERS="https://dolma-orders.bblaock.workers.dev/customer/orders";
+const CHAT=AI_API+"/web",ORDERS=ORDERS_API+"/customer/orders";
 type Message={text:string;who:"bot"|"user"};
 type Order={id:string|number;status:string;items?:string[];total:number;createdAt?:string};
 const statuses:Record<string,string>={new:"تم استلام الطلب",accepted:"تم قبول الطلب",preparing:"قيد التحضير",ready:"جاهز للتوصيل",delivered:"تم التوصيل",rejected:"تم رفض الطلب"};
