@@ -27,9 +27,10 @@ export function ProductCard({
       className={tw(favorite ? "product-favorite-toggle is-favorite" : "product-favorite-toggle")}
       onClick={toggle}
       aria-pressed={favorite}
+      aria-label={favorite ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
     >
-      <span aria-hidden="true"><Heart size={20} /></span>
-      <span>{favorite ? "محفوظ بمفضلتك" : "حفظ بالمفضلة"}</span>
+      <span aria-hidden="true"><Heart size={20} fill={favorite ? "currentColor" : "none"} /></span>
+      <span>{favorite ? "محفوظ بمفضلتك" : "أضف للمفضلة"}</span>
     </button>
   );
   const quantity = (
