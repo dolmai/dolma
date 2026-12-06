@@ -12,6 +12,8 @@ const [
   catalog,
   authWorker,
   serviceWorker,
+  previewOrdersWorker,
+  apiConfig,
 ] = await Promise.all([
   read("../../index.html"),
   read("../../admin-inbox/index.html"),
@@ -22,6 +24,8 @@ const [
   read("../src/data/catalog.ts"),
   read("../../auth/worker.js"),
   read("../public/sw.js"),
+  read("../../workers/dolma-orders-react-preview/worker.js"),
+  read("../src/config/endpoints.ts"),
 ]);
 
 const legacyProducts = [...legacyStore.matchAll(
@@ -151,6 +155,21 @@ for (const route of ["./", "./account/", "./admin-inbox/"]) {
 }
 assert.ok(serviceWorker.includes("dolma-shell-react-v3"), "PWA cache version was not bumped");
 assert.ok(serviceWorker.includes("isAppAsset"), "PWA static-asset caching is missing");
+
+
+assert.ok(authWorker.includes('host === "dolma-react-preview.pages.dev"'), "Auth Worker does not allow the exact React preview origin");
+assert.ok(apiConfig.includes("dolma-customer-auth-dev.bblaock.workers.dev"), "React API config lost the customer Auth Worker");
+assert.ok(apiConfig.includes("dolma-customer-ai-qwen-dev.bblaock.workers.dev"), "React API config lost the Qwen Worker");
+assert.ok(apiConfig.includes("dolma-orders-react-preview.bblaock.workers.dev"), "React preview must use its isolated orders Worker");
+assert.ok(apiConfig.includes("dolma-orders.bblaock.workers.dev"), "Production React build must retain the production orders Worker");
+assert.ok(reactStore.includes('fetch(ORDERS_API+"/order"'), "Checkout does not use the environment-specific orders API");
+assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
+assert.ok(inbox.includes("isPreviewDeployment"), "Admin inbox must switch to safe demo mode on React preview");
+assert.ok(previewOrdersWorker.includes('const PREVIEW_ORIGIN = "https://dolma-react-preview.pages.dev";'), "Preview orders Worker origin is not restricted to the exact preview host");
+assert.ok(previewOrdersWorker.includes('env.PREVIEW_ONLY !== "true"'), "Preview orders Worker is missing its explicit isolation guard");
+assert.ok(previewOrdersWorker.includes('INSERT INTO orders'), "Preview orders Worker does not persist test orders");
+assert.ok(!previewOrdersWorker.includes("TELEGRAM_BOT_TOKEN") && !previewOrdersWorker.includes("api.telegram.org"), "Preview orders Worker must not have Telegram side effects");
+assert.ok(!reactStore.includes('fetch("https://dolma-orders.bblaock.workers.dev/order"'), "Preview must not send checkout traffic directly to production");
 
 console.log(
   "Migration parity checks passed: " + legacyProducts.length + " products, " +
