@@ -142,7 +142,7 @@ assert.ok(
   "Automatic order refresh phone validation regex is incorrect",
 );
 assert.ok(
-  assistant.includes("dolma-customer-ai-qwen-dev.bblaock.workers.dev/web"),
+  assistant.includes('AI_API+"/web"') && apiConfig.includes("dolma-customer-ai-qwen-dev.bblaock.workers.dev"),
   "Qwen Worker endpoint changed",
 );
 assert.ok(
