@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&family=Lalezar&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap");
 
 @theme {
   --color-dolma-olive: #627b68;
@@ -141,12 +140,18 @@
 }
 @keyframes account-drawer-in{from{transform:translateX(22px);opacity:.7}to{transform:translateX(0);opacity:1}}
 
-/* Site-wide typography: Tajawal is the single UI font across storefront and account surfaces. */
-:root,
-:root *,
-:root *::before,
-:root *::after {
-  font-family: Tajawal, system-ui, sans-serif !important;
+/* One font family for every React page and every UI element. */
+html,
+body,
+#root,
+#root *,
+#root *::before,
+#root *::after,
+input,
+textarea,
+select,
+button {
+  font-family: "Tajawal", system-ui, sans-serif !important;
 }
 
 /* Compact, unified floating navigation with a balanced cart action. */
