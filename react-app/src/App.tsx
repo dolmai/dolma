@@ -1,6 +1,6 @@
 import { AUTH_API, ORDERS_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowUpIcon, BackspaceIcon, HeartIcon, LeafIcon, MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { categories, featuredIds, findProduct, money } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails } from "./types";
@@ -12,21 +12,16 @@ import StoreFooter from "./components/storefront/StoreFooter";
 import AuthDialogs from "./components/storefront/AuthDialogs";
 import CartDrawer from "./components/storefront/CartDrawer";
 import OrderReviewModal from "./components/storefront/OrderReviewModal";
-import StoreHeader from "./components/storefront/StoreHeader";
-import HomeSearchSection from "./components/storefront/HomeSearchSection";
-import StoreBottomNav from "./components/storefront/StoreBottomNav";
-import StoreSubpage from "./components/storefront/StoreSubpage";
-import AboutSection from "./components/storefront/AboutSection";
-import FeaturedSection from "./components/storefront/FeaturedSection";
-import DeliverySection from "./components/storefront/DeliverySection";
-import FaqSection from "./components/storefront/FaqSection";
 import { sanitizeCart } from "./utils/cart";
 import { normalizeSearchText } from "./utils/search";
 type SavedAddress = { id:string; label:string; recipientName:string; phone:string; address:string; areaFee:number; isDefault:number };
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
 const phone="9647880029517";
-import CategoryProductList from "./components/storefront/CategoryProductList";
+import {
+  Card,
+  Glyph,
+} from "./components/storefront/StorefrontPrimitives";
 
 export default function App(){
  const [active,setActive]=useState<string|null>(null),[currentHash,setCurrentHash]=useState(()=>location.hash.slice(1)||"home"),[homeSearch,setHomeSearch]=useState(""),[cart,setCart,cartPersistenceAvailable]=usePersistentState<CartItem[]>("dolmaCart",[],sanitizeCart),[customer,setCustomer]=usePersistentState<CustomerDetails>("dolmaCustomerDetails",blank),[favorites,setFavorites]=useState<string[]>([]),[favoriteAuthOpen,setFavoriteAuthOpen]=useState(false),[checkoutAuthOpen,setCheckoutAuthOpen]=useState(false);
@@ -78,22 +73,46 @@ export default function App(){
   finally{setOrderSending(false);}
  };
  return <div className="app-shell" dir="rtl">
- <StoreHeader onHome={home}/>
+ <header className="site-header">
+  <a className="logo" href="#home" onClick={event=>{event.preventDefault();home();}} aria-label="دولمة ست البيت - الرئيسية"><img className="brand-logo-image" src="https://ik.imagekit.io/fxkqibl4l/IMG_6539.png" alt="شعار دولمة ست البيت"/></a>
+  <nav id="site-navigation" className="site-navigation" aria-label="التنقل الرئيسي">
+   <a href="#home" onClick={event=>{event.preventDefault();home();}}>الرئيسية</a><a href="/account/">حسابي</a><a href="#faq">الأسئلة</a><a href="#about">عنّا</a>
+  </nav>
+ </header>
  <main>
   {showHome&&<div className="home page-enter" id="home">
-   <HomeSearchSection value={homeSearch} results={homeMatches} onChange={setHomeSearch} onSearchProduct={product=>{choose(product.id.split("-")[0]);setSearch(product.name);}}/>
+   <section className="search-section home-search-section" aria-label="البحث عن الأصناف">
+    <label className="search-field"><Glyph kind="search"/><input type="search" id="home-product-search" value={homeSearch} onChange={event=>setHomeSearch(event.target.value)} placeholder="ابحث عن صنف..." autoComplete="off"/><button type="button" className="home-search-clear" id="home-search-clear" hidden={!homeSearch} onClick={()=>setHomeSearch("")} aria-label="مسح نص البحث" title="مسح البحث"><BackspaceIcon size={19} aria-hidden="true" weight="regular"/></button></label>
+    <div className="search-results" id="home-search-results" aria-live="polite">{homeSearch&&<>{homeMatches.map(product=><button type="button" key={product.id} className="search-result" onClick={()=>{choose(product.id.split("-")[0]);setSearch(product.name);}}>{product.name}<small>{product.categoryLabel}</small></button>)}{!homeMatches.length&&<p className="search-empty">ما لكينا صنف بهذا الاسم.</p>}</>}</div>
+   </section>
    <FreshnessNotice />
    <CategorySection items={categories} onChoose={choose} />
   </div>}
-  {!showHome&&<StoreSubpage
-  currentHash={currentHash} category={category} pageTitle={pageTitle}
-  featured={featured} search={search} onSearchChange={setSearch}
-  products={shown} quantityFor={qty} favorites={favorites}
-  onSetQuantity={setQty} onToggleFavorite={toggleFavorite}
-  onHome={home} onChoose={choose}
-/>}
+  {!showHome&&<section key={currentHash} className="subpage active" id="subpage">
+   <a className="back" href="#home" onClick={event=>{event.preventDefault();home();}}><ArrowLeftIcon className="inline-interface-icon" size={16} aria-hidden="true" weight="regular"/> العودة للأقسام الرئيسية</a>
+   <h1 id="title">{category?.title||pageTitle[currentHash]||"دولمة ست البيت"}</h1>
+   {category&&<p className="order-guide" style={{display:category.id==="lahanah"?"none":undefined}}>اضغط «أضف للسلة» وحدد الكمية، وراح ينضاف الصنف تلقائياً إلى سلتك.</p>}
+   {category&&category.id!=="lahanah"&&<section className="search-section subpage-search" aria-label="البحث عن الأصناف"><label className="search-field"><Glyph kind="search"/><input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="ابحث عن صنف..." autoComplete="off"/></label><div className="search-results" id="subpage-search-results" aria-live="polite"/></section>}
+   <div className={["featured","delivery","faq"].includes(currentHash)?"items utility-items":"items"} id="items">
+    {category&&<>{(category.ingredients?.length??0)>0&&<div className="grape-specs"><h2>المكونات:</h2><div className="grape-specs-grid">{(category.ingredients??[]).map(ingredient=><p key={ingredient}>{ingredient}</p>)}</div></div>}{shown.map(product=><Card key={product.id} product={product} qty={qty(product.id)} favorite={favorites.includes(product.id)} add={()=>setQty(product.id,qty(product.id)+1)} change={quantity=>setQty(product.id,quantity)} toggle={()=>void toggleFavorite(product.id)}/>)}</>}
+    {currentHash==="about"&&<section className="about-page-content">
+      <p className="about-lead">أهلاً بيكم في دولمة ست البيت</p><p>نحب الأكل البيتي اللي يجمع الطعم الأصيل والاهتمام بالتفاصيل. لهذا نقدّم لكم تشكيلة من الأكلات والحلويات المحضّرة بعناية، حتى تكون كل وجبة قريبة من نكهة البيت ولمّته.</p><p>نهتم بأن تكون تفاصيل طلبكم واضحة من البداية؛ من أسماء الأصناف وأسعارها وكمياتها، إلى أجور التوصيل، حتى تختارون براحتكم وتعرفون تفاصيل طلبكم قبل تأكيده.</p>
+      <div className="about-page-points"><div><strong>اهتمام بالتفاصيل</strong><span>نحرص على ترتيب الطلب وتقديمه بعناية.</span></div><div><strong>وضوح وشفافية</strong><span>الأسعار والكميات وأجور التوصيل موضّحة بالموقع.</span></div><div><strong>خدمة محلية</strong><span>نستقبل الطلبات والتوصيل داخل محافظة الديوانية.</span></div></div>
+      <p className="about-page-closing">ثقتكم تهمّنا، ونسعى دائماً نخلي تجربتكم ويانا سهلة وواضحة، من اختيار الصنف لحد استلام الطلب.</p>
+      <div className="about-care"><h2>من مطبخ البيت… وبكل عناية <LeafIcon className="inline-interface-icon" size={18} aria-hidden="true" weight="regular"/></h2><p>نؤمن إن طعم الأكل الحلو يبدأ من الاهتمام بأبسط التفاصيل؛ من اختيار المكونات، إلى تحضير كل صنف وترتيبه بعناية، وحتى يوصل طلبكم بالشكل اللي يليق بيكم. نحب نقدّم أكل يشرّف سفرتكم، ويخلّيكم ترجعون تطلبون منّا وأنتم مرتاحين.</p></div>
+      <div className="about-support"><h2>خلّوا طعم البيت يوصل لبابكم <HeartIcon className="inline-interface-icon" size={18} aria-hidden="true" weight="regular"/></h2><p>مرات كل اللي نحتاجه وجبة طيبة تفرّحنا، وطعم يذكّرنا بلمة البيت.</p><p>ولهذا حضّرنا إلكم أكلات وحلويات بكل حب واهتمام، حتى تختارون اللي تشتهونه وتخلّون الباقي علينا.</p><strong>لا تخلّون نفسكم تحتارون شنو تاكلون اليوم… اختاروا طلبكم، وإحنا نفرح نخدمكم. <LeafIcon className="inline-interface-icon" size={16} aria-hidden="true" weight="regular"/></strong><a className="btn about-order-btn" href="#categories">يلا نطلب</a></div>
+    </section>}
+    {currentHash==="featured"&&<section className="featured-section utility-page-content" aria-labelledby="featured-title"><h2 className="heading" id="featured-title">الأكثر طلباً</h2><p className="featured-note">أصناف تحبّوها ويتكرر طلبها من زبائننا</p><div className="featured-grid" id="featured-products">{featured.map(product=>{const key=product.id.split("-")[0];return <a className="featured-card" key={product.id} href={"#"+key} onClick={event=>{event.preventDefault();choose(key);}}><span className="featured-tag">اختيار مميز</span><strong>{product.name}</strong><small>{money(product.price)}</small><small>شوف الصنف <ArrowLeftIcon className="inline-interface-icon" size={13} aria-hidden="true" weight="regular"/></small></a>;})}</div></section>}
+    {currentHash==="delivery"&&<section className="delivery utility-page-content" id="delivery" aria-labelledby="delivery-title"><h2 id="delivery-title">الطلب والتوصيل</h2><p className="delivery-intro">الطلب والتوصيل حصراً داخل محافظة الديوانية</p><div className="delivery-rates"><div className="delivery-rate"><b>داخل مركز المحافظة</b><strong>3,000 دينار</strong></div><div className="delivery-rate"><b>الأقضية والنواحي</b><strong>5,000 دينار</strong></div></div><p className="delivery-note">نعتذر، لا يتوفر التوصيل خارج محافظة الديوانية</p></section>}
+    {currentHash==="faq"&&<section className="faq-section utility-page-content" id="faq" aria-labelledby="faq-title"><h2 className="heading" id="faq-title">أسئلة تتكرر</h2><p className="faq-intro">جمعنالكُم أهم التفاصيل حتى يكون الطلب واضح وسهل.</p><div className="faq-list"><details><summary><span>وين يتوفر التوصيل؟</span><PlusIcon className="faq-toggle-open" size={18} aria-hidden="true" weight="regular"/><MinusIcon className="faq-toggle-close" size={18} aria-hidden="true" weight="regular"/></summary><p>التوصيل متوفر حصراً داخل محافظة الديوانية، وما عدنا توصيل خارج المحافظة حالياً.</p></details><details><summary><span>شكد أجور التوصيل؟</span><PlusIcon className="faq-toggle-open" size={18} aria-hidden="true" weight="regular"/><MinusIcon className="faq-toggle-close" size={18} aria-hidden="true" weight="regular"/></summary><p>داخل مركز محافظة الديوانية 3,000 دينار، والأقضية والنواحي 5,000 دينار.</p></details><details><summary><span>شلون أرسل طلبي؟</span><PlusIcon className="faq-toggle-open" size={18} aria-hidden="true" weight="regular"/><MinusIcon className="faq-toggle-close" size={18} aria-hidden="true" weight="regular"/></summary><p>اختار الأصناف والكميات، حدّد منطقة التوصيل، وكمّل معلوماتك. بعدها راجع الطلب واضغط «تأكيد الطلب» حتى يوصلنا مباشرةً.</p></details><details><summary><span>أكدر أعدّل الكمية قبل الإرسال؟</span><PlusIcon className="faq-toggle-open" size={18} aria-hidden="true" weight="regular"/><MinusIcon className="faq-toggle-close" size={18} aria-hidden="true" weight="regular"/></summary><p>إي، تكدر تزيد أو تقلل الكمية أو تحذف أي صنف من السلة قبل تأكيد الطلب.</p></details><details><summary><span>متى يوصلنا طلبي؟</span><PlusIcon className="faq-toggle-open" size={18} aria-hidden="true" weight="regular"/><MinusIcon className="faq-toggle-close" size={18} aria-hidden="true" weight="regular"/></summary><p>يوصلنا الطلب مباشرةً بعد ما تضغط «تأكيد الطلب»، وبعدها نتابع حالته ونحدّثك بيها.</p></details></div></section>}
+   </div>
+  </section>}
  </main>
- <StoreBottomNav currentHash={currentHash} showHome={showHome} totalQty={totalQty} onHome={home} onOpenCart={()=>setCartOpen(true)}/>
+ <nav className="app-bottom-nav" aria-label="تنقل المتجر" dir="rtl">
+  <a href="#home" className={showHome?"bottom-nav-link is-active":"bottom-nav-link"} aria-current={showHome?"page":undefined} data-bottom-nav="home" onClick={event=>{event.preventDefault();home();}}><Glyph kind="home"/><span>الرئيسية</span></a>
+  <button style={{display:currentHash==="about"?"none":undefined}} className={totalQty?"cart-fab bottom-nav-cart has-items":"cart-fab bottom-nav-cart"} type="button" id="open-cart" aria-label="فتح سلة الطلبات" onClick={()=>setCartOpen(true)}><Glyph kind="cart" className="cart-fab-icon"/><span className="cart-fab-label">السلة</span><span hidden={totalQty===0} className="cart-count" id="cart-count">{totalQty||""}</span></button>
+  <a href="/account/" className={currentHash==="about"?"bottom-nav-link is-active":"bottom-nav-link"} aria-current={currentHash==="about"?"page":undefined} data-bottom-nav="account"><Glyph kind="user"/><span>حسابي</span></a>
+ </nav>
  {cartOpen&&<CartDrawer
   cart={cart} cartPersistenceAvailable={cartPersistenceAvailable} lastRemovedCartItem={lastRemovedCartItem}
   customer={customer} addresses={addresses} selectedAddressId={selectedAddressId}
