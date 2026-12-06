@@ -15,6 +15,15 @@ const [
 ]);
 const legacyProducts = legacy.products;
 
+const reactProducts = [...catalog.matchAll(
+  /\{id:"([^"]+)",name:"([^"]+)"(?:,detail:"([^"]*)")?,price:(\d+)(?:,image:img\("([^"]+)"\))?\}/g,
+)].map((match) => ({
+  id: match[1],
+  name: match[2],
+  detail: match[3] || "",
+  price: Number(match[4]),
+  image: match[5] || "",
+}));
 const reactCategoriesStart = catalog.indexOf("export const categories");
 const reactCategoriesEnd = catalog.indexOf("export const featuredIds", reactCategoriesStart);
 assert.ok(reactCategoriesStart >= 0 && reactCategoriesEnd > reactCategoriesStart, "React categories were not found");
