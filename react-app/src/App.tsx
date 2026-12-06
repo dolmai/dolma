@@ -1,6 +1,6 @@
 import { AUTH_API, ORDERS_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { BowlFoodIcon, CakeIcon, CookieIcon, HeartIcon, LeafIcon, MagnifyingGlassIcon, MinusIcon, PizzaIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
+import { BowlFoodIcon, CakeIcon, CookieIcon, HeartIcon, LeafIcon, MinusIcon, PizzaIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { categories, featuredIds, findProduct, money, products } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails } from "./types";
@@ -18,7 +18,7 @@ function Glyph({kind,className=""}:{kind:"home"|"cart"|"user"|"search"|"close"|"
   home:<svg className={className} viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1Z"/></svg>,
   cart:<svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.5L21 8H6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><circle cx="10" cy="19" r="1.4" fill="currentColor"/><circle cx="18" cy="19" r="1.4" fill="currentColor"/></svg>,
   user:<svg className={className} viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>,
-  search:<MagnifyingGlassIcon className={className} size={22} weight="regular"/>,
+  search:<svg className={className} viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.5 4.5"/></svg>,
   close:<XIcon className={className} size={22} weight="regular"/>,
   plus:<PlusIcon className={className} size={20} weight="bold"/>,
   minus:<MinusIcon className={className} size={20} weight="bold"/>,
