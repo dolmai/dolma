@@ -1,3 +1,4 @@
+import { tw } from "../../tailwind";
 import type { Category, Product } from "../../types";
 import { Card } from "./StorefrontPrimitives";
 
@@ -23,9 +24,9 @@ export default function CategoryProductList({
   return (
     <>
       {(category.ingredients?.length ?? 0) > 0 && (
-        <div className="grape-specs">
+        <div className={tw("grape-specs")}>
           <h2>المكونات:</h2>
-          <div className="grape-specs-grid">
+          <div className={tw("grape-specs-grid")}>
             {(category.ingredients ?? []).map(ingredient => <p key={ingredient}>{ingredient}</p>)}
           </div>
         </div>

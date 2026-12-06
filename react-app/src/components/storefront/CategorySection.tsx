@@ -1,3 +1,4 @@
+import { tw } from "../../tailwind";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { categories } from "../../data/catalog";
 import { CategoryGlyph } from "./StorefrontPrimitives";
@@ -15,25 +16,25 @@ export default function CategorySection({ items, onChoose }: Props) {
   );
 
   return (
-    <section className="section" id="categories">
-      <div className="section-intro">
+    <section className={tw("section")} id="categories">
+      <div className={tw("section-intro")}>
         <span />
-        <h2 className="heading">المنيو</h2>
+        <h2 className={tw("heading")}>المنيو</h2>
         <a
-          className="show-all-categories"
+          className={tw("show-all-categories")}
           href="#dolma"
           onClick={(event) => {
             event.preventDefault();
             onChoose("dolma");
           }}
         >
-          عرض الكل <ArrowLeftIcon className="inline-interface-icon" size={15} aria-hidden="true" weight="regular" />
+          عرض الكل <ArrowLeftIcon className={tw("inline-interface-icon")} size={15} aria-hidden="true" weight="regular" />
         </a>
       </div>
-      <div className="cards">
+      <div className={tw("cards")}>
         {ordered.map((category) => (
           <a
-            className="card"
+            className={tw("card")}
             key={category.id}
             href={"#" + category.id}
             onClick={(event) => {
@@ -42,7 +43,7 @@ export default function CategorySection({ items, onChoose }: Props) {
             }}
           >
             <img
-              className="category-thumb"
+              className={tw("category-thumb")}
               src={category.image}
               alt={category.imageAlt}
               width="1024"
@@ -54,7 +55,7 @@ export default function CategorySection({ items, onChoose }: Props) {
               <h2><CategoryGlyph id={category.id} />{category.label}</h2>
               <p>
                 {category.description}{" "}
-                <ArrowLeftIcon className="inline-interface-icon" size={13} aria-hidden="true" weight="regular" />
+                <ArrowLeftIcon className={tw("inline-interface-icon")} size={13} aria-hidden="true" weight="regular" />
               </p>
             </div>
           </a>
