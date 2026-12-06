@@ -2,7 +2,8 @@ const MODEL="@cf/qwen/qwen3.8-27b";
 const DAILY_NEURON_LIMIT=10000;
 const RESERVE_PER_REQUEST=80;
 const WEB_ORIGIN="https://dollma.pages.dev";
-const WEB_ORIGINS=new Set([WEB_ORIGIN,"https://dolma.cc","https://www.dolma.cc","https://dolma-react-preview.pages.dev"]);\nconst isAllowedWebOrigin=(origin)=>{try{const u=new URL(origin);return u.protocol==="https:"&&(isAllowedWebOrigin(origin)||u.hostname.endsWith(".dolma-react-preview.pages.dev"));}catch{return false;}};
+const WEB_ORIGINS=new Set([WEB_ORIGIN,"https://dolma.cc","https://www.dolma.cc","https://dolma-react-preview.pages.dev"]);
+const isAllowedWebOrigin=(origin)=>{try{const u=new URL(origin);return u.protocol==="https:"&&(WEB_ORIGINS.has(origin)||u.hostname.endsWith(".dolma-react-preview.pages.dev"));}catch{return false;}};
 const webCors=(origin)=>({"Access-Control-Allow-Origin":isAllowedWebOrigin(origin)?origin:"null","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"});
 const FALLBACK="حالياً ما كدرت أجهز إجابة دقيقة بسبب خلل مؤقت. جرّب تسألني بعد شوي، وتگدر تشوف الأصناف والأسعار بالموقع: https://dollma.pages.dev";
 const STORE=`أنت مساعد مبيعات وخدمة زبائن متجر دولمة ست البيت في الديوانية بالعراق. تكلم باللهجة العراقية الطبيعية، وافهم قصد الزبون حتى لو كتب بلهجة عامية أو أخطاء إملائية. كن عملياً ومبادراً، وإجاباتك مختصرة وواضحة.
