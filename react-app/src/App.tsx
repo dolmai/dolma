@@ -1,7 +1,7 @@
 import { isPreviewDeployment } from "./config/endpoints";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowUpIcon } from "@phosphor-icons/react";
-import { categories, featuredIds, findProduct } from "./data/catalog";
+
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails, SavedAddress } from "./types";
 import Assistant from "./Assistant";
@@ -17,7 +17,7 @@ import HomeSearchSection from "./components/storefront/HomeSearchSection";
 import StoreBottomNav from "./components/storefront/StoreBottomNav";
 import StoreSubpage from "./components/storefront/StoreSubpage";
 import { sanitizeCart } from "./utils/cart";
-import { normalizeSearchText } from "./utils/search";
+
 import { useOrderSubmission } from "./hooks/useOrderSubmission";
 import { useCustomerFavorites } from "./hooks/useCustomerFavorites";
 import { useSaveAddress } from "./hooks/useSaveAddress";
@@ -25,6 +25,9 @@ import { useCartActions } from "./hooks/useCartActions";
 import { useModalBehavior } from "./hooks/useModalBehavior";
 import { useCustomerAccountSync } from "./hooks/useCustomerAccountSync";
 import { useStoreNavigation } from "./hooks/useStoreNavigation";
+import { useStoreStartup } from "./hooks/useStoreStartup";
+import { useScrollToTopVisibility } from "./hooks/useScrollToTopVisibility";
+import { useStoreCatalogView } from "./hooks/useStoreCatalogView";
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
 
@@ -36,12 +39,7 @@ export default function App(){
  useCustomerAccountSync({cartOpen,noteTouched,customer,delivery,setCart,setDelivery,setCustomer,setAddresses,setSelectedAddressId,setFavorites});
  useModalBehavior({cartOpen,review,favoriteAuthOpen,checkoutAuthOpen,setCartOpen,setReview,setFavoriteAuthOpen,setCheckoutAuthOpen});
  const {quantityFor:qty,setQuantity:setQty,removeCartItem,undoRemoveCartItem,lastRemovedCartItem,setLastRemovedCartItem}=useCartActions(cart,setCart);
- const featured=featuredIds.map(findProduct).filter((p):p is NonNullable<ReturnType<typeof findProduct>>=>!!p),category=categories.find(c=>c.id===active)||null,homeMatches=useMemo(()=>{const query=normalizeSearchText(homeSearch);return query?categories.flatMap(group=>group.products.map(product=>({...product,categoryLabel:group.label}))).filter(product=>normalizeSearchText(product.name+" "+(product.detail||"")+" "+product.categoryLabel).includes(query)).slice(0,8):[];},[homeSearch]),totalQty=cart.reduce((n,x)=>n+x.quantity,0),subtotal=cart.reduce((n,x)=>n+(findProduct(x.productId)?.price||0)*x.quantity,0);
- const shown=useMemo(()=>{const query=normalizeSearchText(search);return category?category.products.filter(p=>!query||normalizeSearchText(p.name+" "+(p.detail||"")).includes(query)):[];},[category,search]);
- const utilityPages=["about","featured","delivery","faq"].includes(currentHash),showHome=!category&&!utilityPages,pageTitle:Record<string,string>={about:"من نحن",featured:"الأكثر طلباً",delivery:"الطلب والتوصيل",faq:"الأسئلة الشائعة"};
- useEffect(()=>{if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});const params=new URLSearchParams(location.search);if(params.get("checkout")==="1"){setCartOpen(true);history.replaceState(null,"",location.pathname+location.hash);}},[]);
- 
- useEffect(()=>{const onScroll=()=>setShowBackToTop(window.scrollY>480);onScroll();window.addEventListener("scroll",onScroll,{passive:true});return()=>window.removeEventListener("scroll",onScroll);},[]);
+ const {featured,category,homeMatches,totalQty,subtotal,shown,utilityPages,showHome,pageTitle}=useStoreCatalogView({homeSearch,active,cart,search,currentHash});
  const saveAddress=useSaveAddress({
   customer,delivery,addresses,addressLabel,
   setAddressFeedback,setAddresses,setSelectedAddressId,setCustomer,setDelivery,
