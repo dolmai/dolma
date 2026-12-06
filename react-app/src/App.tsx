@@ -1,5 +1,6 @@
 import { AUTH_API, ORDERS_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { HeartIcon, HouseIcon, MagnifyingGlassIcon, MinusIcon, PlusIcon, ShoppingCartIcon, UserIcon, XIcon } from "@phosphor-icons/react";
 import { categories, featuredIds, findProduct, money, products } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails } from "./types";
@@ -12,8 +13,17 @@ const phone="9647880029517";
 function normalizeIraqiPhone(value:string){let digits=String(value||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^0-9]/g,"");if(digits.startsWith("00964"))digits="0"+digits.slice(5);else if(digits.startsWith("964"))digits="0"+digits.slice(3);if(/^7[0-9]{9}$/.test(digits))digits="0"+digits;return digits;}
 function normalizeSearchText(value:string){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\u0600-\u06FFa-z0-9\s]/g," ").replace(/\s+/g," ").trim();}
 function Glyph({kind}:{kind:"home"|"cart"|"user"|"search"|"close"|"plus"|"minus"|"heart"}) {
- const d:Record<string,ReactNode>={home:<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>,cart:<><path d="M3 4h2l2 10h11l3-8H6"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></>,user:<><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/></>,search:<><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></>,close:<path d="m6 6 12 12M18 6 6 18"/>,plus:<path d="M12 5v14M5 12h14"/>,minus:<path d="M5 12h14"/>,heart:<path d="M20 8c0 5-8 11-8 11S4 13 4 8a5 5 0 0 1 8-2 5 5 0 0 1 8 2Z"/>};
- return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d[kind]}</svg>;
+ const icons:Record<typeof kind,ReactNode>={
+  home:<HouseIcon size={22} weight="regular"/>,
+  cart:<ShoppingCartIcon size={22} weight="regular"/>,
+  user:<UserIcon size={22} weight="regular"/>,
+  search:<MagnifyingGlassIcon size={22} weight="regular"/>,
+  close:<XIcon size={22} weight="regular"/>,
+  plus:<PlusIcon size={20} weight="bold"/>,
+  minus:<MinusIcon size={20} weight="bold"/>,
+  heart:<HeartIcon size={22} weight="regular"/>
+ };
+ return <span className="glyph-icon" aria-hidden="true">{icons[kind]}</span>;
 }
 function Card({product,qty,favorite,add,change,toggle}:{product:(typeof products)[number];qty:number;favorite:boolean;add:()=>void;change:(n:number)=>void;toggle:()=>void}){
  const isGrapeBox=product.id.startsWith("grape-");const hasImage=!!product.image;
