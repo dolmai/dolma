@@ -4,11 +4,11 @@ import assert from "node:assert/strict";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const legacy = JSON.parse(await read("./fixtures/legacy-baseline.json"));
 const [
-  reactHome, reactEntry, reactShellStyles, reactCatalogStyles, reactCheckoutStyles, reactAssistantStyles, reactStore, reactInbox, reactAccount, accountUtils, categorySection, accountOrderCard,
+  reactHome, reactEntry, reactShellStyles, reactCatalogStyles, reactCheckoutStyles, reactAssistantStyles, reactStore, reactInbox, reactAccount, accountUtils, categorySection, accountOrderCard, faqSection,
   assistant, catalog, cartUtils, authWorker, serviceWorker, previewOrdersWorker, qwenWorker, apiConfig,
 ] = await Promise.all([
   read("../index.html"), read("../src/main.tsx"), read("../src/styles/shell.css"), read("../src/styles/catalog.css"), read("../src/styles/checkout.css"), read("../src/styles/assistant.css"),
-  read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"), read("../src/components/account/accountUtils.ts"), read("../src/components/storefront/CategorySection.tsx"), read("../src/components/account/AccountOrderCard.tsx"),
+  read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"), read("../src/components/account/accountUtils.ts"), read("../src/components/storefront/CategorySection.tsx"), read("../src/components/account/AccountOrderCard.tsx"), read("../src/components/storefront/FaqSection.tsx"),
   read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../src/utils/cart.ts"), read("../../auth/worker.js"),
   read("../public/sw.js"), read("../../workers/dolma-orders-react-preview/worker.js"),
   read("../../workers/dolma-customer-ai-qwen-dev/worker.js"), read("../src/config/endpoints.ts"),
@@ -103,10 +103,10 @@ for (const route of legacyInboxPaths) {
   );
 }
 
-const reactFaqStart = reactStore.indexOf('id="faq"');
+const reactFaqStart = faqSection.indexOf('id="faq"');
 assert.notEqual(reactFaqStart, -1, "React FAQ section was not found");
-const reactFaqEnd = reactStore.indexOf("</section>", reactFaqStart);
-const reactFaqBlock = reactStore.slice(reactFaqStart, reactFaqEnd);
+const reactFaqEnd = faqSection.indexOf("</section>", reactFaqStart);
+const reactFaqBlock = faqSection.slice(reactFaqStart, reactFaqEnd);
 const legacyFaqCount = legacy.faqCount;
 const reactFaqCount = [...reactFaqBlock.matchAll(/<details\b/g)].length;
 assert.equal(legacyFaqCount, 5, "Approved FAQ baseline count changed; review before modifying it");
