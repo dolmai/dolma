@@ -9,6 +9,7 @@ export type Address = {
   address: string;
   isDefault: number | boolean;
 };
+export type AddressDraft = { label: string; recipientName: string; phone: string; areaFee: number; address: string; isDefault: boolean };
 export type Customer = { name?: string; email?: string; phone?: string; gender?: string };
 export type Preferences = {
   acidity: string;

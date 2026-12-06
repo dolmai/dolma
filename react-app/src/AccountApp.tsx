@@ -19,7 +19,7 @@ import {
 import { ORDERS_API } from "./config/endpoints";
 import { findProduct, money } from "./data/catalog";
 import { normalizeIraqiPhone } from "./utils/phone";
-import { api, clearToken, defaults, names, normalizePanel, readToken, saveToken, type AccountSaveResponse, type Address, type Bundle, type Customer, type CustomerOrder } from "./components/account/accountUtils";
+import { api, clearToken, defaults, names, normalizePanel, readToken, saveToken, type AccountSaveResponse, type Address, type AddressDraft, type Bundle, type Customer, type CustomerOrder } from "./components/account/accountUtils";
 import AccountIcon from "./components/account/AccountIcon";
 import AccountOrderCard from "./components/account/AccountOrderCard";
 import AccountFavoriteCard from "./components/account/AccountFavoriteCard";
@@ -30,6 +30,7 @@ import SecurityPanel from "./components/account/SecurityPanel";
 import AccountAddressList from "./components/account/AccountAddressList";
 import AccountContactPhone from "./components/account/AccountContactPhone";
 import AccountEmailCard from "./components/account/AccountEmailCard";
+import AddressDialog from "./components/account/AddressDialog";
 import PreferencesPanel from "./components/account/PreferencesPanel";
 export default function AccountApp(){
  const [token,setToken]=useState(readToken),[customer,setCustomer]=useState<Customer>({}),[bundle,setBundle]=useState<Bundle>({customer:{},addresses:[],favorites:[],preferences:defaults});
@@ -37,7 +38,7 @@ export default function AccountApp(){
  const [email,setEmail]=useState(""),[name,setName]=useState(""),[code,setCode]=useState(""),[message,setMessage]=useState(""),[success,setSuccess]=useState(false),[busy,setBusy]=useState(false),[resendIn,setResendIn]=useState(0);
  const [ordersPhone,setOrdersPhone]=useState(""),[orders,setOrders]=useState<CustomerOrder[]>([]),[ordersBusy,setOrdersBusy]=useState(false),[ordersMessage,setOrdersMessage]=useState(""),[ordersSearched,setOrdersSearched]=useState(false);
  const ordersBusyRef=useRef(false);
- const [editing,setEditing]=useState<Address|null>(null),[addressOpen,setAddressOpen]=useState(false),[addr,setAddr]=useState({label:"",recipientName:"",phone:"",areaFee:3000,address:"",isDefault:true});
+ const [editing,setEditing]=useState<Address|null>(null),[addressOpen,setAddressOpen]=useState(false),[addr,setAddr]=useState<AddressDraft>({label:"",recipientName:"",phone:"",areaFee:3000,address:"",isDefault:true});
  const [profile,setProfile]=useState({name:"",gender:""}),[phone,setPhone]=useState(""),[newEmail,setNewEmail]=useState(""),[emailCode,setEmailCode]=useState(""),[prefs,setPrefs]=useState(defaults),[deleteCode,setDeleteCode]=useState(""),[deleteOpen,setDeleteOpen]=useState(false),[saving,setSaving]=useState(""),[emailChangeOpen,setEmailChangeOpen]=useState(false);
  const auth=(path:string,data:Record<string,unknown>={})=>api(path,data,token);
  const toggleEmailChange=()=>{const opening=!emailChangeOpen;setEmailChangeOpen(opening);setNewEmail(opening?"":customer.email||"");setEmailCode("");};
@@ -105,5 +106,5 @@ export default function AccountApp(){
  {panel==="support"&&<AccountSupportPanel/>}
  {panel==="faq"&&<AccountFaqPanel/>}
  {panel==="security"&&<SecurityPanel deleteCode={deleteCode} setDeleteCode={setDeleteCode} deleteOpen={deleteOpen} onRequestDelete={requestDelete} onDelete={deleteAccount}/>}
- </section></div>{addressOpen&&<div className="account-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&saving!=="address")setAddressOpen(false);}}><form className="account-address-modal" role="dialog" aria-modal="true" aria-labelledby="account-address-dialog-title" onSubmit={saveAddress}><h2 id="account-address-dialog-title">{editing?"تعديل العنوان":"إضافة عنوان"}</h2><p className="account-save-note">احفظ عنواناً مستقلاً لكل مكان تستلم منه، وتگدر تعيّن واحد افتراضي.</p><label htmlFor="address-label">اسم العنوان<input id="address-label" name="label" type="text" required maxLength={30} autoComplete="off" value={addr.label} onChange={e=>setAddr({...addr,label:e.target.value})} placeholder="البيت، العمل..."/></label><label htmlFor="address-recipient">اسم المستلم<input id="address-recipient" name="name" type="text" required minLength={2} maxLength={70} autoComplete="name" value={addr.recipientName} onChange={e=>setAddr({...addr,recipientName:e.target.value})}/></label><label htmlFor="address-phone">رقم الهاتف<input id="address-phone" name="tel" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" maxLength={16} required value={addr.phone} onChange={e=>setAddr({...addr,phone:e.target.value})} placeholder="07xxxxxxxxx"/></label><label htmlFor="address-area">منطقة التوصيل<select id="address-area" name="areaFee" required value={addr.areaFee} onChange={e=>setAddr({...addr,areaFee:Number(e.target.value)})}><option value={3000}>مركز الديوانية — 3,000 د.ع</option><option value={5000}>الأقضية والنواحي — 5,000 د.ع</option></select></label><label htmlFor="address-detail">العنوان بالتفصيل<textarea id="address-detail" name="street-address" required minLength={8} maxLength={300} autoComplete="street-address" value={addr.address} onChange={e=>setAddr({...addr,address:e.target.value})} placeholder="المحلة، الزقاق، أقرب نقطة دالة..."/></label><label className="checkbox-label"><input type="checkbox" checked={addr.isDefault} onChange={e=>setAddr({...addr,isDefault:e.target.checked})}/> تعيين كعنوان افتراضي</label><div className="modal-actions"><button type="button" className="account-secondary" disabled={saving==="address"} onClick={()=>setAddressOpen(false)}>إلغاء</button><button className="account-primary" disabled={saving==="address"}>{saving==="address"?"جارٍ حفظ العنوان...":"حفظ العنوان"}</button></div></form></div>}</main>;
+ </section></div><AddressDialog open={addressOpen} editing={editing} address={addr} setAddress={setAddr} saving={saving} onClose={()=>setAddressOpen(false)} onSubmit={saveAddress}/></main>;
 }
