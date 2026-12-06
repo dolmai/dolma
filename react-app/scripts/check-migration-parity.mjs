@@ -160,6 +160,10 @@ assert.ok(serviceWorker.includes("isAppAsset"), "PWA static-asset caching is mis
 
 
 assert.ok(authWorker.includes('host === "dolma-react-preview.pages.dev"'), "Auth Worker does not allow the exact React preview origin");
+assert.ok(authWorker.includes('host.endsWith(".dolma-react-preview.pages.dev")'), "Auth Worker does not allow deployment-specific React preview origins");
+assert.ok(qwenWorker.includes('u.hostname.endsWith(".dolma-react-preview.pages.dev")'), "Qwen Worker does not allow deployment-specific React preview origins");
+assert.ok(previewOrdersWorker.includes('url.hostname.endsWith(".dolma-react-preview.pages.dev")'), "Preview Orders Worker does not allow deployment-specific React preview origins");
+
 assert.ok(qwenWorker.includes('https://dolma-react-preview.pages.dev'), "Qwen Worker is missing the exact React preview origin");
 assert.ok(qwenWorker.includes('https://dolma.cc') && qwenWorker.includes('https://www.dolma.cc'), "Qwen Worker is missing official storefront origins");
 assert.ok(qwenWorker.includes("WEB_ORIGINS.has(origin)"), "Qwen Worker CORS allowlist is not enforced");
