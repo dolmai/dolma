@@ -1,16 +1,16 @@
 import { tw } from "../../tailwind";
 import type { ReactNode } from "react";
-import { BowlFoodIcon, CakeIcon, CookieIcon, LeafIcon, PizzaIcon } from "@phosphor-icons/react";
+import { Soup, Cake, Cookie, Leaf, Pizza } from "lucide-react";
 
 export function CategoryGlyph({ id }: { id: string }) {
   const icons = {
-    dolma: <BowlFoodIcon className={tw("tile-icon")} size={22} weight="regular" />,
-    lahanah: <BowlFoodIcon className={tw("tile-icon")} size={22} weight="regular" />,
-    grape: <LeafIcon className={tw("tile-icon")} size={22} weight="regular" />,
-    pastries: <PizzaIcon className={tw("tile-icon")} size={22} weight="regular" />,
-    cakes: <CakeIcon className={tw("tile-icon")} size={22} weight="regular" />,
-    basbousa: <CookieIcon className={tw("tile-icon")} size={22} weight="regular" />,
+    dolma: <Soup className={tw("tile-icon")} size={22} />,
+    lahanah: <Soup className={tw("tile-icon")} size={22} />,
+    grape: <Leaf className={tw("tile-icon")} size={22} />,
+    pastries: <Pizza className={tw("tile-icon")} size={22} />,
+    cakes: <Cake className={tw("tile-icon")} size={22} />,
+    basbousa: <Cookie className={tw("tile-icon")} size={22} />,
   } satisfies Record<string, ReactNode>;
 
-  return icons[id as keyof typeof icons] ?? <BowlFoodIcon className={tw("tile-icon")} size={22} weight="regular" />;
+  return icons[id as keyof typeof icons] ?? <Soup className={tw("tile-icon")} size={22} />;
 }
