@@ -466,3 +466,93 @@ button {
     bottom: calc(104px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* Ingredient details: compact pearlescent chips, flowing horizontally on every device. */
+#root .ingredients-panel {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 22px;
+  padding: 17px clamp(12px, 2.5vw, 22px) 18px;
+  border: 1px solid rgba(177, 198, 171, .42);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(255, 255, 255, .98), transparent 48%),
+    linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(241, 247, 238, .96));
+  box-shadow: 0 12px 28px rgba(63, 84, 58, .065), inset 0 1px 0 rgba(255, 255, 255, .98);
+  text-align: center;
+}
+
+#root .ingredients-panel h2 {
+  margin: 0 0 13px;
+  color: #506a55;
+  font-size: clamp(17px, 2vw, 20px);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+#root .ingredients-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  direction: rtl;
+}
+
+#root .ingredients-list > p {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 37px;
+  margin: 0;
+  padding: 7px 13px;
+  border: 1px solid rgba(147, 174, 141, .34);
+  border-radius: 999px;
+  background: linear-gradient(155deg, #fff 0%, #f5f9f2 100%);
+  box-shadow: 0 3px 10px rgba(55, 79, 57, .045), inset 0 1px 0 rgba(255, 255, 255, .98);
+  color: #405844;
+  font-size: clamp(13px, 1.5vw, 15px);
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+#root .ingredients-list > p::before {
+  content: "";
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8eaa88;
+  box-shadow: 0 0 0 3px rgba(142, 170, 136, .12);
+}
+
+@media (max-width: 600px) {
+  #root .ingredients-panel {
+    margin-bottom: 17px;
+    padding: 14px 10px 15px;
+    border-radius: 19px;
+  }
+
+  #root .ingredients-panel h2 {
+    margin-bottom: 10px;
+    font-size: 17px;
+  }
+
+  #root .ingredients-list {
+    gap: 7px;
+  }
+
+  #root .ingredients-list > p {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}

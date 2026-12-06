@@ -1,7 +1,6 @@
 import { tw } from "../../tailwind";
 import { ArrowLeft } from "lucide-react";
 import type { Category, Product } from "../../types";
-import { Glyph } from "./StorefrontPrimitives";
 import CategoryProductList from "./CategoryProductList";
 import AboutSection from "./AboutSection";
 import FeaturedSection from "./FeaturedSection";
@@ -13,8 +12,6 @@ type Props = {
   category: Category | null;
   pageTitle: Record<string, string>;
   featured: Product[];
-  search: string;
-  onSearchChange: (value: string) => void;
   products: Product[];
   quantityFor: (id: string) => number;
   favorites: string[];
@@ -29,8 +26,6 @@ export default function StoreSubpage({
   category,
   pageTitle,
   featured,
-  search,
-  onSearchChange,
   products,
   quantityFor,
   favorites,
@@ -45,20 +40,6 @@ export default function StoreSubpage({
         <ArrowLeft className={tw("inline-interface-icon")} size={16} aria-hidden="true" /> العودة للأقسام الرئيسية
       </a>
       <h1 id="title">{category?.title || pageTitle[currentHash] || "دولمة ست البيت"}</h1>
-      {category && (
-        <p className={tw("order-guide")} style={{ display: category.id === "lahanah" ? "none" : undefined }}>
-          اضغط «أضف للسلة» وحدد الكمية، وراح ينضاف الصنف تلقائياً إلى سلتك.
-        </p>
-      )}
-      {category && category.id !== "lahanah" && (
-        <section className={tw("search-section subpage-search")} aria-label="البحث عن الأصناف">
-          <label className={tw("search-field")}>
-            <Glyph kind="search" />
-            <input type="search" value={search} onChange={event => onSearchChange(event.target.value)} placeholder="ابحث عن صنف..." autoComplete="off" />
-          </label>
-          <div className={tw("search-results")} id="subpage-search-results" aria-live="polite" />
-        </section>
-      )}
       <div className={tw(["featured", "delivery", "faq"].includes(currentHash) ? "items utility-items" : "items")} id="items">
         <CategoryProductList
           category={category}
