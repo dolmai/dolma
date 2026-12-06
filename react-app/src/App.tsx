@@ -72,7 +72,7 @@ export default function App(){
   </div>}
   {!showHome&&<StoreSubpage
   currentHash={currentHash} category={category} pageTitle={pageTitle}
-  featured={featured} search={search} onSearchChange={setSearch}
+  featured={featured}
   products={shown} quantityFor={qty} favorites={favorites}
   onSetQuantity={setQty} onToggleFavorite={toggleFavorite}
   onHome={home} onChoose={choose}
