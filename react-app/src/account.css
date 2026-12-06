@@ -339,3 +339,64 @@
   .account-auth .auth-feedback,
   .account-auth .account-feedback{overflow-wrap:anywhere;font-size:12px}
 }
+
+
+/* Signed-in account data fields: consistent sizing and clear focus feedback. */
+.account-content .account-panel-card{min-width:0;}
+.account-content .account-panel-card input:not([type="checkbox"]),
+.account-content .account-panel-card select,
+.account-content .account-panel-card textarea,
+.account-address-modal input:not([type="checkbox"]),
+.account-address-modal select,
+.account-address-modal textarea{
+  box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:50px;
+  padding:12px 14px;border:1px solid #d9e4d7;border-radius:13px;
+  background:#fcfdfb;color:#25372b;font:500 16px/1.55 'Tajawal','Noto Sans Arabic',sans-serif;
+  -webkit-text-size-adjust:100%;appearance:none;
+  transition:border-color .16s,box-shadow .16s,background .16s;
+}
+.account-content .account-panel-card textarea,
+.account-address-modal textarea{min-height:112px;resize:vertical;}
+.account-content .account-panel-card input:focus,
+.account-content .account-panel-card select:focus,
+.account-content .account-panel-card textarea:focus,
+.account-address-modal input:focus,
+.account-address-modal select:focus,
+.account-address-modal textarea:focus{
+  border-color:#789477;outline:0;box-shadow:0 0 0 3px #78947722;background:#fff;
+}
+.account-content .account-panel-card input::placeholder,
+.account-address-modal input::placeholder,
+.account-address-modal textarea::placeholder{color:#9aa79a;opacity:1;}
+.account-content .account-panel-card input:disabled,
+.account-content .account-panel-card select:disabled,
+.account-content .account-panel-card textarea:disabled,
+.account-address-modal input:disabled,
+.account-address-modal select:disabled,
+.account-address-modal textarea:disabled{opacity:.65;cursor:not-allowed;}
+.account-content .account-panel-card input[type="email"],
+.account-content .account-panel-card input[autocomplete="one-time-code"],
+.account-content .account-panel-card input[type="tel"],
+.account-address-modal input[type="tel"]{
+  direction:ltr;text-align:left;font-variant-numeric:tabular-nums;
+}
+.account-content .account-panel-card label,
+.account-address-modal label{min-width:0;line-height:1.6;}
+.account-save-note{margin:0 0 15px;color:#748375;font-size:13px;line-height:1.8;}
+.account-content .account-panel-card .account-primary:disabled,
+.account-content .account-panel-card .account-secondary:disabled,
+.account-address-modal button:disabled{opacity:.6;cursor:wait;}
+.account-address-modal .checkbox-label input[type="checkbox"]{
+  width:20px;min-width:20px;min-height:20px;accent-color:#526c53;
+}
+@media(max-width:600px){
+  .account-content .account-panel-card{padding:15px 13px;}
+  .account-content .account-panel-card input:not([type="checkbox"]),
+  .account-content .account-panel-card select,
+  .account-content .account-panel-card textarea,
+  .account-address-modal input:not([type="checkbox"]),
+  .account-address-modal select,
+  .account-address-modal textarea{min-height:50px;font-size:16px;padding:12px;}
+  .account-save-note{font-size:12px;}
+  .account-address-modal{width:100%;padding:18px 15px;}
+}
