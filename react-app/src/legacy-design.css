@@ -1098,10 +1098,12 @@ button:focus-visible,a:focus-visible {
 .faq-intro{text-align:center;color:#79573e;margin:-13px 0 20px;font-weight:600}
 .faq-list{display:grid;gap:10px}
 .faq-list details{background:#fff8ed;border:1px solid #e3c8a8;border-radius:14px;padding:0 17px;box-shadow:0 4px 12px #5937190b}
-.faq-list summary{cursor:pointer;list-style:none;padding:16px 28px 16px 0;font-weight:800;position:relative}
+.faq-list summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .faq-list summary::-webkit-details-marker{display:none}
-.faq-list summary:before{content:"+";position:absolute;right:0;top:12px;color:#69600a;font-size:23px}
-.faq-list details[open] summary:before{content:"−"}
+.faq-list summary .faq-toggle-open,.faq-list summary .faq-toggle-close{flex:0 0 auto;color:#69600a}
+.faq-list summary .faq-toggle-close{display:none}
+.faq-list details[open] summary .faq-toggle-open{display:none}
+.faq-list details[open] summary .faq-toggle-close{display:block}
 .faq-list details p{margin:0;padding:0 0 16px;color:#79573e;line-height:1.8}
 .share-site-btn{border:1px solid #d8bd9c;border-radius:22px;padding:9px 18px;background:#fff8ed;color:#4a2817;font:800 15px Tajawal;cursor:pointer}
 .share-feedback{display:block;min-height:20px;margin-top:7px;color:#f4bf70;font-size:13px}
@@ -1755,14 +1757,14 @@ input:focus,textarea:focus{outline:none!important;box-shadow:none!important}
 /* Botanical grape-leaf ornaments and crafted borders for order review */
 #order-review-overlay .review-panel{position:relative;overflow:hidden;border:3px double #c8ad7e;outline:1px solid rgba(105,96,10,.22);outline-offset:-8px}
 #order-review-overlay .review-head{position:relative;overflow:hidden;border-bottom:3px double rgba(231,211,164,.55)}
-#order-review-overlay .review-head:after{content:"";position:absolute;left:18px;bottom:7px;width:92px;height:24px;opacity:.42;background-repeat:no-repeat;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 32'%3E%3Cpath d='M2 28Q55 20 116 3M22 24Q9 14 13 5Q28 7 29 22M48 18Q37 5 46 1Q60 6 55 17M76 12Q72 1 83 0Q96 8 84 15M99 7Q104 -1 115 1Q116 12 103 13' fill='none' stroke='%23ead7ad' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")}
+#order-review-overlay .review-head:after{content:"";position:absolute;left:18px;bottom:7px;width:92px;height:24px;opacity:.32;background:linear-gradient(110deg,transparent 0%,rgba(234,215,173,.7) 45%,transparent 100%);border-radius:50%;transform:skewX(-24deg)}
 #order-review-overlay .review-head-mark{display:grid;place-items:center;border:1px solid #cdb786;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff3d8,#a99b52);color:#4c3a1e;box-shadow:inset 0 0 0 3px rgba(255,248,237,.25),0 4px 12px #21170d33}
 #order-review-overlay .review-head-mark svg{width:43px;height:43px;overflow:visible}
 #order-review-overlay .review-progress{border:1px solid #d8c18f;box-shadow:inset 0 0 0 3px #fbf4e6}
 #order-review-overlay .review-table-head{border:1px solid #cdb786;border-radius:12px;box-shadow:inset 0 0 0 3px rgba(255,250,238,.65)}
 #order-review-overlay .review-lines{position:relative;margin:0 3px;padding:4px 10px;border-right:1px solid #ddcba9;border-left:1px solid #ddcba9;background:rgba(255,253,248,.62)}
-#order-review-overlay .review-line{position:relative;padding-right:37px}
-#order-review-overlay .review-line:before{content:"";position:absolute;right:9px;top:50%;width:20px;height:20px;transform:translateY(-50%);background-repeat:no-repeat;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 3C11 3 5 7 5 14c0 4 2 7 6 7 7 0 9-9 9-18Z' fill='%23a8a15b' stroke='%2369600a' stroke-width='1.2'/%3E%3Cpath d='M3 22c4-7 8-11 14-15M9 15l-1-5m5 1 4 1' fill='none' stroke='%2369600a' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+#order-review-overlay .review-line{position:relative;padding-right:37px;display:flex;align-items:center;gap:9px}
+#order-review-overlay .review-line-icon{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:#87914d;flex:0 0 auto}
 #order-review-overlay .review-totals{border:1px solid #cdb786;box-shadow:inset 0 0 0 3px rgba(255,250,238,.52)}
 #order-review-overlay .review-customer{border:1px dashed #bca477;box-shadow:inset 0 0 0 3px #fffaf1}
 #order-review-overlay .review-actions button{border-radius:12px!important;outline:1px solid rgba(145,112,65,.25);outline-offset:2px}
@@ -5545,10 +5547,9 @@ body {
     display:flex;align-items:center;justify-content:space-between;gap:12px;
     min-height:51px;margin:0;font-size:14px;cursor:pointer;
   }
-  #site-footer .footer-group summary::after {
-    content:"+";color:#879782;font-size:20px;font-weight:500;line-height:1;
-  }
-  #site-footer .footer-group[open] summary::after {content:"−"}
+  #site-footer .footer-group summary::after {content:none}
+  #site-footer .footer-group summary .footer-summary-icon {color:#879782;transition:transform .18s ease;flex:0 0 auto}
+  #site-footer .footer-group[open] summary .footer-summary-icon {transform:rotate(180deg)}
   #site-footer .footer-links {padding:0 2px 17px;gap:12px}
   #site-footer .footer-links a {font-size:14px}
   #site-footer .footer-bottom {justify-content:center;text-align:center;padding-top:15px}
