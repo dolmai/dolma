@@ -53,7 +53,7 @@ const reactProducts = [...catalog.matchAll(
 
 assert.equal(legacyProducts.length, 30, "Legacy catalog count changed; review before migration");
 assert.equal(reactProducts.length, legacyProducts.length, "React catalog item count differs from production");
-assert.ok(reactHome.includes("id=site-navigation") && reactHome.includes("id=home"), "Preview storefront must retain the last pre-migration homepage markup");
+assert.ok(reactHome.includes('id="site-navigation"') && reactHome.includes('id="home"'), "Preview storefront must retain the last pre-migration homepage markup");
 assert.ok(reactHome.includes("dolma-orders-react-preview.bblaock.workers.dev"), "Preview storefront must use the isolated preview order Worker");
 assert.ok(reactHome.includes("dolma-orders.bblaock.workers.dev"), "Production storefront must retain the production order Worker");
 assert.deepEqual(reactProducts.map((item) => item.name), legacyProducts.map((item) => item.name), "React product order differs from production");
