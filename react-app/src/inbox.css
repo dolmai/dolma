@@ -3,3 +3,13 @@
 .photo-chip{position:relative;bottom:auto;display:flex;align-items:center;gap:9px;max-width:220px;padding:7px 9px;border:1px solid #e8e4d8}.photo-preview-thumb{width:42px;height:42px;object-fit:cover;border-radius:7px}.photo-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
 
 @media(max-width:760px){.inbox-workspace.has-thread .inbox-thread{height:calc(100dvh - 132px);min-height:0;overscroll-behavior:contain}.inbox-thread .thread-messages{min-height:0;overscroll-behavior:contain}.inbox-thread .thread-compose{flex-shrink:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+
+/* Telegram WebApp theme and viewport integration */
+.inbox-app{min-height:var(--app-height,100vh);background:var(--tg-bg,#f6f5f0);color:var(--tg-text,#26362b)}
+.conversation-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}.conversation-unread{min-width:20px;height:20px;padding:0 6px;display:grid;place-items:center;border-radius:20px;background:#6b8c70;color:white;font-size:10px;line-height:1}
+.theme-dark .inbox-app{background:var(--tg-bg,#17212b);color:var(--tg-text,#f5f5f5)}
+.theme-dark .inbox-list,.theme-dark .inbox-thread,.theme-dark .inbox-stats article{background:var(--tg-secondary,#202b36);border-color:#3a4753;color:var(--tg-text,#f5f5f5)}
+.theme-dark .inbox-list-head input,.theme-dark .thread-compose textarea{background:#17212b;border-color:#43515e;color:#f5f5f5}
+.theme-dark .thread-messages{background:#17212b}.theme-dark .message-row article{background:#243342;border-color:#3a4958;color:#f5f5f5}.theme-dark .message-row.out article{background:#344c3d}
+.theme-dark .thread-top,.theme-dark .thread-compose{border-color:#3a4753;background:var(--tg-secondary,#202b36)}
+@media(max-width:760px){.inbox-workspace.has-thread{height:calc(var(--app-height,100dvh) - 132px)}.inbox-workspace.has-thread .inbox-thread{height:100%;min-height:0}.inbox-workspace.has-thread .thread-messages{min-height:0}}
