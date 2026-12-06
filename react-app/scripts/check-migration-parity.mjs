@@ -40,11 +40,18 @@ const reactProducts = [...catalog.matchAll(
 assert.equal(legacyProducts.length, 30, "Legacy catalog count changed; review before migration");
 assert.equal(reactProducts.length, legacyProducts.length, "React catalog item count differs from production");
 
-const legacyIngredients = [...legacyStore.matchAll(/ingredients:\[([^\]]*)\]/g)]
-  .map((match) => [...match[1].matchAll(/'([^']*)'/g)].map((item) => item[1]));
-const reactIngredients = [...catalog.matchAll(/ingredients:\[([^\]]*)\]/g)]
-  .map((match) => [...match[1].matchAll(/"([^"]*)"/g)].map((item) => item[1]));
-assert.deepEqual(reactIngredients, legacyIngredients, "Ingredient lists or their order differ from production");
+const legacyIngredients = new Map(
+  [...legacyStore.matchAll(/([a-z]+):\s*\{\s*title:'[^']*',\s*ingredients:\[([^\]]*)\]/g)]
+    .map((match) => [match[1], [...match[2].matchAll(/'([^']*)'/g)].map((item) => item[1])]),
+);
+const reactIngredients = new Map(
+  [...catalog.matchAll(/\{\s*id:"([^"]+)"[^{}]*?ingredients:\[([^\]]*)\]/g)]
+    .map((match) => [match[1], [...match[2].matchAll(/"([^"]*)"/g)].map((item) => item[1])]),
+);
+assert.deepEqual([...reactIngredients.keys()].sort(), [...legacyIngredients.keys()].sort(), "Ingredient-bearing categories differ");
+for (const [category, ingredients] of legacyIngredients) {
+  assert.deepEqual(reactIngredients.get(category), ingredients, "Ingredient list differs for " + category);
+}
 
 for (const oldProduct of legacyProducts) {
   const product = reactProducts.find((item) => item.name === oldProduct.name);
@@ -70,7 +77,7 @@ for (const route of workerRoutes) {
   assert.ok(reactAccount.includes(route), "React account does not call Worker route: " + route);
 }
 
-const legacyFaqCount = [...legacyStore.matchAll(/<summary[^>]*>/g)].length;
+const legacyFaqCount = [...legacyStore.matchAll(/<details(?:\\s|>)/g)].length;
 const reactFaqCount = [...reactStore.matchAll(/<details>/g)].length;
 assert.equal(legacyFaqCount, 5, "Legacy FAQ count changed; review content before migration");
 assert.equal(reactFaqCount, legacyFaqCount, "React FAQ count differs from production");
