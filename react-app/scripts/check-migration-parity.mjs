@@ -58,6 +58,8 @@ const reactProducts = [...catalog.matchAll(
 assert.equal(legacyProducts.length, 30, "Legacy catalog count changed; review before migration");
 assert.equal(reactProducts.length, legacyProducts.length, "React catalog item count differs from production");
 assert.ok(reactEntry.includes('import App from "./App"') && reactEntry.includes('ReactDOM.createRoot(document.getElementById("root")!)'), "React storefront entry must mount the React App component");
+assert.ok(assistant.includes('className="qwen-assistant-fab"') && assistant.includes('className="qwen-assistant-panel open"') && assistant.includes('className="qwen-assistant-messages"'), "React assistant must retain the original Qwen visual structure");
+assert.ok(!reactHome.includes('id="site-navigation"') && !reactHome.includes('<header class="site-header">'), "React entry must not retain the legacy HTML storefront shell");
 assert.ok((reactDesign.match(/Original production stylesheet block/g)||[]).length===57, "All 57 original production CSS blocks must be preserved in order for visual parity");
 assert.ok(reactStore.includes('className="app-bottom-nav"') && reactStore.includes('className="subpage active"'), "React storefront must keep the original navigation and subpage layout classes");
 assert.ok(reactStore.includes('id="site-navigation"') && reactStore.includes('id="home"'), "React storefront must render the original homepage navigation and home landmarks");
