@@ -1,5 +1,5 @@
 import { tw } from "../../tailwind";
-import { ArrowLeftIcon } from "@phosphor-icons/react";
+import { ArrowLeft } from "lucide-react";
 import type { Category, Product } from "../../types";
 import { Glyph } from "./StorefrontPrimitives";
 import CategoryProductList from "./CategoryProductList";
@@ -42,7 +42,7 @@ export default function StoreSubpage({
   return (
     <section key={currentHash} className={tw("subpage active")} id="subpage">
       <a className={tw("back")} href="#home" onClick={event => { event.preventDefault(); onHome(); }}>
-        <ArrowLeftIcon className={tw("inline-interface-icon")} size={16} aria-hidden="true" weight="regular" /> العودة للأقسام الرئيسية
+        <ArrowLeft className={tw("inline-interface-icon")} size={16} aria-hidden="true" /> العودة للأقسام الرئيسية
       </a>
       <h1 id="title">{category?.title || pageTitle[currentHash] || "دولمة ست البيت"}</h1>
       {category && (

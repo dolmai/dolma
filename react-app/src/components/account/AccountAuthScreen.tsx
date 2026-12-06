@@ -1,6 +1,6 @@
 import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
-import { ArrowLeftIcon, HeartIcon, HouseIcon, MapPinIcon, ReceiptIcon, ShieldCheckIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
+import { ArrowLeft, Heart, House, MapPin, ReceiptText, ShieldCheck, SlidersHorizontal } from "lucide-react";
 
 type Props = {
   step: "entry" | "verify";
@@ -29,23 +29,23 @@ export default function AccountAuthScreen({
   return (
     <main className={tw("account-auth")} dir="rtl">
       <a className={tw("account-home")} href="/">
-        <ArrowLeftIcon className={tw("inline-interface-icon")} size={15} aria-hidden="true" weight="regular" /> العودة للمتجر
+        <ArrowLeft className={tw("inline-interface-icon")} size={15} aria-hidden="true" /> العودة للمتجر
       </a>
       <section className={tw("auth-layout")}>
         <div className={tw("auth-story")}>
           <div className={tw("auth-story-brand")}>
-            <span className={tw("auth-story-brand-icon")}><HouseIcon size={21} weight="regular" /></span>
+            <span className={tw("auth-story-brand-icon")}><House size={21} /></span>
             <span>دولمة ست البيت</span>
           </div>
           <h1>حسابك وطلباتك وكل تفضيلاتك بمكان واحد</h1>
           <p>مساحة خاصة تحفظ معلوماتك وتسهّل عليك متابعة طلباتك من لحظة الإرسال لحد التوصيل.</p>
           <div className={tw("auth-feature-grid")}>
-            <div className={tw("auth-feature")}><span><ReceiptIcon size={23} weight="regular" /></span><b>متابعة الطلبات</b><small>اعرف حالة طلبك</small></div>
-            <div className={tw("auth-feature")}><span><MapPinIcon size={23} weight="regular" /></span><b>عناوينك المحفوظة</b><small>اطلب بسهولة أكبر</small></div>
-            <div className={tw("auth-feature")}><span><HeartIcon size={23} weight="regular" /></span><b>أصنافك المفضلة</b><small>كل اختياراتك بمكان</small></div>
-            <div className={tw("auth-feature")}><span><SlidersHorizontalIcon size={23} weight="regular" /></span><b>تفضيلات التحضير</b><small>حسب ذوقك</small></div>
+            <div className={tw("auth-feature")}><span><ReceiptText size={23} /></span><b>متابعة الطلبات</b><small>اعرف حالة طلبك</small></div>
+            <div className={tw("auth-feature")}><span><MapPin size={23} /></span><b>عناوينك المحفوظة</b><small>اطلب بسهولة أكبر</small></div>
+            <div className={tw("auth-feature")}><span><Heart size={23} /></span><b>أصنافك المفضلة</b><small>كل اختياراتك بمكان</small></div>
+            <div className={tw("auth-feature")}><span><SlidersHorizontal size={23} /></span><b>تفضيلات التحضير</b><small>حسب ذوقك</small></div>
           </div>
-          <div className={tw("auth-story-security")}><ShieldCheckIcon size={19} weight="regular" /><span>دخول آمن برمز تحقق على بريدك الإلكتروني</span></div>
+          <div className={tw("auth-story-security")}><ShieldCheck size={19} /><span>دخول آمن برمز تحقق على بريدك الإلكتروني</span></div>
         </div>
         <div className={tw("auth-card")}>
           <span className={tw("account-kicker")}>أهلاً بيك</span>

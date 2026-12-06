@@ -1,7 +1,7 @@
 import { tw } from "./tailwind";
 import { AUTH_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpIcon } from "@phosphor-icons/react";
+import { ArrowUp } from "lucide-react";
 import { categories, featuredIds, findProduct } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails } from "./types";
@@ -100,7 +100,7 @@ export default function App(){
 />
  <AuthDialogs checkoutOpen={checkoutAuthOpen} favoritesOpen={favoriteAuthOpen} onCloseCheckout={()=>setCheckoutAuthOpen(false)} onCloseFavorites={()=>setFavoriteAuthOpen(false)} />{notice&&<div className={tw("notice")} role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
  <StoreFooter />
- <button type="button" className={tw(showBackToTop?"back-to-top visible":"back-to-top")} aria-label="الرجوع إلى أعلى الصفحة" title="الرجوع للأعلى" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}><ArrowUpIcon size={25} aria-hidden="true" weight="regular"/></button>
+ <button type="button" className={tw(showBackToTop?"back-to-top visible":"back-to-top")} aria-label="الرجوع إلى أعلى الصفحة" title="الرجوع للأعلى" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}><ArrowUp size={25} aria-hidden="true"/></button>
  <Assistant/>
  </div>;
 }

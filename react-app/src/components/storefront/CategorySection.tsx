@@ -1,5 +1,5 @@
 import { tw } from "../../tailwind";
-import { ArrowLeftIcon } from "@phosphor-icons/react";
+import { ArrowLeft } from "lucide-react";
 import { categories } from "../../data/catalog";
 import { CategoryGlyph } from "./StorefrontPrimitives";
 
@@ -28,7 +28,7 @@ export default function CategorySection({ items, onChoose }: Props) {
             onChoose("dolma");
           }}
         >
-          عرض الكل <ArrowLeftIcon className={tw("inline-interface-icon")} size={15} aria-hidden="true" weight="regular" />
+          عرض الكل <ArrowLeft className={tw("inline-interface-icon")} size={15} aria-hidden="true" />
         </a>
       </div>
       <div className={tw("cards")}>
@@ -55,7 +55,7 @@ export default function CategorySection({ items, onChoose }: Props) {
               <h2><CategoryGlyph id={category.id} />{category.label}</h2>
               <p>
                 {category.description}{" "}
-                <ArrowLeftIcon className={tw("inline-interface-icon")} size={13} aria-hidden="true" weight="regular" />
+                <ArrowLeft className={tw("inline-interface-icon")} size={13} aria-hidden="true" />
               </p>
             </div>
           </a>

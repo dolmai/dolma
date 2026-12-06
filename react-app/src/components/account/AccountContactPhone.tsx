@@ -1,6 +1,6 @@
 import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
-import { PackageIcon, PhoneIcon } from "@phosphor-icons/react";
+import { Package, Phone } from "lucide-react";
 
 type Props = {
   phone: string;
@@ -13,14 +13,14 @@ export default function AccountContactPhone({ phone, setPhone, saving, onSubmit 
   return (
     <div className={tw("account-panel-card contact-phone-card")}>
       <div className={tw("account-card-heading")}>
-        <span className={tw("account-card-icon")}><PhoneIcon size={23} weight="regular" /></span>
+        <span className={tw("account-card-icon")}><Phone size={23} /></span>
         <div>
           <h2>رقم التواصل</h2>
           <p className={tw("account-save-note")}>هذا الرقم نستخدمه للتواصل وياك بخصوص التوصيل ومتابعة طلباتك.</p>
         </div>
       </div>
       <div className={tw("phone-order-explainer")}>
-        <PackageIcon size={20} weight="regular" />
+        <Package size={20} />
         <p>إذا كنت طالب قبل إنشاء الحساب، اكتب هنا نفس الرقم اللي استخدمته وقت الطلب. من تحفظه، نبحث عن طلباتك ونربط ظهورها بحسابك.</p>
       </div>
       <form onSubmit={onSubmit}>

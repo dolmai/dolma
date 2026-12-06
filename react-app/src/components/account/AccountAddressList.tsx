@@ -1,5 +1,5 @@
 import { tw } from "../../tailwind";
-import { PlusIcon } from "@phosphor-icons/react";
+import { Plus } from "lucide-react";
 import type { Address } from "./accountUtils";
 
 type Props = {
@@ -16,7 +16,7 @@ export default function AccountAddressList({ addresses, saving, onAdd, onEdit, o
       <div className={tw("panel-title-row")}>
         <h2>عناوين التوصيل</h2>
         <button type="button" className={tw("account-secondary")} disabled={saving} onClick={onAdd}>
-          <PlusIcon size={16} aria-hidden="true" weight="regular" /> إضافة عنوان
+          <Plus size={16} aria-hidden="true" /> إضافة عنوان
         </button>
       </div>
       <p className={tw("account-save-note")}>العناوين تنحفظ بحسابك وتكدر تختار الافتراضي حتى ينعبي تلقائياً وقت الطلب.</p>

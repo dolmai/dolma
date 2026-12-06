@@ -1,5 +1,5 @@
 import { tw } from "../../tailwind";
-import { HeartIcon } from "@phosphor-icons/react";
+import { Heart } from "lucide-react";
 
 export type AccountFavorite = {
   id: string;
@@ -19,7 +19,7 @@ export default function AccountFavoriteCard({ favorite, onRemove }: Props) {
       <div className={tw("account-favorite-media")}>
         {favorite.image
           ? <img src={favorite.image} alt={favorite.name} loading="lazy" />
-          : <HeartIcon size={26} aria-hidden="true" weight="regular" />}
+          : <Heart size={26} aria-hidden="true" />}
       </div>
       <div className={tw("account-favorite-copy")}>
         <b>{favorite.name}</b>

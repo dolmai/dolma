@@ -1,6 +1,6 @@
 import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
-import { EnvelopeSimpleIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { Mail, Pencil } from "lucide-react";
 
 type Props = {
   email: string;
@@ -30,7 +30,7 @@ export default function AccountEmailCard({
   return (
     <div className={tw("account-panel-card account-email-card")}>
       <div className={tw("account-card-heading")}>
-        <span className={tw("account-card-icon")}><EnvelopeSimpleIcon size={23} weight="regular" /></span>
+        <span className={tw("account-card-icon")}><Mail size={23} /></span>
         <div>
           <h2>البريد الإلكتروني</h2>
           <p className={tw("account-save-note")}>هذا البريد المرتبط بحسابك ويُستخدم لتسجيل الدخول واستلام رموز التحقق.</p>
@@ -47,7 +47,7 @@ export default function AccountEmailCard({
           aria-expanded={emailChangeOpen}
           onClick={onToggleChange}
         >
-          <PencilSimpleIcon size={17} weight="regular" />{emailChangeOpen ? "إلغاء" : "تغيير البريد"}
+          <Pencil size={17} />{emailChangeOpen ? "إلغاء" : "تغيير البريد"}
         </button>
       </div>
       {emailChangeOpen && (

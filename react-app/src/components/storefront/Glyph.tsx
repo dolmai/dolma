@@ -1,9 +1,9 @@
 import { tw } from "../../tailwind";
 import type { ReactNode } from "react";
 import {
-  DeviceMobileIcon, HeartIcon, HouseIcon, MagnifyingGlassIcon, MapPinIcon,
-  MinusIcon, PlusIcon, ShoppingCartIcon, UserIcon, XIcon,
-} from "@phosphor-icons/react";
+  Smartphone, Heart, House, Search, MapPin,
+  Minus, Plus, ShoppingCart, UserRound, X,
+} from "lucide-react";
 
 export function Glyph({
   kind,
@@ -13,18 +13,18 @@ export function Glyph({
   className?: string;
 }) {
   const icons: Record<typeof kind, ReactNode> = {
-    home: <HouseIcon className={tw(className)} size={24} weight="regular" />,
-    cart: <ShoppingCartIcon className={tw(className)} size={22} weight="regular" />,
-    user: <UserIcon className={tw(className)} size={22} weight="regular" />,
-    search: <MagnifyingGlassIcon className={tw(className)} size={22} weight="regular" />,
-    close: <XIcon className={tw(className)} size={22} weight="regular" />,
-    plus: <PlusIcon className={tw(className)} size={20} weight="regular" />,
-    minus: <MinusIcon className={tw(className)} size={20} weight="regular" />,
-    heart: <HeartIcon className={tw(className)} size={22} weight="regular" />,
+    home: <House className={tw(className)} size={24} />,
+    cart: <ShoppingCart className={tw(className)} size={22} />,
+    user: <UserRound className={tw(className)} size={22} />,
+    search: <Search className={tw(className)} size={22} />,
+    close: <X className={tw(className)} size={22} />,
+    plus: <Plus className={tw(className)} size={20} />,
+    minus: <Minus className={tw(className)} size={20} />,
+    heart: <Heart className={tw(className)} size={22} />,
   };
   return <span className={tw("glyph-icon")} aria-hidden="true">{icons[kind]}</span>;
 }
 
-export const UserIconPlaceholder = () => <UserIcon size={22} aria-hidden="true" weight="regular" />;
-export const PhoneIconPlaceholder = () => <DeviceMobileIcon size={22} aria-hidden="true" weight="regular" />;
-export const MapPinIconPlaceholder = () => <MapPinIcon size={22} aria-hidden="true" weight="regular" />;
+export const UserIconPlaceholder = () => <UserRound size={22} aria-hidden="true" />;
+export const PhoneIconPlaceholder = () => <Smartphone size={22} aria-hidden="true" />;
+export const MapPinIconPlaceholder = () => <MapPin size={22} aria-hidden="true" />;

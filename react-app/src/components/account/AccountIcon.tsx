@@ -1,23 +1,23 @@
 import { tw } from "../../tailwind";
 import type { ReactNode } from "react";
 import {
-  HeartIcon, HeadsetIcon, HouseIcon, ListIcon, MapPinIcon, QuestionIcon,
-  ReceiptIcon, ShieldCheckIcon, SignOutIcon, SlidersHorizontalIcon, UserIcon,
-} from "@phosphor-icons/react";
+  Heart, Headset, House, List, MapPin, CircleHelp,
+  ReceiptText, ShieldCheck, LogOut, SlidersHorizontal, UserRound,
+} from "lucide-react";
 
 export default function AccountIcon({name}:{name:string}){
  const icons:Record<string,ReactNode>={
-  overview:<HouseIcon className={tw("account-nav-icon")} size={21} weight="regular"/>,
-  profile:<UserIcon className={tw("account-nav-icon")} size={21} weight="regular"/>,
-  settings:<MapPinIcon className={tw("account-nav-icon")} size={21} weight="regular"/>,
-  favorites:<HeartIcon className={tw("account-nav-icon")} size={21} weight="regular"/>,
-  preferences:<SlidersHorizontalIcon className={tw("account-nav-icon")} size={21} weight="regular"/>,
-  orders:<ReceiptIcon className={tw("account-nav-icon")} size={21} weight="regular"/>,
-  support:<HeadsetIcon className={tw("account-nav-icon")} size={21} weight="regular"/>,
-  faq:<QuestionIcon className={tw("account-nav-icon")} size={21} weight="regular"/>,
-  security:<ShieldCheckIcon className={tw("account-nav-icon")} size={21} weight="regular"/>,
-  menu:<ListIcon className={tw("account-nav-icon")} size={22} weight="regular"/>,
-  logout:<SignOutIcon className={tw("account-nav-icon")} size={21} weight="regular"/>
+  overview:<House className={tw("account-nav-icon")} size={21}/>,
+  profile:<UserRound className={tw("account-nav-icon")} size={21}/>,
+  settings:<MapPin className={tw("account-nav-icon")} size={21}/>,
+  favorites:<Heart className={tw("account-nav-icon")} size={21}/>,
+  preferences:<SlidersHorizontal className={tw("account-nav-icon")} size={21}/>,
+  orders:<ReceiptText className={tw("account-nav-icon")} size={21}/>,
+  support:<Headset className={tw("account-nav-icon")} size={21}/>,
+  faq:<CircleHelp className={tw("account-nav-icon")} size={21}/>,
+  security:<ShieldCheck className={tw("account-nav-icon")} size={21}/>,
+  menu:<List className={tw("account-nav-icon")} size={22}/>,
+  logout:<LogOut className={tw("account-nav-icon")} size={21}/>
  };
  return icons[name]||icons.overview;
 }
