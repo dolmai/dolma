@@ -1583,7 +1583,7 @@ body{
     border-radius:0;
     background:transparent;
   }
-[data-product-id^="lahanah-"]) .add-cart-btn{
+[data-product-id^="lahanah-"] .add-cart-btn{
   width:100%;
   min-height:45px;
   border:1px solid #657448 !important;
@@ -1594,15 +1594,15 @@ body{
   font-weight:800;
   transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
 }
-[data-product-id^="lahanah-"]) .add-cart-btn svg{
+[data-product-id^="lahanah-"] .add-cart-btn svg{
   stroke:#fffdf5 !important;
 }
-[data-product-id^="lahanah-"]) .add-cart-btn:active{
+[data-product-id^="lahanah-"] .add-cart-btn:active{
   transform:translateY(1px) scale(.99);
   filter:brightness(.96);
   box-shadow:0 3px 9px rgba(91,108,62,.16) !important;
 }
-[data-product-id^="lahanah-"]) .dolma-product-image{
+[data-product-id^="lahanah-"] .dolma-product-image{
   border-radius:15px;
 }
 #subpage #items > .dolma-horizontal-card:is([data-product-id^="dolma-"]){
@@ -2045,17 +2045,17 @@ body{
 @media(max-width:380px){#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"]){
     grid-template-columns:120px minmax(0,1fr) !important;
   }}
-#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="lahanah-"]) .add-cart-btn{
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="lahanah-"] .add-cart-btn{
   background:linear-gradient(145deg,#fff 0%,#f8f7f2 48%,#e9e7df 100%) !important;
   color:#536348 !important;
   border:1.5px solid #e5e1d5 !important;
   box-shadow:0 5px 13px rgba(102,95,75,.13),inset 0 1px 0 rgba(255,255,255,.98),inset 0 -2px 4px rgba(190,184,166,.12) !important;
   text-shadow:0 1px 0 rgba(255,255,255,.9) !important;
 }
-#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="lahanah-"]) .add-cart-btn .add-cart-icon{
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="lahanah-"] .add-cart-btn .add-cart-icon{
   stroke:#536348 !important;
 }
-#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="lahanah-"]) .add-cart-btn:active{
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],[data-product-id^="lahanah-"] .add-cart-btn:active{
   background:linear-gradient(145deg,#f0eee7 0%,#fff 100%) !important;
 }
 #subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"]){
