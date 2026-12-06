@@ -1,13 +1,13 @@
 import { tw } from "./tailwind";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowClockwiseIcon,
-  ArrowLeftIcon,
-  ClockIcon,
-  PhoneIcon,
-  ReceiptIcon,
-  XIcon,
-} from "@phosphor-icons/react";
+  RefreshCw,
+  ArrowLeft,
+  Clock,
+  Phone,
+  ReceiptText,
+  X,
+} from "lucide-react";
 import { ORDERS_API } from "./config/endpoints";
 import { findProduct, money } from "./data/catalog";
 import { normalizeIraqiPhone } from "./utils/phone";
@@ -74,11 +74,11 @@ export default function AccountApp(){
 return <main className={tw("account-dashboard")} dir="rtl">
   <header className={tw("account-topbar")}>
    <a href="/" className={tw("account-brand")}><span className={tw("brand-symbol")}>د</span><span><b>دولمة ست البيت</b><small>حساب الزبون</small></span></a>
-   <div className={tw("account-topbar-actions")}><a href="/" className={tw("account-home")}>العودة للمتجر <ArrowLeftIcon className={tw("inline-interface-icon")} size={15} aria-hidden="true" weight="regular"/></a><button type="button" className={tw("account-menu-toggle")} aria-label="فتح قائمة الحساب" aria-expanded={menuOpen} onClick={()=>setMenuOpen(value=>!value)}><AccountIcon name="menu"/></button></div>
+   <div className={tw("account-topbar-actions")}><a href="/" className={tw("account-home")}>العودة للمتجر <ArrowLeft className={tw("inline-interface-icon")} size={15} aria-hidden="true"/></a><button type="button" className={tw("account-menu-toggle")} aria-label="فتح قائمة الحساب" aria-expanded={menuOpen} onClick={()=>setMenuOpen(value=>!value)}><AccountIcon name="menu"/></button></div>
   </header>
   <div className={tw("account-layout")}>
    {menuOpen&&<><button className={tw("account-menu-backdrop")} aria-label="إغلاق القائمة" onClick={()=>setMenuOpen(false)}></button><aside className={tw("account-menu-drawer")} role="dialog" aria-modal="true" aria-label="قائمة الحساب">
-    <div className={tw("account-menu-top")}><div className={tw("account-user")}><span className={tw("user-avatar")}>{Array.from(customer.name||"د")[0]}</span><div><b>{customer.name||"زبون دولمة"}</b><small>{customer.email}</small></div></div><button type="button" className={tw("account-menu-close")} onClick={()=>setMenuOpen(false)} aria-label="إغلاق القائمة"><XIcon size={20} aria-hidden="true" weight="regular"/></button></div>
+    <div className={tw("account-menu-top")}><div className={tw("account-user")}><span className={tw("user-avatar")}>{Array.from(customer.name||"د")[0]}</span><div><b>{customer.name||"زبون دولمة"}</b><small>{customer.email}</small></div></div><button type="button" className={tw("account-menu-close")} onClick={()=>setMenuOpen(false)} aria-label="إغلاق القائمة"><X size={20} aria-hidden="true"/></button></div>
     <nav>{nav.map(([id,label])=><button key={id} className={tw(panel===id?"selected":"")} onClick={()=>go(id)}><AccountIcon name={id}/>{label}</button>)}</nav>
     <button className={tw("logout-button")} onClick={logout}><AccountIcon name="logout"/>تسجيل الخروج</button>
    </aside></>}
@@ -93,11 +93,11 @@ return <main className={tw("account-dashboard")} dir="rtl">
  {panel==="favorites"&&<div className={tw("account-panel-card")}><h2>الأصناف المفضلة</h2>{favorites.length?favorites.map(f=><AccountFavoriteCard key={f.id} favorite={f} onRemove={()=>void removeFavorite(f.id)}/>):<p className={tw("empty-account")}>مفضلتك فارغة حالياً. أضف الأصناف من المتجر.</p>}</div>}
  {panel==="preferences"&&<PreferencesPanel preferences={prefs} setPreferences={setPrefs} saving={saving==="preferences"} onSubmit={savePrefs}/>}
  {panel==="orders"&&<section className={tw("account-panel-card account-orders-card")}>
-   <div className={tw("panel-title-row")}><div><h2>متابعة طلباتك</h2><p>اطّلع على آخر حالة لكل طلب أرسلته إلى المتجر.</p></div>{ordersSearched&&<button type="button" className={tw("account-secondary order-refresh-button")} disabled={ordersBusy} onClick={()=>void loadOrders(ordersPhone)}>{ordersBusy?"جارٍ التحديث...":<><ArrowClockwiseIcon size={16} weight="regular"/> تحديث</>}</button>}</div>
-   <div className={tw("order-lookup-guide")}><div className={tw("order-lookup-guide-main")}><span className={tw("order-lookup-guide-icon")}><PhoneIcon size={23} weight="regular"/></span><div><b>طلبت قبل ما تنشئ حساب؟ طلبك يبقى محفوظ</b><p>اكتب نفس رقم الهاتف اللي أدخلته عند تأكيد الطلب. راح نعرض طلبك وحالته حتى لو أنشأت حسابك بعدين.</p></div></div><div className={tw("order-lookup-benefits")}><span><ReceiptIcon size={17} weight="regular"/> طلباتك السابقة</span><span><ClockIcon size={17} weight="regular"/> آخر تحديث للحالة</span></div></div>
+   <div className={tw("panel-title-row")}><div><h2>متابعة طلباتك</h2><p>اطّلع على آخر حالة لكل طلب أرسلته إلى المتجر.</p></div>{ordersSearched&&<button type="button" className={tw("account-secondary order-refresh-button")} disabled={ordersBusy} onClick={()=>void loadOrders(ordersPhone)}>{ordersBusy?"جارٍ التحديث...":<><RefreshCw size={16}/> تحديث</>}</button>}</div>
+   <div className={tw("order-lookup-guide")}><div className={tw("order-lookup-guide-main")}><span className={tw("order-lookup-guide-icon")}><Phone size={23}/></span><div><b>طلبت قبل ما تنشئ حساب؟ طلبك يبقى محفوظ</b><p>اكتب نفس رقم الهاتف اللي أدخلته عند تأكيد الطلب. راح نعرض طلبك وحالته حتى لو أنشأت حسابك بعدين.</p></div></div><div className={tw("order-lookup-benefits")}><span><ReceiptText size={17}/> طلباتك السابقة</span><span><Clock size={17}/> آخر تحديث للحالة</span></div></div>
    <form className={tw("account-orders-form")} onSubmit={submitOrderLookup}><label>رقم الهاتف المستخدم عند الطلب<input type="tel" inputMode="tel" dir="ltr" autoComplete="tel" maxLength={16} value={ordersPhone} onChange={event=>setOrdersPhone(event.target.value)} placeholder="07xxxxxxxxx" required/><small>اكتب الرقم نفسه حتى لو صار عندك حساب جديد.</small></label><button className={tw("account-primary")} disabled={ordersBusy}>{ordersBusy?"دا نبحث...":"عرض طلباتي"}</button></form>
    {ordersMessage&&<p className={tw(ordersSearched?"orders-lookup-message":"account-feedback")}>{ordersMessage}</p>}
-   {ordersSearched&&orders.length===0&&<div className={tw("orders-empty")}><span><ReceiptIcon size={22} weight="regular"/></span><b>ما لقينا طلبات مرتبطة بهذا الرقم</b><p>راجع الرقم اللي كتبته وقت تأكيد الطلب. الطلبات المنفذة قبل إنشاء حسابك تظهر هنا أيضاً عند استخدام نفس رقم التواصل.</p></div>}
+   {ordersSearched&&orders.length===0&&<div className={tw("orders-empty")}><span><ReceiptText size={22}/></span><b>ما لقينا طلبات مرتبطة بهذا الرقم</b><p>راجع الرقم اللي كتبته وقت تأكيد الطلب. الطلبات المنفذة قبل إنشاء حسابك تظهر هنا أيضاً عند استخدام نفس رقم التواصل.</p></div>}
    {orders.map(order=><AccountOrderCard key={order.id} order={order}/>)}
    {ordersSearched&&orders.length>0&&<p className={tw("account-order-auto")}>تتحدث حالة الطلب تلقائياً عند بقاء الصفحة مفتوحة.</p>}
   </section>}
