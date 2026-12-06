@@ -1,6 +1,6 @@
 import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
-import { GenderFemaleIcon, GenderMaleIcon, UserIcon } from "@phosphor-icons/react";
+import { GenderFemaleIcon, GenderMaleIcon, UserIcon } from "lucide-react";
 
 export type ProfileFormState = {
   name: string;
@@ -45,7 +45,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             aria-pressed={profile.gender === "male"}
             onClick={() => setProfile((current) => ({ ...current, gender: "male" }))}
           >
-            <GenderMaleIcon size={23} weight="regular" />
+            <GenderMaleIcon size={23} />
             <span>ذكر</span>
           </button>
           <button
@@ -54,7 +54,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             aria-pressed={profile.gender === "female"}
             onClick={() => setProfile((current) => ({ ...current, gender: "female" }))}
           >
-            <GenderFemaleIcon size={23} weight="regular" />
+            <GenderFemaleIcon size={23} />
             <span>أنثى</span>
           </button>
           <button
@@ -63,7 +63,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             aria-pressed={!profile.gender}
             onClick={() => setProfile((current) => ({ ...current, gender: "" }))}
           >
-            <UserIcon size={22} weight="regular" />
+            <UserIcon size={22} />
             <span>بدون تحديد</span>
           </button>
         </div>
