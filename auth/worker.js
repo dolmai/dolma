@@ -174,7 +174,7 @@ export default {
     const now=new Date().toISOString();
     if(body.action==="profile"){
       const name=String(body.name||"").trim().slice(0,70),gender=body.gender==="male"||body.gender==="female"?body.gender:null,avatarId=String(body.avatarId||"avatar-01");
-      if(name.length<2||!/^avatar-(0[1-9]|10)$/.test(avatarId))return json({error:"تحقق من الاسم والصورة الشخصية."},400,allowedOrigin,env);
+      if(name.length<2||!/^avatar-(0[1-9]|1[0-9]|20)$/.test(avatarId))return json({error:"تحقق من الاسم والصورة الشخصية."},400,allowedOrigin,env);
       await env.DB.prepare("UPDATE customers SET full_name=?,gender=?,avatar_id=?,updated_at=? WHERE id=?").bind(name,gender,avatarId,now,customer.id).run();
       return json({message:"تم حفظ بيانات الحساب.",customer:{...customer,name,gender,avatar_id:avatarId}},200,allowedOrigin,env);
     }
