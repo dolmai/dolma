@@ -1,6 +1,7 @@
+import { tw } from "../../tailwind";
 export default function AccountFaqPanel() {
   return (
-    <div className="account-panel-card account-faq">
+    <div className={tw("account-panel-card account-faq")}>
       <h2>أسئلة شائعة</h2>
       <details><summary>وين التوصيل متوفر؟</summary><p>التوصيل حالياً داخل محافظة الديوانية. تظهر أجور المنطقة في السلة قبل تأكيد الطلب.</p></details>
       <details><summary>شلون أحفظ عنواني للمرة الجاية؟</summary><p>افتح قسم «عناويني»، أضف الاسم ورقم الهاتف والعنوان ومنطقة التوصيل، وبعدها عيّنه كافتراضي.</p></details>

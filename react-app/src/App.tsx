@@ -1,3 +1,4 @@
+import { tw } from "./tailwind";
 import { AUTH_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpIcon } from "@phosphor-icons/react";
@@ -61,10 +62,10 @@ export default function App(){
   setOrderSending,setCart,setLastRemovedCartItem,setOrderDuplicate,setOrderSuccess,
   setWhatsappUrl,setNotice,onCheckoutAuthRequired:()=>setCheckoutAuthOpen(true),
  });
- return <div className="app-shell" dir="rtl">
+ return <div className={tw("app-shell")} dir="rtl">
  <StoreHeader onHome={home}/>
  <main>
-  {showHome&&<div className="home page-enter" id="home">
+  {showHome&&<div className={tw("home page-enter")} id="home">
    <HomeSearchSection value={homeSearch} results={homeMatches} onChange={setHomeSearch} onSearchProduct={product=>{choose(product.id.split("-")[0]);setSearch(product.name);}}/>
    <FreshnessNotice />
    <CategorySection items={categories} onChoose={choose} />
@@ -97,9 +98,9 @@ export default function App(){
   isPreviewDeployment={isPreviewDeployment} whatsappUrl={whatsappUrl}
   setWhatsappUrl={setWhatsappUrl} onSend={send}
 />
- <AuthDialogs checkoutOpen={checkoutAuthOpen} favoritesOpen={favoriteAuthOpen} onCloseCheckout={()=>setCheckoutAuthOpen(false)} onCloseFavorites={()=>setFavoriteAuthOpen(false)} />{notice&&<div className="notice" role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
+ <AuthDialogs checkoutOpen={checkoutAuthOpen} favoritesOpen={favoriteAuthOpen} onCloseCheckout={()=>setCheckoutAuthOpen(false)} onCloseFavorites={()=>setFavoriteAuthOpen(false)} />{notice&&<div className={tw("notice")} role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
  <StoreFooter />
- <button type="button" className={showBackToTop?"back-to-top visible":"back-to-top"} aria-label="الرجوع إلى أعلى الصفحة" title="الرجوع للأعلى" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}><ArrowUpIcon size={25} aria-hidden="true" weight="regular"/></button>
+ <button type="button" className={tw(showBackToTop?"back-to-top visible":"back-to-top")} aria-label="الرجوع إلى أعلى الصفحة" title="الرجوع للأعلى" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}><ArrowUpIcon size={25} aria-hidden="true" weight="regular"/></button>
  <Assistant/>
  </div>;
 }

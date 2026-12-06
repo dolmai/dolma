@@ -1,3 +1,4 @@
+import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { EnvelopeSimpleIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 
@@ -27,22 +28,22 @@ export default function AccountEmailCard({
   onConfirmEmail,
 }: Props) {
   return (
-    <div className="account-panel-card account-email-card">
-      <div className="account-card-heading">
-        <span className="account-card-icon"><EnvelopeSimpleIcon size={23} weight="regular" /></span>
+    <div className={tw("account-panel-card account-email-card")}>
+      <div className={tw("account-card-heading")}>
+        <span className={tw("account-card-icon")}><EnvelopeSimpleIcon size={23} weight="regular" /></span>
         <div>
           <h2>البريد الإلكتروني</h2>
-          <p className="account-save-note">هذا البريد المرتبط بحسابك ويُستخدم لتسجيل الدخول واستلام رموز التحقق.</p>
+          <p className={tw("account-save-note")}>هذا البريد المرتبط بحسابك ويُستخدم لتسجيل الدخول واستلام رموز التحقق.</p>
         </div>
       </div>
-      <div className="current-email-row">
-        <div className="current-email-value">
+      <div className={tw("current-email-row")}>
+        <div className={tw("current-email-value")}>
           <small>البريد الحالي</small>
           <b dir="ltr">{email || "لا يوجد بريد مرتبط"}</b>
         </div>
         <button
           type="button"
-          className="account-secondary email-change-toggle"
+          className={tw("account-secondary email-change-toggle")}
           aria-expanded={emailChangeOpen}
           onClick={onToggleChange}
         >
@@ -50,8 +51,8 @@ export default function AccountEmailCard({
         </button>
       </div>
       {emailChangeOpen && (
-        <div className="email-change-panel">
-          <p className="account-save-note">أدخل البريد الجديد، ونرسل إلك رمز تحقق عليه. ما يتغير بريدك إلا بعد تأكيد الرمز.</p>
+        <div className={tw("email-change-panel")}>
+          <p className={tw("account-save-note")}>أدخل البريد الجديد، ونرسل إلك رمز تحقق عليه. ما يتغير بريدك إلا بعد تأكيد الرمز.</p>
           <form onSubmit={onRequestEmail}>
             <label htmlFor="account-new-email">
               البريد الإلكتروني الجديد
@@ -71,7 +72,7 @@ export default function AccountEmailCard({
                 placeholder="name@example.com"
               />
             </label>
-            <button className="account-primary" disabled={saving === "email-request"}>
+            <button className={tw("account-primary")} disabled={saving === "email-request"}>
               {saving === "email-request" ? "جارٍ إرسال الرمز..." : "إرسال رمز التحقق"}
             </button>
           </form>
@@ -91,7 +92,7 @@ export default function AccountEmailCard({
                 onChange={event => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
               />
             </label>
-            <button className="account-primary" disabled={saving === "email-confirm" || emailCode.length !== 6}>
+            <button className={tw("account-primary")} disabled={saving === "email-confirm" || emailCode.length !== 6}>
               {saving === "email-confirm" ? "جارٍ التأكيد..." : "تأكيد البريد الجديد"}
             </button>
           </form>
