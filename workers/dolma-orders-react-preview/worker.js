@@ -71,7 +71,7 @@ async function applyRateLimit(db, key, limit) {
 async function createPreviewOrder(request, env, origin) {
   if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405, origin);
   const authorization = request.headers.get("Authorization") || "";
-  if (!/^Bearer\\s+\\S+$/i.test(authorization) || !env.AUTH_API) {
+  if (!/^Bearer\s+\S+$/i.test(authorization) || !env.AUTH_API) {
     return json({ ok: false, error: "يلزم تسجيل الدخول بحسابك قبل إرسال الطلب." }, 401, origin);
   }
   let accountResponse;
