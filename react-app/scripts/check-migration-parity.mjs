@@ -5,6 +5,8 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const [
   legacyStore,
   reactHome,
+  reactEntry,
+  reactDesign,
   legacyInbox,
   reactStore,
   reactInbox,
@@ -19,6 +21,8 @@ const [
 ] = await Promise.all([
   read("../../index.html"),
   read("../index.html"),
+  read("../src/main.tsx"),
+  read("../src/legacy-design.css"),
   read("../../admin-inbox/index.html"),
   read("../src/App.tsx"),
   read("../src/InboxApp.tsx"),
@@ -53,9 +57,13 @@ const reactProducts = [...catalog.matchAll(
 
 assert.equal(legacyProducts.length, 30, "Legacy catalog count changed; review before migration");
 assert.equal(reactProducts.length, legacyProducts.length, "React catalog item count differs from production");
-assert.ok(reactHome.includes('id="site-navigation"') && reactHome.includes('id="home"'), "Preview storefront must retain the last pre-migration homepage markup");
-assert.ok(reactHome.includes("dolma-orders-react-preview.bblaock.workers.dev"), "Preview storefront must use the isolated preview order Worker");
-assert.ok(reactHome.includes("dolma-orders.bblaock.workers.dev"), "Production storefront must retain the production order Worker");
+assert.ok(reactEntry.includes('import App from "./App"') && reactEntry.includes('ReactDOM.createRoot(document.getElementById("root")!)'), "React storefront entry must mount the React App component");
+assert.ok((reactDesign.match(/Original production stylesheet block/g)||[]).length===57, "All 57 original production CSS blocks must be preserved in order for visual parity");
+assert.ok(reactStore.includes('className="app-bottom-nav"') && reactStore.includes('className="subpage active"'), "React storefront must keep the original navigation and subpage layout classes");
+assert.ok(reactStore.includes('id="site-navigation"') && reactStore.includes('id="home"'), "React storefront must render the original homepage navigation and home landmarks");
+assert.ok(reactStore.includes('className="freshness-notice"') && reactStore.includes('className="cards"'), "React storefront must retain the original homepage visual sections");
+assert.ok(reactHome.includes('<div id="root"></div>') && reactHome.includes('/src/main.tsx'), "Storefront entry must mount the React application, not the legacy HTML page");
+assert.ok(reactHome.includes('href="https://dolma.cc/"'), "React storefront canonical URL must use the official domain");
 assert.deepEqual(reactProducts.map((item) => item.name), legacyProducts.map((item) => item.name), "React product order differs from production");
 
 const legacyGroupsStart = legacyStore.indexOf("const groups = {");
