@@ -1,7 +1,11 @@
-const CACHE_NAME = 'dolma-shell-react-v1';
+const CACHE_NAME = 'dolma-shell-react-v2';
 const APP_SHELL = [
   './',
   './index.html',
+  './account/',
+  './account/index.html',
+  './admin-inbox/',
+  './admin-inbox/index.html',
   './manifest.webmanifest',
   './icon.svg'
 ];
@@ -34,14 +38,15 @@ self.addEventListener('fetch', event => {
         if (!response || !response.ok) return response;
         const copy = response.clone();
         return caches.open(CACHE_NAME)
-          .then(cache => Promise.all([
-            cache.put('./', copy.clone()),
-            cache.put('./index.html', copy)
-          ]))
+          .then(cache => cache.put(request, copy))
           .then(() => response)
           .catch(() => response);
       }).catch(async () => {
-        return (await caches.match(request)) || (await caches.match('./')) || (await caches.match('./index.html'));
+        return (await caches.match(request)) ||
+          (url.pathname.endsWith('/account/') ? await caches.match('./account/index.html') : null) ||
+          (url.pathname.endsWith('/admin-inbox/') ? await caches.match('./admin-inbox/index.html') : null) ||
+          (await caches.match('./')) ||
+          (await caches.match('./index.html'));
       })
     );
     return;
