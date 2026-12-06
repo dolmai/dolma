@@ -15,7 +15,7 @@ export default function StoreBottomNav({ currentHash, showHome, totalQty, onHome
       <a href="#home" className={tw(showHome ? "bottom-nav-link is-active" : "bottom-nav-link")} aria-current={showHome ? "page" : undefined} data-bottom-nav="home" onClick={event => { event.preventDefault(); onHome(); }}>
         <Glyph kind="home" /><span>الرئيسية</span>
       </a>
-      <button style={{ display: currentHash === "about" ? "none" : undefined }} className={tw(totalQty ? "cart-fab bottom-nav-cart has-items" : "cart-fab bottom-nav-cart")} type="button" id="open-cart" aria-label="فتح سلة الطلبات" onClick={onOpenCart}>
+      <button style={{ display: currentHash === "about" ? "none" : undefined }} className={tw("cart-fab")} type="button" id="open-cart" aria-label="فتح سلة الطلبات" onClick={onOpenCart}>
         <Glyph kind="cart" className={tw("cart-fab-icon")} />
         <span className={tw("cart-fab-label")}>السلة</span>
         <span hidden={totalQty === 0} className={tw("cart-count")} id="cart-count">{totalQty || ""}</span>
