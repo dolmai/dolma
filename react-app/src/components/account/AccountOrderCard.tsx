@@ -1,3 +1,4 @@
+import { tw } from "../../tailwind";
 import type { ReactNode } from "react";
 import {
   CheckCircleIcon,
@@ -25,13 +26,13 @@ export default function AccountOrderCard({ order }: { order: CustomerOrder }) {
   };
 
   return (
-    <article className="account-order-card">
-      <div className="account-order-top">
+    <article className={tw("account-order-card")}>
+      <div className={tw("account-order-top")}>
         <div>
           <small>رقم الطلب</small>
           <b>#{order.id}</b>
         </div>
-        <span className={"account-order-status status-" + order.status}>
+        <span className={tw("account-order-status status-" + order.status)}>
           {status.icon}
           <strong>{status.label}</strong>
         </span>
@@ -39,12 +40,12 @@ export default function AccountOrderCard({ order }: { order: CustomerOrder }) {
       {order.items?.length ? (
         <ul>{order.items.map((item, index) => <li key={index}>{item}</li>)}</ul>
       ) : null}
-      <div className="account-order-bottom">
+      <div className={tw("account-order-bottom")}>
         <span>الإجمالي شامل التوصيل</span>
         <b>{Number(order.total || 0).toLocaleString("en-US")} د.ع</b>
       </div>
       {order.createdAt && (
-        <small className="account-order-date">تاريخ الطلب: {order.createdAt.slice(0, 10)}</small>
+        <small className={tw("account-order-date")}>تاريخ الطلب: {order.createdAt.slice(0, 10)}</small>
       )}
     </article>
   );
