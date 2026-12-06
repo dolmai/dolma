@@ -1,6 +1,6 @@
 import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
-import { Venus, Mars, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 
 export type ProfileFormState = {
   name: string;
@@ -45,7 +45,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             aria-pressed={profile.gender === "male"}
             onClick={() => setProfile((current) => ({ ...current, gender: "male" }))}
           >
-            <Mars size={23} />
+            <UserRound size={23} />
             <span>ذكر</span>
           </button>
           <button
@@ -54,7 +54,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             aria-pressed={profile.gender === "female"}
             onClick={() => setProfile((current) => ({ ...current, gender: "female" }))}
           >
-            <Venus size={23} />
+            <UserRound size={23} />
             <span>أنثى</span>
           </button>
           <button
