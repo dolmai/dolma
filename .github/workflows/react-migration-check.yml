@@ -26,3 +26,9 @@ jobs:
       - run: npm install
       - run: npm run typecheck
       - run: npm run build
+      - name: Verify generated React routes
+        run: |
+          test -f dist/index.html
+          test -f dist/account/index.html
+          test -f dist/admin-inbox/index.html
+          test ! -f dist/account/dashboard.js
