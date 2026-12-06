@@ -85,7 +85,7 @@ for (const route of workerRoutes) {
 }
 
 const apiPaths = (source) => [...new Set(
-  [...source.matchAll(/["'`](\/admin-inbox\/api\/[^"'\`]+)["'`]/g)]
+  [...source.matchAll(/["'`](\/admin-inbox\/api\/[^"'`]+)["'`]/g)]
     .map((match) => match[1].replace(/\$\{[^}]+\}/g, "{id}")),
 )];
 const legacyInboxPaths = apiPaths(legacyInbox);
