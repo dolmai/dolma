@@ -1,0 +1,37 @@
+name: React migration build
+on:
+  pull_request:
+    paths:
+      - "react-app/**"
+      - "auth/worker.js"
+      - "workers/**"
+      - ".github/workflows/react-migration-check.yml"
+  push:
+    branches:
+      - "migration/react-vite-foundation"
+    paths:
+      - "react-app/**"
+      - ".github/workflows/react-migration-check.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: react-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run check:parity
+      - run: npm run build
+      - name: Verify generated React routes
+        run: |
+          test -f dist/index.html
+          test -f dist/account/index.html
+          test -f dist/admin-inbox/index.html
+          test ! -f dist/account/dashboard.js

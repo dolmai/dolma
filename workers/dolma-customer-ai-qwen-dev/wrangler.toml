@@ -1,0 +1,11 @@
+name = "dolma-customer-ai-qwen-dev"
+main = "worker.js"
+compatibility_date = "2026-12-03"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "USAGE_DB"
+database_name = "dolma-customer-ai-dev-usage"
+database_id = "d41c04cd-3b5e-4c92-8ef3-5471aef9791d"
