@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dolma-shell-react-v2';
+const CACHE_NAME = 'dolma-shell-react-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -52,14 +52,27 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  const isAppAsset = ['script', 'style', 'image', 'font'].includes(request.destination) ||
+    /\\.(?:m?js|css|woff2?|ttf|otf|svg|png|jpe?g|webp|avif)(?:\\?.*)?$/i.test(url.pathname + url.search);
+
   event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (!response || !response.ok) return response;
-      const copy = response.clone();
-      return caches.open(CACHE_NAME)
-        .then(cache => cache.put(request, copy))
-        .then(() => response)
-        .catch(() => response);
-    }))
+    caches.match(request).then(async cached => {
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (!response || !response.ok) return response;
+        if (isAppAsset) {
+          const copy = response.clone();
+          await caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      } catch (error) {
+        if (isAppAsset) {
+          const fallback = await caches.match(request);
+          if (fallback) return fallback;
+        }
+        throw error;
+      }
+    })
   );
 });
