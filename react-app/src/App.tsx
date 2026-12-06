@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftIcon, ArrowUpIcon, BackspaceIcon, CaretDownIcon, CheckCircleIcon, CheckIcon, HeartIcon, LeafIcon, MinusIcon, PlantIcon, PlusIcon, SmileySadIcon, UserIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
 import { categories, featuredIds, findProduct, money } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
-import type { CustomerDetails } from "./types";
+import type { CartItem, CustomerDetails } from "./types";
 import Assistant from "./Assistant";
 import { normalizeIraqiPhone } from "./utils/phone";
 import { sanitizeCart } from "./utils/cart";
