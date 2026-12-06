@@ -1787,7 +1787,7 @@ input:focus,textarea:focus{outline:none!important;box-shadow:none!important}
 .delivery-rate strong,.product-price,.featured-tag{color:var(--leaf-olive)}
 .faq-list details[open],.delivery-rate:hover,.card:hover,.featured-card:hover{border-color:var(--leaf-gold)!important}
 .footer{border-top:3px double rgba(200,173,126,.78);background-image:radial-gradient(ellipse at 50% 0%,rgba(168,161,91,.13),transparent 48%)}
-.footer:before{content:"";display:block;width:104px;height:24px;margin:0 auto 10px;opacity:.58;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 32'%3E%3Cpath d='M2 28Q55 20 116 3M22 24Q9 14 13 5Q28 7 29 22M48 18Q37 5 46 1Q60 6 55 17M76 12Q72 1 83 0Q96 8 84 15M99 7Q104 -1 115 1Q116 12 103 13' fill='none' stroke='%2369600a' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")}
+.footer:before{content:"";display:block;width:104px;height:2px;margin:0 auto 18px;opacity:.58;background:linear-gradient(90deg,transparent,rgba(200,173,126,.9),transparent);border-radius:50%}
 button,.btn{accent-color:var(--leaf-olive)}
 @media(prefers-reduced-motion:reduce){.card,.product-card,.featured-card,.delivery-rate{transition:none!important}}
 
