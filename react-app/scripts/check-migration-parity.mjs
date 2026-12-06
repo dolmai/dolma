@@ -61,9 +61,18 @@ const legacyIngredients = new Map(
   [...legacyStore.matchAll(/([a-z]+):\s*\{\s*title:'[^']*',\s*ingredients:\[([^\]]*)\]/g)]
     .map((match) => [match[1], [...match[2].matchAll(/'([^']*)'/g)].map((item) => item[1])]),
 );
+const reactCategoryBlocks = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(
+  /^  \\{\\s*\\n([\\s\\S]*?)^  \\},?$/gm,
+)];
 const reactIngredients = new Map(
-  [...catalog.matchAll(/\{\s*id:"([^"]+)"[^{}]*?ingredients:\[([^\]]*)\]/g)]
-    .map((match) => [match[1], [...match[2].matchAll(/"([^"]*)"/g)].map((item) => item[1])]),
+  reactCategoryBlocks
+    .map((match) => {
+      const category = match[1].match(/^\\s*id:\\s*"([^"]+)"/m)?.[1];
+      const values = match[1].match(/^\\s*ingredients:\\s*\\[([^\\]]*)\\]/m)?.[1];
+      if (!category || values === undefined) return null;
+      return [category, [...values.matchAll(/"([^"]*)"/g)].map((item) => item[1])];
+    })
+    .filter(Boolean),
 );
 assert.deepEqual([...reactIngredients.keys()].sort(), [...legacyIngredients.keys()].sort(), "Ingredient-bearing categories differ");
 for (const [category, ingredients] of legacyIngredients) {
