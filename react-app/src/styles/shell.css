@@ -2074,7 +2074,7 @@ body{
   background:linear-gradient(145deg,#f3f3e9,#e8eadc) !important;
   box-shadow:0 3px 8px rgba(70,78,55,.12) !important;
 }
-#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"],#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"]){
+#subpage #items > .dolma-layout-card:is([data-product-id^="dolma-"]){
   color:#536348 !important;
 }
 .app-bottom-nav .bottom-nav-cart{
