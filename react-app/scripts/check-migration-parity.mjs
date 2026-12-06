@@ -67,8 +67,9 @@ assert.ok(
   reactStore.includes('home:<svg className={className} viewBox="0 0 24 24"') &&
   reactStore.includes('cart:<svg className={className} viewBox="0 0 24 24"') &&
   reactStore.includes('user:<svg className={className} viewBox="0 0 24 24"') &&
+  reactStore.includes('search:<svg className={className} viewBox="0 0 24 24"') &&
   reactStore.includes('M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2Z'),
-  "Bottom navigation must retain the exact original home, cart and account SVG icons",
+  "Bottom navigation must retain the original homepage search and exact home, cart and account SVG icons",
 );
 assert.ok(reactStore.includes('className="freshness-notice"') && reactStore.includes('className="cards"'), "React storefront must retain the original homepage visual sections");
 assert.ok(reactHome.includes('<div id="root"></div>') && reactHome.includes('/src/main.tsx'), "Storefront entry must mount the React application, not the legacy HTML page");
