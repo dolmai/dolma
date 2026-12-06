@@ -73,7 +73,7 @@ assert.ok(reactStore.includes('item.id==="string"'), "Legacy cart id migration i
 assert.ok(reactStore.includes("item.qty"), "Legacy cart qty migration is missing");
 assert.ok(reactStore.includes('localStorage.setItem("dolmaDeliveryArea"'), "Delivery-area persistence is missing");
 assert.ok(
-  assistant.includes(String.raw\`/^07\\d{9}$/\`),
+  assistant.includes("/^07\\d{9}$/"),
   "Automatic order refresh phone validation regex is incorrect",
 );
 assert.ok(
