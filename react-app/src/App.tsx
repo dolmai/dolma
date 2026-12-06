@@ -34,7 +34,7 @@ export default function App(){
  const {active,currentHash,search,setSearch,home,choose}=useStoreNavigation();
  const {favorites,setFavorites,toggleFavorite}=useCustomerFavorites({onRequireAuth:()=>setFavoriteAuthOpen(true),onError:setNotice});
  useCustomerAccountSync({cartOpen,noteTouched,customer,delivery,setCart,setDelivery,setCustomer,setAddresses,setSelectedAddressId,setFavorites});
- useModalBehavior({cartOpen,review,favoriteAuthOpen,checkoutAuthOpen,onCloseCart:()=>setCartOpen(false),onCloseReview:()=>setReview(false),onCloseFavorites:()=>setFavoriteAuthOpen(false),onCloseCheckout:()=>setCheckoutAuthOpen(false)});
+ useModalBehavior({cartOpen,review,favoriteAuthOpen,checkoutAuthOpen,setCartOpen,setReview,setFavoriteAuthOpen,setCheckoutAuthOpen});
  const {quantityFor:qty,setQuantity:setQty,removeCartItem,undoRemoveCartItem,lastRemovedCartItem,setLastRemovedCartItem}=useCartActions(cart,setCart);
  const featured=featuredIds.map(findProduct).filter((p):p is NonNullable<ReturnType<typeof findProduct>>=>!!p),category=categories.find(c=>c.id===active)||null,homeMatches=useMemo(()=>{const query=normalizeSearchText(homeSearch);return query?categories.flatMap(group=>group.products.map(product=>({...product,categoryLabel:group.label}))).filter(product=>normalizeSearchText(product.name+" "+(product.detail||"")+" "+product.categoryLabel).includes(query)).slice(0,8):[];},[homeSearch]),totalQty=cart.reduce((n,x)=>n+x.quantity,0),subtotal=cart.reduce((n,x)=>n+(findProduct(x.productId)?.price||0)*x.quantity,0);
  const shown=useMemo(()=>{const query=normalizeSearchText(search);return category?category.products.filter(p=>!query||normalizeSearchText(p.name+" "+(p.detail||"")).includes(query)):[];},[category,search]);

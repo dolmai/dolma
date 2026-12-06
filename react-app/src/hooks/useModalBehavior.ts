@@ -1,14 +1,14 @@
-import { useEffect } from "react";
+import { useEffect, type Dispatch, type SetStateAction } from "react";
 
 type Options = {
   cartOpen: boolean;
   review: boolean;
   favoriteAuthOpen: boolean;
   checkoutAuthOpen: boolean;
-  onCloseCart: () => void;
-  onCloseReview: () => void;
-  onCloseFavorites: () => void;
-  onCloseCheckout: () => void;
+  setCartOpen: Dispatch<SetStateAction<boolean>>;
+  setReview: Dispatch<SetStateAction<boolean>>;
+  setFavoriteAuthOpen: Dispatch<SetStateAction<boolean>>;
+  setCheckoutAuthOpen: Dispatch<SetStateAction<boolean>>;
 };
 
 export function useModalBehavior({
@@ -16,10 +16,10 @@ export function useModalBehavior({
   review,
   favoriteAuthOpen,
   checkoutAuthOpen,
-  onCloseCart,
-  onCloseReview,
-  onCloseFavorites,
-  onCloseCheckout,
+  setCartOpen,
+  setReview,
+  setFavoriteAuthOpen,
+  setCheckoutAuthOpen,
 }: Options) {
   const anyModalOpen = cartOpen || review || favoriteAuthOpen || checkoutAuthOpen;
 
@@ -74,10 +74,10 @@ export function useModalBehavior({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onCloseCart();
-        onCloseReview();
-        onCloseFavorites();
-        onCloseCheckout();
+        setCartOpen(false);
+        setReview(false);
+        setFavoriteAuthOpen(false);
+        setCheckoutAuthOpen(false);
         return;
       }
       if (event.key !== "Tab") return;
@@ -106,5 +106,5 @@ export function useModalBehavior({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [anyModalOpen, onCloseCart, onCloseReview, onCloseFavorites, onCloseCheckout]);
+  }, [anyModalOpen, setCartOpen, setReview, setFavoriteAuthOpen, setCheckoutAuthOpen]);
 }
