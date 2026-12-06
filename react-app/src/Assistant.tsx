@@ -33,5 +33,5 @@ export default function Assistant(){const [open,setOpen]=useState(false),[tab,se
     </section>}
    </section>
   </>}
- </div>;;
+ </div>;
 }
