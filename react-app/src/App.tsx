@@ -1,6 +1,6 @@
 import { AUTH_API, ORDERS_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { HeartIcon, HouseIcon, MagnifyingGlassIcon, MinusIcon, PlusIcon, ShoppingCartIcon, UserIcon, XIcon } from "@phosphor-icons/react";
+import { BowlFoodIcon, CakeIcon, CookieIcon, HeartIcon, HouseIcon, LeafIcon, MagnifyingGlassIcon, MinusIcon, PizzaIcon, PlusIcon, ShoppingCartIcon, UserIcon, XIcon } from "@phosphor-icons/react";
 import { categories, featuredIds, findProduct, money, products } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails } from "./types";
@@ -29,6 +29,17 @@ function Glyph({kind,className=""}:{kind:"home"|"cart"|"user"|"search"|"close"|"
 const UserIconPlaceholder=()=> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>;
 const PhoneIconPlaceholder=()=> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 17 21H7a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 7 3Z"/><path d="M10 17.5h4"/></svg>;
 const MapPinIconPlaceholder=()=> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>;
+function CategoryGlyph({id}:{id:string}) {
+ const icons:Record<string,ReactNode>={
+  dolma:<BowlFoodIcon className="tile-icon" size={22} weight="regular"/>,
+  lahanah:<BowlFoodIcon className="tile-icon" size={22} weight="regular"/>,
+  grape:<LeafIcon className="tile-icon" size={22} weight="regular"/>,
+  pastries:<PizzaIcon className="tile-icon" size={22} weight="regular"/>,
+  cakes:<CakeIcon className="tile-icon" size={22} weight="regular"/>,
+  basbousa:<CookieIcon className="tile-icon" size={22} weight="regular"/>
+ };
+ return icons[id]||<BowlFoodIcon className="tile-icon" size={22}/>;
+}
 function Card({product,qty,favorite,add,change,toggle}:{product:(typeof products)[number];qty:number;favorite:boolean;add:()=>void;change:(n:number)=>void;toggle:()=>void}){
  const isGrapeBox=product.id.startsWith("grape-");
  const categoryKey=product.id.split("-")[0];
@@ -104,7 +115,7 @@ export default function App(){
     <div className="section-intro"><span></span><h2 className="heading">المنيو</h2><a className="show-all-categories" href="#dolma" onClick={event=>{event.preventDefault();choose("dolma");}}>عرض الكل <span aria-hidden="true">←</span></a></div>
     <div className="cards">{[...categories].sort((left,right)=>homeCategoryOrder.indexOf(left.id)-homeCategoryOrder.indexOf(right.id)).map(categoryItem=><a className="card" key={categoryItem.id} href={"#"+categoryItem.id} onClick={event=>{event.preventDefault();choose(categoryItem.id);}}>
      <img className="category-thumb" src={categoryItem.image} alt={categoryItem.imageAlt} width="1024" height="1024" loading="lazy" decoding="async"/>
-     <div><h2>{categoryItem.label}</h2><p>{categoryItem.description} ←</p></div>
+     <div><h2><CategoryGlyph id={categoryItem.id}/>{categoryItem.label}</h2><p>{categoryItem.description} ←</p></div>
     </a>)}</div>
    </section>
   </div>}
