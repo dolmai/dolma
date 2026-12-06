@@ -2,8 +2,8 @@ const MODEL="@cf/qwen/qwen3.8-27b";
 const DAILY_NEURON_LIMIT=10000;
 const RESERVE_PER_REQUEST=80;
 const WEB_ORIGIN="https://dollma.pages.dev";
-const WEB_ORIGINS=new Set([WEB_ORIGIN,"https://dolma.cc","https://www.dolma.cc","https://dolma-react-preview.pages.dev"]);
-const webCors=(origin)=>({"Access-Control-Allow-Origin":WEB_ORIGINS.has(origin)?origin:"null","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"});
+const WEB_ORIGINS=new Set([WEB_ORIGIN,"https://dolma.cc","https://www.dolma.cc","https://dolma-react-preview.pages.dev"]);\nconst isAllowedWebOrigin=(origin)=>{try{const u=new URL(origin);return u.protocol==="https:"&&(isAllowedWebOrigin(origin)||u.hostname.endsWith(".dolma-react-preview.pages.dev"));}catch{return false;}};
+const webCors=(origin)=>({"Access-Control-Allow-Origin":isAllowedWebOrigin(origin)?origin:"null","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"});
 const FALLBACK="حالياً ما كدرت أجهز إجابة دقيقة بسبب خلل مؤقت. جرّب تسألني بعد شوي، وتگدر تشوف الأصناف والأسعار بالموقع: https://dollma.pages.dev";
 const STORE=`أنت مساعد مبيعات وخدمة زبائن متجر دولمة ست البيت في الديوانية بالعراق. تكلم باللهجة العراقية الطبيعية، وافهم قصد الزبون حتى لو كتب بلهجة عامية أو أخطاء إملائية. كن عملياً ومبادراً، وإجاباتك مختصرة وواضحة.
 
@@ -102,7 +102,7 @@ export default {async fetch(request,env){
  const u=new URL(request.url);
  const origin=request.headers.get("Origin")||"";
  if(request.method==="GET"&&u.pathname==="/health") return Response.json({ok:true,service:"dolma-customer-ai-qwen-dev",model:MODEL,dailyNeuronLimit:DAILY_NEURON_LIMIT,reservationPerRequest:RESERVE_PER_REQUEST,isolated:true});
- if(u.pathname==="/web"&&!WEB_ORIGINS.has(origin)) return new Response("Forbidden",{status:403});
+ if(u.pathname==="/web"&&!isAllowedWebOrigin(origin)) return new Response("Forbidden",{status:403});
  if(u.pathname==="/web"&&request.method==="OPTIONS") return new Response(null,{status:204,headers:webCors(origin)});
  if(request.method!=="POST"||!["/test","/usage","/customer","/web"].includes(u.pathname)) return new Response("Not found",{status:404});
  if(u.pathname==="/customer"&&(!env.INTERNAL_KEY||request.headers.get("X-Customer-AI-Key")!==env.INTERNAL_KEY)) return new Response("Unauthorized",{status:401});
