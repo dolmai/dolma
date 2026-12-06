@@ -5,11 +5,11 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const legacy = JSON.parse(await read("./fixtures/legacy-baseline.json"));
 const [
   reactHome, reactEntry, reactShellStyles, reactCatalogStyles, reactCheckoutStyles, reactAssistantStyles, reactStore, reactInbox, reactAccount, accountUtils, categorySection, accountOrderCard, faqSection,
-  assistant, catalog, cartUtils, orderSubmission, authWorker, serviceWorker, previewOrdersWorker, qwenWorker, apiConfig,
+  assistant, catalog, cartUtils, orderSubmission, customerAccountSync, authWorker, serviceWorker, previewOrdersWorker, qwenWorker, apiConfig,
 ] = await Promise.all([
   read("../index.html"), read("../src/main.tsx"), read("../src/styles/shell.css"), read("../src/styles/catalog.css"), read("../src/styles/checkout.css"), read("../src/styles/assistant.css"),
   read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"), read("../src/components/account/accountUtils.ts"), read("../src/components/storefront/CategorySection.tsx"), read("../src/components/account/AccountOrderCard.tsx"), read("../src/components/storefront/FaqSection.tsx"),
-  read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../src/utils/cart.ts"), read("../src/hooks/useOrderSubmission.ts"), read("../../auth/worker.js"),
+  read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../src/utils/cart.ts"), read("../src/hooks/useOrderSubmission.ts"), read("../src/hooks/useCustomerAccountSync.ts"), read("../../auth/worker.js"),
   read("../public/sw.js"), read("../../workers/dolma-orders-react-preview/worker.js"),
   read("../../workers/dolma-customer-ai-qwen-dev/worker.js"), read("../src/config/endpoints.ts"),
 ]);
@@ -115,7 +115,7 @@ assert.equal(reactFaqCount, legacyFaqCount, "React FAQ count differs from produc
 
 assert.match(cartUtils, /typeof item\.id\s*===\s*"string"/, "Legacy cart id migration is missing");
 assert.match(cartUtils, /item\.qty/, "Legacy cart qty migration is missing");
-assert.ok(reactStore.includes('localStorage.setItem("dolmaDeliveryArea"'), "Delivery-area persistence is missing");
+assert.match(customerAccountSync, /localStorage\.setItem\("dolmaDeliveryArea"/, "Delivery-area persistence is missing");
 assert.ok(
   assistant.includes("/^07\\d{9}$/"),
   "Automatic order refresh phone validation regex is incorrect",
