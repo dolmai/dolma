@@ -23,3 +23,6 @@ npm run preview
 - Legacy storefront, account, inbox, PWA shell and static assets are removed from this preview branch. The production branch remains untouched until an explicitly planned cutover.
 - Backend services under `auth/` and `workers/`, including D1 integrations and production endpoints, are retained and must not be deleted as legacy frontend files.
 - The previous site's parity baseline is retained only as structured test data under `scripts/fixtures/`; it is not served to visitors.
+
+## Preview deployment
+The Cloudflare Pages preview project builds this branch from `react-app` using `npm run check:parity && npm run build` and publishes `dist` only. Production remains isolated.
