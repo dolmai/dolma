@@ -25,6 +25,16 @@
       if (saved === "dark" || saved === "light") document.documentElement.dataset.theme = saved;
     } catch (_) {}
   </script>
+  <script>
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("utm_source") === "chatgpt.com") {
+        url.searchParams.delete("utm_source");
+        const cleanUrl = url.pathname + (url.searchParams.toString() ? "?" + url.searchParams.toString() : "") + url.hash;
+        window.history.replaceState(window.history.state, "", cleanUrl);
+      }
+    } catch (_) {}
+  </script>
 </head>
 <body>
   <div id="root"></div>
