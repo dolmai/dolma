@@ -64,12 +64,13 @@ assert.ok((reactDesign.match(/Original production stylesheet block/g)||[]).lengt
 assert.ok(reactStore.includes('className="app-bottom-nav"') && reactStore.includes('className="subpage active"'), "React storefront must keep the original navigation and subpage layout classes");
 assert.ok(reactStore.includes('id="site-navigation"') && reactStore.includes('id="home"'), "React storefront must render the original homepage navigation and home landmarks");
 assert.ok(
-  reactStore.includes('home:<svg className={className} viewBox="0 0 24 24"') &&
-  reactStore.includes('cart:<svg className={className} viewBox="0 0 24 24"') &&
-  reactStore.includes('user:<svg className={className} viewBox="0 0 24 24"') &&
-  reactStore.includes('search:<svg className={className} viewBox="0 0 24 24"') &&
-  reactStore.includes('M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2Z'),
-  "Bottom navigation must retain the original homepage search and exact home, cart and account SVG icons",
+  reactStore.includes('home:<HouseIcon') &&
+  reactStore.includes('cart:<ShoppingCartIcon') &&
+  reactStore.includes('user:<UserIcon') &&
+  reactStore.includes('search:<MagnifyingGlassIcon') &&
+  reactStore.includes('from "@phosphor-icons/react"') &&
+  !reactStore.includes('<svg'),
+  "Bottom navigation and search must use the shared Phosphor icon library instead of inline SVG",
 );
 assert.ok(reactStore.includes('className="freshness-notice"') && reactStore.includes('className="cards"'), "React storefront must retain the original homepage visual sections");
 assert.ok(reactHome.includes('<div id="root"></div>') && reactHome.includes('/src/main.tsx'), "Storefront entry must mount the React application, not the legacy HTML page");
