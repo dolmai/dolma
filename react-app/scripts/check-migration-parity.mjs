@@ -24,6 +24,7 @@ const legacyProducts = [...legacyStore.matchAll(
   /\{name:'([^']+)', detail:'([^']*)', price:'([^']+)'(?:, image:'([^']*)')?\}/g,
 )].map((match) => ({
   name: match[1],
+  detail: match[2],
   price: Number(match[3].replace(/\D/g, "")),
   image: match[4] || "",
 }));
@@ -33,6 +34,7 @@ const reactProducts = [...catalog.matchAll(
 )].map((match) => ({
   id: match[1],
   name: match[2],
+  detail: match[3] || "",
   price: Number(match[4]),
   image: match[5] || "",
 }));
@@ -57,6 +59,7 @@ for (const oldProduct of legacyProducts) {
   const product = reactProducts.find((item) => item.name === oldProduct.name);
   assert.ok(product, "Missing React product: " + oldProduct.name);
   assert.equal(product.price, oldProduct.price, "Price mismatch: " + oldProduct.name);
+  assert.equal(product.detail, oldProduct.detail, "Product detail mismatch: " + oldProduct.name);
   if (oldProduct.image) {
     assert.ok(
       oldProduct.image.endsWith("/" + product.image + ".png"),
