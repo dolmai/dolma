@@ -33,18 +33,19 @@ export function ProductCard({
     </button>
   );
   const quantity = (
-    <>
-      <span className={tw("card-quantity-label")}>{isGrapeBox ? "عدد البوكسات" : "الكمية"}</span>
-      <div className={tw("card-quantity-control")} aria-label={isGrapeBox ? "عدد البوكسات في السلة" : "الكمية في السلة"}>
-        <button type="button" aria-label="زيادة الكمية" disabled={qty >= 99} onClick={() => change(Math.min(99, qty + 1))}>
-          <Glyph kind="plus" />
-        </button>
-        <strong className={tw("card-quantity-number")} aria-live="polite">{qty}</strong>
-        <button type="button" aria-label="تقليل الكمية" onClick={() => change(Math.max(0, qty - 1))}>
-          <Glyph kind="minus" />
-        </button>
-      </div>
-    </>
+    <div
+      className={tw("card-quantity-control")}
+      role="group"
+      aria-label={isGrapeBox ? "عدد البوكسات في السلة" : "الكمية في السلة"}
+    >
+      <button type="button" aria-label="زيادة الكمية" disabled={qty >= 99} onClick={() => change(Math.min(99, qty + 1))}>
+        <Glyph kind="plus" />
+      </button>
+      <strong className={tw("card-quantity-number")} aria-live="polite">{qty}</strong>
+      <button type="button" aria-label="تقليل الكمية" onClick={() => change(Math.max(0, qty - 1))}>
+        <Glyph kind="minus" />
+      </button>
+    </div>
   );
   const cartAction = (
     <div className={tw("product-action")} data-product-action data-cart-key={categoryKey}>
