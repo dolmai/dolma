@@ -27,7 +27,6 @@ import {
   XIcon,
   XCircleIcon
 } from "@phosphor-icons/react";
-import "./account.css";
 import { AUTH_API, ORDERS_API } from "./config/endpoints";
 import { findProduct, money } from "./data/catalog";
 import { normalizeIraqiPhone } from "./utils/phone";

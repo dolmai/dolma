@@ -26,3 +26,5 @@ npm run preview
 
 ## Preview deployment
 The Cloudflare Pages preview project builds this branch from `react-app` using `npm run check:parity && npm run build` and publishes `dist` only. Production remains isolated.
+
+- Storefront styles are organized into shell, catalog, checkout, and assistant modules. Tailwind CSS v4 is enabled through the Vite plugin with shared theme tokens in the global stylesheet.
