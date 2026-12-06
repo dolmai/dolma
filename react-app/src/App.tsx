@@ -8,6 +8,7 @@ import Assistant from "./Assistant";
 type SavedAddress = { id:string; label:string; recipientName:string; phone:string; address:string; areaFee:number; isDefault:number };
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
+const homeCategoryOrder=["dolma","lahanah","grape","pastries","cakes","basbousa"];
 function sanitizeCart(value:unknown):CartItem[]{if(!Array.isArray(value))return [];const cleaned=new Map<string,number>();for(const entry of value){if(!entry||typeof entry!=="object")continue;const item=entry as Record<string,unknown>;const productId=typeof item.productId==="string"?item.productId:typeof item.id==="string"?item.id:"";if(!productId||!findProduct(productId))continue;const quantity=Number(item.quantity??item.qty);if(!Number.isInteger(quantity)||quantity<1)continue;cleaned.set(productId,Math.min(99,(cleaned.get(productId)||0)+quantity));}return Array.from(cleaned,([productId,quantity])=>({productId,quantity}));}
 const phone="9647880029517";
 function normalizeIraqiPhone(value:string){let digits=String(value||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^0-9]/g,"");if(digits.startsWith("00964"))digits="0"+digits.slice(5);else if(digits.startsWith("964"))digits="0"+digits.slice(3);if(/^7[0-9]{9}$/.test(digits))digits="0"+digits;return digits;}
@@ -101,7 +102,7 @@ export default function App(){
    </section>
    <section className="section" id="categories">
     <div className="section-intro"><span></span><h2 className="heading">المنيو</h2><a className="show-all-categories" href="#dolma" onClick={event=>{event.preventDefault();choose("dolma");}}>عرض الكل <span aria-hidden="true">←</span></a></div>
-    <div className="cards">{categories.map(categoryItem=><a className="card" key={categoryItem.id} href={"#"+categoryItem.id} onClick={event=>{event.preventDefault();choose(categoryItem.id);}}>
+    <div className="cards">{[...categories].sort((left,right)=>homeCategoryOrder.indexOf(left.id)-homeCategoryOrder.indexOf(right.id)).map(categoryItem=><a className="card" key={categoryItem.id} href={"#"+categoryItem.id} onClick={event=>{event.preventDefault();choose(categoryItem.id);}}>
      <img className="category-thumb" src={categoryItem.image} alt={categoryItem.imageAlt} width="1024" height="1024" loading="lazy" decoding="async"/>
      <div><h2>{categoryItem.label}</h2><p>{categoryItem.description} ←</p></div>
     </a>)}</div>
