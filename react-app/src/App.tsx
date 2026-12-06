@@ -3,16 +3,16 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftIcon, ArrowUpIcon, BackspaceIcon, CaretDownIcon, CheckCircleIcon, CheckIcon, HeartIcon, LeafIcon, MinusIcon, PlantIcon, PlusIcon, SmileySadIcon, UserIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
 import { categories, featuredIds, findProduct, money } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
-import type { CartItem, CustomerDetails } from "./types";
+import type { CustomerDetails } from "./types";
 import Assistant from "./Assistant";
 import { normalizeIraqiPhone } from "./utils/phone";
+import { sanitizeCart } from "./utils/cart";
+import { normalizeSearchText } from "./utils/search";
 type SavedAddress = { id:string; label:string; recipientName:string; phone:string; address:string; areaFee:number; isDefault:number };
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
 const homeCategoryOrder=["dolma","lahanah","grape","pastries","cakes","basbousa"];
-function sanitizeCart(value:unknown):CartItem[]{if(!Array.isArray(value))return [];const cleaned=new Map<string,number>();for(const entry of value){if(!entry||typeof entry!=="object")continue;const item=entry as Record<string,unknown>;const productId=typeof item.productId==="string"?item.productId:typeof item.id==="string"?item.id:"";if(!productId||!findProduct(productId))continue;const quantity=Number(item.quantity??item.qty);if(!Number.isInteger(quantity)||quantity<1)continue;cleaned.set(productId,Math.min(99,(cleaned.get(productId)||0)+quantity));}return Array.from(cleaned,([productId,quantity])=>({productId,quantity}));}
 const phone="9647880029517";
-function normalizeSearchText(value:string){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\u0600-\u06FFa-z0-9\s]/g," ").replace(/\s+/g," ").trim();}
 import {
   Card,
   CategoryGlyph,
