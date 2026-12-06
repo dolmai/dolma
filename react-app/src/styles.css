@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&family=Lalezar&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap");
 
 @theme {
   --color-dolma-olive: #627b68;
@@ -104,18 +103,6 @@
 @keyframes successBadgeIn{0%{transform:scale(.65);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes drawSuccessCheck{to{stroke-dashoffset:0}}
 @keyframes searchPulse{0%,100%{box-shadow:0 5px 16px #59371910}35%{box-shadow:0 0 0 5px #d99b4a55,0 12px 25px #59371925}}
-@keyframes cartFabExit{0%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}55%{opacity:.7;transform:translateY(12px) scale(.82);filter:blur(1px)}100%{opacity:0;transform:translateY(24px) scale(.35);filter:blur(5px);visibility:hidden}}
-@keyframes cartFabReturn{0%{opacity:0;transform:translateY(20px) scale(.45);filter:blur(4px)}70%{opacity:1;transform:translateY(-4px) scale(1.06);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes cartFabExpand{
-  0%{clip-path:inset(0 calc(100% - 58px) 0 0 round 50%);transform:scale(.88);filter:brightness(1.35)}
-  48%{clip-path:inset(0 42% 0 0 round 25px);transform:scale(1.045);filter:brightness(1.16)}
-  76%{clip-path:inset(0 0 0 0 round 18px);transform:scale(.985);filter:brightness(1.04)}
-  100%{clip-path:inset(0 0 0 0 round 18px);transform:scale(1);filter:brightness(1)}
-}
-@keyframes cartFabContentReveal{
-  0%{opacity:0;transform:translateX(-9px) scale(.92)}
-  100%{opacity:1;transform:translateX(0) scale(1)}
-}
 @keyframes cartOverlayBlurIn{
   from {background:rgba(29,20,13,0);-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}
   to {background:rgba(29,20,13,.5);-webkit-backdrop-filter:blur(12px) saturate(.76);backdrop-filter:blur(12px) saturate(.76)}
@@ -141,12 +128,18 @@
 }
 @keyframes account-drawer-in{from{transform:translateX(22px);opacity:.7}to{transform:translateX(0);opacity:1}}
 
-/* Site-wide typography: Tajawal is the single UI font across storefront and account surfaces. */
-:root,
-:root *,
-:root *::before,
-:root *::after {
-  font-family: Tajawal, system-ui, sans-serif !important;
+/* One font family for every React page and every UI element. */
+html,
+body,
+#root,
+#root *,
+#root *::before,
+#root *::after,
+input,
+textarea,
+select,
+button {
+  font-family: "Tajawal", system-ui, sans-serif !important;
 }
 
 /* Compact, unified floating navigation with a balanced cart action. */
@@ -185,60 +178,9 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,.9) !important;
 }
 
-#root .app-bottom-nav .bottom-nav-cart {
-  width: 72px !important;
-  min-width: 72px !important;
-  height: 50px !important;
-  min-height: 50px !important;
-  margin: 0 !important;
-  padding: 3px 6px !important;
-  gap: 1px !important;
-  border: 1px solid rgba(255,255,255,.96) !important;
-  border-radius: 16px !important;
-  color: #fff !important;
-  background: linear-gradient(145deg, #78977e 0%, #506b58 100%) !important;
-  box-shadow: 0 4px 12px rgba(56, 83, 63, .20), inset 0 1px 0 rgba(255,255,255,.32) !important;
-  transform: none !important;
-}
 
-#root .app-bottom-nav .bottom-nav-cart .cart-fab-icon {
-  width: 22px !important;
-  height: 22px !important;
-  flex: 0 0 22px !important;
-  transform: none !important;
-  stroke: currentColor !important;
-  stroke-width: 2 !important;
-  filter: none !important;
-}
 
-#root .app-bottom-nav .bottom-nav-cart .cart-fab-label {
-  display: block !important;
-  color: currentColor !important;
-  font-size: 10px !important;
-  font-weight: 800 !important;
-  line-height: 1 !important;
-  text-shadow: none !important;
-}
 
-#root .app-bottom-nav .bottom-nav-cart .cart-count,
-#root .app-bottom-nav .bottom-nav-cart.has-items .cart-count {
-  top: -5px !important;
-  right: -5px !important;
-  left: auto !important;
-  width: 19px !important;
-  min-width: 19px !important;
-  height: 19px !important;
-  padding: 0 !important;
-  border: 1.5px solid #fff !important;
-  border-radius: 999px !important;
-  color: #38533f !important;
-  background: #e5f1d9 !important;
-  font-size: 10px !important;
-  font-weight: 900 !important;
-  line-height: 1 !important;
-  box-shadow: 0 2px 6px rgba(35, 60, 39, .16) !important;
-  transform: none !important;
-}
 
 @media (max-width: 760px) {
   #root .app-bottom-nav {
@@ -261,12 +203,6 @@
     height: 21px !important;
   }
 
-  #root .app-bottom-nav .bottom-nav-cart {
-    width: 68px !important;
-    min-width: 68px !important;
-    height: 48px !important;
-    min-height: 48px !important;
-  }
 }
 
 @media (max-width: 360px) {
@@ -275,9 +211,258 @@
     grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr) !important;
   }
 
-  #root .app-bottom-nav .bottom-nav-cart {
-    width: 64px !important;
-    min-width: 64px !important;
+}
+
+/* Tajawal global font verification build. */
+
+/* Mobile category cards: keep every category in the same two-column rhythm. */
+@media (max-width: 760px) {
+  #root #categories .cards {
+    display: grid !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    margin-inline: auto !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: start !important;
+    justify-items: center !important;
+    column-gap: 12px !important;
+    row-gap: 18px !important;
+    padding: 10px 8px 22px !important;
+  }
+
+  #root #categories .cards > .card,
+  #root #categories .cards > .card:nth-child(5),
+  #root #categories .cards > .card:nth-child(6) {
+    display: flex !important;
+    grid-column: auto !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    margin: 0 !important;
+  }
+
+  #root #categories .cards > .card img.category-thumb {
+    width: clamp(136px, 41vw, 172px) !important;
+    height: clamp(136px, 41vw, 172px) !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+
+  #root #categories .cards > .card h2 {
+    font-size: clamp(16px, 4.4vw, 19px) !important;
+    padding-inline: 8px !important;
+    white-space: nowrap !important;
   }
 }
 
+/* Footer accordions: distinct, tappable rows with visible expanded content. */
+#root #site-footer .footer-groups {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+#root #site-footer .footer-group {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(104, 126, 99, .16);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .66);
+  box-shadow: 0 5px 18px rgba(51, 69, 49, .045);
+}
+
+#root #site-footer .footer-group summary {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 0 15px;
+  cursor: pointer;
+  list-style: none;
+}
+
+#root #site-footer .footer-group summary::-webkit-details-marker {
+  display: none;
+}
+
+#root #site-footer .footer-group .footer-summary-icon {
+  flex: 0 0 auto;
+  transition: transform .18s ease;
+}
+
+#root #site-footer .footer-group[open] .footer-summary-icon {
+  transform: rotate(180deg);
+}
+
+#root #site-footer .footer-group .footer-links {
+  display: grid;
+  gap: 0;
+  padding: 0 15px 12px;
+}
+
+#root #site-footer .footer-group .footer-links a {
+  width: 100%;
+  padding: 9px 0;
+  border-top: 1px solid rgba(104, 126, 99, .10);
+}
+
+#root #site-footer .footer-bottom {
+  row-gap: 8px;
+}
+
+@media (max-width: 700px) {
+  #root #site-footer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+
+  #root #site-footer .footer-groups {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 9px !important;
+    padding: 18px 0 20px !important;
+  }
+
+  #root #site-footer .footer-group summary {
+    min-height: 56px !important;
+    padding-inline: 15px !important;
+  }
+
+  #root #site-footer .footer-group .footer-links {
+    padding: 0 15px 12px !important;
+  }
+
+  #root #site-footer .footer-bottom {
+    padding-top: 16px !important;
+    padding-bottom: 8px !important;
+  }
+}
+
+/* Isolated navigation cart button. No legacy floating-cart classes are used. */
+#root .app-bottom-nav #open-cart.cart-nav-button {
+  position: relative !important;
+  z-index: 2 !important;
+  display: grid !important;
+  place-items: center !important;
+  justify-self: center !important;
+  align-self: center !important;
+  flex: 0 0 66px !important;
+  box-sizing: border-box !important;
+  width: 66px !important;
+  min-width: 66px !important;
+  max-width: 66px !important;
+  height: 66px !important;
+  min-height: 66px !important;
+  max-height: 66px !important;
+  aspect-ratio: 1 / 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 1.5px solid rgba(255, 255, 255, .98) !important;
+  border-radius: 50% !important;
+  color: #536b57 !important;
+  background: radial-gradient(circle at 28% 18%, rgba(255,255,255,.99), transparent 36%), linear-gradient(145deg, #fffefa 0%, #f3f2e9 58%, #e5ecdf 100%) !important;
+  box-shadow: 0 7px 20px rgba(63, 78, 61, .16), inset 0 2px 6px rgba(255,255,255,.98), inset 0 -4px 10px rgba(91,113,83,.10) !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  transform: none !important;
+  transition: transform .18s ease, box-shadow .18s ease !important;
+}
+
+#root .app-bottom-nav #open-cart.cart-nav-button > .glyph-icon {
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+}
+
+#root .app-bottom-nav #open-cart.cart-nav-button .cart-nav-icon {
+  display: block !important;
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+  max-width: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2.1 !important;
+  fill: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+#root .app-bottom-nav #open-cart.cart-nav-button .cart-nav-count:not([hidden]) {
+  position: absolute !important;
+  top: -4px !important;
+  right: -4px !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 19px !important;
+  min-width: 19px !important;
+  height: 19px !important;
+  padding: 0 !important;
+  border: 1.5px solid #fff !important;
+  border-radius: 50% !important;
+  color: #38533f !important;
+  background: #e5f1d9 !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  box-shadow: 0 2px 6px rgba(35, 60, 39, .16) !important;
+}
+
+#root .app-bottom-nav #open-cart.cart-nav-button .cart-nav-count[hidden] {
+  display: none !important;
+}
+
+#root .app-bottom-nav #open-cart.cart-nav-button:active {
+  transform: scale(.97) !important;
+  box-shadow: 0 4px 12px rgba(63, 78, 61, .14), inset 0 2px 6px rgba(255,255,255,.98) !important;
+}
+
+@media (max-width: 760px) {
+  #root .app-bottom-nav #open-cart.cart-nav-button {
+    flex-basis: 62px !important;
+    width: 62px !important;
+    min-width: 62px !important;
+    max-width: 62px !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    max-height: 62px !important;
+  }
+
+  #root .app-bottom-nav #open-cart.cart-nav-button > .glyph-icon,
+  #root .app-bottom-nav #open-cart.cart-nav-button .cart-nav-icon {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  #root .app-bottom-nav #open-cart.cart-nav-button .cart-nav-icon {
+    flex-basis: 32px !important;
+  }
+}
+
+#root #qwen-assistant #qwen-assistant-open {
+  left: 14px !important;
+  right: auto !important;
+  bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+}
+
+@media (max-width: 760px) {
+  #root .app-bottom-nav #open-cart {
+    width: 54px !important;
+    min-width: 54px !important;
+    max-width: 54px !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    max-height: 54px !important;
+    border-radius: 50% !important;
+  }
+
+  #root #qwen-assistant #qwen-assistant-open {
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+  }
+}
