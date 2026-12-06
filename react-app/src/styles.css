@@ -456,3 +456,7 @@ button:focus-visible{outline:3px solid rgba(126, 165, 117, .48);outline-offset:3
 /* Global account and inbox base selectors */
 
 
+
+/* Account and inbox global rules */
+
+@keyframes account-drawer-in{from{transform:translateX(22px);opacity:.7}to{transform:translateX(0);opacity:1}}
