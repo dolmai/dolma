@@ -13,3 +13,5 @@
 .theme-dark .thread-messages{background:#17212b}.theme-dark .message-row article{background:#243342;border-color:#3a4958;color:#f5f5f5}.theme-dark .message-row.out article{background:#344c3d}
 .theme-dark .thread-top,.theme-dark .thread-compose{border-color:#3a4753;background:var(--tg-secondary,#202b36)}
 @media(max-width:760px){.inbox-workspace.has-thread{height:calc(var(--app-height,100dvh) - 132px)}.inbox-workspace.has-thread .inbox-thread{height:100%;min-height:0}.inbox-workspace.has-thread .thread-messages{min-height:0}}
+
+.inbox-list-count{display:block;margin-top:3px;color:#839286;font-size:11px;font-weight:700}.theme-dark .inbox-list-count{color:#a9b6c2}
