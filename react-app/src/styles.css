@@ -1,0 +1,32 @@
+@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap");
+
+:root {
+  font-family: Tajawal, system-ui, sans-serif;
+  color: #4a2817;
+  background: #fbf0df;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+.migration-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(circle at 15% 10%, #fff8ed 0, transparent 38%), #fbf0df;
+}
+.migration-panel {
+  width: min(100%, 620px);
+  padding: clamp(28px, 6vw, 56px);
+  border: 1px solid #e3c8a8;
+  border-radius: 28px;
+  background: #fff8ed;
+  box-shadow: 0 18px 50px #59371918;
+  text-align: center;
+}
+.migration-kicker { color: #69600a; font-weight: 800; }
+h1 { margin: 12px 0; font-size: clamp(32px, 7vw, 48px); }
+p { line-height: 1.9; }
+.migration-note { color: #627b68; font-weight: 700; }
