@@ -33,7 +33,7 @@ export default function App(){
  const send=async()=>{
   if(orderSending)return;
   setOrderSending(true);
-  const payload={customer:{name:customer.name.trim(),phone:customer.phone.replace(/[\\s()-]/g,""),address:customer.address.trim()},deliveryFee:delivery,area:delivery===5000?"الأقضية والنواحي — 5,000 دينار":"داخل مركز محافظة الديوانية — 3,000 دينار",note:customer.note.trim(),items:cart.map(item=>({id:item.productId,qty:item.quantity}))};
+  const payload={customer:{name:customer.name.trim(),phone:normalizeIraqiPhone(customer.phone),address:customer.address.trim()},deliveryFee:delivery,area:delivery===5000?"الأقضية والنواحي — 5,000 دينار":"داخل مركز محافظة الديوانية — 3,000 دينار",note:customer.note.trim(),items:cart.map(item=>({id:item.productId,qty:item.quantity}))};
   try{
    const response=await fetch("https://dolma-orders.bblaock.workers.dev/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
    const result=await response.json().catch(()=>({}));
