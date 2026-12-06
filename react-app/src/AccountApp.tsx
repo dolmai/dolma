@@ -30,6 +30,7 @@ import {
 import "./account.css";
 import { AUTH_API, ORDERS_API } from "./config/endpoints";
 import { findProduct, money } from "./data/catalog";
+import { normalizeIraqiPhone } from "./utils/phone";
 const API=AUTH_API;
 type Address={id:string;label:string;recipientName:string;phone:string;areaFee:number;address:string;isDefault:number|boolean};
 type Customer={name?:string;email?:string;phone?:string;gender?:string};
@@ -43,7 +44,6 @@ const orderStatusDetails:Record<string,{label:string;icon:ReactNode}>={
   ready:{label:"جاهز للتوصيل",icon:<PackageIcon size={19} weight="regular"/>},
   delivered:{label:"تم التوصيل",icon:<TruckIcon size={19} weight="regular"/>}
 };
-function normalizeIraqiPhone(value:string){let digits=value.replace(/[٠-٩]/g,x=>String("٠١٢٣٤٥٦٧٨٩".indexOf(x))).replace(/[۰-۹]/g,x=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(x))).replace(/\D/g,"");if(digits.startsWith("00964"))digits="0"+digits.slice(5);else if(digits.startsWith("964"))digits="0"+digits.slice(3);if(/^7\d{9}$/.test(digits))digits="0"+digits;return digits;}
 type Bundle={customer:Customer;addresses:Address[];favorites:{productId:string}[];preferences:Preferences};
 type AccountSaveResponse={customer?:Customer;email?:string;preferences?:Preferences;id?:string};
 const defaults:Preferences={acidity:"normal",spice:"normal",avoidIngredients:"",preparationNotes:""};
@@ -54,22 +54,8 @@ function saveToken(t:string){try{localStorage.setItem("dolma_customer_token",t);
 function clearToken(){try{localStorage.removeItem("dolma_customer_token");localStorage.removeItem("dolma_customer");}catch{}try{sessionStorage.removeItem("dolma_customer_token");}catch{}}
 const ACCOUNT_PANELS=["overview","profile","settings","favorites","preferences","orders","support","faq","security"] as const;
 function normalizePanel(value:string){if(!value||value==="overview")return "orders";return value==="addresses"?"settings":ACCOUNT_PANELS.includes(value as typeof ACCOUNT_PANELS[number])?value:"orders";}
-function AccountIcon({name}:{name:string}){
- const icons:Record<string,ReactNode>={
-  overview:<HouseIcon className="account-nav-icon" size={21} weight="regular"/>,
-  profile:<UserIcon className="account-nav-icon" size={21} weight="regular"/>,
-  settings:<MapPinIcon className="account-nav-icon" size={21} weight="regular"/>,
-  favorites:<HeartIcon className="account-nav-icon" size={21} weight="regular"/>,
-  preferences:<SlidersHorizontalIcon className="account-nav-icon" size={21} weight="regular"/>,
-  orders:<ReceiptIcon className="account-nav-icon" size={21} weight="regular"/>,
-  support:<HeadsetIcon className="account-nav-icon" size={21} weight="regular"/>,
-  faq:<QuestionIcon className="account-nav-icon" size={21} weight="regular"/>,
-  security:<ShieldCheckIcon className="account-nav-icon" size={21} weight="regular"/>,
-  menu:<ListIcon className="account-nav-icon" size={22} weight="regular"/>,
-  logout:<SignOutIcon className="account-nav-icon" size={21} weight="regular"/>
- };
- return icons[name]||icons.overview;
-}
+import AccountIcon from "./components/account/AccountIcon";
+
 export default function AccountApp(){
  const [token,setToken]=useState(readToken),[customer,setCustomer]=useState<Customer>({}),[bundle,setBundle]=useState<Bundle>({customer:{},addresses:[],favorites:[],preferences:defaults});
  const [panel,setPanel]=useState(()=>normalizePanel(location.hash.slice(1))),[menuOpen,setMenuOpen]=useState(false),[mode,setMode]=useState<"login"|"signup">(new URLSearchParams(location.search).get("mode")==="signup"?"signup":"login"),[step,setStep]=useState<"entry"|"verify">("entry");

@@ -5,51 +5,23 @@ import { categories, featuredIds, findProduct, money, products } from "./data/ca
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails } from "./types";
 import Assistant from "./Assistant";
+import { normalizeIraqiPhone } from "./utils/phone";
 type SavedAddress = { id:string; label:string; recipientName:string; phone:string; address:string; areaFee:number; isDefault:number };
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
 const homeCategoryOrder=["dolma","lahanah","grape","pastries","cakes","basbousa"];
 function sanitizeCart(value:unknown):CartItem[]{if(!Array.isArray(value))return [];const cleaned=new Map<string,number>();for(const entry of value){if(!entry||typeof entry!=="object")continue;const item=entry as Record<string,unknown>;const productId=typeof item.productId==="string"?item.productId:typeof item.id==="string"?item.id:"";if(!productId||!findProduct(productId))continue;const quantity=Number(item.quantity??item.qty);if(!Number.isInteger(quantity)||quantity<1)continue;cleaned.set(productId,Math.min(99,(cleaned.get(productId)||0)+quantity));}return Array.from(cleaned,([productId,quantity])=>({productId,quantity}));}
 const phone="9647880029517";
-function normalizeIraqiPhone(value:string){let digits=String(value||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^0-9]/g,"");if(digits.startsWith("00964"))digits="0"+digits.slice(5);else if(digits.startsWith("964"))digits="0"+digits.slice(3);if(/^7[0-9]{9}$/.test(digits))digits="0"+digits;return digits;}
 function normalizeSearchText(value:string){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\u0600-\u06FFa-z0-9\s]/g," ").replace(/\s+/g," ").trim();}
-function Glyph({kind,className=""}:{kind:"home"|"cart"|"user"|"search"|"close"|"plus"|"minus"|"heart";className?:string}) {
- const icons:Record<typeof kind,ReactNode>={
-  home:<HouseIcon className={className} size={24} weight="regular"/>,
-  cart:<ShoppingCartIcon className={className} size={22} weight="regular"/>,
-  user:<UserIcon className={className} size={22} weight="regular"/>,
-  search:<MagnifyingGlassIcon className={className} size={22} weight="regular"/>,
-  close:<XIcon className={className} size={22} weight="regular"/>,
-  plus:<PlusIcon className={className} size={20} weight="regular"/>,
-  minus:<MinusIcon className={className} size={20} weight="regular"/>,
-  heart:<HeartIcon className={className} size={22} weight="regular"/>
- };
- return <span className="glyph-icon" aria-hidden="true">{icons[kind]}</span>;
-}
-const UserIconPlaceholder=()=> <UserIcon size={22} aria-hidden="true" weight="regular"/>;
-const PhoneIconPlaceholder=()=> <DeviceMobileIcon size={22} aria-hidden="true" weight="regular"/>;
-const MapPinIconPlaceholder=()=> <MapPinIcon size={22} aria-hidden="true" weight="regular"/>;
-function CategoryGlyph({id}:{id:string}) {
- const icons:Record<string,ReactNode>={
-  dolma:<BowlFoodIcon className="tile-icon" size={22} weight="regular"/>,
-  lahanah:<BowlFoodIcon className="tile-icon" size={22} weight="regular"/>,
-  grape:<LeafIcon className="tile-icon" size={22} weight="regular"/>,
-  pastries:<PizzaIcon className="tile-icon" size={22} weight="regular"/>,
-  cakes:<CakeIcon className="tile-icon" size={22} weight="regular"/>,
-  basbousa:<CookieIcon className="tile-icon" size={22} weight="regular"/>
- };
- return icons[id]||<BowlFoodIcon className="tile-icon" size={22} weight="regular"/>;
-}
-function Card({product,qty,favorite,add,change,toggle}:{product:(typeof products)[number];qty:number;favorite:boolean;add:()=>void;change:(n:number)=>void;toggle:()=>void}){
- const isGrapeBox=product.id.startsWith("grape-");
- const categoryKey=product.id.split("-")[0];
- const horizontal=["dolma","grape","lahanah"].includes(categoryKey);
- const favoriteButton=<button type="button" className={favorite?"product-favorite-toggle is-favorite":"product-favorite-toggle"} onClick={toggle} aria-pressed={favorite}><span aria-hidden="true">{favorite?<HeartIcon size={20} weight="regular"/>:<HeartIcon size={20} weight="regular"/>}</span><span>{favorite?"محفوظ بمفضلتك":"حفظ بالمفضلة"}</span></button>;
- const quantity=<><span className="card-quantity-label">{isGrapeBox?"عدد البوكسات":"الكمية"}</span><div className="card-quantity-control" aria-label={isGrapeBox?"عدد البوكسات في السلة":"الكمية في السلة"}><button type="button" aria-label="زيادة الكمية" disabled={qty>=99} onClick={()=>change(Math.min(99,qty+1))}><Glyph kind="plus"/></button><strong className="card-quantity-number" aria-live="polite">{qty}</strong><button type="button" aria-label="تقليل الكمية" onClick={()=>change(Math.max(0,qty-1))}><Glyph kind="minus"/></button></div></>;
- const cartAction=<div className="product-action" data-product-action data-cart-key={categoryKey}>{qty?quantity:<button type="button" className="add-cart-btn" onClick={add}><Glyph kind="cart" className="add-cart-icon"/><span>أضف للسلة</span></button>}</div>;
- if(horizontal)return <article className="item product-card dolma-horizontal-card dolma-layout-card" data-product-id={product.id}><div className="dolma-product-media">{product.image?<img className="dolma-product-image" src={product.image} alt={product.name} loading="lazy" decoding="async"/>:<div className="dolma-product-image" aria-hidden="true"/>}<div className="dolma-product-name"><b>{product.name}</b></div></div><div className="dolma-product-info">{isGrapeBox&&<span className="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>}{product.detail&&<span className="product-detail">{product.detail}</span>}<strong className="product-price">{money(product.price)}</strong>{favoriteButton}{cartAction}</div></article>;
- return <article className="item product-card" data-product-id={product.id}><b>{product.name}</b>{isGrapeBox&&<span className="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>}{product.detail&&<span className="product-detail">{product.detail}</span>}<strong className="product-price">{money(product.price)}</strong>{favoriteButton}{qty?quantity:cartAction}</article>;
-}
+import {
+  Card,
+  CategoryGlyph,
+  Glyph,
+  MapPinIconPlaceholder,
+  PhoneIconPlaceholder,
+  UserIconPlaceholder,
+} from "./components/storefront/StorefrontPrimitives";
+
 export default function App(){
  const [active,setActive]=useState<string|null>(null),[currentHash,setCurrentHash]=useState(()=>location.hash.slice(1)||"home"),[homeSearch,setHomeSearch]=useState(""),[cart,setCart,cartPersistenceAvailable]=usePersistentState<CartItem[]>("dolmaCart",[],sanitizeCart),[customer,setCustomer]=usePersistentState<CustomerDetails>("dolmaCustomerDetails",blank),[favorites,setFavorites]=useState<string[]>([]),[favoriteAuthOpen,setFavoriteAuthOpen]=useState(false),[checkoutAuthOpen,setCheckoutAuthOpen]=useState(false);
  const [delivery,setDelivery]=useState(()=>{try{return Number(localStorage.getItem("dolmaDeliveryArea"))===5000?5000:3000;}catch{return 3000;}}),[cartOpen,setCartOpen]=useState(false),[review,setReview]=useState(false),[finalConfirmation,setFinalConfirmation]=useState(false),[search,setSearch]=useState(""),[notice,setNotice]=useState(""),[orderSending,setOrderSending]=useState(false),[orderSuccess,setOrderSuccess]=useState(false),[orderDuplicate,setOrderDuplicate]=useState(false),[whatsappUrl,setWhatsappUrl]=useState(""),[addresses,setAddresses]=useState<SavedAddress[]>([]),[selectedAddressId,setSelectedAddressId]=useState(""),[addressLabel,setAddressLabel]=useState("البيت"),[addressFeedback,setAddressFeedback]=useState(""),[noteTouched,setNoteTouched]=useState(false),[lastRemovedCartItem,setLastRemovedCartItem]=useState<CartItem|null>(null),[showBackToTop,setShowBackToTop]=useState(false);
