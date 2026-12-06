@@ -65,6 +65,18 @@ export const categories: Category[] = [
     ],
   },
   {
+    id: "basbousa",
+    title: "أسعار البسبوسة",
+    label: "بسبوسة",
+    description: "بسبوسة بطعم غني",
+    image: img("EE7F65E7-CED1-490D-9269-3DFE8F96ADFB"),
+    ingredients: ["حليب جوز الهند", "سميد", "زيت", "فانيلا"],
+    products: [
+      {id:"basbousa-0",name:"بسبوسة بالقشطة – قالب",price:10000},
+      {id:"basbousa-1",name:"طبق بسبوسة – حجم صغير",price:1000},
+    ],
+  },
+  {
     id: "cakes",
     title: "أسعار الكيك",
     label: "كيك",
@@ -78,18 +90,6 @@ export const categories: Category[] = [
       {id:"cakes-3",name:"كيك شاي – قالب",price:7000},
       {id:"cakes-4",name:"كيك اللوتس",price:13000},
       {id:"cakes-5",name:"كيك بالنوتيلا",price:13000},
-    ],
-  },
-  {
-    id: "basbousa",
-    title: "أسعار البسبوسة",
-    label: "بسبوسة",
-    description: "بسبوسة بطعم غني",
-    image: img("EE7F65E7-CED1-490D-9269-3DFE8F96ADFB"),
-    ingredients: ["حليب جوز الهند", "سميد", "زيت", "فانيلا"],
-    products: [
-      {id:"basbousa-0",name:"بسبوسة بالقشطة – قالب",price:10000},
-      {id:"basbousa-1",name:"طبق بسبوسة – حجم صغير",price:1000},
     ],
   },
 ];
