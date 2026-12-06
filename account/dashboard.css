@@ -92,3 +92,60 @@ body.account-active .account-dashboard{display:block!important}
 @media(max-width:780px){.dash-layout{grid-template-columns:1fr}.dash-nav{position:static;display:flex;overflow-x:auto;gap:5px;padding:8px;scrollbar-width:thin}.dash-nav button{flex:0 0 auto;width:auto;min-height:40px;padding:9px 12px;white-space:nowrap}.dash-nav button svg{width:17px;height:17px}.dash-hero{align-items:flex-start;flex-direction:column}.dash-hero-actions{width:100%}.dash-hero-actions .dash-button{flex:1}}
 @media(max-width:540px){.account-dashboard{margin-bottom:30px}.dash-hero{padding:20px;border-radius:20px}.dash-layout{gap:11px}.account-panel{padding:17px 14px;border-radius:18px}.panel-head{margin-bottom:17px}.panel-head h2{font-size:20px}.overview-grid{gap:7px}.overview-stat{padding:12px 9px}.overview-stat strong{font-size:21px}.overview-stat span{font-size:10px}.account-form{grid-template-columns:1fr;gap:12px}.account-field.full{grid-column:auto}.support-grid{grid-template-columns:1fr}.address-card,.favorite-card{align-items:flex-start}.address-card{flex-direction:column}.address-actions{width:100%;justify-content:flex-start}.favorite-actions{flex-direction:column;align-items:stretch}.favorite-actions a,.favorite-actions button{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){.account-dashboard,.address-editor.open{animation:none!important}.dash-button{transition:none!important}}
+
+
+/* Account navigation: focused landing page + one dedicated view at a time */
+.dash-layout{display:block;margin-top:15px}
+.dash-nav{display:none!important}
+.dash-hero{padding:25px 30px;border-radius:23px}
+.dash-hero p{max-width:560px}
+.dash-hero-actions{flex:0 0 auto}
+.account-panel{min-height:390px;padding:clamp(20px,3.2vw,34px);animation:acctRise .22s ease both}
+.account-panel[hidden]{display:none!important}
+.account-home-panel{min-height:0}
+.account-menu-group{margin-top:25px}
+.account-menu-group h3{margin:0 0 10px;color:#637467;font-size:13px;font-weight:900}
+.account-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.account-destination{display:flex;align-items:center;gap:12px;min-width:0;min-height:82px;padding:14px;border:1px solid #e4ebe2;border-radius:15px;background:linear-gradient(145deg,#fff,#fafcf9);color:#344d3e;text-align:right;font:inherit;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.account-destination:hover{transform:translateY(-2px);border-color:#cbdac8;box-shadow:0 9px 22px rgba(38,62,45,.07)}
+.account-destination:focus-visible,.back-to-account:focus-visible{outline:3px solid #a9c3aa;outline-offset:3px}
+.destination-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#edf4eb;color:#4b6b50;font-size:22px;font-weight:800}
+.destination-copy{display:block;min-width:0;flex:1}
+.destination-copy strong{display:block;color:#344d3e;font-size:14px;font-weight:900}
+.destination-copy small{display:block;margin-top:5px;color:#839087;font-size:11px;font-weight:600;line-height:1.65}
+.destination-arrow{color:#859487;font-size:19px}
+.destination-meta{min-width:25px;padding:4px 7px;border-radius:99px;background:#eff4ed;color:#506b53;text-align:center;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.panel-backline{margin-bottom:18px}
+.back-to-account{display:inline-flex;align-items:center;gap:8px;min-height:37px;padding:7px 12px;border:1px solid #e1e9df;border-radius:10px;background:#f9fbf8;color:#59705d;font:800 12px Tajawal,system-ui;cursor:pointer;transition:.18s}
+.back-to-account:hover{background:#edf4eb;border-color:#d2dfcf}
+.panel-head{margin-bottom:24px}
+.account-panel .panel-head h2{font-size:25px}
+.account-panel[aria-current="page"]{scroll-margin-top:18px}
+body.account-active .main{padding-top:12px}
+@media(max-width:700px){
+  .dash-hero{padding:20px;border-radius:19px}
+  .dash-hero-actions{width:auto}
+  .account-destinations{grid-template-columns:1fr;gap:8px}
+  .account-destination{min-height:72px;padding:11px}
+  .account-menu-group{margin-top:22px}
+  .account-panel{min-height:0;padding:20px 16px;border-radius:18px}
+  .account-panel .panel-head h2{font-size:22px}
+  .panel-backline{margin-bottom:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  .account-panel,.account-destination,.back-to-account{animation:none!important;transition:none!important}
+}
+
+/* Account home, settings forms, preset avatars and favorite item cards */
+.dash-layout{display:block}.account-primary-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.account-primary-actions .account-destination{min-height:102px;padding:16px}
+.destination-icon svg,.secondary-account-link svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.account-secondary{margin-top:25px;padding-top:18px;border-top:1px solid #edf1eb}.account-secondary h3{margin:0 0 11px;color:#6d7b70;font-size:13px}.account-secondary-actions{display:flex;flex-wrap:wrap;gap:9px}
+.secondary-account-link{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:9px 13px;border:1px solid #e5ebe3;border-radius:11px;background:#fbfcfa;color:#536b57;font:800 12px Tajawal,system-ui;cursor:pointer}.secondary-account-link:hover{background:#f0f5ee}
+.settings-stack{display:grid;gap:14px}.settings-card{padding:18px;border:1px solid var(--acct-line);border-radius:16px;background:#fbfcfa}.settings-card h3{margin:0 0 8px;color:#405b46;font-size:16px;font-weight:900}.settings-card>p,.settings-address-head p{margin:0 0 12px;color:#829087;font-size:12px;line-height:1.7}
+.settings-inline-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}.settings-inline-form .dash-button{min-width:150px;white-space:nowrap}.settings-address-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.settings-address-head h3{margin-bottom:5px}
+.avatar-choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.avatar-choice{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:8px 5px;border:1px solid #e2e9e0;border-radius:13px;background:#fff;color:#758278;font:800 11px Tajawal,system-ui;cursor:pointer}.avatar-choice svg{display:block;width:54px;height:54px}.avatar-choice.selected{border-color:#729274;background:#f0f6ee;box-shadow:0 0 0 2px #dce9d8}
+.gender-options{display:flex;gap:9px}.gender-option{display:flex;align-items:center;gap:8px;min-width:110px;padding:10px 14px;border:1px solid #e1e9df;border-radius:11px;background:#fff;color:#506455;font-size:13px;font-weight:800;cursor:pointer}.gender-option input{accent-color:#55765b}
+.favorite-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.favorite-card{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:12px;border:1px solid #e2e9e0;border-radius:15px;background:linear-gradient(145deg,#fff,#fafcf9)}.favorite-card-main{display:flex;align-items:center;gap:12px;min-width:0}
+.favorite-thumb{display:grid;place-items:center;width:88px;height:88px;flex:0 0 88px;overflow:hidden;border:1px solid #edf0e9;border-radius:12px;background:linear-gradient(145deg,#f4f7f0,#fff)}.favorite-thumb-image{width:100%;height:100%;object-fit:contain;padding:5px}.favorite-thumb-fallback{display:grid;place-items:center;width:100%;height:100%;font-size:36px;background:linear-gradient(145deg,#eaf1e7,#fff)}.favorite-thumb-fallback.pastry{background:linear-gradient(145deg,#f6eee0,#fff)}.favorite-thumb-fallback.dessert{background:linear-gradient(145deg,#f2e9ee,#fff)}
+.favorite-product-copy{display:grid;gap:7px;min-width:0}.favorite-product-copy strong{color:#344d3e;font-size:14px;font-weight:900;line-height:1.6}.favorite-price{color:#9a743e;font-size:13px;font-weight:900}.favorite-heart-remove{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid #f0d9d8;border-radius:50%;background:#fff6f5;color:#c45d59;cursor:pointer}.favorite-heart-remove svg{width:21px;height:21px;fill:currentColor;stroke:currentColor;stroke-width:1.2}.favorite-heart-remove:hover{background:#fce9e7}
+@media(max-width:700px){.account-primary-actions{grid-template-columns:1fr}.account-primary-actions .account-destination{min-height:76px}.settings-inline-form{grid-template-columns:1fr}.settings-inline-form .dash-button{width:100%}.favorite-list{grid-template-columns:1fr}.favorite-thumb{width:76px;height:76px;flex-basis:76px}.settings-address-head{align-items:flex-start;flex-direction:column}.avatar-choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.avatar-choice{padding:6px 3px}.avatar-choice svg{width:44px;height:44px}}
