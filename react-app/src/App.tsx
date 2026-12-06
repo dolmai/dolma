@@ -22,7 +22,8 @@ type SavedAddress = { id:string; label:string; recipientName:string; phone:strin
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
 const phone="9647880029517";
-import { Card, Glyph } from "./components/storefront/StorefrontPrimitives";
+import { Glyph } from "./components/storefront/StorefrontPrimitives";
+import CategoryProductList from "./components/storefront/CategoryProductList";
 
 export default function App(){
  const [active,setActive]=useState<string|null>(null),[currentHash,setCurrentHash]=useState(()=>location.hash.slice(1)||"home"),[homeSearch,setHomeSearch]=useState(""),[cart,setCart,cartPersistenceAvailable]=usePersistentState<CartItem[]>("dolmaCart",[],sanitizeCart),[customer,setCustomer]=usePersistentState<CustomerDetails>("dolmaCustomerDetails",blank),[favorites,setFavorites]=useState<string[]>([]),[favoriteAuthOpen,setFavoriteAuthOpen]=useState(false),[checkoutAuthOpen,setCheckoutAuthOpen]=useState(false);
@@ -95,7 +96,7 @@ export default function App(){
    {category&&<p className="order-guide" style={{display:category.id==="lahanah"?"none":undefined}}>اضغط «أضف للسلة» وحدد الكمية، وراح ينضاف الصنف تلقائياً إلى سلتك.</p>}
    {category&&category.id!=="lahanah"&&<section className="search-section subpage-search" aria-label="البحث عن الأصناف"><label className="search-field"><Glyph kind="search"/><input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="ابحث عن صنف..." autoComplete="off"/></label><div className="search-results" id="subpage-search-results" aria-live="polite"/></section>}
    <div className={["featured","delivery","faq"].includes(currentHash)?"items utility-items":"items"} id="items">
-    {category&&<>{(category.ingredients?.length??0)>0&&<div className="grape-specs"><h2>المكونات:</h2><div className="grape-specs-grid">{(category.ingredients??[]).map(ingredient=><p key={ingredient}>{ingredient}</p>)}</div></div>}{shown.map(product=><Card key={product.id} product={product} qty={qty(product.id)} favorite={favorites.includes(product.id)} add={()=>setQty(product.id,qty(product.id)+1)} change={quantity=>setQty(product.id,quantity)} toggle={()=>void toggleFavorite(product.id)}/>)}</>}
+    <CategoryProductList category={category} products={shown} quantityFor={qty} favorites={favorites} onSetQuantity={setQty} onToggleFavorite={toggleFavorite}/>
     {currentHash==="about"&&<AboutSection/>}
     {currentHash==="featured"&&<FeaturedSection items={featured} onChoose={choose}/>}
     {currentHash==="delivery"&&<DeliverySection/>}
