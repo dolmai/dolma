@@ -1,6 +1,6 @@
 import { AUTH_API, ORDERS_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeftIcon, ArrowUpIcon, BackspaceIcon, CheckCircleIcon, CheckIcon, HeartIcon, LeafIcon, MinusIcon, PlantIcon, PlusIcon, SmileySadIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowUpIcon, BackspaceIcon, HeartIcon, LeafIcon, MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { categories, featuredIds, findProduct, money } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails } from "./types";
@@ -11,19 +11,14 @@ import FreshnessNotice from "./components/storefront/FreshnessNotice";
 import StoreFooter from "./components/storefront/StoreFooter";
 import AuthDialogs from "./components/storefront/AuthDialogs";
 import CartDrawer from "./components/storefront/CartDrawer";
+import OrderReviewModal from "./components/storefront/OrderReviewModal";
 import { sanitizeCart } from "./utils/cart";
 import { normalizeSearchText } from "./utils/search";
 type SavedAddress = { id:string; label:string; recipientName:string; phone:string; address:string; areaFee:number; isDefault:number };
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
 const phone="9647880029517";
-import {
-  Card,
-  Glyph,
-  MapPinIconPlaceholder,
-  PhoneIconPlaceholder,
-  UserIconPlaceholder,
-} from "./components/storefront/StorefrontPrimitives";
+import { Card, Glyph } from "./components/storefront/StorefrontPrimitives";
 
 export default function App(){
  const [active,setActive]=useState<string|null>(null),[currentHash,setCurrentHash]=useState(()=>location.hash.slice(1)||"home"),[homeSearch,setHomeSearch]=useState(""),[cart,setCart,cartPersistenceAvailable]=usePersistentState<CartItem[]>("dolmaCart",[],sanitizeCart),[customer,setCustomer]=usePersistentState<CustomerDetails>("dolmaCustomerDetails",blank),[favorites,setFavorites]=useState<string[]>([]),[favoriteAuthOpen,setFavoriteAuthOpen]=useState(false),[checkoutAuthOpen,setCheckoutAuthOpen]=useState(false);
@@ -125,22 +120,15 @@ export default function App(){
   onAddressLabelChange={setAddressLabel} onSaveAddress={saveAddress}
   onCustomerFieldChange={updateCustomerField} onNoteChange={value=>{setNoteTouched(true);updateCustomerField("note",value);}}
   onDeliveryChange={setDelivery} onContinue={handleCartContinue}
-/>}{review&&<div className="review-overlay open" id="order-review-overlay" aria-hidden="false" onMouseDown={event=>{if(event.target===event.currentTarget&&!orderSending){setReview(false);setOrderSuccess(false);setFinalConfirmation(false);setOrderDuplicate(false);}}}>
-  <section className="review-panel" role="dialog" aria-modal="true" aria-labelledby="review-title">
-   <div className="review-head"><span className="review-head-mark" aria-hidden="true"><PlantIcon size={38} aria-hidden="true" weight="regular"/></span><div><span className="review-kicker">دولمة ست البيت</span><h2 id="review-title">مراجعة تفاصيل طلبك</h2><p>راجع التفاصيل ثم أكّد طلبك حتى يوصلنا مباشرةً.</p></div></div>
-   <div className="review-body" style={{display:orderSuccess?"none":undefined}}>
-    <div className="order-steps review-progress" aria-label="مراحل الطلب"><span className="order-step done"><span className="order-step-number"><CheckIcon size={14} aria-hidden="true" weight="regular"/></span> السلة</span><i className="order-step-line"/><span className="order-step active"><span className="order-step-number">2</span> المراجعة</span><i className="order-step-line"/><span className="order-step"><span className="order-step-number">3</span> التأكيد</span></div>
-    <p className="review-intro">كل التفاصيل قدامك، راجع الكميات والمبالغ بهدوء.</p><div className="review-table-head"><span>الصنف والكمية</span><span>السعر</span></div>
-    <div className="review-lines" id="review-lines">{cart.map((item,index)=>{const product=findProduct(item.productId)!;return <div className="review-line" key={item.productId}><LeafIcon className="review-line-icon" size={19} aria-hidden="true" weight="regular"/><span>{index+1}. {product.name} × {item.quantity}</span><strong>{money(product.price*item.quantity)}</strong></div>;})}</div>
-    <div className="review-totals"><div className="review-total-row"><span>مجموع الأصناف</span><strong id="review-subtotal">{money(subtotal)}</strong></div><div className="review-total-row"><span>أجور التوصيل</span><strong id="review-delivery">{money(delivery)}</strong></div><div className="review-total-row final"><span>المجموع النهائي</span><strong id="review-total">{money(subtotal+delivery)}</strong></div></div>
-    <div className="review-customer" id="review-customer">الاسم: {customer.name} · الهاتف: {normalizeIraqiPhone(customer.phone)}<br/>العنوان: {customer.address}<br/>منطقة التوصيل: {delivery===5000?"الأقضية والنواحي — 5,000 دينار":"داخل مركز محافظة الديوانية — 3,000 دينار"}</div>
-    {customer.note.trim()&&<div className="review-note" id="review-note">ملاحظة الزبون: {customer.note.trim()}</div>}
-    <div className="review-actions" id="review-actions" style={{display:finalConfirmation?"none":undefined}}><button type="button" className="review-edit" onClick={()=>setReview(false)}>رجوع للتعديل</button><button type="button" className="review-confirm" onClick={()=>setFinalConfirmation(true)}><CheckIcon className="order-review-icon" size={20} aria-hidden="true" weight="regular"/><span>متابعة للتأكيد</span></button></div>
-    {finalConfirmation&&<div className="final-order-confirmation" id="final-order-confirmation"><div className="final-confirmation-mark" aria-hidden="true"><WarningIcon size={26} aria-hidden="true" weight="regular"/></div><h3>تأكيد إرسال الطلب</h3><p>{isPreviewDeployment?"هذا طلب تجريبي يُحفظ في قاعدة اختبار منفصلة، ولا يرسل للمطبخ أو تيليگرام. تأكد من الأصناف والكميات والعنوان قبل التجربة.":"بعد تأكيدك، راح يوصل طلبك مباشرةً إلى مطبخ دولمة ست البيت حتى نبدأ بمتابعته وتجهيزه. تأكد أن الأصناف والكميات والعنوان صحيحة."}</p><div className="final-confirmation-actions"><button type="button" className="final-confirmation-back" onClick={()=>setFinalConfirmation(false)}>رجوع للمراجعة</button><button type="button" className="final-confirmation-send" disabled={orderSending} onClick={send}>{orderSending?"جاري إرسال الطلب...":"إرسال الطلب الآن"}</button></div></div>}
-   </div>
-   <div className="review-success" id="review-success" aria-live="polite" style={{display:orderSuccess?"block":"none"}}><div className="order-steps review-progress"><span className="order-step done"><CheckIcon size={14} aria-hidden="true" weight="regular"/> السلة</span><i className="order-step-line"/><span className="order-step done"><CheckIcon size={14} aria-hidden="true" weight="regular"/> المراجعة</span><i className="order-step-line"/><span className="order-step active">3 تم الاستلام</span></div><div className="review-success-icon"><CheckCircleIcon size={30} aria-hidden="true" weight="regular"/></div><h3>{orderDuplicate?"هذا الطلب مسجّل من قبل":"تم استلام طلبك بنجاح"}</h3><p>{orderDuplicate?"ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة.":isPreviewDeployment?"تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ.":"تم استلام طلبك بنجاح. إذا تحتاج مساعدة بخصوص طلبك، تواصل ويانه على واتساب."}</p>{!isPreviewDeployment&&!orderDuplicate&&<p className="whatsapp-followup-note">وإذا تحتاج تتواصل ويانه، تگدر ترسل تفاصيل الطلب على واتساب.</p>}{whatsappUrl&&!orderDuplicate&&<a id="review-open-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">إرسال تفاصيل الطلب على واتساب أيضاً</a>}<button type="button" id="review-success-close" onClick={()=>{setReview(false);setOrderSuccess(false);setFinalConfirmation(false);setOrderDuplicate(false);setWhatsappUrl("");}}>رجوع للموقع</button></div>
-  </section>
- </div>}
+/>}<OrderReviewModal
+  open={review} setReview={setReview} orderSending={orderSending}
+  orderSuccess={orderSuccess} setOrderSuccess={setOrderSuccess}
+  finalConfirmation={finalConfirmation} setFinalConfirmation={setFinalConfirmation}
+  orderDuplicate={orderDuplicate} setOrderDuplicate={setOrderDuplicate}
+  cart={cart} customer={customer} delivery={delivery} subtotal={subtotal}
+  isPreviewDeployment={isPreviewDeployment} whatsappUrl={whatsappUrl}
+  setWhatsappUrl={setWhatsappUrl} onSend={send}
+/>
  <AuthDialogs checkoutOpen={checkoutAuthOpen} favoritesOpen={favoriteAuthOpen} onCloseCheckout={()=>setCheckoutAuthOpen(false)} onCloseFavorites={()=>setFavoriteAuthOpen(false)} />{notice&&<div className="notice" role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
  <StoreFooter />
  <button type="button" className={showBackToTop?"back-to-top visible":"back-to-top"} aria-label="الرجوع إلى أعلى الصفحة" title="الرجوع للأعلى" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}><ArrowUpIcon size={25} aria-hidden="true" weight="regular"/></button>
