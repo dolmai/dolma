@@ -15,3 +15,5 @@
 @media(max-width:760px){.inbox-workspace.has-thread{height:calc(var(--app-height,100dvh) - 132px)}.inbox-workspace.has-thread .inbox-thread{height:100%;min-height:0}.inbox-workspace.has-thread .thread-messages{min-height:0}}
 
 .inbox-list-count{display:block;margin-top:3px;color:#839286;font-size:11px;font-weight:700}.theme-dark .inbox-list-count{color:#a9b6c2}
+
+.message-caption{display:block;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:12px;color:inherit}.inbox-photo-link{display:block;max-width:100%}.inbox-photo-link .inbox-photo{display:block;max-width:min(100%,320px);height:auto;max-height:360px;object-fit:contain;border-radius:10px;cursor:zoom-in}
