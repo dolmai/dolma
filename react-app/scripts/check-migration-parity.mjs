@@ -85,8 +85,8 @@ const legacyFaqEnd = legacyStore.indexOf("</section>", legacyFaqStart);
 const reactFaqEnd = reactStore.indexOf("</section>", reactFaqStart);
 const legacyFaqBlock = legacyStore.slice(legacyFaqStart, legacyFaqEnd);
 const reactFaqBlock = reactStore.slice(reactFaqStart, reactFaqEnd);
-const legacyFaqCount = [...legacyFaqBlock.matchAll(/<details\\b/g)].length;
-const reactFaqCount = [...reactFaqBlock.matchAll(/<details\\b/g)].length;
+const legacyFaqCount = [...legacyFaqBlock.matchAll(/<details\b/g)].length;
+const reactFaqCount = [...reactFaqBlock.matchAll(/<details\b/g)].length;
 assert.equal(legacyFaqCount, 5, "Legacy FAQ count changed; review content before migration");
 assert.equal(reactFaqCount, legacyFaqCount, "React FAQ count differs from production");
 
