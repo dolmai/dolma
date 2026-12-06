@@ -1,0 +1,12 @@
+name = "dolma-orders-react-preview"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dolma-orders-audit-test"
+database_id = "c69f50ec-0e98-4cf4-93a8-07a9b4ae4092"
+
+[vars]
+PREVIEW_ONLY = "true"
