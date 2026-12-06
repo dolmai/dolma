@@ -4,7 +4,7 @@ import {
   ReceiptIcon, ShieldCheckIcon, SignOutIcon, SlidersHorizontalIcon, UserIcon,
 } from "@phosphor-icons/react";
 
-function AccountIcon({name}:{name:string}){
+export default function AccountIcon({name}:{name:string}){
  const icons:Record<string,ReactNode>={
   overview:<HouseIcon className="account-nav-icon" size={21} weight="regular"/>,
   profile:<UserIcon className="account-nav-icon" size={21} weight="regular"/>,

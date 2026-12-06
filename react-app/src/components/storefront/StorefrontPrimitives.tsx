@@ -6,7 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import { products } from "../../data/catalog";
 
-function Glyph({kind,className=""}:{kind:"home"|"cart"|"user"|"search"|"close"|"plus"|"minus"|"heart";className?:string}) {
+export function Glyph({kind,className=""}:{kind:"home"|"cart"|"user"|"search"|"close"|"plus"|"minus"|"heart";className?:string}) {
  const icons:Record<typeof kind,ReactNode>={
   home:<HouseIcon className={className} size={24} weight="regular"/>,
   cart:<ShoppingCartIcon className={className} size={22} weight="regular"/>,
@@ -19,10 +19,10 @@ function Glyph({kind,className=""}:{kind:"home"|"cart"|"user"|"search"|"close"|"
  };
  return <span className="glyph-icon" aria-hidden="true">{icons[kind]}</span>;
 }
-const UserIconPlaceholder=()=> <UserIcon size={22} aria-hidden="true" weight="regular"/>;
-const PhoneIconPlaceholder=()=> <DeviceMobileIcon size={22} aria-hidden="true" weight="regular"/>;
-const MapPinIconPlaceholder=()=> <MapPinIcon size={22} aria-hidden="true" weight="regular"/>;
-function CategoryGlyph({id}:{id:string}) {
+export const UserIconPlaceholder=()=> <UserIcon size={22} aria-hidden="true" weight="regular"/>;
+export const PhoneIconPlaceholder=()=> <DeviceMobileIcon size={22} aria-hidden="true" weight="regular"/>;
+export const MapPinIconPlaceholder=()=> <MapPinIcon size={22} aria-hidden="true" weight="regular"/>;
+export function CategoryGlyph({id}:{id:string}) {
  const icons:Record<string,ReactNode>={
   dolma:<BowlFoodIcon className="tile-icon" size={22} weight="regular"/>,
   lahanah:<BowlFoodIcon className="tile-icon" size={22} weight="regular"/>,
@@ -33,7 +33,7 @@ function CategoryGlyph({id}:{id:string}) {
  };
  return icons[id]||<BowlFoodIcon className="tile-icon" size={22} weight="regular"/>;
 }
-function Card({product,qty,favorite,add,change,toggle}:{product:(typeof products)[number];qty:number;favorite:boolean;add:()=>void;change:(n:number)=>void;toggle:()=>void}){
+export function Card({product,qty,favorite,add,change,toggle}:{product:(typeof products)[number];qty:number;favorite:boolean;add:()=>void;change:(n:number)=>void;toggle:()=>void}){
  const isGrapeBox=product.id.startsWith("grape-");
  const categoryKey=product.id.split("-")[0];
  const horizontal=["dolma","grape","lahanah"].includes(categoryKey);
