@@ -4,7 +4,7 @@ import {
   LeafIcon, MagnifyingGlassIcon, MapPinIcon, MinusIcon, PizzaIcon,
   PlusIcon, ShoppingCartIcon, UserIcon, XIcon,
 } from "@phosphor-icons/react";
-import { products } from "../../data/catalog";
+import { money, products } from "../../data/catalog";
 
 export function Glyph({kind,className=""}:{kind:"home"|"cart"|"user"|"search"|"close"|"plus"|"minus"|"heart";className?:string}) {
  const icons:Record<typeof kind,ReactNode>={
