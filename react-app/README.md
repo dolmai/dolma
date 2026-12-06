@@ -1,21 +1,25 @@
 # React + Vite migration workspace
 
-This directory is an isolated development workspace. It is deliberately not wired to the production Pages entry point yet.
+This is the isolated React application for the Dolma storefront and customer-facing/support surfaces.
+
+## Routes
+- `/` — storefront, catalog, cart, checkout, customer assistant and order lookup.
+- `/account/` — customer sign-in, email OTP, profile, saved addresses, favorites, preferences and account security.
+- `/admin-inbox/` — Telegram Mini App conversation inbox, reply, photo attachment and conversation status.
 
 ## Local development
-
 ```sh
 cd react-app
 npm install
 npm run dev
+npm run typecheck
 npm run build
+npm run preview
 ```
 
-## Migration guardrails
-
-- The production root `index.html` remains the live storefront entry point.
-- `account/`, `auth/worker.js`, D1 migrations, `sw.js`, and the current manifest remain untouched in this phase.
-- Do not change Cloudflare Pages build settings until the React implementation has parity coverage and a reviewed cutover plan.
-- Migrate storefront behavior in small slices, with the legacy implementation retained until each slice is verified.
-
-The current React screen is only a workspace smoke-test shell, not a replacement storefront.
+## Cutover safeguards
+- This build is not connected to production Cloudflare Pages yet.
+- Existing order, customer-auth, and AI Worker APIs remain external and unchanged.
+- D1 schema and migrations remain unchanged.
+- The legacy root pages remain available as a rollback reference until route parity and browser testing are complete.
+- Do not change production Pages settings or merge this branch until the preview has passed desktop, tablet and mobile checks.
