@@ -2,6 +2,7 @@ import { isPreviewDeployment } from "./config/endpoints";
 import { useState } from "react";
 import { ArrowUpIcon } from "@phosphor-icons/react";
 
+import { categories } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, CustomerDetails, SavedAddress } from "./types";
 import Assistant from "./Assistant";
@@ -39,7 +40,7 @@ export default function App(){
  useCustomerAccountSync({cartOpen,noteTouched,customer,delivery,setCart,setDelivery,setCustomer,setAddresses,setSelectedAddressId,setFavorites});
  useModalBehavior({cartOpen,review,favoriteAuthOpen,checkoutAuthOpen,setCartOpen,setReview,setFavoriteAuthOpen,setCheckoutAuthOpen});
  const {quantityFor:qty,setQuantity:setQty,removeCartItem,undoRemoveCartItem,lastRemovedCartItem,setLastRemovedCartItem}=useCartActions(cart,setCart);
- const {featured,category,homeMatches,totalQty,subtotal,shown,utilityPages,showHome,pageTitle}=useStoreCatalogView({homeSearch,active,cart,search,currentHash});
+ const {featured,category,homeMatches,totalQty,subtotal,shown,showHome,pageTitle}=useStoreCatalogView({homeSearch,active,cart,search,currentHash});
  const saveAddress=useSaveAddress({
   customer,delivery,addresses,addressLabel,
   setAddressFeedback,setAddresses,setSelectedAddressId,setCustomer,setDelivery,
