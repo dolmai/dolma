@@ -174,6 +174,11 @@ assert.ok(apiConfig.includes('window.location.hostname.endsWith("." + PREVIEW_HO
 assert.ok(apiConfig.includes("dolma-orders.bblaock.workers.dev"), "Production React build must retain the production orders Worker");
 assert.ok(reactStore.includes('fetch(ORDERS_API+"/order"'), "Checkout does not use the environment-specific orders API");
 assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
+assert.ok(reactAccount.includes('className="account-menu-toggle"') && reactAccount.includes('className="account-menu-drawer"'), "Customer account navigation must stay inside the hamburger menu");
+assert.ok(reactAccount.includes('value==="overview")return "orders"'), "Customer account must open on order tracking by default");
+assert.ok(reactAccount.includes('ORDERS_API+"/customer/orders?phone="'), "Customer account must query order history by phone");
+assert.ok(reactAccount.includes('orderStatuses:Record<string,string>'), "Customer account is missing order status labels");
+assert.ok(!reactAccount.includes("فتح متابعة الطلبات في المتجر"), "Order tracking must be available directly in the customer account");
 assert.ok(reactInbox.includes("isPreviewDeployment"), "Admin inbox must switch to safe demo mode on React preview");
 assert.ok(previewOrdersWorker.includes('const PREVIEW_ORIGIN = "https://dolma-react-preview.pages.dev";'), "Preview orders Worker origin is not restricted to the exact preview host");
 assert.ok(previewOrdersWorker.includes('env.PREVIEW_ONLY !== "true"'), "Preview orders Worker is missing its explicit isolation guard");
