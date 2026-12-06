@@ -24,3 +24,5 @@
 .manage-addresses-link{grid-column:1/-1;justify-self:start;padding:2px 3px;color:#55745d;font-size:12px;font-weight:900;text-decoration:underline;text-underline-offset:3px}
 
 .text-only-product{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:22px}.text-only-product-title{margin:0;text-align:center;color:#354a39;font-size:20px;font-weight:900}.text-only-product .product-info{width:100%}
+
+.review-totals{display:grid;gap:5px;margin:12px 0;padding:12px 14px;border:1px solid #e3eade;border-radius:13px;background:#f8faf5}.review-totals p{display:flex;justify-content:space-between;gap:12px;margin:0;color:#738075;font-size:13px}.review-totals p strong{color:#405b45;white-space:nowrap}.review-totals .review-final{margin-top:5px;padding-top:9px;border-top:1px solid #dce5d8;color:#405b45;font-weight:900;font-size:15px}.review-totals .review-final strong{font-size:18px}.review-note{margin:10px 0;padding:11px 13px;border:1px solid #e7e5d7;border-radius:12px;background:#faf8ef;color:#5f6a57;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
