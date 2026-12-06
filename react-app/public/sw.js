@@ -43,8 +43,8 @@ self.addEventListener('fetch', event => {
           .catch(() => response);
       }).catch(async () => {
         return (await caches.match(request)) ||
-          (url.pathname.endsWith('/account/') ? await caches.match('./account/index.html') : null) ||
-          (url.pathname.endsWith('/admin-inbox/') ? await caches.match('./admin-inbox/index.html') : null) ||
+          ((url.pathname === '/account' || url.pathname.endsWith('/account/')) ? await caches.match('./account/index.html') : null) ||
+          ((url.pathname === '/admin-inbox' || url.pathname.endsWith('/admin-inbox/')) ? await caches.match('./admin-inbox/index.html') : null) ||
           (await caches.match('./')) ||
           (await caches.match('./index.html'));
       })
