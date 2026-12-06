@@ -12,16 +12,16 @@ function sanitizeCart(value:unknown):CartItem[]{if(!Array.isArray(value))return 
 const phone="9647880029517";
 function normalizeIraqiPhone(value:string){let digits=String(value||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^0-9]/g,"");if(digits.startsWith("00964"))digits="0"+digits.slice(5);else if(digits.startsWith("964"))digits="0"+digits.slice(3);if(/^7[0-9]{9}$/.test(digits))digits="0"+digits;return digits;}
 function normalizeSearchText(value:string){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\u0600-\u06FFa-z0-9\s]/g," ").replace(/\s+/g," ").trim();}
-function Glyph({kind}:{kind:"home"|"cart"|"user"|"search"|"close"|"plus"|"minus"|"heart"}) {
+function Glyph({kind,className=""}:{kind:"home"|"cart"|"user"|"search"|"close"|"plus"|"minus"|"heart";className?:string}) {
  const icons:Record<typeof kind,ReactNode>={
-  home:<HouseIcon size={22} weight="regular"/>,
-  cart:<ShoppingCartIcon size={22} weight="regular"/>,
-  user:<UserIcon size={22} weight="regular"/>,
-  search:<MagnifyingGlassIcon size={22} weight="regular"/>,
-  close:<XIcon size={22} weight="regular"/>,
-  plus:<PlusIcon size={20} weight="bold"/>,
-  minus:<MinusIcon size={20} weight="bold"/>,
-  heart:<HeartIcon size={22} weight="regular"/>
+  home:<HouseIcon className={className} size={22} weight="regular"/>,
+  cart:<ShoppingCartIcon className={className} size={22} weight="regular"/>,
+  user:<UserIcon className={className} size={22} weight="regular"/>,
+  search:<MagnifyingGlassIcon className={className} size={22} weight="regular"/>,
+  close:<XIcon className={className} size={22} weight="regular"/>,
+  plus:<PlusIcon className={className} size={20} weight="bold"/>,
+  minus:<MinusIcon className={className} size={20} weight="bold"/>,
+  heart:<HeartIcon className={className} size={22} weight="regular"/>
  };
  return <span className="glyph-icon" aria-hidden="true">{icons[kind]}</span>;
 }
@@ -33,7 +33,7 @@ function Card({product,qty,favorite,add,change,toggle}:{product:(typeof products
  const categoryKey=product.id.split("-")[0];
  const horizontal=["dolma","grape","lahanah"].includes(categoryKey);
  const favoriteButton=<button type="button" className={favorite?"product-favorite-toggle is-favorite":"product-favorite-toggle"} onClick={toggle} aria-pressed={favorite}><span aria-hidden="true">{favorite?"♥":"♡"}</span><span>{favorite?"محفوظ بمفضلتك":"حفظ بالمفضلة"}</span></button>;
- const cartAction=<div className="product-action" data-product-action data-cart-key={categoryKey}><button type="button" className="add-cart-btn" onClick={add}><Glyph kind="cart"/><span>أضف للسلة</span></button></div>;
+ const cartAction=<div className="product-action" data-product-action data-cart-key={categoryKey}><button type="button" className="add-cart-btn" onClick={add}><Glyph kind="cart" className="add-cart-icon"/><span>أضف للسلة</span></button></div>;
  const quantity=<div className="card-quantity-control" aria-label={isGrapeBox?"عدد البوكسات في السلة":"الكمية في السلة"}><button type="button" aria-label="زيادة الكمية" onClick={()=>change(Math.min(99,qty+1))}><Glyph kind="plus"/></button><strong className="card-quantity-number">{qty}</strong><button type="button" aria-label="تقليل الكمية" onClick={()=>change(Math.max(0,qty-1))}><Glyph kind="minus"/></button></div>;
  if(horizontal)return <article className="item product-card dolma-horizontal-card dolma-layout-card" data-product-id={product.id}><div className="dolma-product-media">{product.image?<img className="dolma-product-image" src={product.image} alt={product.name} loading="lazy" decoding="async"/>:<div className="dolma-product-image" aria-hidden="true"/>}<div className="dolma-product-name"><b>{product.name}</b></div></div><div className="dolma-product-info">{isGrapeBox&&<span className="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>}{product.detail&&<span className="product-detail">{product.detail}</span>}<strong className="product-price">{money(product.price)}</strong>{favoriteButton}{qty?quantity:cartAction}</div></article>;
  return <article className="item product-card" data-product-id={product.id}><b>{product.name}</b>{isGrapeBox&&<span className="product-detail">سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>}{product.detail&&<span className="product-detail">{product.detail}</span>}<strong className="product-price">{money(product.price)}</strong>{favoriteButton}{qty?quantity:cartAction}</article>;
@@ -129,7 +129,7 @@ export default function App(){
  </main>
  <nav className="app-bottom-nav" aria-label="تنقل المتجر" dir="rtl">
   <a href="#home" className="bottom-nav-link" data-bottom-nav="home" onClick={event=>{event.preventDefault();home();}}><Glyph kind="home"/><span>الرئيسية</span></a>
-  <button style={{display:currentHash==="about"?"none":undefined}} className={totalQty?"cart-fab bottom-nav-cart has-items":"cart-fab bottom-nav-cart"} type="button" id="open-cart" aria-label="فتح سلة الطلبات" onClick={()=>setCartOpen(true)}><Glyph kind="cart"/><span className="cart-fab-label">السلة</span><span className="cart-count" id="cart-count">{totalQty||""}</span></button>
+  <button style={{display:currentHash==="about"?"none":undefined}} className={totalQty?"cart-fab bottom-nav-cart has-items":"cart-fab bottom-nav-cart"} type="button" id="open-cart" aria-label="فتح سلة الطلبات" onClick={()=>setCartOpen(true)}><Glyph kind="cart" className="cart-fab-icon"/><span className="cart-fab-label">السلة</span><span className="cart-count" id="cart-count">{totalQty||""}</span></button>
   <a href="/account/" className="bottom-nav-link" data-bottom-nav="account"><Glyph kind="user"/><span>حسابي</span></a>
  </nav>
  {cartOpen&&<div className="cart-overlay open" id="cart-overlay" aria-hidden="false" onMouseDown={event=>{if(event.target===event.currentTarget)setCartOpen(false);}}>
