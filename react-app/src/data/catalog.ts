@@ -8,6 +8,7 @@ export const categories: Category[] = [
     title: "أسعار الدولمة",
     label: "دولمة",
     description: "أنواع الدولمة المختلفة",
+    imageAlt: "دولمة عراقية مشكلة",
     image: img("D3AD99D1-9CA1-48AE-98F6-3B6A9D8DE5D0"),
     ingredients: ["أرز (العنبر)", "لحم (فريش وليس مجمد)", "بصل", "طماطم", "مقدوس", "بهارات", "محاشي (اختياري حسب الطلب)"],
     products: [
@@ -22,7 +23,8 @@ export const categories: Category[] = [
     id: "lahanah",
     title: "دولمة لهانة",
     label: "دولمة لهانة",
-    description: "دولمة اللهانة بطعم بيتي",
+    description: "عرض القسم",
+    imageAlt: "دولمة لهانة",
     image: img("BA131DB9-94BB-4068-A382-6CCA82599328"),
     ingredients: ["لهانة", "أرز (العنبر)", "لحم (فريش وليس مجمد)", "بصل", "طماطم", "مقدوس", "بهارات", "محاشي (اختياري حسب الطلب)"],
     products: [
@@ -37,7 +39,8 @@ export const categories: Category[] = [
     id: "grape",
     title: "ورق العنب – كلاسيك",
     label: "ورق عنب",
-    description: "أحجام متعددة من ورق العنب",
+    description: "أنواع ورق العنب",
+    imageAlt: "ورق عنب",
     image: img("FBE48382-445D-401C-B113-BAA60531307A"),
     ingredients: ["أرز (العنبر)", "زيت الزيتون (الأصلي)", "نعناع", "طماطم", "ليمون", "دبس الرمان", "الحموضة مع الرمان (حسب الطلب)"],
     products: [
@@ -55,6 +58,7 @@ export const categories: Category[] = [
     title: "أسعار الفطائر",
     label: "فطائر",
     description: "أشهى أنواع الفطائر",
+    imageAlt: "فطائر",
     image: img("F0BAE711-6028-4661-8316-08A2A5C725A7"),
     products: [
       {id:"pastries-0",name:"فطائر الدجاج",detail:"5 قطع",price:3000},
@@ -68,7 +72,8 @@ export const categories: Category[] = [
     id: "basbousa",
     title: "أسعار البسبوسة",
     label: "بسبوسة",
-    description: "بسبوسة بطعم غني",
+    description: "أنواع البسبوسة",
+    imageAlt: "بسبوسة",
     image: img("EE7F65E7-CED1-490D-9269-3DFE8F96ADFB"),
     ingredients: ["حليب جوز الهند", "سميد", "زيت", "فانيلا"],
     products: [
@@ -81,6 +86,7 @@ export const categories: Category[] = [
     title: "أسعار الكيك",
     label: "كيك",
     description: "أنواع الكيك المختلفة",
+    imageAlt: "كيك",
     image: img("CE4BF778-58F8-46A4-A006-15F36668AD29"),
     ingredients: ["طحين", "بيض", "زيت", "حليب"],
     products: [
