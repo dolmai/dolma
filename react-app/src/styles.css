@@ -287,3 +287,209 @@ button {
 }
 
 /* Tajawal global font verification build. */
+
+/* Mobile category cards: keep every category in the same two-column rhythm. */
+@media (max-width: 760px) {
+  #root #categories .cards {
+    display: grid !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    margin-inline: auto !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: start !important;
+    justify-items: center !important;
+    column-gap: 12px !important;
+    row-gap: 18px !important;
+    padding: 10px 8px 22px !important;
+  }
+
+  #root #categories .cards > .card,
+  #root #categories .cards > .card:nth-child(5),
+  #root #categories .cards > .card:nth-child(6) {
+    display: flex !important;
+    grid-column: auto !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    margin: 0 !important;
+  }
+
+  #root #categories .cards > .card img.category-thumb {
+    width: clamp(136px, 41vw, 172px) !important;
+    height: clamp(136px, 41vw, 172px) !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+
+  #root #categories .cards > .card h2 {
+    font-size: clamp(16px, 4.4vw, 19px) !important;
+    padding-inline: 8px !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Footer accordions: distinct, tappable rows with visible expanded content. */
+#root #site-footer .footer-groups {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+#root #site-footer .footer-group {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(104, 126, 99, .16);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .66);
+  box-shadow: 0 5px 18px rgba(51, 69, 49, .045);
+}
+
+#root #site-footer .footer-group summary {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 0 15px;
+  cursor: pointer;
+  list-style: none;
+}
+
+#root #site-footer .footer-group summary::-webkit-details-marker {
+  display: none;
+}
+
+#root #site-footer .footer-group .footer-summary-icon {
+  flex: 0 0 auto;
+  transition: transform .18s ease;
+}
+
+#root #site-footer .footer-group[open] .footer-summary-icon {
+  transform: rotate(180deg);
+}
+
+#root #site-footer .footer-group .footer-links {
+  display: grid;
+  gap: 0;
+  padding: 0 15px 12px;
+}
+
+#root #site-footer .footer-group .footer-links a {
+  width: 100%;
+  padding: 9px 0;
+  border-top: 1px solid rgba(104, 126, 99, .10);
+}
+
+#root #site-footer .footer-bottom {
+  row-gap: 8px;
+}
+
+@media (max-width: 700px) {
+  #root #site-footer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+
+  #root #site-footer .footer-groups {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 9px !important;
+    padding: 18px 0 20px !important;
+  }
+
+  #root #site-footer .footer-group summary {
+    min-height: 56px !important;
+    padding-inline: 15px !important;
+  }
+
+  #root #site-footer .footer-group .footer-links {
+    padding: 0 15px 12px !important;
+  }
+
+  #root #site-footer .footer-bottom {
+    padding-top: 16px !important;
+    padding-bottom: 8px !important;
+  }
+}
+
+/* Cart action: a compact rounded rectangle, not a circular/oval floating bubble. */
+#root .app-bottom-nav .bottom-nav-cart,
+#root .app-bottom-nav .bottom-nav-cart:not(.has-items),
+#root .app-bottom-nav .bottom-nav-cart.has-items {
+  width: 58px !important;
+  min-width: 58px !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid rgba(255, 255, 255, .92) !important;
+  border-radius: 15px !important;
+  color: #fff !important;
+  background: linear-gradient(145deg, #78977e 0%, #506b58 100%) !important;
+  box-shadow: 0 4px 12px rgba(56, 83, 63, .18), inset 0 1px 0 rgba(255,255,255,.28) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+  justify-self: center !important;
+  align-self: center !important;
+  gap: 0 !important;
+}
+
+#root .app-bottom-nav .bottom-nav-cart .cart-fab-icon {
+  display: block !important;
+  position: static !important;
+  width: 25px !important;
+  height: 25px !important;
+  flex: 0 0 25px !important;
+  margin: 0 !important;
+  transform: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  filter: none !important;
+}
+
+#root .app-bottom-nav .bottom-nav-cart .cart-fab-label {
+  display: none !important;
+}
+
+#root .app-bottom-nav .bottom-nav-cart .cart-count,
+#root .app-bottom-nav .bottom-nav-cart.has-items .cart-count {
+  top: -5px !important;
+  right: -5px !important;
+  left: auto !important;
+  width: 18px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 !important;
+  border: 1.5px solid #fff !important;
+  border-radius: 50% !important;
+  color: #38533f !important;
+  background: #e5f1d9 !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+  box-shadow: 0 2px 6px rgba(35, 60, 39, .16) !important;
+}
+
+@media (max-width: 760px) {
+  #root .app-bottom-nav {
+    grid-template-columns: minmax(0, 1fr) 66px minmax(0, 1fr) !important;
+  }
+
+  #root .app-bottom-nav .bottom-nav-cart,
+  #root .app-bottom-nav .bottom-nav-cart:not(.has-items),
+  #root .app-bottom-nav .bottom-nav-cart.has-items {
+    width: 54px !important;
+    min-width: 54px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    border-radius: 14px !important;
+  }
+
+  #root .app-bottom-nav .bottom-nav-cart .cart-fab-icon {
+    width: 24px !important;
+    height: 24px !important;
+    flex-basis: 24px !important;
+  }
+}
+
