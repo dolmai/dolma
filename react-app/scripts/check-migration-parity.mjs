@@ -46,6 +46,16 @@ const reactProducts = [...catalog.matchAll(
 assert.equal(legacyProducts.length, 30, "Legacy catalog count changed; review before migration");
 assert.equal(reactProducts.length, legacyProducts.length, "React catalog item count differs from production");
 
+const legacyGroupsStart = legacyStore.indexOf("const groups = {");
+const legacyGroupsEnd = legacyStore.indexOf("// Curated suggestions", legacyGroupsStart);
+const reactCategoriesStart = catalog.indexOf("export const categories");
+const reactCategoriesEnd = catalog.indexOf("export const featuredIds", reactCategoriesStart);
+assert.ok(legacyGroupsStart >= 0 && legacyGroupsEnd > legacyGroupsStart, "Legacy categories were not found");
+assert.ok(reactCategoriesStart >= 0 && reactCategoriesEnd > reactCategoriesStart, "React categories were not found");
+const legacyCategoryIds = [...legacyStore.slice(legacyGroupsStart, legacyGroupsEnd).matchAll(/^  ([a-z]+):\\s*\\{/gm)].map((match) => match[1]);
+const reactCategoryIds = [...catalog.slice(reactCategoriesStart, reactCategoriesEnd).matchAll(/^\\{\\s*id:"([^"]+)"/gm)].map((match) => match[1]);
+assert.deepEqual(reactCategoryIds, legacyCategoryIds, "React category order or IDs differ from production");
+
 const legacyIngredients = new Map(
   [...legacyStore.matchAll(/([a-z]+):\s*\{\s*title:'[^']*',\s*ingredients:\[([^\]]*)\]/g)]
     .map((match) => [match[1], [...match[2].matchAll(/'([^']*)'/g)].map((item) => item[1])]),
