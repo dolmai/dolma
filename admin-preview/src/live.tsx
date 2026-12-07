@@ -81,7 +81,8 @@ function App(){
         owner?api<{audit:Audit[]}>('/api/audit'):Promise.resolve({audit:[] as Audit[]}),
         canCustomers?api<{sessions:Session[]}>('/api/sessions'):Promise.resolve({sessions:[] as Session[]}),
         canOrders?api<{orders:Order[]}>('/api/orders'):Promise.resolve({orders:[] as Order[]}),
-        api<{verifications:Verification[]}>('/api/verification')
+        api<{verifications:Verification[]}>('/api/verification'),
+        owner?api<{products:Product[]}>('/api/products'):Promise.resolve({products:[] as Product[]})
       ]);
       setDashboard(d);setCustomers(c.customers);setNotifications(n.notifications);setAudit(a.audit);setSessions(s.sessions);setOrders(o.orders);setVerifications(v.verifications);setProducts(p.products);
       setSelected(old=>old ? c.customers.find(x=>x.id===old.id)||null : c.customers[0]||null);
