@@ -17,7 +17,7 @@ const sha256 = async (value: string) => hex(await crypto.subtle.digest("SHA-256"
 const fromHex = (value: string) => Uint8Array.from(value.match(/.{1,2}/g) || [], (part) => parseInt(part, 16));
 const pbkdf2 = async (password: string, saltHex: string) => {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: fromHex(saltHex), iterations: 150000, hash: "SHA-256" }, key, 256);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: fromHex(saltHex), iterations: 100000, hash: "SHA-256" }, key, 256);
   return hex(bits);
 };
 const randomToken = () => {
