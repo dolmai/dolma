@@ -57,6 +57,7 @@ async function requireSession(request: Request, env: Env) {
 }
 
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
+  try {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
   if (!env.AUTH_DB || !env.ORDERS_DB) return json({ error: "Admin API is not configured" }, 503);
@@ -288,4 +289,9 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   return json({ error: "Not found" }, 404);
+  } catch (error) {
+    const incident = crypto.randomUUID();
+    console.error("Admin API request failed", incident, error);
+    return json({ error: "تعذر تنفيذ طلب الإدارة. رمز التشخيص: " + incident }, 500);
+  }
 };
