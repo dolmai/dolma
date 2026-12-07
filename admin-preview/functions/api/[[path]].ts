@@ -120,13 +120,16 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   if (path === "/api/me" && method === "GET") return json({ ok: true, user: { id: session.actor_id, role: session.role, label: session.label } });
 
   if (path === "/api/dashboard" && method === "GET") {
-    const [customers, banned, sessions, notifications] = await Promise.all([
+    const [customers, banned, sessions, notifications, orders, newOrders, products] = await Promise.all([
       env.AUTH_DB.prepare("SELECT COUNT(*) AS n FROM customers").first<{ n: number }>(),
       env.AUTH_DB.prepare("SELECT COUNT(*) AS n FROM customer_access_controls WHERE status='banned'").first<{ n: number }>(),
       env.AUTH_DB.prepare("SELECT COUNT(*) AS n FROM customer_sessions WHERE revoked_at IS NULL AND expires_at>?").bind(now()).first<{ n: number }>(),
       env.AUTH_DB.prepare("SELECT COUNT(*) AS n FROM admin_notifications WHERE read_at IS NULL").first<{ n: number }>(),
+      env.ORDERS_DB.prepare("SELECT COUNT(*) AS n FROM orders").first<{ n: number }>(),
+      env.ORDERS_DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE status='new'").first<{ n: number }>(),
+      env.ORDERS_DB.prepare("SELECT COUNT(*) AS n FROM products WHERE active=1").first<{ n: number }>(),
     ]);
-    return json({ customers: customers?.n || 0, banned: banned?.n || 0, activeSessions: sessions?.n || 0, unreadNotifications: notifications?.n || 0, source: "preview-d1" });
+    return json({ customers: customers?.n || 0, banned: banned?.n || 0, activeSessions: sessions?.n || 0, unreadNotifications: notifications?.n || 0, orders: orders?.n || 0, newOrders: newOrders?.n || 0, activeProducts: products?.n || 0, source: "isolated-preview-d1" });
   }
 
   if (path === "/api/customers" && method === "GET") {
@@ -197,7 +200,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const q = (url.searchParams.get("q") || "").trim().slice(0, 80);
     const allowed = ["new", "accepted", "rejected", "preparing", "ready", "delivered"];
     if (status && !allowed.includes(status)) return json({ error: "حالة الطلب غير صالحة" }, 400);
-    const rows = await env.ORDERS_DB.prepare("SELECT id,status,customer_name,customer_phone,customer_address,area,lines_json,subtotal,delivery_fee,total,created_at,updated_at FROM orders WHERE (?='' OR status=?) AND (?='' OR id LIKE '%'||?||'%' OR customer_name LIKE '%'||?||'%' OR customer_phone LIKE '%'||?||'%') ORDER BY created_at DESC LIMIT 200").bind(status,status,q,q,q,q).all();
+    const rows = await env.ORDERS_DB.prepare("SELECT id,customer_id,status,customer_name,customer_phone,customer_address,area,lines_json,subtotal,delivery_fee,total,created_at,updated_at FROM orders WHERE (?='' OR status=?) AND (?='' OR id LIKE '%'||?||'%' OR customer_name LIKE '%'||?||'%' OR customer_phone LIKE '%'||?||'%') ORDER BY created_at DESC LIMIT 200").bind(status,status,q,q,q,q).all();
     return json({ orders: rows.results || [] });
   }
 
@@ -232,13 +235,9 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const customerOrdersMatch = path.match(/^\/api\/customers\/([A-Za-z0-9_-]{1,80})\/orders$/);
   if (customerOrdersMatch && method === "GET") {
-    const customer = await env.AUTH_DB.prepare("SELECT id,phone FROM customers WHERE id=?").bind(customerOrdersMatch[1]).first<{id:string;phone:string|null}>();
+    const customer = await env.AUTH_DB.prepare("SELECT id FROM customers WHERE id=?").bind(customerOrdersMatch[1]).first<{id:string}>();
     if (!customer) return json({ error: "الحساب غير موجود" }, 404);
-    const digits = (customer.phone || "").replace(/[^0-9]/g, "");
-    const local = digits.startsWith("964") ? "0" + digits.slice(3) : digits;
-    if (!local) return json({ orders: [] });
-    const variants = [local, local.slice(1), "964" + local.slice(1), "+964" + local.slice(1)];
-    const rows = await env.ORDERS_DB.prepare("SELECT id,status,lines_json,total,created_at FROM orders WHERE customer_phone IN (?,?,?,?) ORDER BY created_at DESC LIMIT 50").bind(...variants).all();
+    const rows = await env.ORDERS_DB.prepare("SELECT id,status,lines_json,total,created_at FROM orders WHERE customer_id=? ORDER BY created_at DESC LIMIT 50").bind(customer.id).all();
     return json({ orders: rows.results || [] });
   }
 
