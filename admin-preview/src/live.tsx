@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, AlertTriangle, Bell, CheckCircle2, ChevronLeft, Clock3, LayoutDashboard, LockKeyhole, LogOut, Search, ShieldCheck, UserRound, Users, X, Ban, RefreshCw, Menu, FileText, ShoppingBag, KeyRound } from 'lucide-react';
+import { Activity, AlertTriangle, Bell, CheckCircle2, ChevronLeft, Clock3, LayoutDashboard, LockKeyhole, LogOut, Search, ShieldCheck, UserRound, Users, X, Ban, RefreshCw, Menu, FileText, ShoppingBag, KeyRound, Package, Plus, Save } from 'lucide-react';
 import './style.css';
 import './live.css';
 
@@ -9,7 +9,7 @@ type Session = { id:string; customer_id:string; created_at:number; expires_at:nu
 type Notification = { id:number; kind:string; title:string; body:string; target_type:string|null; target_id:string|null; read_at:number|null; created_at:number };
 type Audit = { id:number; actor:string; action:string; target_type:string; target_id:string|null; metadata_json:string; created_at:number };
 type Order = { id:string; status:string; customer_name:string|null; customer_phone:string|null; customer_address:string|null; area:string|null; lines_json:string; subtotal:number; delivery_fee:number; total:number; created_at:string; updated_at:string };
-type Verification = { id:string; destination:string; purpose:string; expires_at:number; attempts:number; consumed_at:number|null; created_at:number; status:string };
+type Product = { product_id:string; name:string; detail:string; category:string; price:number; active:number; sort_order:number; updated_at:string };\ntype Verification = { id:string; destination:string; purpose:string; expires_at:number; attempts:number; consumed_at:number|null; created_at:number; status:string };
 type AdminIdentity = { id:string; role:'owner'|'support'|'orders'; label:string };
 type Dashboard = { customers:number; banned:number; activeSessions:number; unreadNotifications:number; orders:number; newOrders:number; activeProducts:number; active24h:number; active7d:number; active30d:number; source:string };
 const fmt = (value:number|string|null) => value ? new Date(typeof value === 'number' ? value*1000 : value).toLocaleString('ar-IQ') : '—';
@@ -44,13 +44,13 @@ function App(){
   const [password,setPassword]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const [section,setSection]=useState<'overview'|'customers'|'orders'|'sessions'|'verification'|'notifications'|'audit'|'security'>('overview');
+  const [section,setSection]=useState<'overview'|'customers'|'orders'|'sessions'|'verification'|'notifications'|'audit'|'security'|'products'>('overview');
   const [dashboard,setDashboard]=useState<Dashboard|null>(null);
   const [customers,setCustomers]=useState<Customer[]>([]);
   const [sessions,setSessions]=useState<Session[]>([]);
   const [notifications,setNotifications]=useState<Notification[]>([]);
   const [audit,setAudit]=useState<Audit[]>([]);
-  const [orders,setOrders]=useState<Order[]>([]);
+  const [orders,setOrders]=useState<Order[]>([]);\n  const [products,setProducts]=useState<Product[]>([]);\n  const [productDraft,setProductDraft]=useState({product_id:'',name:'',detail:'',category:'',price:'',sort_order:'999'});\n  const [editingProduct,setEditingProduct]=useState<string|null>(null);
   const [verifications,setVerifications]=useState<Verification[]>([]);
   const [query,setQuery]=useState('');
   const [selected,setSelected]=useState<Customer|null>(null);
@@ -70,7 +70,7 @@ function App(){
   const load=async()=>{
     setLoading(true);
     try{
-      const [d,c,n,a,s,o,v]=await Promise.all([
+      const [d,c,n,a,s,o,v,p]=await Promise.all([
         api<Dashboard>('/api/dashboard'),
         canCustomers?api<{customers:Customer[]}>('/api/customers'):Promise.resolve({customers:[] as Customer[]}),
         owner?api<{notifications:Notification[]}>('/api/notifications'):Promise.resolve({notifications:[] as Notification[]}),
@@ -79,7 +79,7 @@ function App(){
         canOrders?api<{orders:Order[]}>('/api/orders'):Promise.resolve({orders:[] as Order[]}),
         api<{verifications:Verification[]}>('/api/verification')
       ]);
-      setDashboard(d);setCustomers(c.customers);setNotifications(n.notifications);setAudit(a.audit);setSessions(s.sessions);setOrders(o.orders);setVerifications(v.verifications);
+      setDashboard(d);setCustomers(c.customers);setNotifications(n.notifications);setAudit(a.audit);setSessions(s.sessions);setOrders(o.orders);setVerifications(v.verifications);setProducts(p.products);
       setSelected(old=>old ? c.customers.find(x=>x.id===old.id)||null : c.customers[0]||null);
     }catch(e){if(e instanceof Error && e.message==='Unauthorized')setAuthenticated(false);else notify(e instanceof Error?e.message:'تعذر تحميل البيانات');}
     finally{setLoading(false);}
@@ -124,6 +124,25 @@ function App(){
     finally{setBusy(false);}
   };
 
+  const resetProduct=()=>{setProductDraft({product_id:'',name:'',detail:'',category:'',price:'',sort_order:'999'});setEditingProduct(null);};
+  const saveProduct=async(e:React.FormEvent)=>{
+    e.preventDefault();setBusy(true);
+    try{
+      const payload={...productDraft,price:Number(productDraft.price),sort_order:Number(productDraft.sort_order)};
+      if(editingProduct) await api('/api/products/'+encodeURIComponent(editingProduct),{method:'PATCH',body:JSON.stringify(payload)});
+      else await api('/api/products',{method:'POST',body:JSON.stringify(payload)});
+      notify(editingProduct?'تم حفظ تعديلات المنتج':'تمت إضافة المنتج');resetProduct();await load();
+    }catch(e){notify(e instanceof Error?e.message:'تعذر حفظ المنتج');}
+    finally{setBusy(false);}
+  };
+  const editProduct=(p:Product)=>{setEditingProduct(p.product_id);setProductDraft({product_id:p.product_id,name:p.name,detail:p.detail,category:p.category,price:String(p.price),sort_order:String(p.sort_order)});};
+  const toggleProduct=async(p:Product)=>{
+    setBusy(true);
+    try{await api('/api/products/'+encodeURIComponent(p.product_id),{method:'PATCH',body:JSON.stringify({active:!p.active})});notify(p.active?'تم إيقاف المنتج':'تم تفعيل المنتج');await load();}
+    catch(e){notify(e instanceof Error?e.message:'تعذر تغيير حالة المنتج');}
+    finally{setBusy(false);}
+  };
+
   const markRead=async(id:number)=>{
     try{await api(`/api/notifications/${id}/read`,{method:'POST'});await load();}
     catch(e){notify(e instanceof Error?e.message:'تعذر تحديث الإشعار');}
@@ -139,7 +158,7 @@ function App(){
     <small><LockKeyhole size={13}/> الجلسة مخزنة كـ HttpOnly Cookie ولا تصل إلى JavaScript</small>
   </form></div>;
 
-  const nav=[['overview','نظرة عامة',LayoutDashboard],['customers','حسابات الزبائن',Users],['orders','الطلبات',ShoppingBag],['sessions','الجلسات والأجهزة',UserRound],['verification','التحقق وOTP',KeyRound],['notifications','الإشعارات',Bell],['audit','سجل العمليات',FileText],['security','إعدادات الأمان',LockKeyhole]] as const;
+  const nav=[['overview','نظرة عامة',LayoutDashboard],['customers','حسابات الزبائن',Users],['orders','الطلبات',ShoppingBag],['sessions','الجلسات والأجهزة',UserRound],['verification','التحقق وOTP',KeyRound],['notifications','الإشعارات',Bell],['audit','سجل العمليات',FileText],['security','إعدادات الأمان',LockKeyhole],['products','إدارة المنتجات',Package]] as const;
   const visibleNav=nav;
   return <div className="app-shell live-shell" dir="rtl">
     <aside className={'sidebar '+(menu?'open':'')}>
@@ -175,6 +194,21 @@ function App(){
         {section==='sessions'&&<section className="panel page-panel"><div className="panel-head"><div><h2>الجلسات والأجهزة</h2><p>جلسات العملاء المسجلة فعلياً في قاعدة المعاينة</p></div><span className="count-pill">{sessions.length} جلسة</span></div>{sessions.map(s=><div className="live-list-row" key={s.id}><div><b>{s.full_name} · {s.email}</b><small>بدأت: {fmt(s.created_at)} · تنتهي: {fmt(s.expires_at)}</small></div>{s.revoked_at?<span className="status danger">ملغاة</span>:identity?.role==='owner'?<button className="danger-link" onClick={()=>void revoke(s.id)}><LogOut size={14}/> إنهاء الجلسة</button>:<span className="status good">نشطة</span>}</div>)}{sessions.length===0&&<div className="empty-inline">لا توجد جلسات زبائن في قاعدة المعاينة.</div>}</section>}
 
         {section==='orders'&&<section className="panel page-panel"><div className="panel-head"><div><h2>إدارة الطلبات</h2><p>طلبات بيئة الاختبار فقط · تحديث الحالة محفوظ في قاعدة البيانات</p></div><span className="count-pill">{orders.length} طلب</span></div><div className="table-scroll"><table className="data-table"><thead><tr><th>رقم الطلب والزبون</th><th>التفاصيل</th><th>الإجمالي</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td><b>{o.id}</b><small>{o.customer_name||'—'} · {o.customer_phone||'—'}</small></td><td><small>{o.area||'—'} · {o.customer_address||'—'}</small><small>{orderLines(o.lines_json)}</small></td><td>{Number(o.total||0).toLocaleString('en-US')} د.ع</td><td><span className={'status '+(o.status==='rejected'?'danger':o.status==='delivered'?'good':'warning')}>{({new:'جديد',accepted:'مقبول',rejected:'مرفوض',preparing:'قيد التحضير',ready:'جاهز',delivered:'تم التوصيل'} as Record<string,string>)[o.status]||o.status}</span></td><td>{o.status==='new'?<><button className="table-action" onClick={()=>void changeOrderStatus(o,'accepted')}>قبول</button><button className="danger-link" onClick={()=>void changeOrderStatus(o,'rejected')}>رفض</button></>:o.status==='accepted'?<button className="table-action" onClick={()=>void changeOrderStatus(o,'preparing')}>بدء التحضير</button>:o.status==='preparing'?<button className="table-action" onClick={()=>void changeOrderStatus(o,'ready')}>جاهز</button>:o.status==='ready'?<button className="table-action" onClick={()=>void changeOrderStatus(o,'delivered')}>تم التوصيل</button>:<span className="muted-text">مكتمل</span>}</td></tr>)}</tbody></table></div>{orders.length===0&&<div className="empty-inline">لا توجد طلبات تجريبية حالياً. لن نضيف طلبات أو بيانات زبائن حقيقية.</div>}</section>}
+        {section==='products'&&<section className="panel page-panel">
+          <div className="panel-head"><div><h2>إدارة المنتجات</h2><p>التعديلات تُحفظ في قاعدة منتجات المعاينة فقط</p></div><span className="count-pill">{products.length} منتج</span></div>
+          <form className="staff-create" onSubmit={saveProduct}>
+            <h3>{editingProduct?'تعديل المنتج':'إضافة منتج جديد'}</h3>
+            {!editingProduct&&<label>معرّف المنتج<input value={productDraft.product_id} onChange={e=>setProductDraft(v=>({...v,product_id:e.target.value}))} required minLength={2} maxLength={60} placeholder="dolma-small"/></label>}
+            <label>اسم المنتج<input value={productDraft.name} onChange={e=>setProductDraft(v=>({...v,name:e.target.value}))} required maxLength={100}/></label>
+            <label>التصنيف<input value={productDraft.category} onChange={e=>setProductDraft(v=>({...v,category:e.target.value}))} required maxLength={60}/></label>
+            <label>السعر بالدينار<input type="number" inputMode="numeric" min="100" max="10000000" value={productDraft.price} onChange={e=>setProductDraft(v=>({...v,price:e.target.value}))} required/></label>
+            <label>ترتيب العرض<input type="number" min="0" max="100000" value={productDraft.sort_order} onChange={e=>setProductDraft(v=>({...v,sort_order:e.target.value}))}/></label>
+            <label style={{gridColumn:'1/-1'}}>التفاصيل<input value={productDraft.detail} onChange={e=>setProductDraft(v=>({...v,detail:e.target.value}))} maxLength={500}/></label>
+            <div className="product-form-actions"><button className="secondary-action" disabled={busy}><Save size={14}/>{busy?'جارٍ الحفظ…':editingProduct?'حفظ التعديلات':'إضافة المنتج'}</button>{editingProduct&&<button type="button" className="text-link" onClick={resetProduct}>إلغاء التعديل</button>}</div>
+          </form>
+          <div className="table-scroll"><table className="data-table"><thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>{products.map(p=><tr key={p.product_id}><td><b>{p.name}</b><small>{p.product_id} · {p.detail||'بلا تفاصيل'}</small></td><td>{p.category}</td><td>{Number(p.price).toLocaleString('en-US')} د.ع</td><td><span className={'status '+(p.active?'good':'neutral')}>{p.active?'نشط':'متوقف'}</span></td><td><button className="table-action" onClick={()=>editProduct(p)}>تعديل</button><button className="danger-link" disabled={busy} onClick={()=>void toggleProduct(p)}>{p.active?'إيقاف':'تفعيل'}</button></td></tr>)}</tbody></table></div>
+          {products.length===0&&<div className="empty-inline">لا توجد منتجات في قاعدة المعاينة.</div>}
+        </section>}
         {section==='verification'&&<section className="panel page-panel"><div className="panel-head"><div><h2>سجل التحقق وOTP</h2><p>عرض بيانات التحقق المقنّعة فقط؛ لا يتم عرض الرمز أو بصمته</p></div><span className="safe-pill"><LockKeyhole size={13}/> OTP مخفي</span></div><div className="table-scroll"><table className="data-table"><thead><tr><th>الوجهة</th><th>الغرض</th><th>المحاولات</th><th>الوقت</th><th>الحالة</th></tr></thead><tbody>{verifications.map(v=><tr key={v.id}><td>{v.destination}</td><td>{v.purpose==='signup'?'إنشاء حساب':'تسجيل دخول'}</td><td>{v.attempts}/5</td><td>{fmt(v.created_at)}</td><td><span className={'status '+(v.status==='consumed'?'good':v.status==='expired'?'neutral':'warning')}>{v.status==='consumed'?'مستخدم':v.status==='expired'?'منتهي':'بانتظار التحقق'}</span></td></tr>)}</tbody></table></div>{verifications.length===0&&<div className="empty-inline">لا توجد سجلات OTP في قاعدة المعاينة.</div>}</section>}
 
         {section==='security'&&<section className="panel page-panel"><div className="panel-head"><div><h2>إعدادات الأمان</h2><p>إدارة كلمة مرور حساب المالك الوحيد</p></div><span className="safe-pill"><LockKeyhole size={13}/> مالك واحد</span></div><form className="staff-create" onSubmit={changeOwnerPassword}><h3>تغيير كلمة مرور المالك</h3><label>كلمة المرور الحالية<input type="password" value={ownerCurrentPassword} onChange={e=>setOwnerCurrentPassword(e.target.value)} required autoComplete="current-password"/></label><label>كلمة المرور الجديدة<input type="password" value={ownerNewPassword} onChange={e=>setOwnerNewPassword(e.target.value)} minLength={14} maxLength={128} required autoComplete="new-password" placeholder="14 خانة على الأقل"/></label><button className="secondary-action" disabled={busy}>تحديث كلمة المرور</button></form></section>}
