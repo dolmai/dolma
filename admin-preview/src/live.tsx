@@ -107,7 +107,7 @@ function App(){
       <div className="brand"><div className="brand-mark"><ShieldCheck size={21}/></div><div><strong>ست البيت</strong><span>مركز الإدارة والتحكم</span></div><button className="close-side" onClick={()=>setMenu(false)}><X size={18}/></button></div>
       <div className="workspace"><div className="workspace-icon"><LockKeyhole size={17}/></div><div><b>Super Admin</b><small>جلسة مالك موثّقة</small></div></div>
       <nav>{nav.map(([id,label,Icon])=><button key={id} onClick={()=>{setSection(id);setMenu(false)}} className={'nav-link '+(section===id?'active':'')}><Icon size={18}/><span>{label}</span>{id==='notifications'&&dashboard?.unreadNotifications? <em>{dashboard.unreadNotifications}</em>:null}</button>)}</nav>
-      <div className="sidebar-bottom"><div className="secure-note"><div className="secure-icon"><ShieldCheck size={16}/></div><div><b>معاينة معزولة</b><span>قاعدة بيانات فارغة للاختبار</span></div></div><div className="profile"><div className="avatar">م</div><div className="profile-copy"><b>المالك</b><span>جلسة خادم محمية</span></div></div></div>
+      <div className="sidebar-bottom"><div className="secure-note"><div className="secure-icon"><ShieldCheck size={16}/></div><div><b>معاينة معزولة</b><span>بيانات اختبار معزولة</span></div></div><div className="profile"><div className="avatar">م</div><div className="profile-copy"><b>المالك</b><span>جلسة خادم محمية</span></div></div></div>
     </aside>
     {menu&&<button className="scrim" onClick={()=>setMenu(false)} aria-label="إغلاق القائمة"/>}
     <main className="main-area">
