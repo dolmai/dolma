@@ -1,0 +1,206 @@
+interface Env {
+  AUTH_DB: D1Database;
+  ADMIN_PASSWORD: string;
+}
+
+const COOKIE = "__Host-dolma_admin";
+const SESSION_SECONDS = 8 * 60 * 60;
+const json = (data: unknown, status = 200, extra: HeadersInit = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...extra },
+  });
+
+const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+const sha256 = async (value: string) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+const randomToken = () => {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return hex(bytes);
+};
+const safeEqual = async (a: string, b: string) => {
+  const [ha, hb] = await Promise.all([sha256(a), sha256(b)]);
+  let diff = 0;
+  for (let i = 0; i < ha.length; i++) diff |= ha.charCodeAt(i) ^ hb.charCodeAt(i);
+  return diff === 0;
+};
+const cookieValue = (request: Request) => {
+  const raw = request.headers.get("cookie") || "";
+  const pair = raw.split(";").map((part) => part.trim()).find((part) => part.startsWith(COOKIE + "="));
+  return pair ? decodeURIComponent(pair.slice(COOKIE.length + 1)) : "";
+};
+const cookieHeader = (value: string, maxAge: number) =>
+  `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+const now = () => Math.floor(Date.now() / 1000);
+
+async function audit(db: D1Database, action: string, targetType: string, targetId: string | null, metadata: Record<string, unknown> = {}) {
+  const stamp = now();
+  await db.batch([
+    db.prepare("INSERT INTO admin_audit_log(actor,action,target_type,target_id,metadata_json,created_at) VALUES('owner',?,?,?,?,?)")
+      .bind(action, targetType, targetId, JSON.stringify(metadata), stamp),
+    db.prepare("INSERT INTO admin_notifications(kind,title,body,target_type,target_id,created_at) VALUES(?,?,?,?,?,?)")
+      .bind("admin_action", action, targetId ? `${targetType}: ${targetId}` : "تم تنفيذ عملية إدارية", targetType, targetId, stamp),
+  ]);
+}
+
+async function requireSession(request: Request, env: Env) {
+  const token = cookieValue(request);
+  if (!token || token.length !== 64) return null;
+  const tokenHash = await sha256(token);
+  const session = await env.AUTH_DB.prepare(
+    "SELECT token_hash FROM admin_sessions WHERE token_hash=? AND revoked_at IS NULL AND expires_at>?"
+  ).bind(tokenHash, now()).first();
+  return session ? tokenHash : null;
+}
+
+export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
+  if (!env.AUTH_DB || !env.ADMIN_PASSWORD) return json({ error: "Admin API is not configured" }, 503);
+
+  const method = request.method.toUpperCase();
+  if (method !== "GET" && method !== "HEAD") {
+    const origin = request.headers.get("origin");
+    if (origin && origin !== url.origin) return json({ error: "Origin rejected" }, 403);
+    if (request.headers.get("sec-fetch-site") === "cross-site") return json({ error: "Cross-site request rejected" }, 403);
+  }
+
+  const path = url.pathname.replace(/\/+$/, "");
+  if (path === "/api/login" && method === "POST") {
+    let body: { password?: unknown };
+    try { body = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!password || password.length > 256) return json({ error: "بيانات الدخول غير صحيحة" }, 401);
+
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const ipHash = await sha256(ip);
+    const cutoff = now() - 900;
+    const attempts = await env.AUTH_DB.prepare(
+      "SELECT COUNT(*) AS n FROM admin_login_attempts WHERE ip_hash=? AND created_at>?"
+    ).bind(ipHash, cutoff).first<{ n: number }>();
+    if ((attempts?.n || 0) >= 8) return json({ error: "محاولات كثيرة. حاول بعد 15 دقيقة." }, 429);
+
+    if (!(await safeEqual(password, env.ADMIN_PASSWORD))) {
+      await env.AUTH_DB.prepare("INSERT INTO admin_login_attempts(ip_hash,created_at) VALUES(?,?)").bind(ipHash, now()).run();
+      return json({ error: "كلمة المرور غير صحيحة" }, 401);
+    }
+
+    await env.AUTH_DB.prepare("DELETE FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();
+    const token = randomToken();
+    const stamp = now();
+    await env.AUTH_DB.prepare("INSERT INTO admin_sessions(token_hash,created_at,expires_at,revoked_at) VALUES(?,?,?,NULL)")
+      .bind(await sha256(token), stamp, stamp + SESSION_SECONDS).run();
+    await audit(env.AUTH_DB, "تسجيل دخول المالك", "admin_session", null);
+    return json({ ok: true, user: { role: "owner", label: "المالك" } }, 200, {
+      "set-cookie": cookieHeader(token, SESSION_SECONDS),
+    });
+  }
+
+  if (path === "/api/logout" && method === "POST") {
+    const tokenHash = await requireSession(request, env);
+    if (tokenHash) {
+      await env.AUTH_DB.prepare("UPDATE admin_sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL")
+        .bind(now(), tokenHash).run();
+      await audit(env.AUTH_DB, "تسجيل خروج المالك", "admin_session", null);
+    }
+    return json({ ok: true }, 200, { "set-cookie": cookieHeader("", 0) });
+  }
+
+  const sessionHash = await requireSession(request, env);
+  if (!sessionHash) return json({ error: "Unauthorized" }, 401);
+
+  if (path === "/api/me" && method === "GET") return json({ ok: true, user: { role: "owner", label: "المالك" } });
+
+  if (path === "/api/dashboard" && method === "GET") {
+    const [customers, banned, sessions, notifications] = await Promise.all([
+      env.AUTH_DB.prepare("SELECT COUNT(*) AS n FROM customers").first<{ n: number }>(),
+      env.AUTH_DB.prepare("SELECT COUNT(*) AS n FROM customer_access_controls WHERE status='banned'").first<{ n: number }>(),
+      env.AUTH_DB.prepare("SELECT COUNT(*) AS n FROM customer_sessions WHERE revoked_at IS NULL AND expires_at>?").bind(now()).first<{ n: number }>(),
+      env.AUTH_DB.prepare("SELECT COUNT(*) AS n FROM admin_notifications WHERE read_at IS NULL").first<{ n: number }>(),
+    ]);
+    return json({ customers: customers?.n || 0, banned: banned?.n || 0, activeSessions: sessions?.n || 0, unreadNotifications: notifications?.n || 0, source: "preview-d1" });
+  }
+
+  if (path === "/api/customers" && method === "GET") {
+    const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
+    const rows = await env.AUTH_DB.prepare(`
+      SELECT c.id,c.full_name,c.email,c.phone,c.email_verified_at,c.created_at,
+        COALESCE(a.status,'active') AS access_status,a.reason,
+        (SELECT MAX(s.created_at) FROM customer_sessions s WHERE s.customer_id=c.id) AS last_login
+      FROM customers c
+      LEFT JOIN customer_access_controls a ON a.customer_id=c.id
+      WHERE (?='' OR c.full_name LIKE '%'||?||'%' OR c.email LIKE '%'||?||'%' OR c.phone LIKE '%'||?||'%' OR c.id LIKE '%'||?||'%')
+      ORDER BY c.created_at DESC LIMIT 200
+    `).bind(q,q,q,q,q).all();
+    return json({ customers: rows.results || [] });
+  }
+
+  const banMatch = path.match(/^\/api\/customers\/([A-Za-z0-9_-]{1,80})\/(ban|unban)$/);
+  if (banMatch && method === "POST") {
+    const customerId = banMatch[1];
+    const action = banMatch[2];
+    const customer = await env.AUTH_DB.prepare("SELECT id FROM customers WHERE id=?").bind(customerId).first();
+    if (!customer) return json({ error: "الحساب غير موجود" }, 404);
+    if (action === "ban") {
+      let body: { reason?: unknown };
+      try { body = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
+      const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
+      if (reason.length < 5) return json({ error: "اكتب سبباً واضحاً للحظر" }, 400);
+      const stamp = now();
+      await env.AUTH_DB.batch([
+        env.AUTH_DB.prepare(`INSERT INTO customer_access_controls(customer_id,status,reason,actor,created_at,updated_at)
+          VALUES(?,'banned',?,'owner',?,?)
+          ON CONFLICT(customer_id) DO UPDATE SET status='banned',reason=excluded.reason,actor='owner',updated_at=excluded.updated_at`)
+          .bind(customerId, reason, stamp, stamp),
+        env.AUTH_DB.prepare("UPDATE customer_sessions SET revoked_at=? WHERE customer_id=? AND revoked_at IS NULL").bind(stamp, customerId),
+      ]);
+      await audit(env.AUTH_DB, "حظر حساب زبون", "customer", customerId, { reason });
+      return json({ ok: true, status: "banned", sessionsRevoked: true });
+    }
+    await env.AUTH_DB.prepare("DELETE FROM customer_access_controls WHERE customer_id=?").bind(customerId).run();
+    await audit(env.AUTH_DB, "رفع حظر حساب زبون", "customer", customerId);
+    return json({ ok: true, status: "active" });
+  }
+
+  if (path === "/api/sessions" && method === "GET") {
+    const rows = await env.AUTH_DB.prepare(`
+      SELECT s.id,s.customer_id,s.created_at,s.expires_at,s.revoked_at,c.full_name,c.email
+      FROM customer_sessions s JOIN customers c ON c.id=s.customer_id
+      ORDER BY s.created_at DESC LIMIT 200
+    `).all();
+    return json({ sessions: rows.results || [] });
+  }
+
+  const revokeMatch = path.match(/^\/api\/sessions\/([A-Za-z0-9_-]{1,100})\/revoke$/);
+  if (revokeMatch && method === "POST") {
+    const stamp = now();
+    const result = await env.AUTH_DB.prepare("UPDATE customer_sessions SET revoked_at=? WHERE id=? AND revoked_at IS NULL")
+      .bind(stamp, revokeMatch[1]).run();
+    if (!result.meta.changes) return json({ error: "الجلسة غير موجودة أو منتهية" }, 404);
+    await audit(env.AUTH_DB, "إنهاء جلسة زبون", "customer_session", revokeMatch[1]);
+    return json({ ok: true });
+  }
+
+  if (path === "/api/notifications" && method === "GET") {
+    const rows = await env.AUTH_DB.prepare(
+      "SELECT id,kind,title,body,target_type,target_id,read_at,created_at FROM admin_notifications ORDER BY created_at DESC LIMIT 100"
+    ).all();
+    return json({ notifications: rows.results || [] });
+  }
+
+  const readMatch = path.match(/^\/api\/notifications\/(\d+)\/read$/);
+  if (readMatch && method === "POST") {
+    await env.AUTH_DB.prepare("UPDATE admin_notifications SET read_at=? WHERE id=? AND read_at IS NULL")
+      .bind(now(), Number(readMatch[1])).run();
+    return json({ ok: true });
+  }
+
+  if (path === "/api/audit" && method === "GET") {
+    const rows = await env.AUTH_DB.prepare(
+      "SELECT id,actor,action,target_type,target_id,metadata_json,created_at FROM admin_audit_log ORDER BY created_at DESC LIMIT 100"
+    ).all();
+    return json({ audit: rows.results || [] });
+  }
+
+  return json({ error: "Not found" }, 404);
+};
