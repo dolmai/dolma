@@ -242,6 +242,49 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     return json({ orders: rows.results || [] });
   }
 
+
+  if (path === "/api/staff" && method === "GET") {
+    const denied = ownerOnly(); if (denied) return denied;
+    const rows = await env.AUTH_DB.prepare("SELECT id,username,display_name,role,enabled,created_at,last_login FROM admin_users WHERE role IN ('support','orders') ORDER BY created_at DESC").all();
+    return json({ staff: rows.results || [] });
+  }
+
+  if (path === "/api/staff" && method === "POST") {
+    const denied = ownerOnly(); if (denied) return denied;
+    let body: { username?: unknown; displayName?: unknown; role?: unknown; password?: unknown };
+    try { body = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
+    const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
+    const displayName = typeof body.displayName === "string" ? body.displayName.trim().slice(0,80) : "";
+    const role = body.role === "orders" ? "orders" : body.role === "support" ? "support" : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!/^[a-z0-9._-]{3,40}$/.test(username) || displayName.length < 2 || !role || password.length < 12 || password.length > 128) return json({ error: "تحقق من البيانات. كلمة المرور يجب ألا تقل عن 12 خانة." }, 400);
+    const salt = randomToken().slice(0,32), id = randomToken().slice(0,32), stamp = now(), hash = await pbkdf2(password,salt);
+    try { await env.AUTH_DB.prepare("INSERT INTO admin_users(id,username,display_name,role,password_salt,password_hash,enabled,created_at,updated_at) VALUES(?,?,?,?,?,?,1,?,?)").bind(id,username,displayName,role,salt,hash,stamp,stamp).run(); }
+    catch { return json({ error: "اسم المستخدم مستخدم مسبقاً أو تعذر إنشاء الحساب" }, 409); }
+    await audit(env.AUTH_DB,"إنشاء حساب موظف","admin_user",id,{username,role},session.label);
+    return json({ok:true,id,username,displayName,role});
+  }
+
+  const staffAction = path.match(/^\/api\/staff\/([A-Za-z0-9_-]{1,80})\/(enable|disable|password)$/);
+  if (staffAction && method === "POST") {
+    const denied = ownerOnly(); if (denied) return denied;
+    const staff = await env.AUTH_DB.prepare("SELECT id,username FROM admin_users WHERE id=? AND role IN ('support','orders')").bind(staffAction[1]).first<{id:string;username:string}>();
+    if (!staff) return json({error:"حساب الموظف غير موجود"},404);
+    if (staffAction[2] === "password") {
+      let body:{password?:unknown}; try{body=await request.json();}catch{return json({error:"Invalid request"},400);}
+      const password=typeof body.password==="string"?body.password:"";
+      if(password.length<12||password.length>128)return json({error:"كلمة المرور يجب ألا تقل عن 12 خانة"},400);
+      const salt=randomToken().slice(0,32), hash=await pbkdf2(password,salt), stamp=now();
+      await env.AUTH_DB.batch([env.AUTH_DB.prepare("UPDATE admin_users SET password_salt=?,password_hash=?,updated_at=? WHERE id=?").bind(salt,hash,stamp,staff.id),env.AUTH_DB.prepare("UPDATE admin_sessions SET revoked_at=? WHERE actor_id=? AND revoked_at IS NULL").bind(stamp,staff.id)]);
+      await audit(env.AUTH_DB,"إعادة تعيين كلمة مرور موظف","admin_user",staff.id,{username:staff.username},session.label);
+      return json({ok:true,sessionsRevoked:true});
+    }
+    const enabled=staffAction[2]==="enable"?1:0, stamp=now();
+    await env.AUTH_DB.batch([env.AUTH_DB.prepare("UPDATE admin_users SET enabled=?,updated_at=? WHERE id=?").bind(enabled,stamp,staff.id),...(!enabled?[env.AUTH_DB.prepare("UPDATE admin_sessions SET revoked_at=? WHERE actor_id=? AND revoked_at IS NULL").bind(stamp,staff.id)]:[])]);
+    await audit(env.AUTH_DB,enabled?"تفعيل حساب موظف":"تعطيل حساب موظف","admin_user",staff.id,{username:staff.username},session.label);
+    return json({ok:true,enabled:!!enabled});
+  }
+
   if (path === "/api/notifications" && method === "GET") {
     const rows = await env.AUTH_DB.prepare(
       "SELECT id,kind,title,body,target_type,target_id,read_at,created_at FROM admin_notifications ORDER BY created_at DESC LIMIT 100"
