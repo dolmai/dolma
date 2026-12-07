@@ -1,1 +1,1 @@
-Trigger deployment after adjusting Pages path filter.
+Trigger second Super Admin preview deployment — UI-only demo; no production or database connection.
