@@ -265,6 +265,50 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     return json({ products: rows.results || [] });
   }
 
+  if (path === "/api/products" && method === "POST") {
+    const denied = ownerOnly(); if (denied) return denied;
+    let body: {product_id?:unknown;name?:unknown;detail?:unknown;category?:unknown;price?:unknown;active?:unknown;sort_order?:unknown};
+    try { body = await request.json(); } catch { return json({error:"بيانات المنتج غير صالحة"},400); }
+    const id = typeof body.product_id === "string" ? body.product_id.trim().toLowerCase() : "";
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const detail = typeof body.detail === "string" ? body.detail.trim() : "";
+    const category = typeof body.category === "string" ? body.category.trim() : "";
+    const price = Number(body.price);
+    const sortOrder = body.sort_order === undefined ? 999 : Number(body.sort_order);
+    if (!/^[a-z0-9][a-z0-9_-]{1,59}$/.test(id)) return json({error:"معرّف المنتج يجب أن يكون إنجليزياً وبلا مسافات"},400);
+    if (!name || name.length > 100 || !category || category.length > 60 || detail.length > 500) return json({error:"تحقق من الاسم والتصنيف والتفاصيل"},400);
+    if (!Number.isSafeInteger(price) || price < 100 || price > 10000000) return json({error:"السعر يجب أن يكون بين 100 و10,000,000 دينار"},400);
+    if (!Number.isSafeInteger(sortOrder) || sortOrder < 0 || sortOrder > 100000) return json({error:"ترتيب المنتج غير صالح"},400);
+    const stamp = new Date().toISOString();
+    try {
+      await env.ORDERS_DB.prepare("INSERT INTO products(product_id,name,detail,category,price,active,sort_order,updated_at) VALUES(?,?,?,?,?,1,?,?)").bind(id,name,detail,category,price,sortOrder,stamp).run();
+    } catch { return json({error:"تعذر إضافة المنتج. تأكد أن المعرّف غير مستخدم."},409); }
+    await audit(env.AUTH_DB,"إضافة منتج","product",id,{name,category,price},session.label);
+    return json({ok:true,product_id:id},201);
+  }
+
+  const productMatch = path.match(/^\\/api\\/products\\/([a-z0-9][a-z0-9_-]{1,59})$/);
+  if (productMatch && method === "PATCH") {
+    const denied = ownerOnly(); if (denied) return denied;
+    let body: {name?:unknown;detail?:unknown;category?:unknown;price?:unknown;active?:unknown;sort_order?:unknown};
+    try { body = await request.json(); } catch { return json({error:"بيانات التعديل غير صالحة"},400); }
+    const current = await env.ORDERS_DB.prepare("SELECT product_id,name,detail,category,price,active,sort_order FROM products WHERE product_id=?").bind(productMatch[1]).first<{product_id:string;name:string;detail:string;category:string;price:number;active:number;sort_order:number}>();
+    if (!current) return json({error:"المنتج غير موجود"},404);
+    const name = body.name === undefined ? current.name : typeof body.name === "string" ? body.name.trim() : "";
+    const detail = body.detail === undefined ? current.detail : typeof body.detail === "string" ? body.detail.trim() : "";
+    const category = body.category === undefined ? current.category : typeof body.category === "string" ? body.category.trim() : "";
+    const price = body.price === undefined ? current.price : Number(body.price);
+    const active = body.active === undefined ? current.active : body.active === true ? 1 : body.active === false ? 0 : -1;
+    const sortOrder = body.sort_order === undefined ? current.sort_order : Number(body.sort_order);
+    if (!name || name.length > 100 || !category || category.length > 60 || detail.length > 500) return json({error:"تحقق من الاسم والتصنيف والتفاصيل"},400);
+    if (!Number.isSafeInteger(price) || price < 100 || price > 10000000) return json({error:"السعر يجب أن يكون بين 100 و10,000,000 دينار"},400);
+    if (![0,1].includes(active) || !Number.isSafeInteger(sortOrder) || sortOrder < 0 || sortOrder > 100000) return json({error:"حالة المنتج أو ترتيبه غير صالح"},400);
+    const stamp = new Date().toISOString();
+    await env.ORDERS_DB.prepare("UPDATE products SET name=?,detail=?,category=?,price=?,active=?,sort_order=?,updated_at=? WHERE product_id=?").bind(name,detail,category,price,active,sortOrder,stamp,current.product_id).run();
+    await audit(env.AUTH_DB,active!==current.active?(active?"تفعيل منتج":"إيقاف منتج"):"تعديل منتج","product",current.product_id,{name,category,price,active},session.label);
+    return json({ok:true,product_id:current.product_id});
+  }
+
   if (path === "/api/verification" && method === "GET") {
     const denied = ownerOnly(); if (denied) return denied;
     const rows = await env.AUTH_DB.prepare("SELECT id,substr(email,1,2)||'***@'||substr(email,instr(email,'@')+1) AS destination,purpose,expires_at,attempts,consumed_at,created_at,CASE WHEN consumed_at IS NOT NULL THEN 'consumed' WHEN expires_at<=? THEN 'expired' ELSE 'pending' END AS status FROM otp_challenges ORDER BY created_at DESC LIMIT 100").bind(now()).all();
