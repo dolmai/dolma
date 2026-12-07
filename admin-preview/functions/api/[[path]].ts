@@ -259,6 +259,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const customerOrdersMatch = path.match(/^\/api\/customers\/([A-Za-z0-9_-]{1,80})\/orders$/);
   if (customerOrdersMatch && method === "GET") {
+    const denied = rolesAllowed("owner","support"); if (denied) return denied;
     const customer = await env.AUTH_DB.prepare("SELECT id FROM customers WHERE id=?").bind(customerOrdersMatch[1]).first<{id:string}>();
     if (!customer) return json({ error: "الحساب غير موجود" }, 404);
     const rows = await env.ORDERS_DB.prepare("SELECT id,status,lines_json,total,created_at FROM orders WHERE customer_id=? ORDER BY created_at DESC LIMIT 50").bind(customer.id).all();
@@ -318,6 +319,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const readMatch = path.match(/^\/api\/notifications\/(\d+)\/read$/);
   if (readMatch && method === "POST") {
+    const denied = ownerOnly(); if (denied) return denied;
     await env.AUTH_DB.prepare("UPDATE admin_notifications SET read_at=? WHERE id=? AND read_at IS NULL")
       .bind(now(), Number(readMatch[1])).run();
     return json({ ok: true });
