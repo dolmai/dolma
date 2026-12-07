@@ -97,19 +97,6 @@ function App(){
     finally{setBusy(false);}
   };
 
-  const createStaff=async(e:React.FormEvent)=>{
-    e.preventDefault();setBusy(true);
-    try{await api('/api/staff',{method:'POST',body:JSON.stringify({username:staffUsername,displayName:staffName,role:staffRole,password:staffPassword})});setStaffName('');setStaffUsername('');setStaffPassword('');notify('تم إنشاء حساب الموظف');await load();}
-    catch(e){notify(e instanceof Error?e.message:'تعذر إنشاء الموظف');}
-    finally{setBusy(false);}
-  };
-  const toggleStaff=async(member:AdminUser)=>{
-    setBusy(true);
-    try{await api('/api/staff/'+encodeURIComponent(member.id)+'/'+(member.enabled?'disable':'enable'),{method:'POST',body:JSON.stringify({})});notify(member.enabled?'تم تعطيل حساب الموظف':'تم تفعيل حساب الموظف');await load();}
-    catch(e){notify(e instanceof Error?e.message:'تعذر تحديث الموظف');}
-    finally{setBusy(false);}
-  };
-
   const changeOrderStatus=async(order:Order,status:string)=>{
     setBusy(true);
     try{await api('/api/orders/'+encodeURIComponent(order.id)+'/status',{method:'POST',body:JSON.stringify({status})});notify('تم تحديث حالة الطلب');await load();}
