@@ -826,3 +826,167 @@ button {
     gap: 4px !important;
   }
 }
+
+/* Modern storefront actions: soft pearlescent surfaces and balanced quantity controls. */
+#root article.product-card-composition .product-favorite-toggle,
+#root article.product-card-composition .product-action .add-cart-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 45px !important;
+  min-height: 45px !important;
+  max-height: 45px !important;
+  border-radius: 15px !important;
+  font-size: clamp(12px, 3vw, 15px) !important;
+  font-weight: 850 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.2 !important;
+  transition: transform .16s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root article.product-card-composition .product-favorite-toggle {
+  gap: 8px !important;
+  border: 1px solid #d7ded7 !important;
+  background: linear-gradient(145deg, #fff 0%, #f1f4ef 100%) !important;
+  color: #758078 !important;
+  box-shadow: 0 3px 9px rgba(65, 82, 66, .07), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+
+#root article.product-card-composition .product-favorite-toggle svg {
+  width: 19px !important;
+  height: 19px !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+}
+
+#root article.product-card-composition .product-favorite-toggle.is-favorite {
+  border-color: #c65b64 !important;
+  background: linear-gradient(135deg, #d66a72 0%, #b83d49 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 13px rgba(184, 61, 73, .2), inset 0 1px 0 rgba(255,255,255,.25) !important;
+}
+
+#root article.product-card-composition .product-action .add-cart-btn {
+  gap: 9px !important;
+  border: 1px solid #e0e2d9 !important;
+  background: linear-gradient(145deg, #fffefa 0%, #f5f4ed 52%, #e9ece3 100%) !important;
+  color: #526b55 !important;
+  box-shadow: 0 4px 11px rgba(83, 96, 72, .09), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+
+#root article.product-card-composition .product-action .add-cart-btn .add-cart-icon {
+  width: 19px !important;
+  height: 19px !important;
+  flex: 0 0 19px !important;
+  stroke: currentColor !important;
+  color: currentColor !important;
+}
+
+#root article.product-card-composition .product-action .card-quantity-control {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 7px !important;
+  direction: ltr !important;
+  width: 100% !important;
+  height: 45px !important;
+  min-height: 45px !important;
+  max-height: 45px !important;
+  margin: 0 !important;
+  padding: 4px 6px !important;
+  border: 1px solid #d8dfd4 !important;
+  border-radius: 15px !important;
+  background: linear-gradient(135deg, #f8f8ef 0%, #eaf0e6 100%) !important;
+  box-shadow: 0 3px 10px rgba(64, 88, 67, .07), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+
+#root article.product-card-composition .product-action .card-quantity-control button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(255,255,255,.35) !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg, #78947d 0%, #55765e 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 6px rgba(59, 91, 65, .2), inset 0 1px 0 rgba(255,255,255,.22) !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  transition: transform .14s ease, filter .16s ease, box-shadow .16s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root article.product-card-composition .product-action .card-quantity-control button svg {
+  width: 17px !important;
+  height: 17px !important;
+  stroke: currentColor !important;
+  stroke-width: 2.4 !important;
+}
+
+#root article.product-card-composition .product-action .card-quantity-control button:hover:not(:disabled) {
+  filter: brightness(1.06) !important;
+  box-shadow: 0 3px 8px rgba(59, 91, 65, .25) !important;
+}
+
+#root article.product-card-composition .product-action .card-quantity-control button:active:not(:disabled) {
+  transform: scale(.92) !important;
+}
+
+#root article.product-card-composition .product-action .card-quantity-control button:disabled {
+  opacity: .42 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+#root article.product-card-composition .product-action .card-quantity-control strong {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 1 1 auto !important;
+  min-width: 28px !important;
+  height: 30px !important;
+  margin: 0 !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 10px !important;
+  background: rgba(255,255,255,.58) !important;
+  color: #405d46 !important;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  box-shadow: inset 0 1px 2px rgba(255,255,255,.6) !important;
+}
+
+#root article.product-card-composition .product-favorite-toggle:active,
+#root article.product-card-composition .product-action .add-cart-btn:active {
+  transform: translateY(1px) scale(.985) !important;
+}
+
+#root article.product-card-composition .product-favorite-toggle:focus-visible,
+#root article.product-card-composition .product-action .add-cart-btn:focus-visible,
+#root article.product-card-composition .product-action .card-quantity-control button:focus-visible {
+  outline: 3px solid rgba(112, 145, 116, .34) !important;
+  outline-offset: 2px !important;
+}
+
+@media (max-width: 380px) {
+  #root article.product-card-composition .product-action .card-quantity-control {
+    gap: 5px !important;
+    padding-inline: 5px !important;
+  }
+
+  #root article.product-card-composition .product-action .card-quantity-control button {
+    flex-basis: 30px !important;
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+  }
+}
