@@ -83,7 +83,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     let actorId = "owner-root", role = "owner", label = "المالك", valid = false;
     if (username === "owner") {
       const owner = await env.AUTH_DB.prepare("SELECT id,password_salt,password_hash FROM admin_users WHERE username='owner' AND role='owner' AND enabled=1").first<{id:string;password_salt:string;password_hash:string}>();
-      valid = owner ? await safeEqual(await pbkdf2(password,owner.password_salt),owner.password_hash) : !!env.ADMIN_PASSWORD && await safeEqual(password,env.ADMIN_PASSWORD);
+      if (!owner && !env.ADMIN_PASSWORD) return json({ error: "إعداد كلمة مرور المالك غير مكتمل. أضف ADMIN_PASSWORD كـ Secret في بيئة Preview." }, 503);
+      valid = owner ? await safeEqual(await pbkdf2(password,owner.password_salt),owner.password_hash) : await safeEqual(password,env.ADMIN_PASSWORD);
     } else {
       const staff = await env.AUTH_DB.prepare("SELECT id,display_name,role,password_salt,password_hash FROM admin_users WHERE username=? AND enabled=1 AND role IN ('support','orders')").bind(username).first<{id:string;display_name:string;role:string;password_salt:string;password_hash:string}>();
       if (staff) {
