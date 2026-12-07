@@ -9,7 +9,7 @@ const SESSION_SECONDS = 8 * 60 * 60;
 const json = (data: unknown, status = 200, extra: HeadersInit = {}) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...extra },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=()", "strict-transport-security": "max-age=31536000; includeSubDomains", ...extra },
   });
 
 const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -59,8 +59,9 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const method = request.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
     const origin = request.headers.get("origin");
-    if (origin && origin !== url.origin) return json({ error: "Origin rejected" }, 403);
+    if (origin !== url.origin) return json({ error: "Origin rejected" }, 403);
     if (request.headers.get("sec-fetch-site") === "cross-site") return json({ error: "Cross-site request rejected" }, 403);
+    if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return json({ error: "JSON required" }, 415);
   }
 
   const path = url.pathname.replace(/\/+$/, "");
