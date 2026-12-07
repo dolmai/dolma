@@ -179,6 +179,55 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     return json({ ok: true });
   }
 
+
+  if (path === "/api/orders" && method === "GET") {
+    const status = (url.searchParams.get("status") || "").trim();
+    const q = (url.searchParams.get("q") || "").trim().slice(0, 80);
+    const allowed = ["new", "accepted", "rejected", "preparing", "ready", "delivered"];
+    if (status && !allowed.includes(status)) return json({ error: "حالة الطلب غير صالحة" }, 400);
+    const rows = await env.ORDERS_DB.prepare("SELECT id,status,customer_name,customer_phone,customer_address,area,lines_json,subtotal,delivery_fee,total,created_at,updated_at FROM orders WHERE (?='' OR status=?) AND (?='' OR id LIKE '%'||?||'%' OR customer_name LIKE '%'||?||'%' OR customer_phone LIKE '%'||?||'%') ORDER BY created_at DESC LIMIT 200").bind(status,status,q,q,q,q).all();
+    return json({ orders: rows.results || [] });
+  }
+
+  const orderStatusMatch = path.match(/^\/api\/orders\/([A-Za-z0-9_-]{1,80})\/status$/);
+  if (orderStatusMatch && method === "POST") {
+    let body: { status?: unknown; reason?: unknown };
+    try { body = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
+    const allowed = ["new", "accepted", "rejected", "preparing", "ready", "delivered"];
+    const nextStatus = typeof body.status === "string" ? body.status : "";
+    if (!allowed.includes(nextStatus)) return json({ error: "حالة الطلب غير صالحة" }, 400);
+    const order = await env.ORDERS_DB.prepare("SELECT id,status FROM orders WHERE id=?").bind(orderStatusMatch[1]).first<{id:string;status:string}>();
+    if (!order) return json({ error: "الطلب غير موجود" }, 404);
+    const transitions: Record<string,string[]> = { new:["accepted","rejected"], accepted:["preparing","rejected"], preparing:["ready"], ready:["delivered"], rejected:[], delivered:[] };
+    if (order.status !== nextStatus && !(transitions[order.status] || []).includes(nextStatus)) return json({ error: "انتقال حالة الطلب غير مسموح" }, 409);
+    const stamp = new Date().toISOString();
+    await env.ORDERS_DB.prepare("UPDATE orders SET status=?,updated_at=? WHERE id=? AND status=?").bind(nextStatus,stamp,order.id,order.status).run();
+    await audit(env.AUTH_DB, "تغيير حالة طلب", "order", order.id, { from: order.status, to: nextStatus, reason: typeof body.reason === "string" ? body.reason.slice(0,200) : "" });
+    return json({ ok:true, id:order.id, status:nextStatus });
+  }
+
+  if (path === "/api/products" && method === "GET") {
+    const rows = await env.ORDERS_DB.prepare("SELECT product_id,name,detail,category,price,active,sort_order,updated_at FROM products ORDER BY category,sort_order,name").all();
+    return json({ products: rows.results || [] });
+  }
+
+  if (path === "/api/verification" && method === "GET") {
+    const rows = await env.AUTH_DB.prepare("SELECT id,substr(email,1,2)||'***@'||substr(email,instr(email,'@')+1) AS destination,purpose,expires_at,attempts,consumed_at,created_at,CASE WHEN consumed_at IS NOT NULL THEN 'consumed' WHEN expires_at<=? THEN 'expired' ELSE 'pending' END AS status FROM otp_challenges ORDER BY created_at DESC LIMIT 100").bind(now()).all();
+    return json({ verifications: rows.results || [] });
+  }
+
+  const customerOrdersMatch = path.match(/^\/api\/customers\/([A-Za-z0-9_-]{1,80})\/orders$/);
+  if (customerOrdersMatch && method === "GET") {
+    const customer = await env.AUTH_DB.prepare("SELECT id,phone FROM customers WHERE id=?").bind(customerOrdersMatch[1]).first<{id:string;phone:string|null}>();
+    if (!customer) return json({ error: "الحساب غير موجود" }, 404);
+    const digits = (customer.phone || "").replace(/[^0-9]/g, "");
+    const local = digits.startsWith("964") ? "0" + digits.slice(3) : digits;
+    if (!local) return json({ orders: [] });
+    const variants = [local, local.slice(1), "964" + local.slice(1), "+964" + local.slice(1)];
+    const rows = await env.ORDERS_DB.prepare("SELECT id,status,lines_json,total,created_at FROM orders WHERE customer_phone IN (?,?,?,?) ORDER BY created_at DESC LIMIT 50").bind(...variants).all();
+    return json({ orders: rows.results || [] });
+  }
+
   if (path === "/api/notifications" && method === "GET") {
     const rows = await env.AUTH_DB.prepare(
       "SELECT id,kind,title,body,target_type,target_id,read_at,created_at FROM admin_notifications ORDER BY created_at DESC LIMIT 100"
