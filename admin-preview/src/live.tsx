@@ -47,6 +47,12 @@ function App(){
   const [menu,setMenu]=useState(false);
 
   const notify=(s:string)=>{setToast(s); window.setTimeout(()=>setToast(''),3500)};
+  // The current Pages API enforces owner-only access for every authenticated route.
+  // Keep the UI gates aligned with that server-side policy.
+  const owner = identity?.role === 'owner';
+  const canCustomers = owner;
+  const canOrders = owner;
+
   const load=async()=>{
     setLoading(true);
     try{
