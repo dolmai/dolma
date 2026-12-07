@@ -145,6 +145,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const banMatch = path.match(/^\/api\/customers\/([A-Za-z0-9_-]{1,80})\/(ban|unban)$/);
   if (banMatch && method === "POST") {
+    const denied = ownerOnly(); if (denied) return denied;
     const customerId = banMatch[1];
     const action = banMatch[2];
     const customer = await env.AUTH_DB.prepare("SELECT id FROM customers WHERE id=?").bind(customerId).first();
@@ -181,6 +182,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const revokeMatch = path.match(/^\/api\/sessions\/([A-Za-z0-9_-]{1,100})\/revoke$/);
   if (revokeMatch && method === "POST") {
+    const denied = ownerOnly(); if (denied) return denied;
     const stamp = now();
     const result = await env.AUTH_DB.prepare("UPDATE customer_sessions SET revoked_at=? WHERE id=? AND revoked_at IS NULL")
       .bind(stamp, revokeMatch[1]).run();
@@ -201,6 +203,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const orderStatusMatch = path.match(/^\/api\/orders\/([A-Za-z0-9_-]{1,80})\/status$/);
   if (orderStatusMatch && method === "POST") {
+    const denied = ordersAllowed(); if (denied) return denied;
     let body: { status?: unknown; reason?: unknown };
     try { body = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
     const allowed = ["new", "accepted", "rejected", "preparing", "ready", "delivered"];
@@ -211,8 +214,9 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const transitions: Record<string,string[]> = { new:["accepted","rejected"], accepted:["preparing","rejected"], preparing:["ready"], ready:["delivered"], rejected:[], delivered:[] };
     if (order.status !== nextStatus && !(transitions[order.status] || []).includes(nextStatus)) return json({ error: "انتقال حالة الطلب غير مسموح" }, 409);
     const stamp = new Date().toISOString();
-    await env.ORDERS_DB.prepare("UPDATE orders SET status=?,updated_at=? WHERE id=? AND status=?").bind(nextStatus,stamp,order.id,order.status).run();
-    await audit(env.AUTH_DB, "تغيير حالة طلب", "order", order.id, { from: order.status, to: nextStatus, reason: typeof body.reason === "string" ? body.reason.slice(0,200) : "" });
+    const changed = await env.ORDERS_DB.prepare("UPDATE orders SET status=?,updated_at=? WHERE id=? AND status=?").bind(nextStatus,stamp,order.id,order.status).run();
+    if (changed.meta.changes !== 1) return json({ error: "تغيرت حالة الطلب من جلسة أخرى. حدّث الصفحة." }, 409);
+    await audit(env.AUTH_DB, "تغيير حالة طلب", "order", order.id, { from: order.status, to: nextStatus, reason: typeof body.reason === "string" ? body.reason.slice(0,200) : "" }, session.label);
     return json({ ok:true, id:order.id, status:nextStatus });
   }
 
