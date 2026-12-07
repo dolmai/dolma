@@ -14,6 +14,12 @@ const json = (data: unknown, status = 200, extra: HeadersInit = {}) =>
 
 const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
 const sha256 = async (value: string) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+const fromHex = (value: string) => Uint8Array.from(value.match(/.{1,2}/g) || [], (part) => parseInt(part, 16));
+const pbkdf2 = async (password: string, saltHex: string) => {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: fromHex(saltHex), iterations: 150000, hash: "SHA-256" }, key, 256);
+  return hex(bits);
+};
 const randomToken = () => {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
@@ -34,9 +40,9 @@ const cookieHeader = (value: string, maxAge: number) =>
   `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 const now = () => Math.floor(Date.now() / 1000);
 
-async function audit(db: D1Database, action: string, targetType: string, targetId: string | null, metadata: Record<string, unknown> = {}) {
+async function audit(db: D1Database, action: string, targetType: string, targetId: string | null, metadata: Record<string, unknown> = {}, actor = "المالك") {
   const stamp = now();
-  const statements = [db.prepare("INSERT INTO admin_audit_log(actor,action,target_type,target_id,metadata_json,created_at) VALUES('owner',?,?,?,?,?)").bind(action,targetType,targetId,JSON.stringify(metadata),stamp)];
+  const statements = [db.prepare("INSERT INTO admin_audit_log(actor,action,target_type,target_id,metadata_json,created_at) VALUES(?,?,?,?,?,?)").bind(actor,action,targetType,targetId,JSON.stringify(metadata),stamp)];
   if (!["تسجيل دخول المالك","تسجيل خروج المالك"].includes(action)) statements.push(db.prepare("INSERT INTO admin_notifications(kind,title,body,target_type,target_id,created_at) VALUES(?,?,?,?,?,?)").bind("admin_action",action,targetId ? targetType+": "+targetId : "تم تنفيذ عملية إدارية",targetType,targetId,stamp));
   await db.batch(statements);
 }
@@ -45,10 +51,9 @@ async function requireSession(request: Request, env: Env) {
   const token = cookieValue(request);
   if (!token || token.length !== 64) return null;
   const tokenHash = await sha256(token);
-  const session = await env.AUTH_DB.prepare(
-    "SELECT token_hash FROM admin_sessions WHERE token_hash=? AND revoked_at IS NULL AND expires_at>?"
-  ).bind(tokenHash, now()).first();
-  return session ? tokenHash : null;
+  return env.AUTH_DB.prepare(
+    "SELECT token_hash,actor_id,role,label FROM admin_sessions WHERE token_hash=? AND revoked_at IS NULL AND expires_at>?"
+  ).bind(tokenHash, now()).first<{token_hash:string;actor_id:string;role:string;label:string}>();
 }
 
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
