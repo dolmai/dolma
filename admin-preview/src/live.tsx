@@ -24,7 +24,7 @@ function App(){
   const [password,setPassword]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const [section,setSection]=useState<'overview'|'customers'|'sessions'|'notifications'|'audit'>('overview');
+  const [section,setSection]=useState<'overview'|'customers'|'orders'|'sessions'|'verification'|'notifications'|'audit'>('overview');
   const [dashboard,setDashboard]=useState<Dashboard|null>(null);
   const [customers,setCustomers]=useState<Customer[]>([]);
   const [sessions,setSessions]=useState<Session[]>([]);
@@ -49,7 +49,7 @@ function App(){
         api<{notifications:Notification[]}>('/api/notifications'), api<{audit:Audit[]}>('/api/audit'),
         api<{sessions:Session[]}>('/api/sessions'), api<{orders:Order[]}>('/api/orders'), api<{verifications:Verification[]}>('/api/verification')
       ]);
-      setDashboard(d);setCustomers(c.customers);setNotifications(n.notifications);setAudit(a.audit);setSessions(s.sessions);setOrders(arguments[5].orders);setVerifications(arguments[6].verifications);
+      setDashboard(d);setCustomers(c.customers);setNotifications(n.notifications);setAudit(a.audit);setSessions(s.sessions);setOrders(o.orders);setVerifications(v.verifications);
       setSelected(old=>old ? c.customers.find(x=>x.id===old.id)||null : c.customers[0]||null);
     }catch(e){if(e instanceof Error && e.message==='Unauthorized')setAuthenticated(false);else notify(e instanceof Error?e.message:'تعذر تحميل البيانات');}
     finally{setLoading(false);}
