@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import {
   Activity, AlertTriangle, ArrowUpLeft, BadgeCheck, Ban, Bell, CalendarDays,
   ChartColumnIncreasing, CheckCircle2, ChevronDown, ChevronLeft, CircleHelp,
-  Filter, Fingerprint, Headset, KeyRound, Laptop, LayoutDashboard, LockKeyhole,
+  Filter, Fingerprint, Headset, KeyRound, Laptop, LayoutDashboard, LockKeyhole, Eye,
   LogOut, Mail, Menu, MessageSquareText, MonitorSmartphone, MoreHorizontal,
   Package, Phone, RefreshCw, Search, Send, Settings, ShieldCheck, ShoppingBag,
   Smartphone, Sparkles, Users, X, Boxes, Store
