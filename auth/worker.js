@@ -56,9 +56,12 @@ export default {
     "access-control-allow-headers":"content-type,authorization","access-control-max-age":"86400","vary":"Origin"}});
   if (!allowedOrigin) return json({error:"Origin not allowed"},403);
   if (request.method !== "POST") return json({error:"Method not allowed"},405,allowedOrigin,env);
-  if (!env.DB || !env.RESEND_API_KEY || !env.AUTH_PEPPER) return json({error:"الخدمة قيد الإعداد حالياً."},503,allowedOrigin,env);
+  if (!env.DB) return json({error:"قاعدة بيانات الخدمة غير متاحة."},503,allowedOrigin,env);
   let body; try { body = await request.json(); } catch { return json({error:"بيانات غير صالحة."},400,allowedOrigin,env); }
   const path = new URL(request.url).pathname;
+  const needsPepper = ["/api/auth/request-code","/api/auth/verify-code","/api/customer/email-change/request","/api/customer/email-change/confirm","/api/customer/delete-code","/api/customer/delete-account"].includes(path);
+  const sendsEmail = ["/api/auth/request-code","/api/customer/email-change/request","/api/customer/delete-code"].includes(path);
+  if ((needsPepper && !env.AUTH_PEPPER) || (sendsEmail && !env.RESEND_API_KEY)) return json({error:"خدمة التحقق بالبريد غير مهيأة بعد."},503,allowedOrigin,env);
   try {
    if (path === "/api/auth/request-code") {
     const email = normalizeEmail(body.email), purpose = body.purpose === "signup" ? "signup" : "login";
