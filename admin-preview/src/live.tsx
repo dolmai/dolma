@@ -26,7 +26,10 @@ async function api<T>(path:string, init:RequestInit = {}):Promise<T> {
     const detail = raw.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 180);
     throw new Error(`استجابة غير صالحة من الخادم (HTTP ${response.status}, ${contentType || 'بدون Content-Type'})${detail ? ': ' + detail : ''}`);
   }
-  if (!response.ok) throw new Error(data.error || `فشل الطلب (HTTP ${response.status})`);
+  if (!response.ok) {
+    const stage = typeof data.stage === 'string' ? ` · مرحلة التشخيص: ${data.stage}` : '';
+    throw new Error((data.error || `فشل الطلب (HTTP ${response.status})`) + stage);
+  }
   return data as T;
 }
 function App(){
