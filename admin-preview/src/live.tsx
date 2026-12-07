@@ -28,7 +28,9 @@ async function api<T>(path:string, init:RequestInit = {}):Promise<T> {
   }
   if (!response.ok) {
     const stage = typeof data.stage === 'string' ? ` · مرحلة التشخيص: ${data.stage}` : '';
-    throw new Error((data.error || `فشل الطلب (HTTP ${response.status})`) + stage);
+    const detail = typeof data.detail === 'string' ? ` · التفاصيل: ${data.detail}` : '';
+    const errorName = typeof data.errorName === 'string' ? ` (${data.errorName})` : '';
+    throw new Error((data.error || `فشل الطلب (HTTP ${response.status})`) + stage + errorName + detail);
   }
   return data as T;
 }
