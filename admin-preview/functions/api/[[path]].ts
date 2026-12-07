@@ -95,6 +95,13 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       await env.AUTH_DB.prepare("INSERT INTO admin_login_attempts(ip_hash,created_at) VALUES(?,?)").bind(ipHash, now()).run();
       return json({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" }, 401);
     }
+    if (username === "owner") {
+      const existingOwner = await env.AUTH_DB.prepare("SELECT id FROM admin_users WHERE username='owner' AND role='owner'").first();
+      if (!existingOwner) {
+        const salt = randomToken().slice(0,32), hash = await pbkdf2(password,salt), stamp = now();
+        await env.AUTH_DB.prepare("INSERT INTO admin_users(id,username,display_name,role,password_salt,password_hash,enabled,created_at,updated_at) VALUES('owner-root','owner','المالك','owner',?,?,1,?,?)").bind(salt,hash,stamp,stamp).run();
+      }
+    }
     await env.AUTH_DB.prepare("DELETE FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();
     const token = randomToken(), stamp = now(), tokenHash = await sha256(token);
     await env.AUTH_DB.prepare("INSERT INTO admin_sessions(token_hash,created_at,expires_at,revoked_at,actor_id,role,label) VALUES(?,?,?,NULL,?,?,?)")
@@ -281,7 +288,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const displayName = typeof body.displayName === "string" ? body.displayName.trim().slice(0,80) : "";
     const role = body.role === "orders" ? "orders" : body.role === "support" ? "support" : "";
     const password = typeof body.password === "string" ? body.password : "";
-    if (!/^[a-z0-9._-]{3,40}$/.test(username) || displayName.length < 2 || !role || password.length < 12 || password.length > 128) return json({ error: "تحقق من البيانات. كلمة المرور يجب ألا تقل عن 12 خانة." }, 400);
+    if (!/^[a-z0-9._-]{3,40}$/.test(username) || username === "owner" || displayName.length < 2 || !role || password.length < 12 || password.length > 128) return json({ error: "تحقق من البيانات. كلمة المرور يجب ألا تقل عن 12 خانة." }, 400);
     const salt = randomToken().slice(0,32), id = randomToken().slice(0,32), stamp = now(), hash = await pbkdf2(password,salt);
     try { await env.AUTH_DB.prepare("INSERT INTO admin_users(id,username,display_name,role,password_salt,password_hash,enabled,created_at,updated_at) VALUES(?,?,?,?,?,?,1,?,?)").bind(id,username,displayName,role,salt,hash,stamp,stamp).run(); }
     catch { return json({ error: "اسم المستخدم مستخدم مسبقاً أو تعذر إنشاء الحساب" }, 409); }
