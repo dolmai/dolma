@@ -110,6 +110,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const session = await requireSession(request, env);
   if (!session) return json({ error: "Unauthorized" }, 401);
+  if (session.role !== "owner" || session.actor_id !== "owner-root") return json({ error: "هذه اللوحة مخصصة لحساب المالك فقط" }, 403);
   const ownerOnly = () => session.role === "owner" ? null : json({ error: "هذه العملية متاحة للمالك فقط" }, 403);
   const ordersAllowed = () => session.role === "owner" ? null : json({ error: "لا تملك صلاحية إدارة الطلبات" }, 403);
   const rolesAllowed = (...roles: string[]) => roles.includes(session.role) ? null : json({ error: "لا تملك صلاحية الوصول إلى هذا القسم" }, 403);
