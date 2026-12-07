@@ -57,7 +57,9 @@ async function requireSession(request: Request, env: Env) {
 }
 
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
+  let diagnosticStage = "request:init";
   try {
+  diagnosticStage = "request:route";
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
   if (!env.AUTH_DB || !env.ORDERS_DB) return json({ error: "Admin API is not configured" }, 503);
@@ -72,31 +74,42 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const path = url.pathname.replace(/\/+$/, "");
   if (path === "/api/login" && method === "POST") {
+    diagnosticStage = "login:parse-body";
     let body: { password?: unknown; username?: unknown };
     try { body = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
     const password = typeof body.password === "string" ? body.password : "";
     const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "owner";
     if (username !== "owner" || !password || password.length > 256) return json({ error: "بيانات دخول المالك غير صحيحة" }, 401);
+    diagnosticStage = "login:hash-client-ip";
     const ip = request.headers.get("cf-connecting-ip") || "unknown";
     const ipHash = await sha256(ip), cutoff = now() - 900;
+    diagnosticStage = "login:read-rate-limit";
     const attempts = await env.AUTH_DB.prepare("SELECT COUNT(*) AS n FROM admin_login_attempts WHERE ip_hash=? AND created_at>?").bind(ipHash, cutoff).first<{n:number}>();
     if ((attempts?.n || 0) >= 8) return json({ error: "محاولات كثيرة. حاول بعد 15 دقيقة." }, 429);
     let actorId = "owner-root", role = "owner", label = "المالك", valid = false;
+    diagnosticStage = "login:read-owner";
     const owner = await env.AUTH_DB.prepare("SELECT id,password_salt,password_hash FROM admin_users WHERE username='owner' AND role='owner' AND enabled=1").first<{id:string;password_salt:string;password_hash:string}>();
     if (!owner && !env.ADMIN_PASSWORD) return json({ error: "إعداد كلمة مرور المالك غير مكتمل. أضف ADMIN_PASSWORD كـ Secret في بيئة Preview." }, 503);
+    diagnosticStage = "login:verify-password";
     valid = owner ? await safeEqual(await pbkdf2(password,owner.password_salt),owner.password_hash) : await safeEqual(password,env.ADMIN_PASSWORD);
     if (!valid) {
       await env.AUTH_DB.prepare("INSERT INTO admin_login_attempts(ip_hash,created_at) VALUES(?,?)").bind(ipHash, now()).run();
       return json({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" }, 401);
     }
     if (!owner) {
+      diagnosticStage = "login:create-owner";
       const salt = randomToken().slice(0,32), hash = await pbkdf2(password,salt), stamp = now();
       await env.AUTH_DB.prepare("INSERT INTO admin_users(id,username,display_name,role,password_salt,password_hash,enabled,created_at,updated_at) VALUES('owner-root','owner','المالك','owner',?,?,1,?,?)").bind(salt,hash,stamp,stamp).run();
     }
+    diagnosticStage = "login:clear-rate-limit";
     await env.AUTH_DB.prepare("DELETE FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();
+    diagnosticStage = "login:create-session-token";
     const token = randomToken(), stamp = now(), tokenHash = await sha256(token);
+    diagnosticStage = "login:insert-session";
     await env.AUTH_DB.prepare("INSERT INTO admin_sessions(token_hash,created_at,expires_at,revoked_at,actor_id,role,label) VALUES(?,?,?,NULL,?,?,?)").bind(tokenHash, stamp, stamp + SESSION_SECONDS, actorId, role, label).run();
+    diagnosticStage = "login:write-audit";
     await audit(env.AUTH_DB, "تسجيل دخول الإدارة", "admin_session", null, { role }, label);
+    diagnosticStage = "login:complete";
     return json({ ok: true, user: { id: actorId, role, label } }, 200, { "set-cookie": cookieHeader(token, SESSION_SECONDS) });
   }
 
@@ -291,7 +304,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   return json({ error: "Not found" }, 404);
   } catch (error) {
     const incident = crypto.randomUUID();
-    console.error("Admin API request failed", incident, error);
-    return json({ error: "تعذر تنفيذ طلب الإدارة. رمز التشخيص: " + incident }, 500);
+    const errorName = error instanceof Error ? error.name : "UnknownError";
+    console.error("Admin API request failed", { incident, stage: diagnosticStage, errorName, error });
+    return json({ error: "تعذر تنفيذ طلب الإدارة. رمز التشخيص: " + incident, stage: diagnosticStage }, 500);
   }
 };
