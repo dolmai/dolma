@@ -75,39 +75,26 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     try { body = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
     const password = typeof body.password === "string" ? body.password : "";
     const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "owner";
-    if (!password || password.length > 256 || !/^[a-z0-9._-]{3,40}$/.test(username)) return json({ error: "بيانات الدخول غير صحيحة" }, 401);
+    if (username !== "owner" || !password || password.length > 256) return json({ error: "بيانات دخول المالك غير صحيحة" }, 401);
     const ip = request.headers.get("cf-connecting-ip") || "unknown";
     const ipHash = await sha256(ip), cutoff = now() - 900;
     const attempts = await env.AUTH_DB.prepare("SELECT COUNT(*) AS n FROM admin_login_attempts WHERE ip_hash=? AND created_at>?").bind(ipHash, cutoff).first<{n:number}>();
     if ((attempts?.n || 0) >= 8) return json({ error: "محاولات كثيرة. حاول بعد 15 دقيقة." }, 429);
     let actorId = "owner-root", role = "owner", label = "المالك", valid = false;
-    if (username === "owner") {
-      const owner = await env.AUTH_DB.prepare("SELECT id,password_salt,password_hash FROM admin_users WHERE username='owner' AND role='owner' AND enabled=1").first<{id:string;password_salt:string;password_hash:string}>();
-      if (!owner && !env.ADMIN_PASSWORD) return json({ error: "إعداد كلمة مرور المالك غير مكتمل. أضف ADMIN_PASSWORD كـ Secret في بيئة Preview." }, 503);
-      valid = owner ? await safeEqual(await pbkdf2(password,owner.password_salt),owner.password_hash) : await safeEqual(password,env.ADMIN_PASSWORD);
-    } else {
-      const staff = await env.AUTH_DB.prepare("SELECT id,display_name,role,password_salt,password_hash FROM admin_users WHERE username=? AND enabled=1 AND role IN ('support','orders')").bind(username).first<{id:string;display_name:string;role:string;password_salt:string;password_hash:string}>();
-      if (staff) {
-        valid = await safeEqual(await pbkdf2(password, staff.password_salt), staff.password_hash);
-        actorId = staff.id; role = staff.role; label = staff.display_name;
-      }
-    }
+    const owner = await env.AUTH_DB.prepare("SELECT id,password_salt,password_hash FROM admin_users WHERE username='owner' AND role='owner' AND enabled=1").first<{id:string;password_salt:string;password_hash:string}>();
+    if (!owner && !env.ADMIN_PASSWORD) return json({ error: "إعداد كلمة مرور المالك غير مكتمل. أضف ADMIN_PASSWORD كـ Secret في بيئة Preview." }, 503);
+    valid = owner ? await safeEqual(await pbkdf2(password,owner.password_salt),owner.password_hash) : await safeEqual(password,env.ADMIN_PASSWORD);
     if (!valid) {
       await env.AUTH_DB.prepare("INSERT INTO admin_login_attempts(ip_hash,created_at) VALUES(?,?)").bind(ipHash, now()).run();
       return json({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" }, 401);
     }
-    if (username === "owner") {
-      const existingOwner = await env.AUTH_DB.prepare("SELECT id FROM admin_users WHERE username='owner' AND role='owner'").first();
-      if (!existingOwner) {
-        const salt = randomToken().slice(0,32), hash = await pbkdf2(password,salt), stamp = now();
-        await env.AUTH_DB.prepare("INSERT INTO admin_users(id,username,display_name,role,password_salt,password_hash,enabled,created_at,updated_at) VALUES('owner-root','owner','المالك','owner',?,?,1,?,?)").bind(salt,hash,stamp,stamp).run();
-      }
+    if (!owner) {
+      const salt = randomToken().slice(0,32), hash = await pbkdf2(password,salt), stamp = now();
+      await env.AUTH_DB.prepare("INSERT INTO admin_users(id,username,display_name,role,password_salt,password_hash,enabled,created_at,updated_at) VALUES('owner-root','owner','المالك','owner',?,?,1,?,?)").bind(salt,hash,stamp,stamp).run();
     }
     await env.AUTH_DB.prepare("DELETE FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();
     const token = randomToken(), stamp = now(), tokenHash = await sha256(token);
-    await env.AUTH_DB.prepare("INSERT INTO admin_sessions(token_hash,created_at,expires_at,revoked_at,actor_id,role,label) VALUES(?,?,?,NULL,?,?,?)")
-      .bind(tokenHash, stamp, stamp + SESSION_SECONDS, actorId, role, label).run();
-    if (role !== "owner") await env.AUTH_DB.prepare("UPDATE admin_users SET last_login=? WHERE id=?").bind(stamp, actorId).run();
+    await env.AUTH_DB.prepare("INSERT INTO admin_sessions(token_hash,created_at,expires_at,revoked_at,actor_id,role,label) VALUES(?,?,?,NULL,?,?,?)").bind(tokenHash, stamp, stamp + SESSION_SECONDS, actorId, role, label).run();
     await audit(env.AUTH_DB, "تسجيل دخول الإدارة", "admin_session", null, { role }, label);
     return json({ ok: true, user: { id: actorId, role, label } }, 200, { "set-cookie": cookieHeader(token, SESSION_SECONDS) });
   }
@@ -124,7 +111,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const session = await requireSession(request, env);
   if (!session) return json({ error: "Unauthorized" }, 401);
   const ownerOnly = () => session.role === "owner" ? null : json({ error: "هذه العملية متاحة للمالك فقط" }, 403);
-  const ordersAllowed = () => ["owner","orders"].includes(session.role) ? null : json({ error: "لا تملك صلاحية إدارة الطلبات" }, 403);
+  const ordersAllowed = () => session.role === "owner" ? null : json({ error: "لا تملك صلاحية إدارة الطلبات" }, 403);
   const rolesAllowed = (...roles: string[]) => roles.includes(session.role) ? null : json({ error: "لا تملك صلاحية الوصول إلى هذا القسم" }, 403);
 
   if (path === "/api/me" && method === "GET") return json({ ok: true, user: { id: session.actor_id, role: session.role, label: session.label } });
@@ -274,48 +261,6 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     return json({ orders: rows.results || [] });
   }
 
-
-  if (path === "/api/staff" && method === "GET") {
-    const denied = ownerOnly(); if (denied) return denied;
-    const rows = await env.AUTH_DB.prepare("SELECT id,username,display_name,role,enabled,created_at,last_login FROM admin_users WHERE role IN ('support','orders') ORDER BY created_at DESC").all();
-    return json({ staff: rows.results || [] });
-  }
-
-  if (path === "/api/staff" && method === "POST") {
-    const denied = ownerOnly(); if (denied) return denied;
-    let body: { username?: unknown; displayName?: unknown; role?: unknown; password?: unknown };
-    try { body = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
-    const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
-    const displayName = typeof body.displayName === "string" ? body.displayName.trim().slice(0,80) : "";
-    const role = body.role === "orders" ? "orders" : body.role === "support" ? "support" : "";
-    const password = typeof body.password === "string" ? body.password : "";
-    if (!/^[a-z0-9._-]{3,40}$/.test(username) || username === "owner" || displayName.length < 2 || !role || password.length < 12 || password.length > 128) return json({ error: "تحقق من البيانات. كلمة المرور يجب ألا تقل عن 12 خانة." }, 400);
-    const salt = randomToken().slice(0,32), id = randomToken().slice(0,32), stamp = now(), hash = await pbkdf2(password,salt);
-    try { await env.AUTH_DB.prepare("INSERT INTO admin_users(id,username,display_name,role,password_salt,password_hash,enabled,created_at,updated_at) VALUES(?,?,?,?,?,?,1,?,?)").bind(id,username,displayName,role,salt,hash,stamp,stamp).run(); }
-    catch { return json({ error: "اسم المستخدم مستخدم مسبقاً أو تعذر إنشاء الحساب" }, 409); }
-    await audit(env.AUTH_DB,"إنشاء حساب موظف","admin_user",id,{username,role},session.label);
-    return json({ok:true,id,username,displayName,role});
-  }
-
-  const staffAction = path.match(/^\/api\/staff\/([A-Za-z0-9_-]{1,80})\/(enable|disable|password)$/);
-  if (staffAction && method === "POST") {
-    const denied = ownerOnly(); if (denied) return denied;
-    const staff = await env.AUTH_DB.prepare("SELECT id,username FROM admin_users WHERE id=? AND role IN ('support','orders')").bind(staffAction[1]).first<{id:string;username:string}>();
-    if (!staff) return json({error:"حساب الموظف غير موجود"},404);
-    if (staffAction[2] === "password") {
-      let body:{password?:unknown}; try{body=await request.json();}catch{return json({error:"Invalid request"},400);}
-      const password=typeof body.password==="string"?body.password:"";
-      if(password.length<12||password.length>128)return json({error:"كلمة المرور يجب ألا تقل عن 12 خانة"},400);
-      const salt=randomToken().slice(0,32), hash=await pbkdf2(password,salt), stamp=now();
-      await env.AUTH_DB.batch([env.AUTH_DB.prepare("UPDATE admin_users SET password_salt=?,password_hash=?,updated_at=? WHERE id=?").bind(salt,hash,stamp,staff.id),env.AUTH_DB.prepare("UPDATE admin_sessions SET revoked_at=? WHERE actor_id=? AND revoked_at IS NULL").bind(stamp,staff.id)]);
-      await audit(env.AUTH_DB,"إعادة تعيين كلمة مرور موظف","admin_user",staff.id,{username:staff.username},session.label);
-      return json({ok:true,sessionsRevoked:true});
-    }
-    const enabled=staffAction[2]==="enable"?1:0, stamp=now();
-    await env.AUTH_DB.batch([env.AUTH_DB.prepare("UPDATE admin_users SET enabled=?,updated_at=? WHERE id=?").bind(enabled,stamp,staff.id),...(!enabled?[env.AUTH_DB.prepare("UPDATE admin_sessions SET revoked_at=? WHERE actor_id=? AND revoked_at IS NULL").bind(stamp,staff.id)]:[])]);
-    await audit(env.AUTH_DB,enabled?"تفعيل حساب موظف":"تعطيل حساب موظف","admin_user",staff.id,{username:staff.username},session.label);
-    return json({ok:true,enabled:!!enabled});
-  }
 
   if (path === "/api/notifications" && method === "GET") {
     const denied = ownerOnly(); if (denied) return denied;
