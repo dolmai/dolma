@@ -1,1 +1,1 @@
-Trigger second Super Admin preview deployment — UI-only demo; no production or database connection.
+Trigger owner-control-center preview deployment after enabling this branch in Cloudflare Pages — UI-only demo; no production or database connection.
