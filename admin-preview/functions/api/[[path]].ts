@@ -287,7 +287,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     return json({ok:true,product_id:id},201);
   }
 
-  const productMatch = path.match(/^\\/api\\/products\\/([a-z0-9][a-z0-9_-]{1,59})$/);
+  const productMatch = path.match(/^\/api\/products\/([a-z0-9][a-z0-9_-]{1,59})$/);
   if (productMatch && method === "PATCH") {
     const denied = ownerOnly(); if (denied) return denied;
     let body: {name?:unknown;detail?:unknown;category?:unknown;price?:unknown;active?:unknown;sort_order?:unknown};
