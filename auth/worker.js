@@ -55,6 +55,7 @@ export default {
     "access-control-allow-origin":allowedOrigin,"access-control-allow-methods":"GET,POST,OPTIONS",
     "access-control-allow-headers":"content-type,authorization","access-control-max-age":"86400","vary":"Origin"}});
   if (!allowedOrigin) return json({error:"Origin not allowed"},403);
+  if (env.PREVIEW_ONLY !== "true") return json({error:"Preview-only worker is not configured."},503,allowedOrigin,env);
   if (request.method !== "POST") return json({error:"Method not allowed"},405,allowedOrigin,env);
   if (!env.DB) return json({error:"قاعدة بيانات الخدمة غير متاحة."},503,allowedOrigin,env);
   let body; try { body = await request.json(); } catch { return json({error:"بيانات غير صالحة."},400,allowedOrigin,env); }
