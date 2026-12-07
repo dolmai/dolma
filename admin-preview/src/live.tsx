@@ -55,10 +55,17 @@ function App(){
   const load=async()=>{
     setLoading(true);
     try{
+      const role=identity?.role||'owner';
+      const owner=role==='owner', support=role==='support', canCustomers=owner||support, canOrders=owner||support||role==='orders';
       const [d,c,n,a,s,o,v,st]=await Promise.all([
-        api<Dashboard>('/api/dashboard'), api<{customers:Customer[]}>('/api/customers'),
-        api<{notifications:Notification[]}>('/api/notifications'), api<{audit:Audit[]}>('/api/audit'),
-        api<{sessions:Session[]}>('/api/sessions'), api<{orders:Order[]}>('/api/orders'), api<{verifications:Verification[]}>('/api/verification'), identity?.role==='owner'?api<{staff:AdminUser[]}>('/api/staff'):Promise.resolve({staff:[]})
+        api<Dashboard>('/api/dashboard'),
+        canCustomers?api<{customers:Customer[]}>('/api/customers'):Promise.resolve({customers:[] as Customer[]}),
+        owner?api<{notifications:Notification[]}>('/api/notifications'):Promise.resolve({notifications:[] as Notification[]}),
+        owner?api<{audit:Audit[]}>('/api/audit'):Promise.resolve({audit:[] as Audit[]}),
+        canCustomers?api<{sessions:Session[]}>('/api/sessions'):Promise.resolve({sessions:[] as Session[]}),
+        canOrders?api<{orders:Order[]}>('/api/orders'):Promise.resolve({orders:[] as Order[]}),
+        owner?api<{verifications:Verification[]}>('/api/verification'):Promise.resolve({verifications:[] as Verification[]}),
+        owner?api<{staff:AdminUser[]}>('/api/staff'):Promise.resolve({staff:[] as AdminUser[]})
       ]);
       setDashboard(d);setCustomers(c.customers);setNotifications(n.notifications);setAudit(a.audit);setSessions(s.sessions);setOrders(o.orders);setVerifications(v.verifications);setStaff(st.staff);
       setSelected(old=>old ? c.customers.find(x=>x.id===old.id)||null : c.customers[0]||null);
@@ -66,7 +73,7 @@ function App(){
     finally{setLoading(false);}
   };
   useEffect(()=>{api<{user:AdminIdentity}>('/api/me').then(r=>{setIdentity(r.user);setAuthenticated(true)}).catch(()=>{setIdentity(null);setAuthenticated(false)}).finally(()=>setChecking(false));},[]);
-  useEffect(()=>{if(authenticated)void load();},[authenticated]);
+  useEffect(()=>{if(authenticated)void load();},[authenticated,identity?.role]);
   const filtered=useMemo(()=>customers.filter(c=>[c.full_name,c.email,c.phone||'',c.id].some(v=>v.toLowerCase().includes(query.toLowerCase().trim()))),[customers,query]);
 
   const login=async(e:React.FormEvent)=>{
@@ -134,7 +141,7 @@ function App(){
   </form></div>;
 
   const nav=[['overview','نظرة عامة',LayoutDashboard],['customers','حسابات الزبائن',Users],['orders','الطلبات',ShoppingBag],['sessions','الجلسات والأجهزة',UserRound],['verification','التحقق وOTP',KeyRound],['notifications','الإشعارات',Bell],['audit','سجل العمليات',FileText],['staff','الموظفون والصلاحيات',ShieldCheck]] as const;
-  const visibleNav=nav.filter(([id])=>id!=='staff'||identity?.role==='owner');
+  const visibleNav=nav.filter(([id])=>identity?.role==='owner'||(identity?.role==='support'&&['overview','customers','orders','sessions'].includes(id))||(identity?.role==='orders'&&['overview','orders'].includes(id)));
   return <div className="app-shell live-shell" dir="rtl">
     <aside className={'sidebar '+(menu?'open':'')}>
       <div className="brand"><div className="brand-mark"><ShieldCheck size={21}/></div><div><strong>ست البيت</strong><span>مركز الإدارة والتحكم</span></div><button className="close-side" onClick={()=>setMenu(false)}><X size={18}/></button></div>
