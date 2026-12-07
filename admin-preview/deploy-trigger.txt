@@ -1,1 +1,1 @@
-Trigger owner-control-center preview deployment after enabling this branch in Cloudflare Pages — UI-only demo; no production or database connection.
+Trigger isolated owner-control-center live-preview deployment. Production deployments remain disabled.
