@@ -77,7 +77,9 @@ async function createPreviewOrder(request, env, origin) {
   let accountResponse;
   try {
     accountResponse = await fetch(env.AUTH_API + "/api/auth/me", {
-      headers: { Authorization: authorization, Accept: "application/json" },
+      method: "POST",
+      headers: { Authorization: authorization, Accept: "application/json", "Content-Type": "application/json" },
+      body: "{}",
       signal: AbortSignal.timeout(8000)
     });
   } catch {
