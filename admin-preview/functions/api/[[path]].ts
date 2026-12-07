@@ -117,6 +117,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   if (!session) return json({ error: "Unauthorized" }, 401);
   const ownerOnly = () => session.role === "owner" ? null : json({ error: "هذه العملية متاحة للمالك فقط" }, 403);
   const ordersAllowed = () => ["owner","orders"].includes(session.role) ? null : json({ error: "لا تملك صلاحية إدارة الطلبات" }, 403);
+  const rolesAllowed = (...roles: string[]) => roles.includes(session.role) ? null : json({ error: "لا تملك صلاحية الوصول إلى هذا القسم" }, 403);
 
   if (path === "/api/me" && method === "GET") return json({ ok: true, user: { id: session.actor_id, role: session.role, label: session.label } });
 
@@ -151,6 +152,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   if (path === "/api/customers" && method === "GET") {
+    const denied = rolesAllowed("owner","support"); if (denied) return denied;
     const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
     const rows = await env.AUTH_DB.prepare(`
       SELECT c.id,c.full_name,c.email,c.phone,c.email_verified_at,c.created_at,
@@ -193,6 +195,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   if (path === "/api/sessions" && method === "GET") {
+    const denied = rolesAllowed("owner","support"); if (denied) return denied;
     const rows = await env.AUTH_DB.prepare(`
       SELECT s.id,s.customer_id,s.created_at,s.expires_at,s.revoked_at,c.full_name,c.email
       FROM customer_sessions s JOIN customers c ON c.id=s.customer_id
@@ -214,6 +217,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
 
   if (path === "/api/orders" && method === "GET") {
+    const denied = rolesAllowed("owner","orders","support"); if (denied) return denied;
     const status = (url.searchParams.get("status") || "").trim();
     const q = (url.searchParams.get("q") || "").trim().slice(0, 80);
     const allowed = ["new", "accepted", "rejected", "preparing", "ready", "delivered"];
@@ -242,11 +246,13 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   if (path === "/api/products" && method === "GET") {
+    const denied = rolesAllowed("owner","orders"); if (denied) return denied;
     const rows = await env.ORDERS_DB.prepare("SELECT product_id,name,detail,category,price,active,sort_order,updated_at FROM products ORDER BY category,sort_order,name").all();
     return json({ products: rows.results || [] });
   }
 
   if (path === "/api/verification" && method === "GET") {
+    const denied = ownerOnly(); if (denied) return denied;
     const rows = await env.AUTH_DB.prepare("SELECT id,substr(email,1,2)||'***@'||substr(email,instr(email,'@')+1) AS destination,purpose,expires_at,attempts,consumed_at,created_at,CASE WHEN consumed_at IS NOT NULL THEN 'consumed' WHEN expires_at<=? THEN 'expired' ELSE 'pending' END AS status FROM otp_challenges ORDER BY created_at DESC LIMIT 100").bind(now()).all();
     return json({ verifications: rows.results || [] });
   }
@@ -303,6 +309,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   if (path === "/api/notifications" && method === "GET") {
+    const denied = ownerOnly(); if (denied) return denied;
     const rows = await env.AUTH_DB.prepare(
       "SELECT id,kind,title,body,target_type,target_id,read_at,created_at FROM admin_notifications ORDER BY created_at DESC LIMIT 100"
     ).all();
@@ -317,6 +324,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   if (path === "/api/audit" && method === "GET") {
+    const denied = ownerOnly(); if (denied) return denied;
     const rows = await env.AUTH_DB.prepare(
       "SELECT id,actor,action,target_type,target_id,metadata_json,created_at FROM admin_audit_log ORDER BY created_at DESC LIMIT 100"
     ).all();
