@@ -1,0 +1,133 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Activity, AlertTriangle, Bell, CheckCircle2, ChevronLeft, Clock3, LayoutDashboard, LockKeyhole, LogOut, Search, ShieldCheck, UserRound, Users, X, Ban, RefreshCw, Menu, FileText } from 'lucide-react';
+import './style.css';
+import './live.css';
+
+type Customer = { id:string; full_name:string; email:string; phone:string|null; email_verified_at:string; created_at:string; access_status:'active'|'banned'|'restricted'; reason:string|null; last_login:number|null };
+type Session = { id:string; customer_id:string; created_at:number; expires_at:number; revoked_at:number|null; full_name:string; email:string };
+type Notification = { id:number; kind:string; title:string; body:string; target_type:string|null; target_id:string|null; read_at:number|null; created_at:number };
+type Audit = { id:number; actor:string; action:string; target_type:string; target_id:string|null; metadata_json:string; created_at:number };
+type Dashboard = { customers:number; banned:number; activeSessions:number; unreadNotifications:number; source:string };
+const fmt = (value:number|string|null) => value ? new Date(typeof value === 'number' ? value*1000 : value).toLocaleString('ar-IQ') : '—';
+async function api<T>(path:string, init:RequestInit = {}):Promise<T> {
+  const response = await fetch(path, { ...init, credentials:'same-origin', headers:{ ...(init.body ? {'content-type':'application/json'} : {}), ...init.headers } });
+  const data = await response.json().catch(()=>({error:'تعذر قراءة استجابة الخادم'}));
+  if (!response.ok) throw new Error(data.error || 'حدث خطأ غير متوقع');
+  return data as T;
+}
+function App(){
+  const [authenticated,setAuthenticated]=useState(false);
+  const [checking,setChecking]=useState(true);
+  const [password,setPassword]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const [section,setSection]=useState<'overview'|'customers'|'sessions'|'notifications'|'audit'>('overview');
+  const [dashboard,setDashboard]=useState<Dashboard|null>(null);
+  const [customers,setCustomers]=useState<Customer[]>([]);
+  const [sessions,setSessions]=useState<Session[]>([]);
+  const [notifications,setNotifications]=useState<Notification[]>([]);
+  const [audit,setAudit]=useState<Audit[]>([]);
+  const [query,setQuery]=useState('');
+  const [selected,setSelected]=useState<Customer|null>(null);
+  const [reason,setReason]=useState('مراجعة أمنية مطلوبة');
+  const [confirm,setConfirm]=useState<'ban'|'unban'|null>(null);
+  const [toast,setToast]=useState('');
+  const [loading,setLoading]=useState(false);
+  const [menu,setMenu]=useState(false);
+
+  const notify=(s:string)=>{setToast(s); window.setTimeout(()=>setToast(''),3500)};
+  const load=async()=>{
+    setLoading(true);
+    try{
+      const [d,c,n,a,s]=await Promise.all([
+        api<Dashboard>('/api/dashboard'), api<{customers:Customer[]}>('/api/customers'),
+        api<{notifications:Notification[]}>('/api/notifications'), api<{audit:Audit[]}>('/api/audit'),
+        api<{sessions:Session[]}>('/api/sessions')
+      ]);
+      setDashboard(d);setCustomers(c.customers);setNotifications(n.notifications);setAudit(a.audit);setSessions(s.sessions);
+      setSelected(old=>old ? c.customers.find(x=>x.id===old.id)||null : c.customers[0]||null);
+    }catch(e){if(e instanceof Error && e.message==='Unauthorized')setAuthenticated(false);else notify(e instanceof Error?e.message:'تعذر تحميل البيانات');}
+    finally{setLoading(false);}
+  };
+  useEffect(()=>{api('/api/me').then(()=>setAuthenticated(true)).catch(()=>setAuthenticated(false)).finally(()=>setChecking(false));},[]);
+  useEffect(()=>{if(authenticated)void load();},[authenticated]);
+  const filtered=useMemo(()=>customers.filter(c=>[c.full_name,c.email,c.phone||'',c.id].some(v=>v.toLowerCase().includes(query.toLowerCase().trim()))),[customers,query]);
+
+  const login=async(e:React.FormEvent)=>{
+    e.preventDefault();setBusy(true);setError('');
+    try{await api('/api/login',{method:'POST',body:JSON.stringify({password})});setPassword('');setAuthenticated(true);}
+    catch(e){setError(e instanceof Error?e.message:'فشل تسجيل الدخول');}
+    finally{setBusy(false);}
+  };
+  const logout=async()=>{try{await api('/api/logout',{method:'POST'});}finally{setAuthenticated(false);setDashboard(null);}};
+  const actOnCustomer=async()=>{
+    if(!selected||!confirm)return;
+    setBusy(true);
+    try{
+      await api(`/api/customers/${encodeURIComponent(selected.id)}/${confirm}`,{method:'POST',body:JSON.stringify({reason})});
+      notify(confirm==='ban'?'تم حظر الحساب وإنهاء جلساته النشطة':'تم رفع الحظر');
+      setConfirm(null);await load();
+    }catch(e){notify(e instanceof Error?e.message:'تعذر تنفيذ العملية');}
+    finally{setBusy(false);}
+  };
+  const revoke=async(id:string)=>{
+    try{await api(`/api/sessions/${encodeURIComponent(id)}/revoke`,{method:'POST'});notify('تم إنهاء الجلسة');await load();}
+    catch(e){notify(e instanceof Error?e.message:'تعذر إنهاء الجلسة');}
+  };
+  const markRead=async(id:number)=>{
+    try{await api(`/api/notifications/${id}/read`,{method:'POST'});await load();}
+    catch(e){notify(e instanceof Error?e.message:'تعذر تحديث الإشعار');}
+  };
+  if(checking)return <div className="live-loading" dir="rtl">جارٍ التحقق من جلسة الإدارة…</div>;
+  if(!authenticated)return <div className="live-login-wrap" dir="rtl"><form className="live-login" onSubmit={login}>
+    <div className="live-login-mark"><ShieldCheck size={28}/></div><div className="eyebrow">ست البيت · مركز الإدارة</div>
+    <h1>تسجيل دخول المالك</h1><p>اتصال آمن بالخادم وقاعدة بيانات المعاينة المعزولة.</p>
+    <label>كلمة مرور الإدارة<input autoComplete="current-password" type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={1} maxLength={256} placeholder="أدخل كلمة المرور"/></label>
+    {error&&<div className="live-error"><AlertTriangle size={16}/>{error}</div>}
+    <button className="primary-action live-submit" disabled={busy}>{busy?'جارٍ التحقق…':'دخول آمن'}</button>
+    <small><LockKeyhole size={13}/> الجلسة مخزنة كـ HttpOnly Cookie ولا تصل إلى JavaScript</small>
+  </form></div>;
+
+  const nav=[['overview','نظرة عامة',LayoutDashboard],['customers','حسابات الزبائن',Users],['sessions','الجلسات والأجهزة',UserRound],['notifications','الإشعارات',Bell],['audit','سجل العمليات',FileText]] as const;
+  return <div className="app-shell live-shell" dir="rtl">
+    <aside className={'sidebar '+(menu?'open':'')}>
+      <div className="brand"><div className="brand-mark"><ShieldCheck size={21}/></div><div><strong>ست البيت</strong><span>مركز الإدارة والتحكم</span></div><button className="close-side" onClick={()=>setMenu(false)}><X size={18}/></button></div>
+      <div className="workspace"><div className="workspace-icon"><LockKeyhole size={17}/></div><div><b>Super Admin</b><small>جلسة مالك موثّقة</small></div></div>
+      <nav>{nav.map(([id,label,Icon])=><button key={id} onClick={()=>{setSection(id);setMenu(false)}} className={'nav-link '+(section===id?'active':'')}><Icon size={18}/><span>{label}</span>{id==='notifications'&&dashboard?.unreadNotifications? <em>{dashboard.unreadNotifications}</em>:null}</button>)}</nav>
+      <div className="sidebar-bottom"><div className="secure-note"><div className="secure-icon"><ShieldCheck size={16}/></div><div><b>معاينة معزولة</b><span>قاعدة بيانات فارغة للاختبار</span></div></div><div className="profile"><div className="avatar">م</div><div className="profile-copy"><b>المالك</b><span>جلسة خادم محمية</span></div></div></div>
+    </aside>
+    {menu&&<button className="scrim" onClick={()=>setMenu(false)} aria-label="إغلاق القائمة"/>}
+    <main className="main-area">
+      <header className="topbar"><div className="top-start"><button className="mobile-menu" onClick={()=>setMenu(true)}><Menu size={21}/></button><div className="crumb">لوحة الإدارة <span>/</span> <b>{nav.find(x=>x[0]===section)?.[1]}</b></div></div><div className="top-actions"><div className="live-chip"><span/> متصل بقاعدة المعاينة</div><button className="icon-btn" onClick={()=>setSection('notifications')}><Bell size={18}/>{dashboard?.unreadNotifications? <i/>:null}</button><button className="icon-btn" onClick={logout} title="تسجيل الخروج"><LogOut size={18}/></button></div></header>
+      <div className="content">
+        <div className="welcome-row"><div><div className="eyebrow"><Activity size={14}/> مركز تحكم فعلي · بيئة اختبار</div><h1>{nav.find(x=>x[0]===section)?.[1]}</h1><p>إدارة الحسابات والجلسات والإجراءات الإدارية من الخادم.</p></div><button className="secondary-action" onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/> تحديث البيانات</button></div>
+        {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}<button onClick={()=>setToast('')}><X size={15}/></button></div>}
+        {loading&&<div className="live-loading-inline">جارٍ تحديث البيانات…</div>}
+        {section==='overview'&&<div className="page-stack">
+          <div className="metric-strip">
+            <div className="metric-card"><div className="metric-top">إجمالي الحسابات <span className="metric-icon blue"><Users size={18}/></span></div><strong>{dashboard?.customers??'—'}</strong><small>من قاعدة العملاء التجريبية</small></div>
+            <div className="metric-card"><div className="metric-top">الحسابات المحظورة <span className="metric-icon amber"><Ban size={18}/></span></div><strong>{dashboard?.banned??'—'}</strong><small>حظر مسجل في قاعدة البيانات</small></div>
+            <div className="metric-card"><div className="metric-top">الجلسات النشطة <span className="metric-icon green"><Activity size={18}/></span></div><strong>{dashboard?.activeSessions??'—'}</strong><small>جلسات غير منتهية وغير ملغاة</small></div>
+            <div className="metric-card"><div className="metric-top">إشعارات غير مقروءة <span className="metric-icon purple"><Bell size={18}/></span></div><strong>{dashboard?.unreadNotifications??'—'}</strong><small>تنبيهات عمليات الإدارة</small></div>
+          </div>
+          <section className="panel page-panel"><div className="panel-head"><div><h2>حالة الاتصال</h2><p>مصدر البيانات وحالة بيئة الاختبار</p></div><span className="status good">متصل</span></div><div className="live-db-state"><ShieldCheck size={22}/><div><b>Cloudflare D1 · dolma-owner-auth-preview</b><span>قاعدة المعاينة منفصلة عن قاعدة العملاء الإنتاجية، ولا تحتوي حالياً على حسابات زبائن.</span></div></div></section>
+          <section className="panel page-panel"><div className="panel-head"><div><h2>آخر العمليات الإدارية</h2><p>أحدث الأحداث المسجلة من الخادم</p></div><button className="text-link" onClick={()=>setSection('audit')}>عرض السجل <ChevronLeft size={14}/></button></div>{audit.slice(0,5).map(a=><div className="live-list-row" key={a.id}><div><b>{a.action}</b><small>{a.target_type} · {a.target_id||'—'}</small></div><time>{fmt(a.created_at)}</time></div>)}{audit.length===0&&<div className="empty-inline">لا توجد عمليات مسجلة بعد.</div>}</section>
+        </div>}
+        {section==='customers'&&<section className="panel page-panel">
+          <div className="panel-head"><div><h2>حسابات الزبائن</h2><p>سجلات قاعدة بيانات المعاينة فقط</p></div><span className="count-pill">{customers.length} حساب</span></div>
+          <div className="customer-toolbar"><div className="search-box"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="بحث بالاسم أو البريد أو الهاتف أو المعرّف"/></div></div>
+          <div className="customer-layout"><div className="customer-table-wrap"><table className="data-table"><thead><tr><th>الحساب</th><th>تاريخ التسجيل</th><th>الحالة</th></tr></thead><tbody>{filtered.map(c=><tr key={c.id} onClick={()=>setSelected(c)} className={selected?.id===c.id?'selected-row':''}><td><div className="person-cell"><div className="mini-avatar">{c.full_name.slice(0,1)}</div><div><b>{c.full_name}</b><small>{c.email}</small></div></div></td><td>{fmt(c.created_at)}</td><td><span className={'status '+(c.access_status==='banned'?'danger':c.access_status==='restricted'?'warning':'good')}>{c.access_status==='banned'?'محظور':c.access_status==='restricted'?'مقيّد':'نشط'}</span></td></tr>)}</tbody></table>{filtered.length===0&&<div className="empty-inline">لا توجد حسابات في قاعدة المعاينة. هذا متوقع لأننا لم نضف بيانات زبائن.</div>}</div>
+          {selected&&<div className="customer-detail"><div className="detail-top"><div className="detail-avatar">{selected.full_name.slice(0,1)}</div><div><b>{selected.full_name}</b><small>{selected.id}</small></div></div><div className="detail-contact"><div><span>{selected.email}</span></div><div><span>{selected.phone||'لا يوجد هاتف'}</span></div><div><span>{selected.email_verified_at?'البريد موثّق':'غير موثّق'}</span></div></div><div className="detail-note"><Clock3 size={14}/> آخر دخول: {fmt(selected.last_login)}</div>{selected.reason&&<div className="detail-note"><AlertTriangle size={14}/>{selected.reason}</div>}<div className="detail-actions"><button className="primary-action" onClick={()=>setConfirm(selected.access_status==='banned'?'unban':'ban')}><Ban size={14}/>{selected.access_status==='banned'?'رفع الحظر':'حظر الحساب'}</button></div></div>}
+          </div>
+        </section>}
+        {section==='sessions'&&<section className="panel page-panel"><div className="panel-head"><div><h2>الجلسات والأجهزة</h2><p>جلسات العملاء المسجلة فعلياً في قاعدة المعاينة</p></div><span className="count-pill">{sessions.length} جلسة</span></div>{sessions.map(s=><div className="live-list-row" key={s.id}><div><b>{s.full_name} · {s.email}</b><small>بدأت: {fmt(s.created_at)} · تنتهي: {fmt(s.expires_at)}</small></div>{s.revoked_at?<span className="status danger">ملغاة</span>:<button className="danger-link" onClick={()=>void revoke(s.id)}><LogOut size={14}/> إنهاء الجلسة</button>}</div>)}{sessions.length===0&&<div className="empty-inline">لا توجد جلسات زبائن في قاعدة المعاينة.</div>}</section>}
+        {section==='notifications'&&<section className="panel page-panel"><div className="panel-head"><div><h2>إشعارات الإدارة</h2><p>تنبيهات محفوظة في قاعدة البيانات وتُنشأ عند العمليات الحساسة</p></div><span className="count-pill">{notifications.filter(n=>!n.read_at).length} غير مقروء</span></div>{notifications.map(n=><div className="live-list-row" key={n.id}><div><b>{n.title}</b><small>{n.body} · {fmt(n.created_at)}</small></div>{n.read_at?<span className="status neutral">مقروء</span>:<button className="table-action" onClick={()=>void markRead(n.id)}>تحديد كمقروء</button>}</div>)}{notifications.length===0&&<div className="empty-inline">لا توجد إشعارات بعد. ستظهر هنا بعد أول عملية إدارية.</div>}</section>}
+        {section==='audit'&&<section className="panel page-panel"><div className="panel-head"><div><h2>سجل العمليات الإدارية</h2><p>سجل محفوظ بالخادم وليس بحالة المتصفح</p></div><span className="safe-pill"><ShieldCheck size={13}/> Audit log</span></div><div className="table-scroll"><table className="data-table"><thead><tr><th>العملية</th><th>الهدف</th><th>التوقيت</th></tr></thead><tbody>{audit.map(a=><tr key={a.id}><td><b>{a.action}</b></td><td>{a.target_type} · {a.target_id||'—'}</td><td>{fmt(a.created_at)}</td></tr>)}</tbody></table></div>{audit.length===0&&<div className="empty-inline">لا توجد عمليات مسجلة بعد.</div>}</section>}
+        <footer><span>ست البيت © 2026</span><span>بيئة اختبار معزولة · لا بيانات عملاء إنتاجية</span></footer>
+      </div>
+    </main>
+    {confirm&&selected&&<div className="modal-overlay"><div className="confirm-modal"><button className="modal-close" onClick={()=>setConfirm(null)}><X size={18}/></button><div className="modal-icon"><Ban size={22}/></div><h2>{confirm==='ban'?'تأكيد حظر الحساب':'تأكيد رفع الحظر'}</h2><p>{confirm==='ban'?'سيتم تسجيل الحظر في قاعدة المعاينة وإنهاء جلسات الحساب الحالية.':'سيتم إزالة حالة الحظر من قاعدة المعاينة.'}</p>{confirm==='ban'&&<label className="reason-field">سبب الحظر<input value={reason} onChange={e=>setReason(e.target.value)} minLength={5} maxLength={300}/></label>}<div className="modal-note"><AlertTriangle size={15}/> لا توجد سجلات زبائن إنتاجية متصلة بهذه البيئة.</div><div className="modal-actions"><button className="secondary-action" onClick={()=>setConfirm(null)}>إلغاء</button><button className="primary-action" disabled={busy} onClick={()=>void actOnCustomer()}>{busy?'جارٍ التنفيذ…':'تأكيد العملية'}</button></div></div></div>}
+  </div>;
+}
+createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
