@@ -9,7 +9,8 @@ type Session = { id:string; customer_id:string; created_at:number; expires_at:nu
 type Notification = { id:number; kind:string; title:string; body:string; target_type:string|null; target_id:string|null; read_at:number|null; created_at:number };
 type Audit = { id:number; actor:string; action:string; target_type:string; target_id:string|null; metadata_json:string; created_at:number };
 type Order = { id:string; status:string; customer_name:string|null; customer_phone:string|null; customer_address:string|null; area:string|null; lines_json:string; subtotal:number; delivery_fee:number; total:number; created_at:string; updated_at:string };
-type Product = { product_id:string; name:string; detail:string; category:string; price:number; active:number; sort_order:number; updated_at:string };\ntype Verification = { id:string; destination:string; purpose:string; expires_at:number; attempts:number; consumed_at:number|null; created_at:number; status:string };
+type Product = { product_id:string; name:string; detail:string; category:string; price:number; active:number; sort_order:number; updated_at:string };
+type Verification = { id:string; destination:string; purpose:string; expires_at:number; attempts:number; consumed_at:number|null; created_at:number; status:string };
 type AdminIdentity = { id:string; role:'owner'|'support'|'orders'; label:string };
 type Dashboard = { customers:number; banned:number; activeSessions:number; unreadNotifications:number; orders:number; newOrders:number; activeProducts:number; active24h:number; active7d:number; active30d:number; source:string };
 const fmt = (value:number|string|null) => value ? new Date(typeof value === 'number' ? value*1000 : value).toLocaleString('ar-IQ') : '—';
@@ -50,7 +51,10 @@ function App(){
   const [sessions,setSessions]=useState<Session[]>([]);
   const [notifications,setNotifications]=useState<Notification[]>([]);
   const [audit,setAudit]=useState<Audit[]>([]);
-  const [orders,setOrders]=useState<Order[]>([]);\n  const [products,setProducts]=useState<Product[]>([]);\n  const [productDraft,setProductDraft]=useState({product_id:'',name:'',detail:'',category:'',price:'',sort_order:'999'});\n  const [editingProduct,setEditingProduct]=useState<string|null>(null);
+  const [orders,setOrders]=useState<Order[]>([]);
+  const [products,setProducts]=useState<Product[]>([]);
+  const [productDraft,setProductDraft]=useState({product_id:'',name:'',detail:'',category:'',price:'',sort_order:'999'});
+  const [editingProduct,setEditingProduct]=useState<string|null>(null);
   const [verifications,setVerifications]=useState<Verification[]>([]);
   const [query,setQuery]=useState('');
   const [selected,setSelected]=useState<Customer|null>(null);
