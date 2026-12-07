@@ -1,24 +1,52 @@
-# Dolma Super Admin Preview v2
+# Admin Preview
 
-Independent React + TypeScript + Vite preview for the second administration-console iteration.
+This project is an isolated preview only. It is not the production admin domain and must not be connected to the production storefront database before an explicit production cutover.
 
-## Included UI
-- Customer account list, search, status filtering, profile details, ban/unban confirmation.
-- OTP delivery history with masked destinations and no raw OTP display.
-- Simulated secure account-recovery request flow; no OTP is generated or sent.
-- Device/session inventory with simulated single-session and all-session revocation.
-- Store-originated customer support inbox with local-only mock replies.
-- Daily registrations and active-user definitions (24 hours, 7 days, 30 days).
-- Administrative audit-log view and proposed owner/support/analyst roles.
-- Responsive Arabic RTL layout.
+## Cloudflare Pages
 
-## Safety boundary
-- All displayed people, accounts, messages, timestamps, counters, and session details are fictional demo fixtures.
-- No D1 database, Worker API, authentication provider, email service, WhatsApp provider, production credentials, or storefront data is connected.
-- Buttons only modify in-memory demo state in the browser. No message is sent and no real account or session can be changed.
-- OTP values and session secrets are never displayed.
-- This is a public preview URL unless Cloudflare Access is configured separately. Do not enter real customer information.
+- Project: `dolma-admin-preview`
+- Root directory: `admin-preview`
+- Build command: `npm run typecheck && npm run build`
+- Production deployments: disabled
+- Preview branch: `admin/owner-control-center-live`
+- Preview domain: `dolma-admin-preview.pages.dev`
 
-Build command: `npm run build`
-Output directory: `dist`
-Root directory: `admin-preview`
+## Preview D1 bindings
+
+- `AUTH_DB`: `dolma-owner-auth-preview`
+- `ORDERS_DB`: `dolma-orders-audit-test`
+
+Do not bind `dolma-customer-auth-dev` or `dolma-orders` to this Pages project. Those are separate resources and are not the preview databases.
+
+## Required Pages Preview secret
+
+Set `ADMIN_PASSWORD` as a **Secret** under Pages project Settings → Variables and Secrets → Preview. Use a unique password of at least 14 characters. Do not put it in GitHub, source files, or chat. This is the initial owner credential. After first login, use the staff settings panel to rotate it; subsequent owner authentication uses the salted PBKDF2 hash in `admin_users`.
+
+Do not set this variable in the Production environment.
+
+## Preview customer authentication and orders
+
+- Preview auth Worker: `dolma-customer-auth-preview`
+- Preview auth D1: `dolma-owner-auth-preview`
+- Preview order Worker: `dolma-orders-react-preview`
+- Preview order D1: `dolma-orders-audit-test`
+- Order Worker `AUTH_API` points to the preview auth Worker.
+- OTP/email verification is intentionally unavailable until preview-only `AUTH_PEPPER` and `RESEND_API_KEY` secrets are configured on `dolma-customer-auth-preview`.
+
+## Migrations
+
+Apply migrations only to their named preview database:
+- `0001_admin_core.sql`, `0002_admin_staff_roles.sql`: `dolma-owner-auth-preview`
+- `0003_orders_customer_link.sql`: `dolma-orders-audit-test`
+
+The auth worker migration `auth/migrations/0004_customer_access_controls.sql` is separate and must not be applied to `dolma-customer-auth-dev` without a reviewed migration plan.
+
+## Security boundaries
+
+- Customer and order production databases are not bound to this project.
+- OTP codes, OTP hashes, and customer session tokens are never returned by the admin API.
+- Customer order history uses the stable `customer_id` column, not phone-number matching.
+- Staff roles are enforced by the API, not only hidden in the UI.
+- Owner-only actions include customer ban/unban, customer session revocation, and staff management.
+- Order staff may change order status; support staff are read-only.
+- Production domain `admin.dolma.cc` is intentionally not configured here.
