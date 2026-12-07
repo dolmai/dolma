@@ -309,7 +309,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   } catch (error) {
     const incident = crypto.randomUUID();
     const errorName = error instanceof Error ? error.name : "UnknownError";
+    const safeDetail = diagnosticStage === "login:derive-owner-password-hash" && error instanceof Error ? error.message.slice(0, 180) : undefined;
     console.error("Admin API request failed", { incident, stage: diagnosticStage, errorName, error });
-    return json({ error: "تعذر تنفيذ طلب الإدارة. رمز التشخيص: " + incident, stage: diagnosticStage }, 500);
+    return json({ error: "تعذر تنفيذ طلب الإدارة. رمز التشخيص: " + incident, stage: diagnosticStage, ...(safeDetail ? { detail: safeDetail, errorName } : {}) }, 500);
   }
 };
