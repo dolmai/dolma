@@ -1,0 +1,1 @@
+UI preview only. No database, customer data, orders, or production integrations.
