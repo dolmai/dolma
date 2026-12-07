@@ -10,6 +10,8 @@ type Notification = { id:number; kind:string; title:string; body:string; target_
 type Audit = { id:number; actor:string; action:string; target_type:string; target_id:string|null; metadata_json:string; created_at:number };
 type Order = { id:string; status:string; customer_name:string|null; customer_phone:string|null; customer_address:string|null; area:string|null; lines_json:string; subtotal:number; delivery_fee:number; total:number; created_at:string; updated_at:string };
 type Verification = { id:string; destination:string; purpose:string; expires_at:number; attempts:number; consumed_at:number|null; created_at:number; status:string };
+type AdminUser = { id:string; username:string; display_name:string; role:'support'|'orders'; enabled:number; created_at:number; last_login:number|null };
+type AdminIdentity = { id:string; role:'owner'|'support'|'orders'; label:string };
 type Dashboard = { customers:number; banned:number; activeSessions:number; unreadNotifications:number; orders:number; newOrders:number; activeProducts:number; active24h:number; active7d:number; active30d:number; source:string };
 const fmt = (value:number|string|null) => value ? new Date(typeof value === 'number' ? value*1000 : value).toLocaleString('ar-IQ') : '—';
 async function api<T>(path:string, init:RequestInit = {}):Promise<T> {
@@ -20,11 +22,18 @@ async function api<T>(path:string, init:RequestInit = {}):Promise<T> {
 }
 function App(){
   const [authenticated,setAuthenticated]=useState(false);
+  const [identity,setIdentity]=useState<AdminIdentity|null>(null);
+  const [staff,setStaff]=useState<AdminUser[]>([]);
+  const [staffName,setStaffName]=useState('');
+  const [staffUsername,setStaffUsername]=useState('');
+  const [staffPassword,setStaffPassword]=useState('');
+  const [staffRole,setStaffRole]=useState<'support'|'orders'>('support');
+  const [loginUsername,setLoginUsername]=useState('owner');
   const [checking,setChecking]=useState(true);
   const [password,setPassword]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const [section,setSection]=useState<'overview'|'customers'|'orders'|'sessions'|'verification'|'notifications'|'audit'>('overview');
+  const [section,setSection]=useState<'overview'|'customers'|'orders'|'sessions'|'verification'|'notifications'|'audit'|'staff'>('overview');
   const [dashboard,setDashboard]=useState<Dashboard|null>(null);
   const [customers,setCustomers]=useState<Customer[]>([]);
   const [sessions,setSessions]=useState<Session[]>([]);
@@ -44,27 +53,27 @@ function App(){
   const load=async()=>{
     setLoading(true);
     try{
-      const [d,c,n,a,s,o,v]=await Promise.all([
+      const [d,c,n,a,s,o,v,st]=await Promise.all([
         api<Dashboard>('/api/dashboard'), api<{customers:Customer[]}>('/api/customers'),
         api<{notifications:Notification[]}>('/api/notifications'), api<{audit:Audit[]}>('/api/audit'),
-        api<{sessions:Session[]}>('/api/sessions'), api<{orders:Order[]}>('/api/orders'), api<{verifications:Verification[]}>('/api/verification')
+        api<{sessions:Session[]}>('/api/sessions'), api<{orders:Order[]}>('/api/orders'), api<{verifications:Verification[]}>('/api/verification'), identity?.role==='owner'?api<{staff:AdminUser[]}>('/api/staff'):Promise.resolve({staff:[]})
       ]);
-      setDashboard(d);setCustomers(c.customers);setNotifications(n.notifications);setAudit(a.audit);setSessions(s.sessions);setOrders(o.orders);setVerifications(v.verifications);
+      setDashboard(d);setCustomers(c.customers);setNotifications(n.notifications);setAudit(a.audit);setSessions(s.sessions);setOrders(o.orders);setVerifications(v.verifications);setStaff(st.staff);
       setSelected(old=>old ? c.customers.find(x=>x.id===old.id)||null : c.customers[0]||null);
     }catch(e){if(e instanceof Error && e.message==='Unauthorized')setAuthenticated(false);else notify(e instanceof Error?e.message:'تعذر تحميل البيانات');}
     finally{setLoading(false);}
   };
-  useEffect(()=>{api('/api/me').then(()=>setAuthenticated(true)).catch(()=>setAuthenticated(false)).finally(()=>setChecking(false));},[]);
+  useEffect(()=>{api<{user:AdminIdentity}>('/api/me').then(r=>{setIdentity(r.user);setAuthenticated(true)}).catch(()=>{setIdentity(null);setAuthenticated(false)}).finally(()=>setChecking(false));},[]);
   useEffect(()=>{if(authenticated)void load();},[authenticated]);
   const filtered=useMemo(()=>customers.filter(c=>[c.full_name,c.email,c.phone||'',c.id].some(v=>v.toLowerCase().includes(query.toLowerCase().trim()))),[customers,query]);
 
   const login=async(e:React.FormEvent)=>{
     e.preventDefault();setBusy(true);setError('');
-    try{await api('/api/login',{method:'POST',body:JSON.stringify({password})});setPassword('');setAuthenticated(true);}
+    try{const result=await api<{user:AdminIdentity}>('/api/login',{method:'POST',body:JSON.stringify({username:loginUsername,password})});setPassword('');setIdentity(result.user);setAuthenticated(true);}
     catch(e){setError(e instanceof Error?e.message:'فشل تسجيل الدخول');}
     finally{setBusy(false);}
   };
-  const logout=async()=>{try{await api('/api/logout',{method:'POST'});}finally{setAuthenticated(false);setDashboard(null);}};
+  const logout=async()=>{try{await api('/api/logout',{method:'POST'});}finally{setAuthenticated(false);setIdentity(null);setDashboard(null);}};
   const actOnCustomer=async()=>{
     if(!selected||!confirm)return;
     setBusy(true);
