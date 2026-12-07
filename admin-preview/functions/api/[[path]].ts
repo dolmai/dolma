@@ -43,7 +43,7 @@ const now = () => Math.floor(Date.now() / 1000);
 async function audit(db: D1Database, action: string, targetType: string, targetId: string | null, metadata: Record<string, unknown> = {}, actor = "المالك") {
   const stamp = now();
   const statements = [db.prepare("INSERT INTO admin_audit_log(actor,action,target_type,target_id,metadata_json,created_at) VALUES(?,?,?,?,?,?)").bind(actor,action,targetType,targetId,JSON.stringify(metadata),stamp)];
-  if (!["تسجيل دخول المالك","تسجيل خروج المالك"].includes(action)) statements.push(db.prepare("INSERT INTO admin_notifications(kind,title,body,target_type,target_id,created_at) VALUES(?,?,?,?,?,?)").bind("admin_action",action,targetId ? targetType+": "+targetId : "تم تنفيذ عملية إدارية",targetType,targetId,stamp));
+  if (!["تسجيل دخول المالك","تسجيل خروج المالك","تسجيل دخول الإدارة","تسجيل خروج الإدارة"].includes(action)) statements.push(db.prepare("INSERT INTO admin_notifications(kind,title,body,target_type,target_id,created_at) VALUES(?,?,?,?,?,?)").bind("admin_action",action,targetId ? targetType+": "+targetId : "تم تنفيذ عملية إدارية",targetType,targetId,stamp));
   await db.batch(statements);
 }
 
@@ -59,7 +59,7 @@ async function requireSession(request: Request, env: Env) {
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
-  if (!env.AUTH_DB || !env.ORDERS_DB || !env.ADMIN_PASSWORD) return json({ error: "Admin API is not configured" }, 503);
+  if (!env.AUTH_DB || !env.ORDERS_DB) return json({ error: "Admin API is not configured" }, 503);
 
   const method = request.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
@@ -82,7 +82,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     if ((attempts?.n || 0) >= 8) return json({ error: "محاولات كثيرة. حاول بعد 15 دقيقة." }, 429);
     let actorId = "owner-root", role = "owner", label = "المالك", valid = false;
     if (username === "owner") {
-      valid = !!env.ADMIN_PASSWORD && await safeEqual(password, env.ADMIN_PASSWORD);
+      const owner = await env.AUTH_DB.prepare("SELECT id,password_salt,password_hash FROM admin_users WHERE username='owner' AND role='owner' AND enabled=1").first<{id:string;password_salt:string;password_hash:string}>();
+      valid = owner ? await safeEqual(await pbkdf2(password,owner.password_salt),owner.password_hash) : !!env.ADMIN_PASSWORD && await safeEqual(password,env.ADMIN_PASSWORD);
     } else {
       const staff = await env.AUTH_DB.prepare("SELECT id,display_name,role,password_salt,password_hash FROM admin_users WHERE username=? AND enabled=1 AND role IN ('support','orders')").bind(username).first<{id:string;display_name:string;role:string;password_salt:string;password_hash:string}>();
       if (staff) {
@@ -118,6 +119,23 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const ordersAllowed = () => ["owner","orders"].includes(session.role) ? null : json({ error: "لا تملك صلاحية إدارة الطلبات" }, 403);
 
   if (path === "/api/me" && method === "GET") return json({ ok: true, user: { id: session.actor_id, role: session.role, label: session.label } });
+
+  if (path === "/api/password" && method === "POST") {
+    const denied = ownerOnly(); if (denied) return denied;
+    let body:{currentPassword?:unknown;newPassword?:unknown};
+    try{body=await request.json();}catch{return json({error:"Invalid request"},400);}
+    const currentPassword=typeof body.currentPassword==="string"?body.currentPassword:"";
+    const newPassword=typeof body.newPassword==="string"?body.newPassword:"";
+    if(newPassword.length<14||newPassword.length>128)return json({error:"كلمة المرور الجديدة يجب ألا تقل عن 14 خانة"},400);
+    const owner=await env.AUTH_DB.prepare("SELECT id,password_salt,password_hash FROM admin_users WHERE username='owner' AND role='owner'").first<{id:string;password_salt:string;password_hash:string}>();
+    const currentValid=owner?await safeEqual(await pbkdf2(currentPassword,owner.password_salt),owner.password_hash):!!env.ADMIN_PASSWORD&&await safeEqual(currentPassword,env.ADMIN_PASSWORD);
+    if(!currentValid)return json({error:"كلمة المرور الحالية غير صحيحة"},403);
+    const salt=randomToken().slice(0,32),hash=await pbkdf2(newPassword,salt),stamp=now();
+    await env.AUTH_DB.prepare("INSERT INTO admin_users(id,username,display_name,role,password_salt,password_hash,enabled,created_at,updated_at) VALUES('owner-root','owner','المالك','owner',?,?,1,?,?) ON CONFLICT(username) DO UPDATE SET password_salt=excluded.password_salt,password_hash=excluded.password_hash,enabled=1,updated_at=excluded.updated_at").bind(salt,hash,stamp,stamp).run();
+    await env.AUTH_DB.prepare("UPDATE admin_sessions SET revoked_at=? WHERE actor_id='owner-root' AND token_hash<>? AND revoked_at IS NULL").bind(stamp,session.token_hash).run();
+    await audit(env.AUTH_DB,"تغيير كلمة مرور المالك","admin_user","owner-root",{},session.label);
+    return json({ok:true,message:"تم تغيير كلمة المرور. الجلسات الأخرى أُغلقت."});
+  }
 
   if (path === "/api/dashboard" && method === "GET") {
     const [customers, banned, sessions, notifications, orders, newOrders, products] = await Promise.all([
