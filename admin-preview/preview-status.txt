@@ -1,1 +1,1 @@
-UI preview only. No database, customer data, orders, or production integrations.
+UI preview only — fictional data fixtures; no D1 database, Worker API, customer records, OTP delivery, support messaging, or production connection. Public preview; do not enter real customer information.
