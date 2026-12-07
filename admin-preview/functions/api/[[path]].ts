@@ -97,8 +97,12 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       return json({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" }, 401);
     }
     if (!owner) {
-      diagnosticStage = "login:create-owner";
-      const salt = randomToken().slice(0,32), hash = await pbkdf2(password,salt), stamp = now();
+      diagnosticStage = "login:derive-owner-salt";
+      const salt = randomToken().slice(0,32);
+      diagnosticStage = "login:derive-owner-password-hash";
+      const hash = await pbkdf2(password,salt);
+      const stamp = now();
+      diagnosticStage = "login:insert-owner-row";
       await env.AUTH_DB.prepare("INSERT INTO admin_users(id,username,display_name,role,password_salt,password_hash,enabled,created_at,updated_at) VALUES('owner-root','owner','المالك','owner',?,?,1,?,?)").bind(salt,hash,stamp,stamp).run();
     }
     diagnosticStage = "login:clear-rate-limit";
