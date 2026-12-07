@@ -990,3 +990,188 @@ button {
     min-height: 30px !important;
   }
 }
+
+/* Favorite sign-in dialog: restore the missing modal layer and keep its scroll lock intentional. */
+#root .favorite-auth-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1400 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  background: rgba(28, 39, 31, .42) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(.82) !important;
+  backdrop-filter: blur(12px) saturate(.82) !important;
+  animation: favoriteBackdropIn .18s ease both !important;
+}
+
+#root .favorite-auth-dialog {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  width: min(100%, 440px) !important;
+  max-height: min(86dvh, 720px) !important;
+  margin: auto !important;
+  padding: 30px clamp(19px, 5vw, 30px) 24px !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  border: 1px solid rgba(255,255,255,.96) !important;
+  border-radius: 27px !important;
+  background: linear-gradient(155deg, #fffefa 0%, #f7f8f1 58%, #edf3eb 100%) !important;
+  color: #34483a !important;
+  text-align: center !important;
+  box-shadow: 0 24px 70px rgba(24, 39, 27, .24), inset 0 1px 0 #fff !important;
+  animation: favoriteDialogIn .24s cubic-bezier(.2,.75,.25,1) both !important;
+}
+
+#root .favorite-auth-close {
+  position: absolute !important;
+  top: 12px !important;
+  inset-inline-start: 12px !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  border: 1px solid #e1e8df !important;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,.86) !important;
+  color: #66796a !important;
+  box-shadow: 0 3px 10px rgba(55,78,59,.08) !important;
+}
+
+#root .favorite-auth-mark {
+  display: grid !important;
+  place-items: center !important;
+  width: 66px !important;
+  height: 66px !important;
+  margin: 4px 0 13px !important;
+  border: 1px solid rgba(255,255,255,.98) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, #f8e9ed, #fff 52%, #e8f0e5) !important;
+  color: #a84b59 !important;
+  box-shadow: 0 8px 22px rgba(73,91,67,.11), inset 0 1px 0 #fff !important;
+}
+
+#root .favorite-auth-kicker {
+  display: block !important;
+  margin-bottom: 7px !important;
+  color: #819181 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+#root .favorite-auth-dialog h2 {
+  margin: 0 0 10px !important;
+  color: #354d3b !important;
+  font-size: clamp(21px, 5.5vw, 27px) !important;
+  font-weight: 900 !important;
+  line-height: 1.45 !important;
+}
+
+#root .favorite-auth-dialog > p {
+  max-width: 36em !important;
+  margin: 0 0 17px !important;
+  color: #69796c !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.85 !important;
+}
+
+#root .favorite-auth-benefits {
+  display: grid !important;
+  gap: 9px !important;
+  width: 100% !important;
+  margin: 0 0 19px !important;
+  padding: 13px 14px !important;
+  border: 1px solid #e3eadf !important;
+  border-radius: 17px !important;
+  background: rgba(255,255,255,.7) !important;
+  text-align: right !important;
+}
+
+#root .favorite-auth-benefits > span {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  color: #526b57 !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  line-height: 1.55 !important;
+}
+
+#root .favorite-auth-benefits svg {
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  color: #78977e !important;
+}
+
+#root .favorite-auth-primary,
+#root .favorite-auth-secondary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  margin: 0 0 9px !important;
+  padding: 11px 15px !important;
+  border-radius: 15px !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  line-height: 1.4 !important;
+  text-decoration: none !important;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease !important;
+}
+
+#root .favorite-auth-primary {
+  border: 1px solid #5b785f !important;
+  background: linear-gradient(135deg, #78947d, #55735c) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px rgba(74,105,79,.2), inset 0 1px 0 rgba(255,255,255,.2) !important;
+}
+
+#root .favorite-auth-secondary {
+  border: 1px solid #dce5da !important;
+  background: rgba(255,255,255,.82) !important;
+  color: #526b57 !important;
+}
+
+#root .favorite-auth-primary:active,
+#root .favorite-auth-secondary:active {
+  transform: scale(.985) !important;
+}
+
+#root .favorite-auth-dialog > small {
+  display: block !important;
+  margin-top: 4px !important;
+  color: #8b978a !important;
+  font-size: 11px !important;
+  line-height: 1.65 !important;
+}
+
+@keyframes favoriteBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes favoriteDialogIn {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 380px) {
+  #root .favorite-auth-dialog {
+    padding: 27px 17px 20px !important;
+    border-radius: 23px !important;
+  }
+  #root .favorite-auth-dialog > p {
+    font-size: 13px !important;
+  }
+}
