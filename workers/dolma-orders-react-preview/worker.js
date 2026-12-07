@@ -86,6 +86,9 @@ async function createPreviewOrder(request, env, origin) {
   if (!accountResponse.ok) {
     return json({ ok: false, error: "انتهت جلسة حسابك. سجّل الدخول من جديد." }, 401, origin);
   }
+  const accountData = await accountResponse.json().catch(() => null);
+  const customerId = typeof accountData?.customer?.id === "string" ? accountData.customer.id : "";
+  if (!customerId) return json({ ok: false, error: "تعذر ربط الطلب بحسابك. سجّل الدخول مجدداً." }, 401, origin);
   const raw = await request.text();
   if (raw.length > 16384) return json({ ok: false, error: "Payload too large" }, 413, origin);
 
@@ -160,10 +163,11 @@ async function createPreviewOrder(request, env, origin) {
   const orderId = "PREVIEW-" + crypto.randomUUID().slice(0, 8).toUpperCase();
   try {
     await env.DB.prepare(
-      "INSERT INTO orders(id,status,customer_name,customer_phone,customer_address,area,lines_json,subtotal,delivery_fee,total,admin_chat_id,admin_message_id) " +
-      "VALUES(?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)"
+      "INSERT INTO orders(id,status,customer_id,customer_name,customer_phone,customer_address,area,lines_json,subtotal,delivery_fee,total,admin_chat_id,admin_message_id) " +
+      "VALUES(?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)"
     ).bind(
       orderId,
+      customerId,
       customer.name.trim(),
       normalizePhone(customer.phone),
       customer.address.trim(),
