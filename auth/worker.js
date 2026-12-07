@@ -41,7 +41,7 @@ const rateLimit = async (db, key, max, windowSeconds) => {
 const getCustomer = async (request, env) => {
   const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if (!/^[a-f0-9]{64}$/i.test(token)) return null;
-  return env.DB.prepare("SELECT c.id,c.email,c.full_name AS name,c.phone,c.gender FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?").bind(await hash(token),Math.floor(Date.now()/1000)).first();
+  return env.DB.prepare("SELECT c.id,c.email,c.full_name AS name,c.phone,c.gender FROM customer_sessions s JOIN customers c ON c.id=s.customer_id LEFT JOIN customer_access_controls ac ON ac.customer_id=c.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND COALESCE(ac.status,'active')<>'banned'").bind(await hash(token),Math.floor(Date.now()/1000)).first();
 };
 const normalizePhone = value => String(value||"").replace(/[^0-9]/g,"");
 const validPhone = value => /^07[0-9]{9}$/.test(normalizePhone(value)) || /^9647[0-9]{9}$/.test(normalizePhone(value));
@@ -107,6 +107,8 @@ export default {
       customer={id,email,full_name:challenge.full_name||"زبون دولمة"};
     }
     if (!customer) return json({error:"الحساب غير موجود."},404,allowedOrigin,env);
+    const access = await env.DB.prepare("SELECT status FROM customer_access_controls WHERE customer_id=?").bind(customer.id).first();
+    if (access?.status === "banned") return json({error:"هذا الحساب موقوف. تواصل مع خدمة الزبائن."},403,allowedOrigin,env);
     const token=hex(bytes(32)), tokenHash=await hash(token), sessionId=hex(bytes(16));
     await env.DB.prepare("INSERT INTO customer_sessions(id,customer_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)")
       .bind(sessionId,customer.id,tokenHash,now+2592000,now).run();
@@ -115,8 +117,8 @@ export default {
    if (path === "/api/auth/me") {
     const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
     if (!token) return json({error:"يلزم تسجيل الدخول."},401,allowedOrigin,env);
-    const customer=await env.DB.prepare("SELECT c.id,c.email,c.full_name AS name FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?").bind(await hash(token),Math.floor(Date.now()/1000)).first();
-    if (!customer) return json({error:"انتهت الجلسة. سجّل دخولك من جديد."},401,allowedOrigin,env);
+    const customer=await env.DB.prepare("SELECT c.id,c.email,c.full_name AS name FROM customer_sessions s JOIN customers c ON c.id=s.customer_id LEFT JOIN customer_access_controls ac ON ac.customer_id=c.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND COALESCE(ac.status,'active')<>'banned'").bind(await hash(token),Math.floor(Date.now()/1000)).first();
+    if (!customer) return json({error:"انتهت الجلسة أو تم إيقاف الحساب. سجّل الدخول أو تواصل مع الدعم."},401,allowedOrigin,env);
     return json({customer},200,allowedOrigin,env);
    }
    if (path === "/api/auth/logout") {
