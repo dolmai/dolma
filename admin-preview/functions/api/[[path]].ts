@@ -1,5 +1,6 @@
 interface Env {
   AUTH_DB: D1Database;
+  ORDERS_DB: D1Database;
   ADMIN_PASSWORD: string;
 }
 
@@ -35,12 +36,9 @@ const now = () => Math.floor(Date.now() / 1000);
 
 async function audit(db: D1Database, action: string, targetType: string, targetId: string | null, metadata: Record<string, unknown> = {}) {
   const stamp = now();
-  await db.batch([
-    db.prepare("INSERT INTO admin_audit_log(actor,action,target_type,target_id,metadata_json,created_at) VALUES('owner',?,?,?,?,?)")
-      .bind(action, targetType, targetId, JSON.stringify(metadata), stamp),
-    db.prepare("INSERT INTO admin_notifications(kind,title,body,target_type,target_id,created_at) VALUES(?,?,?,?,?,?)")
-      .bind("admin_action", action, targetId ? `${targetType}: ${targetId}` : "تم تنفيذ عملية إدارية", targetType, targetId, stamp),
-  ]);
+  const statements = [db.prepare("INSERT INTO admin_audit_log(actor,action,target_type,target_id,metadata_json,created_at) VALUES('owner',?,?,?,?,?)").bind(action,targetType,targetId,JSON.stringify(metadata),stamp)];
+  if (!["تسجيل دخول المالك","تسجيل خروج المالك"].includes(action)) statements.push(db.prepare("INSERT INTO admin_notifications(kind,title,body,target_type,target_id,created_at) VALUES(?,?,?,?,?,?)").bind("admin_action",action,targetId ? targetType+": "+targetId : "تم تنفيذ عملية إدارية",targetType,targetId,stamp));
+  await db.batch(statements);
 }
 
 async function requireSession(request: Request, env: Env) {
@@ -56,7 +54,7 @@ async function requireSession(request: Request, env: Env) {
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
-  if (!env.AUTH_DB || !env.ADMIN_PASSWORD) return json({ error: "Admin API is not configured" }, 503);
+  if (!env.AUTH_DB || !env.ORDERS_DB || !env.ADMIN_PASSWORD) return json({ error: "Admin API is not configured" }, 503);
 
   const method = request.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
