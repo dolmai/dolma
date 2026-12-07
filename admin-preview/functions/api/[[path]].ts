@@ -71,49 +71,53 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const path = url.pathname.replace(/\/+$/, "");
   if (path === "/api/login" && method === "POST") {
-    let body: { password?: unknown };
+    let body: { password?: unknown; username?: unknown };
     try { body = await request.json(); } catch { return json({ error: "Invalid request" }, 400); }
     const password = typeof body.password === "string" ? body.password : "";
-    if (!password || password.length > 256) return json({ error: "بيانات الدخول غير صحيحة" }, 401);
-
+    const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "owner";
+    if (!password || password.length > 256 || !/^[a-z0-9._-]{3,40}$/.test(username)) return json({ error: "بيانات الدخول غير صحيحة" }, 401);
     const ip = request.headers.get("cf-connecting-ip") || "unknown";
-    const ipHash = await sha256(ip);
-    const cutoff = now() - 900;
-    const attempts = await env.AUTH_DB.prepare(
-      "SELECT COUNT(*) AS n FROM admin_login_attempts WHERE ip_hash=? AND created_at>?"
-    ).bind(ipHash, cutoff).first<{ n: number }>();
+    const ipHash = await sha256(ip), cutoff = now() - 900;
+    const attempts = await env.AUTH_DB.prepare("SELECT COUNT(*) AS n FROM admin_login_attempts WHERE ip_hash=? AND created_at>?").bind(ipHash, cutoff).first<{n:number}>();
     if ((attempts?.n || 0) >= 8) return json({ error: "محاولات كثيرة. حاول بعد 15 دقيقة." }, 429);
-
-    if (!(await safeEqual(password, env.ADMIN_PASSWORD))) {
-      await env.AUTH_DB.prepare("INSERT INTO admin_login_attempts(ip_hash,created_at) VALUES(?,?)").bind(ipHash, now()).run();
-      return json({ error: "كلمة المرور غير صحيحة" }, 401);
+    let actorId = "owner-root", role = "owner", label = "المالك", valid = false;
+    if (username === "owner") {
+      valid = !!env.ADMIN_PASSWORD && await safeEqual(password, env.ADMIN_PASSWORD);
+    } else {
+      const staff = await env.AUTH_DB.prepare("SELECT id,display_name,role,password_salt,password_hash FROM admin_users WHERE username=? AND enabled=1 AND role IN ('support','orders')").bind(username).first<{id:string;display_name:string;role:string;password_salt:string;password_hash:string}>();
+      if (staff) {
+        valid = await safeEqual(await pbkdf2(password, staff.password_salt), staff.password_hash);
+        actorId = staff.id; role = staff.role; label = staff.display_name;
+      }
     }
-
+    if (!valid) {
+      await env.AUTH_DB.prepare("INSERT INTO admin_login_attempts(ip_hash,created_at) VALUES(?,?)").bind(ipHash, now()).run();
+      return json({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" }, 401);
+    }
     await env.AUTH_DB.prepare("DELETE FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();
-    const token = randomToken();
-    const stamp = now();
-    await env.AUTH_DB.prepare("INSERT INTO admin_sessions(token_hash,created_at,expires_at,revoked_at) VALUES(?,?,?,NULL)")
-      .bind(await sha256(token), stamp, stamp + SESSION_SECONDS).run();
-    await audit(env.AUTH_DB, "تسجيل دخول المالك", "admin_session", null);
-    return json({ ok: true, user: { role: "owner", label: "المالك" } }, 200, {
-      "set-cookie": cookieHeader(token, SESSION_SECONDS),
-    });
+    const token = randomToken(), stamp = now(), tokenHash = await sha256(token);
+    await env.AUTH_DB.prepare("INSERT INTO admin_sessions(token_hash,created_at,expires_at,revoked_at,actor_id,role,label) VALUES(?,?,?,NULL,?,?,?)")
+      .bind(tokenHash, stamp, stamp + SESSION_SECONDS, actorId, role, label).run();
+    if (role !== "owner") await env.AUTH_DB.prepare("UPDATE admin_users SET last_login=? WHERE id=?").bind(stamp, actorId).run();
+    await audit(env.AUTH_DB, "تسجيل دخول الإدارة", "admin_session", null, { role }, label);
+    return json({ ok: true, user: { id: actorId, role, label } }, 200, { "set-cookie": cookieHeader(token, SESSION_SECONDS) });
   }
 
   if (path === "/api/logout" && method === "POST") {
-    const tokenHash = await requireSession(request, env);
-    if (tokenHash) {
-      await env.AUTH_DB.prepare("UPDATE admin_sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL")
-        .bind(now(), tokenHash).run();
-      await audit(env.AUTH_DB, "تسجيل خروج المالك", "admin_session", null);
+    const session = await requireSession(request, env);
+    if (session) {
+      await env.AUTH_DB.prepare("UPDATE admin_sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL").bind(now(), session.token_hash).run();
+      await audit(env.AUTH_DB, "تسجيل خروج الإدارة", "admin_session", null, { role: session.role }, session.label);
     }
     return json({ ok: true }, 200, { "set-cookie": cookieHeader("", 0) });
   }
 
-  const sessionHash = await requireSession(request, env);
-  if (!sessionHash) return json({ error: "Unauthorized" }, 401);
+  const session = await requireSession(request, env);
+  if (!session) return json({ error: "Unauthorized" }, 401);
+  const ownerOnly = () => session.role === "owner" ? null : json({ error: "هذه العملية متاحة للمالك فقط" }, 403);
+  const ordersAllowed = () => ["owner","orders"].includes(session.role) ? null : json({ error: "لا تملك صلاحية إدارة الطلبات" }, 403);
 
-  if (path === "/api/me" && method === "GET") return json({ ok: true, user: { role: "owner", label: "المالك" } });
+  if (path === "/api/me" && method === "GET") return json({ ok: true, user: { id: session.actor_id, role: session.role, label: session.label } });
 
   if (path === "/api/dashboard" && method === "GET") {
     const [customers, banned, sessions, notifications] = await Promise.all([
