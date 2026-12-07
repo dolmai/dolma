@@ -16,8 +16,17 @@ const fmt = (value:number|string|null) => value ? new Date(typeof value === 'num
 const orderLines = (raw:string) => { try { const value=JSON.parse(raw); return Array.isArray(value)?value.filter((line):line is string=>typeof line==='string').slice(0,6).join(' · '):'—'; } catch { return '—'; } };
 async function api<T>(path:string, init:RequestInit = {}):Promise<T> {
   const response = await fetch(path, { ...init, credentials:'same-origin', headers:{ ...(init.body ? {'content-type':'application/json'} : {}), ...init.headers } });
-  const data = await response.json().catch(()=>({error:'تعذر قراءة استجابة الخادم'}));
-  if (!response.ok) throw new Error(data.error || 'حدث خطأ غير متوقع');
+  const contentType = response.headers.get('content-type') || '';
+  const raw = await response.text();
+  let data: any = null;
+  if (contentType.toLowerCase().includes('application/json')) {
+    try { data = JSON.parse(raw); } catch { /* handled below with response metadata */ }
+  }
+  if (!data || typeof data !== 'object') {
+    const detail = raw.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 180);
+    throw new Error(`استجابة غير صالحة من الخادم (HTTP ${response.status}, ${contentType || 'بدون Content-Type'})${detail ? ': ' + detail : ''}`);
+  }
+  if (!response.ok) throw new Error(data.error || `فشل الطلب (HTTP ${response.status})`);
   return data as T;
 }
 function App(){
