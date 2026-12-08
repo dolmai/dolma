@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Archive, ArrowLeft, Check, ChevronDown, CircleAlert,
   Download, FileText, Inbox, Mail, MailOpen, Paperclip, RefreshCw, Search,
-  Send, ShieldCheck, X
+  Send, ShieldCheck, Trash2, X
 } from "lucide-react";
 
 type MailboxName = "support@dolma.cc" | "info@dolma.cc" | "mail-test@dolma.cc";
@@ -21,6 +21,13 @@ type MailMessage = {
   forward_error: string | null; created_at: number; attachments: MailAttachment[];
 };
 type MailSummary = Record<string, { total: number; unread: number; archived: number }>;
+type R2Storage = {
+  bucket: string; storageClass: string; objectCount: number; payloadBytes: number;
+  attachmentRows: number; attachmentBytes: number; freeTierBytes: number;
+  remainingBytes: number; usedPercent: number; complete: boolean; pagesScanned: number; updatedAt: number;
+};
+type DeleteTarget = { kind: "thread" | "message"; id: string; label: string };
+
 type MailThreadDetail = {
   id: string; mailbox: MailboxName; sender_email: string; sender_name: string;
   subject: string; status: "unread" | "read" | "archived"; created_at: number;
@@ -57,6 +64,36 @@ const formatBytes = (bytes: number) => bytes < 1024 ? bytes + " بايت" : byte
   ? (bytes / 1024).toFixed(1) + " كيلوبايت" : (bytes / (1024 * 1024)).toFixed(2) + " ميغابايت";
 const isImage = (mime: string) => ["image/jpeg", "image/png", "image/webp", "image/gif"].includes((mime || "").toLowerCase());
 
+
+function R2Gauge({ label, value, suffix, percent, hint, compact = false }: {
+  label: string; value: string; suffix: string; percent: number; hint: string; compact?: boolean
+}) {
+  const safePercent = Math.max(0, Math.min(100, percent || 0));
+  const circumference = 2 * Math.PI * 45;
+  const offset = circumference * (1 - safePercent / 100);
+  return (
+    <div className={"r2-gauge " + (compact ? "compact" : "")}>
+      <div className="r2-gauge-dial">
+        <svg viewBox="0 0 120 120" role="img" aria-label={label + ": " + value + " " + suffix}>
+          <circle className="r2-gauge-track" cx="60" cy="60" r="45"/>
+          <circle className="r2-gauge-progress" cx="60" cy="60" r="45"
+            style={{ strokeDasharray: circumference, strokeDashoffset: offset }}/>
+          <circle className="r2-gauge-sweep" cx="60" cy="60" r="45"/>
+          <g className="r2-gauge-needle" style={{ transform: "rotate(" + (safePercent * 3.6) + "deg)" }}>
+            <line x1="60" y1="60" x2="60" y2="24"/>
+          </g>
+          <circle className="r2-gauge-hub" cx="60" cy="60" r="3.5"/>
+        </svg>
+        <div className="r2-gauge-center">
+          <strong>{value}</strong>
+          <small>{suffix}</small>
+        </div>
+      </div>
+      <div className="r2-gauge-copy"><b>{label}</b><span>{hint}</span></div>
+    </div>
+  );
+}
+
 export default function Mailbox() {
   const isProduction = typeof window !== "undefined" && (
     window.location.hostname === "admin.dolma.cc" ||
@@ -85,8 +122,27 @@ export default function Mailbox() {
   const [actionLoading, setActionLoading] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [storage, setStorage] = useState<R2Storage | null>(null);
+  const [storageLoading, setStorageLoading] = useState(false);
+  const [storageError, setStorageError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+
 
   const mailboxSummary = summary[mailbox] || { total: 0, unread: 0, archived: 0 };
+
+
+  const loadStorage = useCallback(async () => {
+    setStorageLoading(true);
+    setStorageError("");
+    try {
+      const data = await mailApi<R2Storage>("/api/mail/storage");
+      setStorage(data);
+    } catch (e) {
+      setStorageError(e instanceof Error ? e.message : "تعذر قراءة استهلاك R2");
+    } finally {
+      setStorageLoading(false);
+    }
+  }, []);
 
   const loadSummary = useCallback(async () => {
     const data = await mailApi<{ summary: MailSummary }>("/api/mail/summary");
@@ -117,9 +173,9 @@ export default function Mailbox() {
   }, [queryString]);
 
   const refresh = useCallback(async () => {
-    try { await Promise.all([loadSummary(), loadThreads(false)]); }
+    try { await Promise.all([loadSummary(), loadThreads(false), loadStorage()]); }
     catch (e) { setError(e instanceof Error ? e.message : "تعذر تحديث صندوق البريد"); }
-  }, [loadSummary, loadThreads]);
+  }, [loadSummary, loadThreads, loadStorage]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 280);
@@ -185,6 +241,42 @@ export default function Mailbox() {
     } finally { setActionLoading(false); }
   };
 
+
+  const confirmPermanentDelete = async () => {
+    if (!deleteTarget) return;
+    setActionLoading(true);
+    setNotice("");
+    try {
+      if (deleteTarget.kind === "thread") {
+        const result = await mailApi<{deletedMessages:number;deletedAttachments:number;deletedBytes:number}>(
+          "/api/mail/threads/" + encodeURIComponent(deleteTarget.id) + "/delete",
+          { method: "POST", body: "{}" }
+        );
+        setSelectedId(null); setDetail(null); setMessages([]);
+        setNotice("تم حذف المحادثة نهائياً و" + result.deletedAttachments + " مرفق من R2. حُررت " + formatBytes(result.deletedBytes) + ".");
+      } else {
+        const result = await mailApi<{threadDeleted:boolean;deletedAttachments:number;deletedBytes:number}>(
+          "/api/mail/messages/" + encodeURIComponent(deleteTarget.id) + "/delete",
+          { method: "POST", body: "{}" }
+        );
+        if (result.threadDeleted) {
+          setSelectedId(null); setDetail(null); setMessages([]);
+          setNotice("تم حذف الرسالة الأخيرة والمحادثة التابعة لها، مع " + result.deletedAttachments + " مرفق من R2.");
+        } else if (selectedId) {
+          const refreshed = await mailApi<{thread:MailThreadDetail;messages:MailMessage[]}>("/api/mail/threads/" + encodeURIComponent(selectedId));
+          setDetail(refreshed.thread); setMessages(refreshed.messages || []);
+          setNotice("تم حذف الرسالة ومرفقاتها من R2. حُررت " + formatBytes(result.deletedBytes) + ".");
+        }
+      }
+      setDeleteTarget(null);
+      await Promise.all([loadSummary(), loadThreads(false), loadStorage()]);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "تعذر إكمال الحذف");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const loadMore = async () => {
     if (!cursor || moreLoading) return;
     await loadThreads(true, cursor);
@@ -212,7 +304,34 @@ export default function Mailbox() {
         </button>
       </div>
 
-      <div className="mailbox-account-switch" role="group" aria-label="اختيار عنوان البريد">
+      
+      <section className="r2-storage-panel" aria-label="استهلاك R2">
+        <div className="r2-storage-heading">
+          <div><span className="mailbox-eyebrow"><ShieldCheck size={13}/> مراقبة التخزين</span><h3>مساحة المرفقات في R2</h3><p>قراءة مباشرة من مخزن المرفقات الخاص</p></div>
+          <button type="button" className="mailbox-storage-refresh" onClick={() => void loadStorage()} disabled={storageLoading}>
+            <RefreshCw size={14} className={storageLoading ? "mailbox-spin" : ""}/> تحديث القياس
+          </button>
+        </div>
+        {storageError && <div className="mailbox-inline-error"><CircleAlert size={14}/>{storageError}</div>}
+        {storage ? (
+          <>
+            <div className="r2-gauges">
+              <R2Gauge label="المساحة المستهلكة" value={formatBytes(storage.payloadBytes)} suffix="مستخدم" percent={storage.usedPercent} hint={"من 10 GB-month المجانية · " + storage.usedPercent.toFixed(3) + "%"} />
+              <R2Gauge label="المساحة المتبقية تقديرياً" value={formatBytes(storage.remainingBytes)} suffix="متبقي" percent={100-storage.usedPercent} hint="تقدير لحظي حسب حجم الملفات الحالي" />
+              <div className="r2-storage-count">
+                <div className="r2-count-circle"><span>{storage.objectCount.toLocaleString("en-US")}</span><small>ملف</small></div>
+                <b>عدد الملفات في R2</b><span>{storage.attachmentRows.toLocaleString("en-US")} سجل مرفق في D1</span>
+              </div>
+            </div>
+            {!storage.complete && <div className="r2-storage-warning"><CircleAlert size={14}/> تم فحص أول {storage.pagesScanned * 1000} عنصر فقط؛ الأرقام جزئية لأن المخزن أكبر من حد القراءة الواحدة.</div>}
+            {storage.complete && storage.objectCount !== storage.attachmentRows && <div className="r2-storage-warning"><CircleAlert size={14}/> عدد كائنات R2 يختلف عن سجلات المرفقات في D1. قد توجد ملفات غير مرتبطة برسالة أو عملية تنظيف معلّقة.</div>}
+            <div className="r2-storage-foot"><span>آخر قياس: {formatFullDate(storage.updatedAt)}</span><span>Bucket: <b dir="ltr">{storage.bucket}</b></span></div>
+          </>
+        ) : !storageLoading && !storageError ? <div className="r2-storage-loading">اضغط «تحديث القياس» لقراءة حجم المخزن.</div> : null}
+        <p className="r2-storage-note">هذا قياس لحظي لحجم بيانات الملفات في مخزن مرفقات البريد، وليس قراءة فاتورة Cloudflare. احتساب التخزين يتم بوحدة GB-month على متوسط مدة الفوترة، وقد تختلف المساحة المفوترة قليلاً بسبب بيانات metadata وبقية مخازن الحساب.</p>
+      </section>
+
+<div className="mailbox-account-switch" role="group" aria-label="اختيار عنوان البريد">
         {availableMailboxes.map(address => (
           <button key={address} type="button" className={mailbox === address ? "active" : ""} onClick={() => {
             setMailbox(address); setFolder("inbox"); closeDetail(); setSearch("");
@@ -282,6 +401,8 @@ export default function Mailbox() {
                     : <button type="button" onClick={() => void runAction("archive")} disabled={actionLoading} title="أرشفة"><Archive size={17}/><span>أرشفة</span></button>}
                   <button type="button" onClick={() => void runAction("unread")} disabled={actionLoading} title="تحديد كغير مقروءة"><MailOpen size={17}/><span>غير مقروءة</span></button>
                   <button type="button" onClick={() => void refresh()} disabled={loading} title="تحديث"><RefreshCw size={17}/></button>
+                  <button type="button" className="mailbox-delete-action" onClick={() => setDeleteTarget({kind:"thread",id:detail.id,label:detail.subject || "هذه المحادثة"})} disabled={actionLoading} title="حذف المحادثة نهائياً"><Trash2 size={17}/><span>حذف المحادثة</span></button>
+
                 </div>
               </header>
               <div className="mailbox-reading-scroll">
@@ -297,6 +418,8 @@ export default function Mailbox() {
                       </div>
                       <time>{formatMailDate(message.created_at)}</time>
                       <button type="button" className="mailbox-details-toggle" onClick={() => setDetailsExpanded(v => !v)} aria-label="تفاصيل الرسالة"><ChevronDown size={16}/></button>
+                      <button type="button" className="mailbox-message-delete" onClick={() => setDeleteTarget({kind:"message",id:message.id,label:message.subject || detail.subject || "هذه الرسالة"})} disabled={actionLoading} aria-label="حذف الرسالة نهائياً" title="حذف الرسالة ومرفقاتها نهائياً"><Trash2 size={15}/></button>
+
                     </div>
                     {detailsExpanded && (
                       <div className="mailbox-message-details">
@@ -335,6 +458,21 @@ export default function Mailbox() {
           )}
         </section>
       </div>
+
+      {deleteTarget && (
+        <div className="mailbox-delete-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !actionLoading) setDeleteTarget(null); }}>
+          <section className="mailbox-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="mailbox-delete-title">
+            <div className="mailbox-delete-icon"><Trash2 size={21}/></div>
+            <h3 id="mailbox-delete-title">{deleteTarget.kind === "thread" ? "حذف المحادثة نهائياً؟" : "حذف الرسالة نهائياً؟"}</h3>
+            <p>راح ينحذف هذا المحتوى من قاعدة D1، وتنحذف ملفات المرفقات نفسها من R2. الحذف نهائي وماكو استعادة من داخل لوحة الإدارة.</p>
+            <div className="mailbox-delete-subject">{deleteTarget.label}</div>
+            <div className="mailbox-delete-actions">
+              <button type="button" className="mailbox-delete-cancel" disabled={actionLoading} onClick={() => setDeleteTarget(null)}>إلغاء</button>
+              <button type="button" className="mailbox-delete-confirm" disabled={actionLoading} onClick={() => void confirmPermanentDelete()}>{actionLoading ? "جارٍ حذف الرسالة والملفات…" : "تأكيد الحذف النهائي"}</button>
+            </div>
+          </section>
+        </div>
+      )}
       {!isProduction && <div className="mailbox-footnote"><ShieldCheck size={14}/> هذه الواجهة تقرأ من قاعدة D1 ومخزن R2 المعاينين فقط، ولا تعرض أو تغيّر بريد الإنتاج.</div>}
     </section>
   );
