@@ -152,7 +152,6 @@ export default function Mailbox() {
 
 
   const loadStorage = useCallback(async () => {
-    if (isProduction) return;
     setStorageLoading(true);
     setStorageError("");
     try {
@@ -373,7 +372,7 @@ export default function Mailbox() {
       </div>
 
       
-      {!isProduction && <section className="r2-storage-panel" aria-label="استهلاك R2">
+      {<section className="r2-storage-panel" aria-label="استهلاك R2">
         <div className="r2-storage-heading">
           <div><span className="mailbox-eyebrow"><ShieldCheck size={13}/> مراقبة التخزين</span><h3>مساحة المرفقات في R2</h3><p>قراءة مباشرة من مخزن المرفقات الخاص</p></div>
           <button type="button" className="mailbox-storage-refresh" onClick={() => void loadStorage()} disabled={storageLoading}>
@@ -469,7 +468,7 @@ export default function Mailbox() {
                     : <button type="button" onClick={() => void runAction("archive")} disabled={actionLoading} title="أرشفة"><Archive size={17}/><span>أرشفة</span></button>}
                   <button type="button" onClick={() => void runAction("unread")} disabled={actionLoading} title="تحديد كغير مقروءة"><MailOpen size={17}/><span>غير مقروءة</span></button>
                   <button type="button" onClick={() => void refresh()} disabled={loading} title="تحديث"><RefreshCw size={17}/></button>
-                  {!isProduction && <button type="button" className="mailbox-delete-action" onClick={() => setDeleteTarget({kind:"thread",id:detail.id,label:detail.subject || "هذه المحادثة"})} disabled={actionLoading} title="حذف المحادثة نهائياً"><Trash2 size={17}/><span>حذف المحادثة</span></button>}
+                  {<button type="button" className="mailbox-delete-action" onClick={() => setDeleteTarget({kind:"thread",id:detail.id,label:detail.subject || "هذه المحادثة"})} disabled={actionLoading} title="حذف المحادثة نهائياً"><Trash2 size={17}/><span>حذف المحادثة</span></button>}
 
                 </div>
               </header>
@@ -486,7 +485,7 @@ export default function Mailbox() {
                       </div>
                       <time>{formatMailDate(message.created_at)}</time>
                       <button type="button" className="mailbox-details-toggle" onClick={() => setDetailsExpanded(v => !v)} aria-label="تفاصيل الرسالة"><ChevronDown size={16}/></button>
-                      {!isProduction && <button type="button" className="mailbox-message-delete" onClick={() => setDeleteTarget({kind:"message",id:message.id,label:message.subject || detail.subject || "هذه الرسالة"})} disabled={actionLoading} aria-label="حذف الرسالة نهائياً" title="حذف الرسالة ومرفقاتها نهائياً"><Trash2 size={15}/></button>}
+                      {<button type="button" className="mailbox-message-delete" onClick={() => setDeleteTarget({kind:"message",id:message.id,label:message.subject || detail.subject || "هذه الرسالة"})} disabled={actionLoading} aria-label="حذف الرسالة نهائياً" title="حذف الرسالة ومرفقاتها نهائياً"><Trash2 size={15}/></button>}
 
                     </div>
                     {detailsExpanded && (
@@ -509,7 +508,7 @@ export default function Mailbox() {
                               {isImage(file.content_type) ? <a href={"/api/mail/attachments/"+encodeURIComponent(file.id)+"?view=1"} target="_blank" rel="noreferrer" className="mailbox-attachment-preview"><img src={"/api/mail/attachments/"+encodeURIComponent(file.id)+"?view=1"} alt={file.filename} loading="lazy"/></a> : <div className="mailbox-attachment-file"><FileText size={26}/></div>}
                               <div className="mailbox-attachment-info"><b title={file.filename}>{file.filename}</b><small>{formatBytes(file.size_bytes)}</small></div>
                               <a className="mailbox-download" href={"/api/mail/attachments/"+encodeURIComponent(file.id)} download={file.filename}><Download size={15}/> تنزيل</a>
-                              {!isProduction && <button type="button" className="mailbox-attachment-delete" onClick={() => setDeleteTarget({kind:"attachment",id:file.id,label:file.filename})} disabled={actionLoading} title="حذف المرفق نهائياً"><Trash2 size={14}/> حذف المرفق</button>}
+                              {<button type="button" className="mailbox-attachment-delete" onClick={() => setDeleteTarget({kind:"attachment",id:file.id,label:file.filename})} disabled={actionLoading} title="حذف المرفق نهائياً"><Trash2 size={14}/> حذف المرفق</button>}
                             </div>
                           ))}
                         </div>
@@ -564,7 +563,7 @@ export default function Mailbox() {
           </section>
         </div>
       )}
-      {!isProduction && <div className="mailbox-footnote"><ShieldCheck size={14}/> هذه الواجهة تقرأ من قاعدة D1 ومخزن R2 المعاينين فقط، ولا تعرض أو تغيّر بريد الإنتاج.</div>}
+      <div className="mailbox-footnote"><ShieldCheck size={14}/> {isProduction ? "هذه الواجهة تتصل بقاعدة بريد الإنتاج ومخزن R2 الإنتاجي." : "هذه الواجهة تقرأ من قاعدة D1 ومخزن R2 المعاينين فقط."}</div>
     </section>
   );
 }
