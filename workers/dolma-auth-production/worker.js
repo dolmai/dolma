@@ -3,7 +3,7 @@ const cors = (origin, env) => {
     const url = new URL(origin);
     if (url.protocol !== "https:") return "";
     const host = url.hostname.toLowerCase();
-    const allowed = host === "dolma.cc" || host === "www.dolma.cc" ||
+    const allowed = host === "dolma.cc" || host === "www.dolma.cc" || host === "admin.dolma.cc" ||
       (host === "dolma-react-preview.pages.dev" || host.endsWith(".dolma-react-preview.pages.dev")) || host === "dollma.pages.dev" || host.endsWith(".dollma.pages.dev") ||
       (env.ALLOWED_ORIGIN && origin === env.ALLOWED_ORIGIN);
     return allowed ? origin : "";
