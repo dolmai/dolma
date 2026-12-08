@@ -62,7 +62,7 @@ assert.match(styles, /\.store-product-card__media[\s\S]{0,500}grid-column:\s*2/,
 assert.match(styles, /\.store-product-card__info[\s\S]{0,500}grid-column:\s*1/, "Price and actions must stay in the left-hand column");
 assert.match(styles, /\.store-product-card__image[\s\S]{0,500}object-fit:\s*contain/, "Transparent product images must not be cropped");
 assert.match(styles, /\.store-product-card__name[\s\S]{0,900}border-radius:\s*0\s+0\s+50%/, "The curved pearlescent product-name strip must remain");
-assert.ok(styles.includes("@media (max-width: 380px)") || styles.includes("@media(max-width:380px)"), "A compact mobile card layout is required");
+assert.ok(styles.includes("@media (max-width: 420px)") || styles.includes("@media(max-width:420px)"), "A compact mobile card layout is required");
 
 // Category ordering uses the database sort order when the catalog comes from the API.
 assert.ok(categorySection.includes("hasDatabaseOrder") && categorySection.includes("sortOrder"), "Categories must render in the stored database order");
