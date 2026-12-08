@@ -3,6 +3,7 @@ interface Env {
   ORDERS_DB: D1Database;
   ADMIN_PASSWORD: string;
   MAIL_ATTACHMENTS?: R2Bucket;
+  RESEND_API_PREVIEW?: string;
 }
 
 const COOKIE = "__Host-dolma_admin";
@@ -197,7 +198,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     ).all<{mailbox:string;total:number;unread:number;archived:number}>();
     const summary: Record<string,{total:number;unread:number;archived:number}> = Object.fromEntries(mailboxNames.map(name => [name,{total:0,unread:0,archived:0}]));
     for (const row of rows.results || []) if (summary[row.mailbox]) summary[row.mailbox] = {total:Number(row.total||0),unread:Number(row.unread||0),archived:Number(row.archived||0)};
-    return json({ok:true,summary,send_ready:false,send_provider:"Cloudflare Email Service"});
+    return json({ok:true,summary,send_ready:!!env.RESEND_API_PREVIEW,send_provider:"Resend"});
   }
 
   if (path === "/api/mail/threads" && method === "GET") {
@@ -449,8 +450,73 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     }});
   }
 
-  if (/^\/api\/mail\/threads\/[a-f0-9]{32}\/reply$/.test(path) && method === "POST") {
-    return json({error:"إرسال الردود الخارجية غير مفعّل بعد. استلام البريد والحفظ والتنزيل جاهزة، لكن حساب Email Sending حالياً مضبوط على verified_only ولا يملك نطاق إرسال مهيّأ؛ لم نرسل أي رسالة."},503);
+  const mailReplyMatch = path.match(/^\/api\/mail\/threads\/([a-f0-9]{32})\/reply$/);
+  if (((mailReplyMatch && method === "POST") || (path === "/api/mail/send" && method === "POST"))) {
+    if (isProductionHost(url.hostname)) return json({error:"إرسال البريد مفعّل في المعاينة فقط حالياً."},403);
+    if (!env.RESEND_API_PREVIEW) return json({error:"مفتاح Resend غير مربوط ببيئة المعاينة."},503);
+    let body: {text?:unknown;to?:unknown;subject?:unknown;mailbox?:unknown};
+    try { body = await request.json(); } catch { return json({error:"بيانات الإرسال غير صالحة."},400); }
+    const textBody = typeof body.text === "string" ? body.text.trim() : "";
+    if (!textBody || textBody.length > 100000) return json({error:"اكتب نصاً للرسالة (حتى 100 ألف حرف)."},400);
+    const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+    let thread: {id:string;mailbox:string;sender_email:string;sender_name:string;subject:string;original_message_id:string|null}|null = null;
+    let toEmail = "";
+    let subject = "";
+    let inReplyTo: string|null = null;
+    let referencesHeader = "";
+    if (mailReplyMatch) {
+      thread = await env.AUTH_DB.prepare("SELECT id,mailbox,sender_email,sender_name,subject,original_message_id FROM inbox_threads WHERE id=?")
+        .bind(mailReplyMatch[1]).first<{id:string;mailbox:string;sender_email:string;sender_name:string;subject:string;original_message_id:string|null}>();
+      if (!thread || !mailboxNames.includes(thread.mailbox)) return json({error:"المحادثة غير موجودة."},404);
+      toEmail = thread.sender_email.trim().toLowerCase();
+      subject = thread.subject.toLowerCase().startsWith("re:") ? thread.subject : "Re: " + thread.subject;
+      const lastInbound = await env.AUTH_DB.prepare("SELECT message_id,references_header FROM inbox_messages WHERE thread_id=? AND direction='inbound' ORDER BY created_at DESC,rowid DESC LIMIT 1")
+        .bind(thread.id).first<{message_id:string|null;references_header:string|null}>();
+      inReplyTo = lastInbound?.message_id || thread.original_message_id || null;
+      referencesHeader = [lastInbound?.references_header || "",inReplyTo || ""].join(" ").trim().slice(0,4000);
+    } else {
+      toEmail = typeof body.to === "string" ? body.to.trim().toLowerCase() : "";
+      subject = typeof body.subject === "string" ? body.subject.trim().slice(0,500) : "";
+      const requestedMailbox = typeof body.mailbox === "string" ? body.mailbox.trim().toLowerCase() : "mail-test@dolma.cc";
+      if (requestedMailbox !== "mail-test@dolma.cc") return json({error:"الإرسال الجديد مسموح من صندوق الاختبار فقط."},400);
+      if (!emailPattern.test(toEmail) || toEmail.length > 254) return json({error:"أدخل بريداً إلكترونياً صحيحاً."},400);
+      if (!subject) return json({error:"اكتب عنوان الرسالة."},400);
+      thread = {id:randomToken().slice(0,32),mailbox:requestedMailbox,sender_email:toEmail,sender_name:"",subject,original_message_id:null};
+      await env.AUTH_DB.prepare("INSERT INTO inbox_threads(id,mailbox,original_message_id,sender_email,sender_name,subject,status,created_at,updated_at,last_message_at,message_count) VALUES(?,?,NULL,?,'',?,'read',?,?,?,0)")
+        .bind(thread.id,thread.mailbox,toEmail,subject,now(),now(),now()).run();
+    }
+    if (!emailPattern.test(toEmail) || toEmail.length > 254) return json({error:"عنوان المستلم غير صالح."},400);
+    const messageId = randomToken().slice(0,32);
+    const rfcMessageId = "<" + messageId + "@dolma.cc>";
+    const stamp = now();
+    await env.AUTH_DB.prepare("INSERT INTO inbox_messages(id,thread_id,direction,from_email,to_email,subject,text_body,message_id,in_reply_to,references_header,delivery_status,provider_message_id,forward_status,created_at,created_by) VALUES(?,?,'outbound',?,?,?,?,?,?,?,'pending',NULL,'not_applicable',?,?)")
+      .bind(messageId,thread.id,thread.mailbox,toEmail,subject,textBody,rfcMessageId,inReplyTo,referencesHeader,stamp,session.label).run();
+    try {
+      const headers: Record<string,string> = {"X-Entity-Ref-ID":messageId};
+      if (inReplyTo) headers["In-Reply-To"] = inReplyTo;
+      if (referencesHeader) headers["References"] = referencesHeader;
+      const sent = await fetch("https://api.resend.com/emails",{
+        method:"POST",
+        headers:{"authorization":"Bearer "+env.RESEND_API_PREVIEW,"content-type":"application/json"},
+        body:JSON.stringify({from:"Dolma Support <support@dolma.cc>",to:[toEmail],subject,text:textBody,headers})
+      });
+      const payload = await sent.json().catch(()=>({})) as {id?:unknown;message?:unknown;error?:unknown};
+      if (!sent.ok || typeof payload.id !== "string") {
+        await env.AUTH_DB.prepare("UPDATE inbox_messages SET delivery_status='failed',forward_error=? WHERE id=?")
+          .bind(("Resend: "+String(payload.message || payload.error || "send failed")).slice(0,500),messageId).run();
+        return json({error:"Resend رفض الإرسال: "+String(payload.message || payload.error || "تحقق من نطاق الإرسال.").slice(0,300)},502);
+      }
+      await env.AUTH_DB.prepare("UPDATE inbox_messages SET delivery_status='sent',provider_message_id=? WHERE id=?")
+        .bind(payload.id,messageId).run();
+      await env.AUTH_DB.prepare("UPDATE inbox_threads SET updated_at=?,last_message_at=?,message_count=message_count+1,status='read' WHERE id=?")
+        .bind(stamp,stamp,thread.id).run();
+      await audit(env.AUTH_DB,mailReplyMatch?"إرسال رد بريدي":"إرسال رسالة بريدية","mail_message",messageId,{mailbox:thread.mailbox,to:toEmail,provider:"Resend"},session.label);
+      return json({ok:true,threadId:thread.id,messageId,providerMessageId:payload.id});
+    } catch (error) {
+      await env.AUTH_DB.prepare("UPDATE inbox_messages SET delivery_status='failed',forward_error=? WHERE id=?")
+        .bind((error instanceof Error?error.message:"تعذر الاتصال بـResend").slice(0,500),messageId).run().catch(()=>{});
+      return json({error:"تعذر الاتصال بخدمة Resend. سُجلت محاولة الإرسال كفاشلة."},502);
+    }
   }
 
   if (path === "/api/me" && method === "GET") return json({ ok: true, user: { id: session.actor_id, role: session.role, label: session.label } });
