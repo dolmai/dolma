@@ -59,6 +59,7 @@ function App(){
   const [categoryDraft,setCategoryDraft]=useState('');
   const [categoryImageDraft,setCategoryImageDraft]=useState('');
   const [categoryImageEdits,setCategoryImageEdits]=useState<Record<string,string>>({});
+  const [categoryEdits,setCategoryEdits]=useState<Record<string,{label:string;sort_order:string}>>({});
   const [productDraft,setProductDraft]=useState({name:'',category:'',price:'',image_url:''});
   const [editingProduct,setEditingProduct]=useState<string|null>(null);
   const [verifications,setVerifications]=useState<Verification[]>([]);
@@ -147,6 +148,27 @@ function App(){
     }catch(e){notify(e instanceof Error?e.message:'تعذر إضافة القسم');}
     finally{setBusy(false);}
   };
+  const saveCategoryRecord=async(item:CategoryRecord)=>{
+    const draft=categoryEdits[item.id]||{label:item.label,sort_order:String(item.sort_order)};
+    const label=draft.label.trim(),sort_order=Number(draft.sort_order);
+    if(!label||label.length>80||!Number.isSafeInteger(sort_order)||sort_order<0||sort_order>100000){notify('تحقق من اسم القسم وترتيبه');return;}
+    setBusy(true);
+    try{
+      await api('/api/categories/'+encodeURIComponent(item.id),{method:'PATCH',body:JSON.stringify({label,sort_order})});
+      notify('تم حفظ بيانات القسم وترتيبه');await load();
+    }catch(e){notify(e instanceof Error?e.message:'تعذر تعديل القسم');}
+    finally{setBusy(false);}
+  };
+  const toggleCategory=async(item:CategoryRecord)=>{
+    const nextActive=item.active!==1;
+    if(!nextActive&&!window.confirm('إيقاف هذا القسم سيخفيه ومنتجاته النشطة من المتجر. متأكد؟'))return;
+    setBusy(true);
+    try{
+      await api('/api/categories/'+encodeURIComponent(item.id),{method:'PATCH',body:JSON.stringify({active:nextActive})});
+      notify(nextActive?'تم تفعيل القسم':'تم إيقاف القسم وإخفاؤه من المتجر');await load();
+    }catch(e){notify(e instanceof Error?e.message:'تعذر تغيير حالة القسم');}
+    finally{setBusy(false);}
+  };
   const saveCategoryImage=async(categoryId:string)=>{
     const image_url=(categoryImageEdits[categoryId]??categories.find(item=>item.id===categoryId)?.image_url??'').trim();
     if(!image_url){notify('أدخل رابط صورة ImageKit أولاً');return;}
@@ -176,6 +198,16 @@ function App(){
     finally{setBusy(false);}
   };
   const editProduct=(p:Product)=>{setEditingProduct(p.product_id);setProductDraft({name:p.name,category:categories.some(item=>item.id===p.category&&item.active===1)?p.category:'',price:String(p.price),image_url:p.image_url||''});};
+  const deleteProduct=async(p:Product)=>{
+    if(!window.confirm('حذف المنتج "'+p.name+'" من قاعدة المعاينة؟ لن تتأثر تفاصيل الطلبات السابقة المحفوظة.'))return;
+    setBusy(true);
+    try{
+      await api('/api/products/'+encodeURIComponent(p.product_id),{method:'DELETE'});
+      if(editingProduct===p.product_id)resetProduct();
+      notify('تم حذف المنتج من المعاينة');await load();
+    }catch(e){notify(e instanceof Error?e.message:'تعذر حذف المنتج');}
+    finally{setBusy(false);}
+  };
   const toggleProduct=async(p:Product)=>{
     setBusy(true);
     try{await api('/api/products/'+encodeURIComponent(p.product_id),{method:'PATCH',body:JSON.stringify({active:!p.active})});notify(p.active?'تم إيقاف المنتج':'تم تفعيل المنتج');await load();}
@@ -243,7 +275,7 @@ function App(){
             <div className="product-link-hint">ارفع صورة PNG بخلفية شفافة على ImageKit، ثم الصق رابطها هنا. تُحفظ الصورة مع القسم في قاعدة بيانات المتجر نفسها.</div>
             <div className="product-form-actions"><button className="secondary-action" disabled={busy}><Save size={14}/>{busy?'جارٍ الحفظ…':'إضافة القسم'}</button></div>
           </form>
-          <div className="table-scroll"><table className="data-table"><thead><tr><th>القسم</th><th>ترتيبه</th><th>عدد المنتجات</th><th>الحالة</th></tr></thead><tbody>{[...categories].sort((a,b)=>a.sort_order-b.sort_order).map(item=><tr key={item.id}><td><b>{item.label}</b><small>{item.id}</small><input className="category-image-url" type="url" inputMode="url" dir="ltr" value={categoryImageEdits[item.id]??item.image_url??''} onChange={e=>setCategoryImageEdits(old=>({...old,[item.id]:e.target.value}))} placeholder="رابط صورة ImageKit"/></td><td>{item.sort_order}</td><td>{item.product_count}</td><td><span className={'status '+(item.active?'good':'neutral')}>{item.active?'نشط':'متوقف'}<button type="button" className="table-action" disabled={busy} onClick={()=>void saveCategoryImage(item.id)}>حفظ الصورة</button></span></td></tr>)}</tbody></table></div>
+          <div className="table-scroll"><table className="data-table"><thead><tr><th>القسم</th><th>ترتيبه</th><th>عدد المنتجات</th><th>الحالة</th></tr></thead><tbody>{[...categories].sort((a,b)=>a.sort_order-b.sort_order).map(item=><tr key={item.id}><td><b>{item.label}</b><small>{item.id}</small><input className="category-image-url" type="text" value={categoryEdits[item.id]?.label??item.label} onChange={e=>setCategoryEdits(old=>({...old,[item.id]:{label:e.target.value,sort_order:old[item.id]?.sort_order??String(item.sort_order)}}))} aria-label={'اسم '+item.label}/><input className="category-image-url" type="url" inputMode="url" dir="ltr" value={categoryImageEdits[item.id]??item.image_url??''} onChange={e=>setCategoryImageEdits(old=>({...old,[item.id]:e.target.value}))} placeholder="رابط صورة ImageKit"/></td><td><input className="category-image-url" type="number" min="0" max="100000" step="1" value={categoryEdits[item.id]?.sort_order??String(item.sort_order)} onChange={e=>setCategoryEdits(old=>({...old,[item.id]:{label:old[item.id]?.label??item.label,sort_order:e.target.value}}))} aria-label="ترتيب القسم"/></td><td>{item.product_count}</td><td><span className={'status '+(item.active?'good':'neutral')}>{item.active?'نشط':'متوقف'}</span><div className="product-form-actions"><button type="button" className="table-action" disabled={busy} onClick={()=>void saveCategoryRecord(item)}>حفظ الاسم والترتيب</button><button type="button" className="table-action" disabled={busy} onClick={()=>void saveCategoryImage(item.id)}>حفظ الصورة</button><button type="button" className="danger-link" disabled={busy} onClick={()=>void toggleCategory(item)}>{item.active?'إيقاف القسم':'تفعيل القسم'}</button></div></td></tr>)}</tbody></table></div>
           {categories.length===0&&<div className="empty-inline">لا توجد أقسام محفوظة في قاعدة البيانات.</div>}
         </section>}
         {section==='products'&&<section className="panel page-panel">
@@ -258,7 +290,7 @@ function App(){
             <div className="product-link-hint">الرابط والثمنيل وترتيب العرض يتحددون تلقائياً حسب الاسم والقسم.</div>
             <div className="product-form-actions"><button className="secondary-action" disabled={busy}><Save size={14}/>{busy?'جارٍ الحفظ…':editingProduct?'حفظ التعديلات':'إضافة المنتج'}</button>{editingProduct&&<button type="button" className="text-link" disabled={busy} onClick={resetProduct}>إلغاء التعديل</button>}</div>
           </form>
-          <div className="table-scroll"><table className="data-table"><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>{products.map(p=><tr key={p.product_id}><td><div className="product-row-cell"><img className="product-row-thumb" src={p.image_url||PRODUCT_THUMBNAILS[p.category]||PRODUCT_THUMBNAILS.dolma} alt="" loading="lazy"/><div><b>{p.name}</b><small>{p.product_id} · {p.detail||'بلا تفاصيل'}</small></div></div></td><td>{categories.find(item=>item.id===p.category)?.label||'قسم غير مربوط'}</td><td>{Number(p.price).toLocaleString('en-US')} د.ع</td><td><span className={'status '+(p.active?'good':'neutral')}>{p.active?'نشط':'متوقف'}</span></td><td><button className="table-action" onClick={()=>editProduct(p)}>تعديل</button><button className="danger-link" disabled={busy} onClick={()=>void toggleProduct(p)}>{p.active?'إيقاف':'تفعيل'}</button></td></tr>)}</tbody></table></div>
+          <div className="table-scroll"><table className="data-table"><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>{products.map(p=><tr key={p.product_id}><td><div className="product-row-cell"><img className="product-row-thumb" src={p.image_url||PRODUCT_THUMBNAILS[p.category]||PRODUCT_THUMBNAILS.dolma} alt="" loading="lazy"/><div><b>{p.name}</b><small>{p.product_id} · {p.detail||'بلا تفاصيل'}</small></div></div></td><td>{categories.find(item=>item.id===p.category)?.label||'قسم غير مربوط'}</td><td>{Number(p.price).toLocaleString('en-US')} د.ع</td><td><span className={'status '+(p.active?'good':'neutral')}>{p.active?'نشط':'متوقف'}</span></td><td><button className="table-action" onClick={()=>editProduct(p)}>تعديل</button><button className="danger-link" disabled={busy} onClick={()=>void toggleProduct(p)}>{p.active?'إيقاف':'تفعيل'}</button><button className="danger-link" disabled={busy} onClick={()=>void deleteProduct(p)}>حذف</button></td></tr>)}</tbody></table></div>
           {products.length===0&&<div className="empty-inline">لا توجد منتجات في قاعدة المعاينة.</div>}
         </section>}
         {section==='verification'&&<section className="panel page-panel"><div className="panel-head"><div><h2>سجل التحقق وOTP</h2><p>عرض بيانات التحقق المقنّعة فقط؛ لا يتم عرض الرمز أو بصمته</p></div><span className="safe-pill"><LockKeyhole size={13}/> OTP مخفي</span></div><div className="table-scroll"><table className="data-table"><thead><tr><th>الوجهة</th><th>الغرض</th><th>المحاولات</th><th>الوقت</th><th>الحالة</th></tr></thead><tbody>{verifications.map(v=><tr key={v.id}><td>{v.destination}</td><td>{v.purpose==='signup'?'إنشاء حساب':'تسجيل دخول'}</td><td>{v.attempts}/5</td><td>{fmt(v.created_at)}</td><td><span className={'status '+(v.status==='consumed'?'good':v.status==='expired'?'neutral':'warning')}>{v.status==='consumed'?'مستخدم':v.status==='expired'?'منتهي':'بانتظار التحقق'}</span></td></tr>)}</tbody></table></div>{verifications.length===0&&<div className="empty-inline">لا توجد سجلات OTP في قاعدة المعاينة.</div>}</section>}
