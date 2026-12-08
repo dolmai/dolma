@@ -498,7 +498,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       const sent = await fetch("https://api.resend.com/emails",{
         method:"POST",
         headers:{"authorization":"Bearer "+env.RESEND_API_PREVIEW,"content-type":"application/json"},
-        body:JSON.stringify({from:"Dolma Support <support@dolma.cc>",to:[toEmail],subject,text:textBody,headers})
+        body:JSON.stringify({from:"Dolma Support <"+thread.mailbox+">",to:[toEmail],subject,text:textBody,headers})
       });
       const payload = await sent.json().catch(()=>({})) as {id?:unknown;message?:unknown;error?:unknown};
       if (!sent.ok || typeof payload.id !== "string") {
