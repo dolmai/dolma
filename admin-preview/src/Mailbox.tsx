@@ -26,7 +26,7 @@ type R2Storage = {
   attachmentRows: number; attachmentBytes: number; freeTierBytes: number;
   remainingBytes: number; usedPercent: number; complete: boolean; pagesScanned: number; updatedAt: number;
 };
-type DeleteTarget = { kind: "thread" | "message"; id: string; label: string };
+type DeleteTarget = { kind: "thread" | "message" | "attachment"; id: string; label: string };
 
 type MailThreadDetail = {
   id: string; mailbox: MailboxName; sender_email: string; sender_name: string;
@@ -259,7 +259,7 @@ export default function Mailbox() {
         );
         setSelectedId(null); setDetail(null); setMessages([]);
         setNotice("تم حذف المحادثة نهائياً و" + result.deletedAttachments + " مرفق من R2. حُررت " + formatBytes(result.deletedBytes) + ".");
-      } else {
+      } else if (deleteTarget.kind === "message") {
         const result = await mailApi<{threadDeleted:boolean;deletedAttachments:number;deletedBytes:number}>(
           "/api/mail/messages/" + encodeURIComponent(deleteTarget.id) + "/delete",
           { method: "POST", body: "{}" }
@@ -272,6 +272,16 @@ export default function Mailbox() {
           setDetail(refreshed.thread); setMessages(refreshed.messages || []);
           setNotice("تم حذف الرسالة ومرفقاتها من R2. حُررت " + formatBytes(result.deletedBytes) + ".");
         }
+      } else {
+        const result = await mailApi<{deletedBytes:number}>(
+          "/api/mail/attachments/" + encodeURIComponent(deleteTarget.id) + "/delete",
+          { method: "POST", body: "{}" }
+        );
+        if (selectedId) {
+          const refreshed = await mailApi<{thread:MailThreadDetail;messages:MailMessage[]}>("/api/mail/threads/" + encodeURIComponent(selectedId));
+          setDetail(refreshed.thread); setMessages(refreshed.messages || []);
+        }
+        setNotice("تم حذف المرفق نفسه من R2 وسجله من D1. حُررت " + formatBytes(result.deletedBytes) + ".");
       }
       setDeleteTarget(null);
       await Promise.all([loadSummary(), loadThreads(false), loadStorage()]);
@@ -446,6 +456,7 @@ export default function Mailbox() {
                               {isImage(file.content_type) ? <a href={"/api/mail/attachments/"+encodeURIComponent(file.id)+"?view=1"} target="_blank" rel="noreferrer" className="mailbox-attachment-preview"><img src={"/api/mail/attachments/"+encodeURIComponent(file.id)+"?view=1"} alt={file.filename} loading="lazy"/></a> : <div className="mailbox-attachment-file"><FileText size={26}/></div>}
                               <div className="mailbox-attachment-info"><b title={file.filename}>{file.filename}</b><small>{formatBytes(file.size_bytes)}</small></div>
                               <a className="mailbox-download" href={"/api/mail/attachments/"+encodeURIComponent(file.id)} download={file.filename}><Download size={15}/> تنزيل</a>
+                              {!isProduction && <button type="button" className="mailbox-attachment-delete" onClick={() => setDeleteTarget({kind:"attachment",id:file.id,label:file.filename})} disabled={actionLoading} title="حذف المرفق نهائياً"><Trash2 size={14}/> حذف المرفق</button>}
                             </div>
                           ))}
                         </div>
@@ -468,12 +479,12 @@ export default function Mailbox() {
         <div className="mailbox-delete-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !actionLoading) setDeleteTarget(null); }}>
           <section className="mailbox-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="mailbox-delete-title">
             <div className="mailbox-delete-icon"><Trash2 size={21}/></div>
-            <h3 id="mailbox-delete-title">{deleteTarget.kind === "thread" ? "حذف المحادثة نهائياً؟" : "حذف الرسالة نهائياً؟"}</h3>
-            <p>راح ينحذف هذا المحتوى من قاعدة D1، وتنحذف ملفات المرفقات نفسها من R2. الحذف نهائي وماكو استعادة من داخل لوحة الإدارة.</p>
+            <h3 id="mailbox-delete-title">{deleteTarget.kind === "thread" ? "حذف المحادثة نهائياً؟" : deleteTarget.kind === "message" ? "حذف الرسالة نهائياً؟" : "حذف المرفق نهائياً؟"}</h3>
+            <p>{deleteTarget.kind === "attachment" ? "راح ينحذف الملف نفسه من R2 وسجلّه من D1، وتبقى الرسالة وبقية المرفقات. الحذف نهائي وماكو استعادة من داخل لوحة الإدارة." : "راح ينحذف المحتوى من قاعدة D1، وتنحذف ملفاته المرتبطة فعلياً من R2. الحذف نهائي وماكو استعادة من داخل لوحة الإدارة."}</p>
             <div className="mailbox-delete-subject">{deleteTarget.label}</div>
             <div className="mailbox-delete-actions">
               <button type="button" className="mailbox-delete-cancel" disabled={actionLoading} onClick={() => setDeleteTarget(null)}>إلغاء</button>
-              <button type="button" className="mailbox-delete-confirm" disabled={actionLoading} onClick={() => void confirmPermanentDelete()}>{actionLoading ? "جارٍ حذف الرسالة والملفات…" : "تأكيد الحذف النهائي"}</button>
+              <button type="button" className="mailbox-delete-confirm" disabled={actionLoading} onClick={() => void confirmPermanentDelete()}>{actionLoading ? "جارٍ الحذف من D1 وR2…" : "تأكيد الحذف النهائي"}</button>
             </div>
           </section>
         </div>
