@@ -16,6 +16,7 @@ const [
   ordersWorker,
   categoryMigration,
   productImageMigration,
+  tailwindUtilitiesSource,
   ordersWrangler,
   adminReadme,
 ] = await Promise.all([
@@ -31,9 +32,17 @@ const [
   read("../../workers/dolma-orders-react-preview/worker.js"),
   read("../../workers/dolma-orders-react-preview/migrations/0001_categories.sql"),
   read("../../workers/dolma-orders-react-preview/migrations/0002_products_image_url.sql"),
+  read("../src/tailwind.ts"),
   read("../../workers/dolma-orders-react-preview/wrangler.toml"),
   read("../../admin-preview/README.md"),
 ]);
+
+// Native HTML state selectors must stay in plain CSS, not escaped Tailwind arbitrary selectors.
+const tailwindMapText = tailwindUtilitiesSource.slice(tailwindUtilitiesSource.indexOf("= {") + 2, tailwindUtilitiesSource.indexOf("};\n\nexport function")).trim() + "}";
+const tailwindUtilities = JSON.parse(tailwindMapText);
+const unsafeStateSelectors = Object.values(tailwindUtilities).flat().filter((value) => value.includes("\\[hidden\\]") || value.includes("#site-footer_&\\[open\\]"));
+assert.deepEqual(unsafeStateSelectors, [], "Hidden and footer-open attribute selectors must not be emitted by the Tailwind utility map");
+assert.ok(styles.includes("#root [hidden] {") && styles.includes("display: none !important;"), "Native hidden attributes must remain hidden even when component display utilities exist");
 
 // One component owns the product card for every category and every product source.
 assert.equal((productCard.match(/<article\b/g) || []).length, 1, "ProductCard must render one shared card template");
