@@ -66,7 +66,7 @@ assert.ok(styles.includes("@media (max-width: 380px)") || styles.includes("@medi
 
 // Category ordering uses the database sort order when the catalog comes from the API.
 assert.ok(categorySection.includes("hasDatabaseOrder") && categorySection.includes("sortOrder"), "Categories must render in the stored database order");
-assert.ok(categorySection.includes('items.map((category)'), "All returned active categories must use the same category tile renderer");
+assert.ok(categorySection.includes("ordered.map((category)"), "All returned active categories must use the same category tile renderer");
 
 // Preview storefront and admin must share the same catalog records, not duplicate local category/product data.
 assert.ok(app.includes("if(!isPreviewDeployment)return;"), "Database catalog loading must remain preview-gated until production cutover is approved");
