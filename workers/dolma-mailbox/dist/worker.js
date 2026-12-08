@@ -5458,8 +5458,35 @@ function htmlToText2(html = "") {
   return String(html).replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, " ").replace(/<(br|\/p|\/div|\/li|\/tr|\/h[1-6])\b[^>]*>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;/gi, "'").replace(/[ \t]+/g, " ").replace(/\n[ \t]+/g, "\n").trim().slice(0, MAX_BODY_CHARS);
 }
 function safeFilename(value, index) {
-  const name = String(value || `attachment-${index + 1}`).replaceAll("/", "_").replaceAll("\\", "_").replace(/[\x00-\x1f\x7f]/g, "_").replace(/\.\./g, "_").trim().slice(0, 150);
-  return name || `attachment-${index + 1}`;
+  const name = String(value || "attachment-" + (index + 1)).replaceAll("/", "_").replaceAll("\\", "_").replace(/[\x00-\x1f\x7f]/g, "_").replace(/\.\./g, "_").trim().slice(0, 150);
+  return name || "attachment-" + (index + 1);
+}
+function extractMessageIds(value = "") {
+  const header = String(value).slice(0, 4e3);
+  const bracketed = header.match(/<[^<>\s]+>/g);
+  if (bracketed && bracketed.length) return bracketed.slice(-100);
+  return header.trim().split(/\s+/).filter(Boolean).slice(-100);
+}
+async function findParentThreadId(db, mailbox, inReplyTo, referencesHeader) {
+  const candidates = extractMessageIds(inReplyTo).concat(extractMessageIds(referencesHeader).reverse());
+  const seen = /* @__PURE__ */ new Set();
+  for (const candidate of candidates) {
+    if (seen.has(candidate)) continue;
+    seen.add(candidate);
+    const parentMessage = await db.prepare(
+      "SELECT thread_id FROM inbox_messages WHERE to_email=? AND message_id=? ORDER BY created_at DESC LIMIT 1"
+    ).bind(mailbox, candidate).first();
+    if (parentMessage && parentMessage.thread_id) return parentMessage.thread_id;
+    const parentThread = await db.prepare(
+      "SELECT id FROM inbox_threads WHERE mailbox=? AND original_message_id=?"
+    ).bind(mailbox, candidate).first();
+    if (parentThread && parentThread.id) return parentThread.id;
+  }
+  return null;
+}
+function errorSummary(error) {
+  const message = error instanceof Error ? error.message : String(error || "Unknown forwarding error");
+  return message.replace(/[\r\n\t]+/g, " ").slice(0, 500);
 }
 var worker_default = {
   async email(message, env) {
@@ -5478,41 +5505,40 @@ var worker_default = {
     const parsed = await PostalMime.parse(message.raw);
     const messageId = String(message.headers.get("message-id") || "").trim().slice(0, 998);
     const normalizedMessageId = messageId || null;
-    const threadId = normalizedMessageId ? (await sha256(mailbox + "\0" + normalizedMessageId)).slice(0, 32) : randomId();
-    let existing = null;
+    const now = Math.floor(Date.now() / 1e3);
+    let existingMessage = null;
     if (normalizedMessageId) {
-      existing = await env.MAIL_DB.prepare(
-        "SELECT id FROM inbox_threads WHERE mailbox=? AND original_message_id=?"
+      existingMessage = await env.MAIL_DB.prepare(
+        "SELECT id,thread_id,forward_status FROM inbox_messages WHERE to_email=? AND message_id=? ORDER BY created_at DESC LIMIT 1"
       ).bind(mailbox, normalizedMessageId).first();
+      if (existingMessage && existingMessage.forward_status === "forwarded") return;
     }
-    let firstMessageId = null;
-    if (existing) {
-      const row = await env.MAIL_DB.prepare(
-        "SELECT id,forward_status FROM inbox_messages WHERE thread_id=? AND direction='inbound' ORDER BY created_at LIMIT 1"
-      ).bind(existing.id).first();
-      firstMessageId = row?.id || null;
-      if (row?.forward_status === "forwarded") return;
-    } else {
-      const actualThreadId = threadId;
-      const inboundId = randomId();
-      const now = Math.floor(Date.now() / 1e3);
-      const senderEmail = String(message.from || parsed.from?.address || "").trim().slice(0, 254);
+    let firstMessageId = existingMessage ? existingMessage.id : null;
+    if (!existingMessage) {
+      const senderEmail = String(parsed.from?.address || message.from || "").trim().slice(0, 254);
       const senderName = String(parsed.from?.name || "").trim().slice(0, 160);
       const subject = String(parsed.subject || message.headers.get("subject") || "(\u0628\u062F\u0648\u0646 \u0639\u0646\u0648\u0627\u0646)").slice(0, 500);
       const textBody = String(parsed.text || htmlToText2(parsed.html || "")).slice(0, MAX_BODY_CHARS);
       const referencesHeader = String(message.headers.get("references") || "").slice(0, 4e3);
       const inReplyTo = String(message.headers.get("in-reply-to") || "").slice(0, 998);
+      const parentThreadId = await findParentThreadId(env.MAIL_DB, mailbox, inReplyTo, referencesHeader);
+      const isNewThread = !parentThreadId;
+      const actualThreadId = parentThreadId || (normalizedMessageId ? (await sha256(mailbox + "\0thread\0" + normalizedMessageId)).slice(0, 32) : randomId());
+      const inboundId = normalizedMessageId ? (await sha256(mailbox + "\0message\0" + normalizedMessageId)).slice(0, 32) : randomId();
       const attachments = Array.isArray(parsed.attachments) ? parsed.attachments : [];
       const attachmentRows = [];
       for (let index = 0; index < attachments.length; index++) {
         const attachment = attachments[index];
         const content = attachment.content instanceof Uint8Array ? attachment.content : new Uint8Array(attachment.content || []);
         const filename = safeFilename(attachment.filename, index);
-        const attachmentId = (await sha256(actualThreadId + "|" + index + "|" + filename)).slice(0, 32);
-        const objectKey = `inbox/${actualThreadId}/${attachmentId}-${filename}`;
+        const attachmentId = (await sha256(inboundId + "|" + index + "|" + filename)).slice(0, 32);
+        const objectKey = "inbox/" + actualThreadId + "/" + attachmentId + "-" + filename;
         await env.MAIL_ATTACHMENTS.put(objectKey, content, {
           httpMetadata: { contentType: "application/octet-stream" },
-          customMetadata: { messageId: inboundId, originalType: String(attachment.mimeType || "application/octet-stream").slice(0, 120) }
+          customMetadata: {
+            messageId: inboundId,
+            originalType: String(attachment.mimeType || "application/octet-stream").slice(0, 120)
+          }
         });
         attachmentRows.push({
           id: attachmentId,
@@ -5524,21 +5550,41 @@ var worker_default = {
           disposition: attachment.disposition ? String(attachment.disposition).slice(0, 40) : null
         });
       }
-      const statements = [
-        env.MAIL_DB.prepare(
-          "INSERT INTO inbox_threads(id,mailbox,original_message_id,sender_email,sender_name,subject,status,created_at,updated_at,last_message_at,message_count) VALUES(?,?,?,?,?,?,'unread',?,?,?,1)"
-        ).bind(actualThreadId, mailbox, normalizedMessageId, senderEmail, senderName, subject, now, now, now),
-        env.MAIL_DB.prepare(
-          "INSERT INTO inbox_messages(id,thread_id,direction,from_email,to_email,subject,text_body,message_id,in_reply_to,references_header,delivery_status,forward_status,created_at) VALUES(?,?,'inbound',?,?,?,?,?,?,?,'received','pending',?)"
-        ).bind(inboundId, actualThreadId, senderEmail, mailbox, subject, textBody, normalizedMessageId, inReplyTo, referencesHeader, now),
-        ...attachmentRows.map((a) => env.MAIL_DB.prepare(
-          "INSERT INTO inbox_attachments(id,message_id,filename,content_type,size_bytes,object_key,content_id,disposition) VALUES(?,?,?,?,?,?,?,?)"
-        ).bind(a.id, inboundId, a.filename, a.contentType, a.size, a.objectKey, a.contentId, a.disposition))
-      ];
-      await env.MAIL_DB.batch(statements);
+      const statements = [];
+      if (isNewThread) {
+        statements.push(env.MAIL_DB.prepare(
+          "INSERT OR IGNORE INTO inbox_threads(id,mailbox,original_message_id,sender_email,sender_name,subject,status,created_at,updated_at,last_message_at,message_count) VALUES(?,?,?,?,?,?,'unread',?,?,?,1)"
+        ).bind(actualThreadId, mailbox, normalizedMessageId, senderEmail, senderName, subject, now, now, now));
+      }
+      statements.push(env.MAIL_DB.prepare(
+        "INSERT OR IGNORE INTO inbox_messages(id,thread_id,direction,from_email,to_email,subject,text_body,message_id,in_reply_to,references_header,delivery_status,forward_status,created_at) VALUES(?,?,'inbound',?,?,?,?,?,?,?,'received','pending',?)"
+      ).bind(inboundId, actualThreadId, senderEmail, mailbox, subject, textBody, normalizedMessageId, inReplyTo, referencesHeader, now));
+      for (const attachment of attachmentRows) {
+        statements.push(env.MAIL_DB.prepare(
+          "INSERT OR IGNORE INTO inbox_attachments(id,message_id,filename,content_type,size_bytes,object_key,content_id,disposition) VALUES(?,?,?,?,?,?,?,?)"
+        ).bind(attachment.id, inboundId, attachment.filename, attachment.contentType, attachment.size, attachment.objectKey, attachment.contentId, attachment.disposition));
+      }
+      const results = await env.MAIL_DB.batch(statements);
+      const messageInsertIndex = isNewThread ? 1 : 0;
+      const messageWasInserted = Number(results?.[messageInsertIndex]?.meta?.changes ?? 1) > 0;
+      if (!isNewThread && messageWasInserted) {
+        await env.MAIL_DB.prepare(
+          "UPDATE inbox_threads SET updated_at=?,last_message_at=?,message_count=message_count+1 WHERE id=?"
+        ).bind(now, now, actualThreadId).run();
+      }
       firstMessageId = inboundId;
     }
-    await message.forward(env.FORWARD_TO_EMAIL);
+    try {
+      await message.forward(env.FORWARD_TO_EMAIL);
+    } catch (error) {
+      if (firstMessageId) {
+        await env.MAIL_DB.prepare(
+          "UPDATE inbox_messages SET forward_status='failed',forward_error=? WHERE id=?"
+        ).bind(errorSummary(error), firstMessageId).run().catch(() => {
+        });
+      }
+      throw error;
+    }
     if (firstMessageId) {
       await env.MAIL_DB.prepare(
         "UPDATE inbox_messages SET forward_status='forwarded',forward_error=NULL WHERE id=?"
