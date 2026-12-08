@@ -139,6 +139,11 @@ export default function Mailbox() {
   const [storageLoading, setStorageLoading] = useState(false);
   const [storageError, setStorageError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [composeTo, setComposeTo] = useState("");
+  const [composeSubject, setComposeSubject] = useState("");
+  const [composeText, setComposeText] = useState("");
 
 
   const mailboxSummary = summary[mailbox] || { total: 0, unread: 0, archived: 0 };
@@ -303,6 +308,37 @@ export default function Mailbox() {
     }
   };
 
+  const sendReply = async () => {
+    if (!selectedId || !replyText.trim() || actionLoading) return;
+    setActionLoading(true); setNotice("");
+    try {
+      await mailApi("/api/mail/threads/" + encodeURIComponent(selectedId) + "/reply", {
+        method:"POST", body:JSON.stringify({text:replyText})
+      });
+      setReplyText("");
+      const refreshed = await mailApi<{thread:MailThreadDetail;messages:MailMessage[]}>("/api/mail/threads/" + encodeURIComponent(selectedId));
+      setDetail(refreshed.thread); setMessages(refreshed.messages || []);
+      await Promise.all([loadSummary(),loadThreads(false)]);
+      setNotice("تم إرسال الرد عبر Resend.");
+    } catch(e) { setNotice(e instanceof Error ? e.message : "تعذر إرسال الرد"); }
+    finally { setActionLoading(false); }
+  };
+
+  const sendNewMail = async () => {
+    if (!composeTo.trim() || !composeSubject.trim() || !composeText.trim() || actionLoading) return;
+    setActionLoading(true); setNotice("");
+    try {
+      const result = await mailApi<{threadId:string}>("/api/mail/send", {
+        method:"POST", body:JSON.stringify({mailbox:"mail-test@dolma.cc",to:composeTo,subject:composeSubject,text:composeText})
+      });
+      setComposeOpen(false); setComposeTo(""); setComposeSubject(""); setComposeText("");
+      setMailbox("mail-test@dolma.cc"); setFolder("all"); setSelectedId(null);
+      await Promise.all([loadSummary(),loadThreads(false),loadStorage()]);
+      setNotice("تم إرسال الرسالة التجريبية عبر Resend. رقم المحادثة: " + result.threadId);
+    } catch(e) { setNotice(e instanceof Error ? e.message : "تعذر إرسال الرسالة"); }
+    finally { setActionLoading(false); }
+  };
+
   const loadMore = async () => {
     if (!cursor || moreLoading) return;
     await loadThreads(true, cursor);
@@ -325,6 +361,7 @@ export default function Mailbox() {
           <h2>البريد الوارد</h2>
           <p>إدارة الرسائل والمرفقات الخاصة بعناوين ست البيت من مكان واحد</p>
         </div>
+        <button className="mailbox-refresh" type="button" onClick={() => setComposeOpen(true)} disabled={isProduction}><Send size={15}/> رسالة جديدة</button>
         <button className="mailbox-refresh" type="button" onClick={() => void refresh()} disabled={loading}>
           <RefreshCw size={15} className={loading ? "mailbox-spin" : ""}/> تحديث
         </button>
@@ -475,10 +512,13 @@ export default function Mailbox() {
                     )}
                   </article>
                 ))}
-                <div className="mailbox-reply-disabled">
+                <div className="mailbox-reply-disabled mailbox-reply-active">
                   <div className="mailbox-reply-disabled-icon"><Send size={18}/></div>
-                  <div><b>الرد من داخل صندوق البريد</b><p>واجهة الرد تُجهّز على نمط Gmail، لكن الإرسال الخارجي غير مفعّل حالياً في حساب Cloudflare. ما راح نخزن مسودة وهمية أو نظهر رسالة كأنها انرسلت.</p></div>
-                  <button type="button" disabled title="بانتظار تهيئة خدمة الإرسال">إرسال الرد</button>
+                  <div className="mailbox-reply-editor">
+                    <b>الرد على {detail.sender_email}</b>
+                    <textarea value={replyText} onChange={event => setReplyText(event.target.value)} rows={4} maxLength={100000} placeholder="اكتب ردك هنا…"/>
+                    <button type="button" onClick={() => void sendReply()} disabled={actionLoading || !replyText.trim()}>{actionLoading ? "جارٍ الإرسال…" : "إرسال الرد"}</button>
+                  </div>
                 </div>
               </div>
             </>
@@ -486,6 +526,21 @@ export default function Mailbox() {
         </section>
       </div>
 
+      {composeOpen && (
+        <div className="mailbox-delete-overlay" role="presentation">
+          <section className="mailbox-delete-dialog mailbox-compose-dialog" role="dialog" aria-modal="true" aria-labelledby="mailbox-compose-title">
+            <h3 id="mailbox-compose-title">رسالة جديدة — صندوق الاختبار</h3>
+            <p>الإرسال الجديد معزول عن عناوين الدعم والإنتاج.</p>
+            <label>إلى <input type="email" dir="ltr" value={composeTo} onChange={event=>setComposeTo(event.target.value)} placeholder="recipient@example.com"/></label>
+            <label>الموضوع <input value={composeSubject} onChange={event=>setComposeSubject(event.target.value)} maxLength={500} placeholder="عنوان الرسالة"/></label>
+            <label>نص الرسالة <textarea value={composeText} onChange={event=>setComposeText(event.target.value)} rows={6} maxLength={100000} placeholder="اكتب رسالتك…"/></label>
+            <div className="mailbox-delete-actions">
+              <button type="button" className="mailbox-delete-cancel" disabled={actionLoading} onClick={()=>setComposeOpen(false)}>إلغاء</button>
+              <button type="button" className="mailbox-delete-confirm" disabled={actionLoading || !composeTo.trim() || !composeSubject.trim() || !composeText.trim()} onClick={()=>void sendNewMail()}>{actionLoading ? "جارٍ الإرسال…" : "إرسال عبر Resend"}</button>
+            </div>
+          </section>
+        </div>
+      )}
       {deleteTarget && (
         <div className="mailbox-delete-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !actionLoading) setDeleteTarget(null); }}>
           <section className="mailbox-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="mailbox-delete-title">
