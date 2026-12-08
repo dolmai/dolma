@@ -431,6 +431,18 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     return json({ok:true,product_id:current.product_id});
   }
 
+  if (path === "/api/otp/resend-audit" && method === "POST") {
+    const denied = ownerOnly(); if (denied) return denied;
+    let body:{customerId?:unknown};
+    try { body = await request.json(); } catch { return json({error:"بيانات غير صالحة"},400); }
+    const customerId = typeof body.customerId === "string" ? body.customerId.slice(0,80) : "";
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(customerId)) return json({error:"معرّف الحساب غير صالح"},400);
+    const customer = await env.AUTH_DB.prepare("SELECT id FROM customers WHERE id=?").bind(customerId).first<{id:string}>();
+    if (!customer) return json({error:"الحساب غير موجود"},404);
+    await audit(env.AUTH_DB,"إعادة إرسال رمز تحقق للزبون","customer",customerId,{channel:"email"},session.label);
+    return json({ok:true});
+  }
+
   if (path === "/api/verification" && method === "GET") {
     const denied = ownerOnly(); if (denied) return denied;
     const rows = await env.AUTH_DB.prepare("SELECT id,substr(email,1,2)||'***@'||substr(email,instr(email,'@')+1) AS destination,purpose,expires_at,attempts,consumed_at,created_at,CASE WHEN consumed_at IS NOT NULL THEN 'consumed' WHEN expires_at<=? THEN 'expired' ELSE 'pending' END AS status FROM otp_challenges ORDER BY created_at DESC LIMIT 100").bind(now()).all();
