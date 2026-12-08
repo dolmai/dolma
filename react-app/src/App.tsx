@@ -1,10 +1,10 @@
 import { tw } from "./tailwind";
-import { AUTH_API, isPreviewDeployment } from "./config/endpoints";
+import { AUTH_API, ORDERS_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { categories, featuredIds, findProduct } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
-import type { CartItem, CustomerDetails } from "./types";
+import type { CartItem, Category, CustomerDetails } from "./types";
 import Assistant from "./Assistant";
 import { normalizeIraqiPhone } from "./utils/phone";
 import CategorySection from "./components/storefront/CategorySection";
@@ -29,19 +29,48 @@ const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
 
 export default function App(){
  const [active,setActive]=useState<string|null>(null),[currentHash,setCurrentHash]=useState(()=>location.hash.slice(1)||"home"),[homeSearch,setHomeSearch]=useState(""),[cart,setCart,cartPersistenceAvailable]=usePersistentState<CartItem[]>("dolmaCart",[],sanitizeCart),[customer,setCustomer]=usePersistentState<CustomerDetails>("dolmaCustomerDetails",blank),[favoriteAuthOpen,setFavoriteAuthOpen]=useState(false),[checkoutAuthOpen,setCheckoutAuthOpen]=useState(false);
+ const [storeCategories,setStoreCategories]=useState<Category[]>(categories);
  const [delivery,setDelivery]=useState(()=>{try{return Number(localStorage.getItem("dolmaDeliveryArea"))===5000?5000:3000;}catch{return 3000;}}),[cartOpen,setCartOpen]=useState(false),[review,setReview]=useState(false),[finalConfirmation,setFinalConfirmation]=useState(false),[search,setSearch]=useState(""),[notice,setNotice]=useState(""),[orderSending,setOrderSending]=useState(false),[orderSuccess,setOrderSuccess]=useState(false),[orderDuplicate,setOrderDuplicate]=useState(false),[whatsappUrl,setWhatsappUrl]=useState(""),[addresses,setAddresses]=useState<SavedAddress[]>([]),[selectedAddressId,setSelectedAddressId]=useState(""),[addressLabel,setAddressLabel]=useState("البيت"),[addressFeedback,setAddressFeedback]=useState(""),[noteTouched,setNoteTouched]=useState(false),[showBackToTop,setShowBackToTop]=useState(false);
  const {favorites,setFavorites,toggleFavorite}=useCustomerFavorites({onRequireAuth:()=>setFavoriteAuthOpen(true),onError:setNotice});
  const {quantityFor:qty,setQuantity:setQty,removeCartItem,undoRemoveCartItem,lastRemovedCartItem,setLastRemovedCartItem}=useCartActions(cart,setCart);
- const featured=featuredIds.map(findProduct).filter((p):p is NonNullable<ReturnType<typeof findProduct>>=>!!p),category=categories.find(c=>c.id===active)||null,homeMatches=useMemo(()=>{const query=normalizeSearchText(homeSearch);return query?categories.flatMap(group=>group.products.map(product=>({...product,categoryLabel:group.label}))).filter(product=>normalizeSearchText(product.name+" "+(product.detail||"")+" "+product.categoryLabel).includes(query)).slice(0,8):[];},[homeSearch]),totalQty=cart.reduce((n,x)=>n+x.quantity,0),subtotal=cart.reduce((n,x)=>n+(findProduct(x.productId)?.price||0)*x.quantity,0);
+ const allProducts=useMemo(()=>storeCategories.flatMap(group=>group.products),[storeCategories]);
+ const productById=useMemo(()=>new Map(allProducts.map(product=>[product.id,product])),[allProducts]);
+ const featured=featuredIds.map(id=>productById.get(id)).filter((p):p is NonNullable<typeof p>=>!!p);
+ const category=storeCategories.find(c=>c.id===active)||null;
+ const homeMatches=useMemo(()=>{const query=normalizeSearchText(homeSearch);return query?storeCategories.flatMap(group=>group.products.map(product=>({...product,categoryLabel:group.label}))).filter(product=>normalizeSearchText(product.name+" "+(product.detail||"")+" "+product.categoryLabel).includes(query)).slice(0,8):[];},[homeSearch,storeCategories]);
+ const totalQty=cart.reduce((n,x)=>n+x.quantity,0);
+ const subtotal=cart.reduce((n,x)=>n+(productById.get(x.productId)?.price||0)*x.quantity,0);
  const shown=useMemo(()=>{const query=normalizeSearchText(search);return category?category.products.filter(p=>!query||normalizeSearchText(p.name+" "+(p.detail||"")).includes(query)):[];},[category,search]);
  const utilityPages=["about","featured","delivery","faq"].includes(currentHash),showHome=!category&&!utilityPages,pageTitle:Record<string,string>={about:"من نحن",featured:"الأكثر طلباً",delivery:"الطلب والتوصيل",faq:"الأسئلة الشائعة"};
  useEffect(()=>{if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});const params=new URLSearchParams(location.search);if(params.get("checkout")==="1"){setCartOpen(true);history.replaceState(null,"",location.pathname+location.hash);}},[]);
+ useEffect(()=>{
+  if(!isPreviewDeployment)return;
+  let current=true;
+  fetch(ORDERS_API+"/catalog",{headers:{Accept:"application/json"},cache:"no-store"})
+   .then(async response=>{if(!response.ok)throw new Error("Catalog unavailable");return response.json();})
+   .then(data=>{
+    if(!current||!Array.isArray(data.products))return;
+    const rows=data.products as Array<{product_id:string;name:string;detail:string;category:string;price:number;sort_order:number}>;
+    const next=categories.map(group=>({
+     ...group,
+     products:rows.filter(row=>row.category===group.id).sort((a,b)=>a.sort_order-b.sort_order).map(row=>{
+      const original=findProduct(row.product_id);
+      const siblingImage=group.products.find(item=>item.image)?.image||group.image;
+      return {...(original||{}),id:row.product_id,name:row.name,detail:row.detail||undefined,price:Number(row.price),image:original?.image||siblingImage,categoryLabel:group.label};
+     })
+    }));
+    setStoreCategories(next);
+   })
+   .catch(()=>{});
+  return()=>{current=false;};
+ },[]);
+
  useEffect(()=>{try{localStorage.setItem("dolmaDeliveryArea",String(delivery));}catch{}},[delivery]);
  useEffect(()=>{const onStorage=(event:StorageEvent)=>{if(event.key==="dolmaCart"){try{setCart(sanitizeCart(JSON.parse(event.newValue||"[]")));}catch{setCart([]);}}else if(event.key==="dolmaCustomerDetails"){try{const value=JSON.parse(event.newValue||"{}");if(value&&typeof value==="object")setCustomer({name:typeof value.name==="string"?value.name:"",phone:typeof value.phone==="string"?value.phone:"",address:typeof value.address==="string"?value.address:"",note:typeof value.note==="string"?value.note:""});}catch{setCustomer(blank);}}else if(event.key==="dolmaDeliveryArea"){setDelivery(event.newValue==="5000"?5000:3000);}else if(event.key==="dolmaFavorites"){return;}else if(event.key==="dolma_customer_token"){const token=event.newValue||"";if(!token){setAddresses([]);setSelectedAddressId("");setFavorites([]);return;}fetch(AUTH_API+"/api/customer/account",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+token},body:"{}",cache:"no-store"}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر تحديث بيانات الحساب");const list=Array.isArray(data.addresses)?data.addresses as SavedAddress[]:[];setAddresses(list);setFavorites(Array.isArray(data.favorites)?data.favorites.map((item:{productId:string})=>item.productId):[]);const def=list.find(item=>Number(item.isDefault)===1)||list[0];if(def){setSelectedAddressId(def.id);setCustomer(current=>({...current,name:current.name||def.recipientName,phone:current.phone||def.phone,address:current.address||def.address}));}}).catch(()=>{setAddresses([]);setSelectedAddressId("");});}};window.addEventListener("storage",onStorage);return()=>window.removeEventListener("storage",onStorage);},[]);
  useEffect(()=>{if(!cartOpen&&!review&&!favoriteAuthOpen&&!checkoutAuthOpen)return;const body=document.body;const scrollY=window.scrollY;const previous={overflow:body.style.overflow,position:body.style.position,top:body.style.top,left:body.style.left,right:body.style.right,width:body.style.width};const returnFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;body.style.position="fixed";body.style.top="-"+scrollY+"px";body.style.left="0";body.style.right="0";body.style.width="100%";body.style.overflow="hidden";const focusTimer=window.setTimeout(()=>{const dialog=document.querySelector<HTMLElement>("[role=dialog][aria-modal=true]");const target=dialog?.querySelector<HTMLElement>("button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),a[href]");target?.focus({preventScroll:true});},0);return()=>{window.clearTimeout(focusTimer);body.style.overflow=previous.overflow;body.style.position=previous.position;body.style.top=previous.top;body.style.left=previous.left;body.style.right=previous.right;body.style.width=previous.width;window.scrollTo(0,scrollY);if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});};},[cartOpen,review,favoriteAuthOpen,checkoutAuthOpen]);
  useEffect(()=>{if(!cartOpen&&!review&&!favoriteAuthOpen&&!checkoutAuthOpen)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();setCartOpen(false);setReview(false);setFavoriteAuthOpen(false);setCheckoutAuthOpen(false);return;}if(event.key!=="Tab")return;const dialog=document.querySelector<HTMLElement>("[role=dialog][aria-modal=true]");if(!dialog)return;const nodes=Array.from(dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(node=>!node.hidden&&node.offsetParent!==null);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[cartOpen,review,favoriteAuthOpen,checkoutAuthOpen]);
  useEffect(()=>{try{localStorage.removeItem("dolmaFavorites");}catch{}},[]);
- useEffect(()=>{const sync=()=>{const h=location.hash.slice(1)||"home";if(h==="orders"){window.location.replace("/account/");return;}setCurrentHash(h);setActive(categories.some(c=>c.id===h)?h:null)};sync();addEventListener("hashchange",sync);return()=>removeEventListener("hashchange",sync)},[]);
+ useEffect(()=>{const sync=()=>{const h=location.hash.slice(1)||"home";if(h==="orders"){window.location.replace("/account/");return;}setCurrentHash(h);setActive(storeCategories.some(c=>c.id===h)?h:null)};sync();addEventListener("hashchange",sync);return()=>removeEventListener("hashchange",sync)},[storeCategories]);
  useEffect(()=>{const onScroll=()=>setShowBackToTop(window.scrollY>480);onScroll();window.addEventListener("scroll",onScroll,{passive:true});return()=>window.removeEventListener("scroll",onScroll);},[]);
  useEffect(()=>{let token="";try{token=localStorage.getItem("dolma_customer_token")||sessionStorage.getItem("dolma_customer_token")||"";}catch{}if(!token){setAddresses([]);setSelectedAddressId("");return;}fetch(AUTH_API+"/api/customer/account",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+token},body:"{}",cache:"no-store"}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر تحميل بيانات الحساب");const list=Array.isArray(data.addresses)?data.addresses as SavedAddress[]:[];setAddresses(list);if(Array.isArray(data.favorites)&&data.favorites.length)setFavorites(current=>[...new Set([...current,...data.favorites.map((x:{productId:string})=>x.productId)])]);const def=list.find(item=>Number(item.isDefault)===1)||list[0];if(def){setSelectedAddressId(def.id);setCustomer(current=>({...current,name:current.name||def.recipientName,phone:current.phone||def.phone,address:current.address||def.address}));if(!customer.address)setDelivery(def.areaFee===5000?5000:3000);}else setSelectedAddressId("");const pref=data.preferences||{};const noteParts=[pref.acidity&&pref.acidity!=="normal"?({light:"حموضة خفيفة",extra:"حموضة أعلى"} as Record<string,string>)[pref.acidity]||"": "",pref.spice&&pref.spice!=="normal"?({mild:"بهارات خفيفة",hot:"بهارات حارة"} as Record<string,string>)[pref.spice]||"": "",pref.avoidIngredients?"مكونات لا أفضلها: "+pref.avoidIngredients:"",pref.preparationNotes||""].filter(Boolean);if(noteParts.length&&!noteTouched)setCustomer(current=>current.note.trim()?current:{...current,note:noteParts.join(" | ")});}).catch(()=>{setAddresses([]);setSelectedAddressId("");});},[cartOpen,noteTouched]);
  const home=()=>{setActive(null);setCurrentHash("home");setSearch("");location.hash="home"};
@@ -68,7 +97,7 @@ export default function App(){
   {showHome&&<div className={tw("home page-enter")} id="home">
    <HomeSearchSection value={homeSearch} results={homeMatches} onChange={setHomeSearch} onSearchProduct={product=>{choose(product.id.split("-")[0]);setSearch(product.name);}}/>
    <FreshnessNotice />
-   <CategorySection items={categories} onChoose={choose} />
+   <CategorySection items={storeCategories} onChoose={choose} />
   </div>}
   {!showHome&&<StoreSubpage
   currentHash={currentHash} category={category} pageTitle={pageTitle}
