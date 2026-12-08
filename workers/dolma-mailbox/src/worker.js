@@ -27,7 +27,9 @@ export function htmlToText(html = "") {
 
 function safeFilename(value, index) {
   const name = String(value || `attachment-${index + 1}`)
-    .replace(/[\\/\\0-\\x1f\\x7f]/g, "_")
+    .replaceAll("/", "_")
+    .replaceAll("\\", "_")
+    .replace(/[\x00-\x1f\x7f]/g, "_")
     .replace(/\.\./g, "_")
     .trim()
     .slice(0, 150);
