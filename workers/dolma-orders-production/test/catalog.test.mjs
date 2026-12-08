@@ -120,8 +120,8 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.ok, true);
-    assert.equal(savedOrder[7], 5500);
-    assert.equal(savedOrder[9], 8500);
+    assert.equal(savedOrder[6], 5500);
+    assert.equal(savedOrder[8], 8500);
     assert.match(telegramBody.text, /5,500/);
     assert.match(telegramBody.text, /8,500/);
   } finally {
