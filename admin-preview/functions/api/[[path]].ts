@@ -86,7 +86,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const origin = request.headers.get("origin");
     if (origin !== url.origin) return json({ error: "Origin rejected" }, 403);
     if (request.headers.get("sec-fetch-site") === "cross-site") return json({ error: "Cross-site request rejected" }, 403);
-    if (!/^(application\\/json|multipart\\/form-data)(;|$)/i.test(request.headers.get("content-type") || "")) return json({ error: "JSON or multipart form required" }, 415);
+    if (!/^(application\/json|multipart\/form-data)(;|$)/i.test(request.headers.get("content-type") || "")) return json({ error: "JSON or multipart form required" }, 415);
   }
 
   const path = url.pathname.replace(/\/+$/, "");
@@ -466,7 +466,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     if (uploadedFiles.length > 5) return json({error:"الحد الأعلى 5 مرفقات."},400);
     const totalUploadBytes = uploadedFiles.reduce((sum,file)=>sum+file.size,0);
     if (totalUploadBytes > 20*1024*1024 || uploadedFiles.some(file=>file.size>10*1024*1024)) return json({error:"الحد 10 MB للملف و20 MB إجمالي."},413);
-    if (uploadedFiles.some(file=>!file.name || file.name.length>180 || /[\\\\/\\r\\n]/.test(file.name))) return json({error:"اسم أحد المرفقات غير صالح."},400);
+    if (uploadedFiles.some(file=>!file.name || file.name.length>180 || file.name.includes("/") || file.name.includes("\\\\") || file.name.includes("\\r") || file.name.includes("\\n"))) return json({error:"اسم أحد المرفقات غير صالح."},400);
     if (uploadedFiles.length && !env.MAIL_ATTACHMENTS) return json({error:"مخزن R2 غير مربوط."},503);
     const textBody = typeof body.text === "string" ? body.text.trim() : "";
     if ((!textBody && !uploadedFiles.length) || textBody.length > 100000) return json({error:"اكتب نصاً أو أرفق ملفاً (حتى 100 ألف حرف)."},400);
