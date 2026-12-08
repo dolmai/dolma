@@ -50,7 +50,7 @@ export default function App(){
     .then(async response=>{if(!response.ok)throw new Error("Catalog unavailable");return response.json();})
     .then(data=>{
      if(!current||!Array.isArray(data.categories)||!Array.isArray(data.products))return;
-     const rows=data.products as Array<{product_id:string;name:string;detail:string;category:string;price:number;sort_order:number}>;
+     const rows=data.products as Array<{product_id:string;name:string;detail:string;category:string;price:number;image_url?:string;sort_order:number}>;
      const remoteCategories=data.categories as Array<{id:string;label:string;title:string;description:string;image_url:string;image_alt:string;ingredients:string[];sort_order:number}>;
      const next:Category[]=remoteCategories.map(group=>{
       const originalCategory=categories.find(item=>item.id===group.id);
@@ -58,7 +58,7 @@ export default function App(){
       const products=rows.filter(row=>row.category===group.id).sort((a,b)=>a.sort_order-b.sort_order).map(row=>{
        const original=findProduct(row.product_id);
        const siblingImage=originalCategory?.products.find(item=>item.image)?.image||categoryImage||undefined;
-       return {...(original||{}),id:row.product_id,name:row.name,detail:row.detail||undefined,price:Number(row.price),image:original?.image||siblingImage,categoryLabel:group.label};
+       return {...(original||{}),id:row.product_id,name:row.name,detail:row.detail||undefined,price:Number(row.price),image:row.image_url||original?.image||siblingImage,categoryLabel:group.label};
       });
       return {id:group.id,title:group.title,label:group.label,description:group.description,image:categoryImage||undefined,imageAlt:group.image_alt||group.label,ingredients:Array.isArray(group.ingredients)?group.ingredients:[],sortOrder:Number(group.sort_order),products};
      });
