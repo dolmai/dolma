@@ -1,8 +1,5 @@
 const PREVIEW_ORIGIN = "https://dolma-react-preview.pages.dev";
 
-const PRODUCT_CATEGORIES = ["dolma","lahanah","grape","pastries","basbousa","cakes"];
-const PRODUCT_CATEGORY_SQL = "'dolma','lahanah','grape','pastries','basbousa','cakes'";
-
 const allowed = (origin) => { try { const url = new URL(origin); return url.protocol === "https:" && (origin === PREVIEW_ORIGIN || url.hostname.endsWith(".dolma-react-preview.pages.dev")); } catch { return false; } };
 const headersFor = (origin) => ({
   "Access-Control-Allow-Origin": allowed(origin) ? origin : "null",
@@ -40,12 +37,36 @@ async function applyRateLimit(db, key, limit) {
 
 async function listPreviewCatalog(request, env, origin) {
   if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405, origin);
-  const result = await env.DB.prepare(
-    "SELECT product_id,name,detail,category,price,sort_order FROM products " +
-    "WHERE active=1 AND category IN (" + PRODUCT_CATEGORY_SQL + ") " +
-    "ORDER BY category,sort_order,name"
-  ).all();
-  const products = (result.results || []).map((row) => ({
+  const [categoryResult, productResult] = await Promise.all([
+    env.DB.prepare(
+      "SELECT id,label,title,description,image_url,image_alt,ingredients_json,sort_order " +
+      "FROM categories WHERE active=1 ORDER BY sort_order,id"
+    ).all(),
+    env.DB.prepare(
+      "SELECT p.product_id,p.name,p.detail,p.category,p.price,p.sort_order " +
+      "FROM products p INNER JOIN categories c ON c.id=p.category " +
+      "WHERE p.active=1 AND c.active=1 " +
+      "ORDER BY c.sort_order,c.id,p.sort_order,p.name"
+    ).all()
+  ]);
+  const categories = (categoryResult.results || []).map((row) => {
+    let ingredients = [];
+    try {
+      const parsed = JSON.parse(row.ingredients_json || "[]");
+      if (Array.isArray(parsed)) ingredients = parsed.filter((item) => typeof item === "string").slice(0, 40);
+    } catch { ingredients = []; }
+    return {
+      id: String(row.id || ""),
+      label: String(row.label || ""),
+      title: String(row.title || ""),
+      description: String(row.description || ""),
+      image_url: String(row.image_url || ""),
+      image_alt: String(row.image_alt || row.label || ""),
+      ingredients,
+      sort_order: Number(row.sort_order || 0)
+    };
+  });
+  const products = (productResult.results || []).map((row) => ({
     product_id: String(row.product_id || ""),
     name: String(row.name || ""),
     detail: String(row.detail || ""),
@@ -53,9 +74,8 @@ async function listPreviewCatalog(request, env, origin) {
     price: Number(row.price || 0),
     sort_order: Number(row.sort_order || 0)
   }));
-  return json({ ok: true, products, preview: true }, 200, origin);
+  return json({ ok: true, categories, products, preview: true }, 200, origin);
 }
-
 async function createPreviewOrder(request, env, origin) {
   if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405, origin);
   const authorization = request.headers.get("Authorization") || "";
@@ -124,7 +144,9 @@ async function createPreviewOrder(request, env, origin) {
   const orderLines = [];
   for (const [id, qty] of quantities.entries()) {
     const product = await env.DB.prepare(
-      "SELECT product_id,name,detail,price FROM products WHERE product_id=? AND active=1 AND category IN (" + PRODUCT_CATEGORY_SQL + ")"
+      "SELECT p.product_id,p.name,p.detail,p.price FROM products p " +
+      "INNER JOIN categories c ON c.id=p.category " +
+      "WHERE p.product_id=? AND p.active=1 AND c.active=1"
     ).bind(id).first();
     if (!product) return json({ ok: false, error: "Unknown product" }, 400, origin);
     const unitPrice = Number(product.price);
