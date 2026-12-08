@@ -1,6 +1,5 @@
 import { tw } from "../../tailwind";
 import { ArrowLeft } from "lucide-react";
-import { categories } from "../../data/catalog";
 import type { Category } from "../../types";
 import { CategoryGlyph } from "./StorefrontPrimitives";
 
