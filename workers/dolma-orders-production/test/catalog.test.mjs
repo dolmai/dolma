@@ -166,3 +166,21 @@ test("checkout rejects products that are not active in the shared catalog", asyn
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("OPTIONS preflight allows browser Authorization header for authenticated checkout", async () => {
+  const request = new Request("https://orders.example/order", {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://dolma.cc",
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "authorization,content-type",
+    },
+  });
+  const response = await worker.fetch(request, env);
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://dolma.cc");
+  assert.match(response.headers.get("Access-Control-Allow-Methods") || "", /POST/);
+  assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /authorization/i);
+  assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /content-type/i);
+});
