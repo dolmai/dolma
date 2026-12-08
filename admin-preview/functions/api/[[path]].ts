@@ -103,7 +103,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     let actorId = "owner-root", role = "owner", label = "المالك", valid = false;
     diagnosticStage = "login:read-owner";
     const owner = await env.AUTH_DB.prepare("SELECT id,password_salt,password_hash FROM admin_users WHERE username='owner' AND role='owner' AND enabled=1").first<{id:string;password_salt:string;password_hash:string}>();
-    if (!owner && !env.ADMIN_PASSWORD) return json({ error: "إعداد كلمة مرور المالك غير مكتمل. أضف ADMIN_PASSWORD كـ Secret في بيئة Preview." }, 503);
+    if (!owner && !env.ADMIN_PASSWORD) return json({ error: "إعداد كلمة مرور المالك غير مكتمل. أضف ADMIN_PASSWORD كـ Secret في إعدادات Pages لهذا المشروع." }, 503);
     diagnosticStage = "login:verify-password";
     valid = owner ? await safeEqual(await pbkdf2(password,owner.password_salt),owner.password_hash) : await safeEqual(password,env.ADMIN_PASSWORD);
     if (!valid) {
@@ -176,7 +176,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       env.ORDERS_DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE status='new'").first<{ n: number }>(),
       env.ORDERS_DB.prepare("SELECT COUNT(*) AS n FROM products WHERE active=1").first<{ n: number }>(),
     ]);
-    return json({ customers: customers?.n || 0, banned: banned?.n || 0, activeSessions: sessions?.n || 0, unreadNotifications: notifications?.n || 0, orders: orders?.n || 0, newOrders: newOrders?.n || 0, activeProducts: products?.n || 0, source: "isolated-preview-d1" });
+    return json({ customers: customers?.n || 0, banned: banned?.n || 0, activeSessions: sessions?.n || 0, unreadNotifications: notifications?.n || 0, orders: orders?.n || 0, newOrders: newOrders?.n || 0, activeProducts: products?.n || 0, source: "shared-d1" });
   }
 
   if (path === "/api/customers" && method === "GET") {
@@ -427,7 +427,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     // Order rows retain their item snapshots in lines_json; remove only the catalog item and stale favorites.
     await env.ORDERS_DB.prepare("DELETE FROM products WHERE product_id=?").bind(current.product_id).run();
     await env.AUTH_DB.prepare("DELETE FROM customer_favorites WHERE product_id=?").bind(current.product_id).run();
-    await audit(env.AUTH_DB,"حذف منتج","product",current.product_id,{name:current.name,preview_only:true},session.label);
+    await audit(env.AUTH_DB,"حذف منتج","product",current.product_id,{name:current.name},session.label);
     return json({ok:true,product_id:current.product_id});
   }
 
