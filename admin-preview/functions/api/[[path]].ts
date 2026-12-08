@@ -39,14 +39,13 @@ const cookieValue = (request: Request) => {
 const cookieHeader = (value: string, maxAge: number) =>
   `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 const now = () => Math.floor(Date.now() / 1000);
-const PRODUCT_CATEGORY_IDS = ["dolma","lahanah","grape","pastries","basbousa","cakes"] as const;
 const arabicSlugMap: Record<string,string> = {
   "ا":"a","أ":"a","إ":"a","آ":"a","ٱ":"a","ء":"a","ؤ":"w","ئ":"y","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","ة":"h","و":"w","ي":"y","ى":"a",
   "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"
 };
-const productSlug = (value: string) => Array.from(value.normalize("NFKD").toLowerCase())
+const productSlug = (value: string, maxLength = 42) => Array.from(value.normalize("NFKD").toLowerCase())
   .map(char => arabicSlugMap[char] ?? (/[a-z0-9]/.test(char) ? char : " "))
-  .join("").replace(/\s+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"").slice(0,42) || "item";
+  .join("").replace(/\s+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"").slice(0,maxLength) || "item";
 
 
 async function audit(db: D1Database, action: string, targetType: string, targetId: string | null, metadata: Record<string, unknown> = {}, actor = "المالك") {
@@ -268,9 +267,49 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     return json({ ok:true, id:order.id, status:nextStatus });
   }
 
+  if (path === "/api/categories" && method === "GET") {
+    const denied = rolesAllowed("owner","orders"); if (denied) return denied;
+    const rows = await env.ORDERS_DB.prepare(
+      "SELECT c.id,c.label,c.title,c.description,c.image_url,c.image_alt,c.ingredients_json,c.active,c.sort_order,c.created_at,c.updated_at,COUNT(p.product_id) AS product_count " +
+      "FROM categories c LEFT JOIN products p ON p.category=c.id " +
+      "GROUP BY c.id ORDER BY c.sort_order,c.id"
+    ).all();
+    return json({ categories: rows.results || [] });
+  }
+
+  if (path === "/api/categories" && method === "POST") {
+    const denied = ownerOnly(); if (denied) return denied;
+    let body: {name?:unknown;label?:unknown};
+    try { body = await request.json(); } catch { return json({error:"بيانات القسم غير صالحة"},400); }
+    const label = typeof body.name === "string" ? body.name.trim() : typeof body.label === "string" ? body.label.trim() : "";
+    if (!label || label.length > 80) return json({error:"اكتب اسم القسم بحد أقصى 80 حرفاً"},400);
+    const baseId = productSlug(label,24);
+    const existingRows = await env.ORDERS_DB.prepare("SELECT id FROM categories WHERE id LIKE ?").bind(baseId + "%").all<{id:string}>();
+    const existingIds = new Set((existingRows.results || []).map(row => row.id));
+    let id = baseId, suffix = 2;
+    while (existingIds.has(id) && suffix < 10000) {
+      const ending = "-" + suffix++;
+      id = baseId.slice(0,24-ending.length) + ending;
+    }
+    if (existingIds.has(id)) return json({error:"تعذر توليد معرّف فريد للقسم"},409);
+    const stamp = new Date().toISOString();
+    try {
+      await env.ORDERS_DB.prepare(
+        "INSERT INTO categories(id,label,title,description,image_url,image_alt,ingredients_json,active,sort_order,created_at,updated_at) " +
+        "VALUES(?,?,?,?,?,?,?,1,(SELECT COALESCE(MAX(sort_order),0)+10 FROM categories),?,?)"
+      ).bind(id,label,"أسعار " + label,"أنواع " + label,"",label,"[]",stamp,stamp).run();
+    } catch { return json({error:"تعذر إضافة القسم. قد يكون الاسم مستخدماً بالفعل."},409); }
+    const saved = await env.ORDERS_DB.prepare("SELECT sort_order FROM categories WHERE id=?").bind(id).first<{sort_order:number}>();
+    await audit(env.AUTH_DB,"إضافة قسم","category",id,{label,sort_order:saved?.sort_order || 0},session.label);
+    return json({ok:true,id,sort_order:saved?.sort_order || 0},201);
+  }
   if (path === "/api/products" && method === "GET") {
     const denied = rolesAllowed("owner","orders"); if (denied) return denied;
-    const rows = await env.ORDERS_DB.prepare("SELECT product_id,name,detail,category,price,active,sort_order,updated_at FROM products ORDER BY category,sort_order,name").all();
+    const rows = await env.ORDERS_DB.prepare(
+      "SELECT p.product_id,p.name,p.detail,p.category,p.price,p.active,p.sort_order,p.updated_at " +
+      "FROM products p LEFT JOIN categories c ON c.id=p.category " +
+      "ORDER BY COALESCE(c.sort_order,999999),p.sort_order,p.name"
+    ).all();
     return json({ products: rows.results || [] });
   }
 
@@ -282,9 +321,10 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const category = typeof body.category === "string" ? body.category.trim() : "";
     const price = Number(body.price);
     if (!name || name.length > 100) return json({error:"اكتب اسم المنتج بشكل صحيح"},400);
-    if (!(PRODUCT_CATEGORY_IDS as readonly string[]).includes(category)) return json({error:"اختر قسماً رئيسياً من الأقسام الموجودة بالمتجر"},400);
+    const categoryRow = await env.ORDERS_DB.prepare("SELECT id FROM categories WHERE id=? AND active=1").bind(category).first<{id:string}>();
+    if (!categoryRow) return json({error:"اختر قسماً نشطاً من الأقسام الموجودة بالمتجر"},400);
     if (!Number.isSafeInteger(price) || price < 100 || price > 10000000) return json({error:"السعر يجب أن يكون بين 100 و10,000,000 دينار"},400);
-    const baseId = category + "-" + productSlug(name);
+    const baseId = category + "-" + productSlug(name,24);
     const existingRows = await env.ORDERS_DB.prepare("SELECT product_id FROM products WHERE product_id LIKE ?").bind(category + "-%").all<{product_id:string}>();
     const existingIds = new Set((existingRows.results || []).map(row => row.product_id));
     let id = baseId, suffix = 2;
@@ -315,7 +355,10 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const active = body.active === undefined ? current.active : body.active === true ? 1 : body.active === false ? 0 : -1;
     const sortOrder = body.sort_order === undefined ? current.sort_order : Number(body.sort_order);
     if (!name || name.length > 100 || !category || category.length > 60 || detail.length > 500) return json({error:"تحقق من الاسم والتصنيف والتفاصيل"},400);
-    if (body.category !== undefined && !(PRODUCT_CATEGORY_IDS as readonly string[]).includes(category)) return json({error:"اختر قسماً رئيسياً من الأقسام الموجودة بالمتجر"},400);
+    if (body.category !== undefined) {
+      const categoryRow = await env.ORDERS_DB.prepare("SELECT id FROM categories WHERE id=? AND active=1").bind(category).first<{id:string}>();
+      if (!categoryRow) return json({error:"اختر قسماً نشطاً من الأقسام الموجودة بالمتجر"},400);
+    }
     if (!Number.isSafeInteger(price) || price < 100 || price > 10000000) return json({error:"السعر يجب أن يكون بين 100 و10,000,000 دينار"},400);
     if (![0,1].includes(active) || !Number.isSafeInteger(sortOrder) || sortOrder < 0 || sortOrder > 100000) return json({error:"حالة المنتج أو ترتيبه غير صالح"},400);
     const stamp = new Date().toISOString();
