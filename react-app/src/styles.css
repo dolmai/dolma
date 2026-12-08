@@ -840,3 +840,8 @@ button {
     height: 30px;
   }
 }
+
+/* Preserve native HTML hidden state without generating escaped Tailwind attribute selectors. */
+#root [hidden] {
+  display: none !important;
+}
