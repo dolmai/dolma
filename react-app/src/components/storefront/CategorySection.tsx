@@ -12,9 +12,17 @@ const CATEGORY_ORDER = ["dolma", "lahanah", "grape", "pastries", "cakes", "basbo
 
 export default function CategorySection({ items, onChoose }: Props) {
   const hasDatabaseOrder = items.some((item) => typeof item.sortOrder === "number");
-  const ordered = [...items].sort((left, right) => hasDatabaseOrder
-    ? (left.sortOrder ?? 999999) - (right.sortOrder ?? 999999)
-    : CATEGORY_ORDER.indexOf(left.id) - CATEGORY_ORDER.indexOf(right.id));
+  const ordered = [...items].sort((left, right) => {
+    if (hasDatabaseOrder) {
+      return (left.sortOrder ?? Number.MAX_SAFE_INTEGER) - (right.sortOrder ?? Number.MAX_SAFE_INTEGER);
+    }
+    const leftRank = CATEGORY_ORDER.indexOf(left.id);
+    const rightRank = CATEGORY_ORDER.indexOf(right.id);
+    if (leftRank < 0 && rightRank < 0) return 0;
+    if (leftRank < 0) return 1;
+    if (rightRank < 0) return -1;
+    return leftRank - rightRank;
+  });
 
   return (
     <section className={tw("section")} id="categories">
