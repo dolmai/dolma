@@ -2,6 +2,7 @@ interface Env {
   AUTH_DB: D1Database;
   ORDERS_DB: D1Database;
   ADMIN_PASSWORD: string;
+  MAIL_ATTACHMENTS?: R2Bucket;
 }
 
 const COOKIE = "__Host-dolma_admin";
@@ -39,6 +40,7 @@ const cookieValue = (request: Request) => {
 const cookieHeader = (value: string, maxAge: number) =>
   `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 const now = () => Math.floor(Date.now() / 1000);
+const isProductionHost = (host: string) => host === "admin.dolma.cc" || host === "dolma-admin.pages.dev" || host.endsWith(".dolma-admin.pages.dev");
 const arabicSlugMap: Record<string,string> = {
   "ا":"a","أ":"a","إ":"a","آ":"a","ٱ":"a","ء":"a","ؤ":"w","ئ":"y","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","ة":"h","و":"w","ي":"y","ى":"a",
   "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"
@@ -146,6 +148,119 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const ownerOnly = () => session.role === "owner" ? null : json({ error: "هذه العملية متاحة للمالك فقط" }, 403);
   const ordersAllowed = () => session.role === "owner" ? null : json({ error: "لا تملك صلاحية إدارة الطلبات" }, 403);
   const rolesAllowed = (...roles: string[]) => roles.includes(session.role) ? null : json({ error: "لا تملك صلاحية الوصول إلى هذا القسم" }, 403);
+
+
+  // Private email inbox: owner-only access through the existing HttpOnly admin session.
+  const mailboxNames = ["support@dolma.cc","info@dolma.cc","mail-test@dolma.cc"];
+  if (path === "/api/mail/summary" && method === "GET") {
+    const rows = await env.AUTH_DB.prepare(
+      "SELECT mailbox,COUNT(*) AS total,SUM(CASE WHEN status='unread' THEN 1 ELSE 0 END) AS unread FROM inbox_threads GROUP BY mailbox"
+    ).all<{mailbox:string;total:number;unread:number}>();
+    const summary: Record<string,{total:number;unread:number}> = Object.fromEntries(mailboxNames.map(name => [name,{total:0,unread:0}]));
+    for (const row of rows.results || []) if (summary[row.mailbox]) summary[row.mailbox] = {total:Number(row.total||0),unread:Number(row.unread||0)};
+    return json({ok:true,summary,send_ready:false,send_provider:"Cloudflare Email Service"});
+  }
+
+  if (path === "/api/mail/threads" && method === "GET") {
+    const mailbox = (url.searchParams.get("mailbox") || "support@dolma.cc").trim().toLowerCase();
+    if (!mailboxNames.includes(mailbox) || (isProductionHost(url.hostname) && mailbox === "mail-test@dolma.cc")) return json({error:"صندوق البريد غير متاح"},404);
+    const folder = url.searchParams.get("folder") || "inbox";
+    if (!["inbox","unread","archived","all"].includes(folder)) return json({error:"تصنيف البريد غير صالح"},400);
+    const search = (url.searchParams.get("search") || "").trim().slice(0,120);
+    const limit = Math.min(50,Math.max(1,Number(url.searchParams.get("limit") || 30) || 30));
+    const cursorRaw = url.searchParams.get("cursor") || "";
+    let cursorTime = 0, cursorId = "";
+    if (cursorRaw) {
+      const split = cursorRaw.indexOf("|");
+      if (split < 1 || !/^\d+$/.test(cursorRaw.slice(0,split)) || !/^[a-f0-9]{32}$/.test(cursorRaw.slice(split+1))) return json({error:"مؤشر الصفحة غير صالح"},400);
+      cursorTime = Number(cursorRaw.slice(0,split)); cursorId = cursorRaw.slice(split+1);
+    }
+    const conditions = ["t.mailbox=?"];
+    const params: (string|number)[] = [mailbox];
+    if (folder === "inbox") conditions.push("t.status<>'archived'");
+    if (folder === "unread") conditions.push("t.status='unread'");
+    if (folder === "archived") conditions.push("t.status='archived'");
+    if (search) {
+      conditions.push("(instr(lower(t.sender_email),lower(?))>0 OR instr(lower(t.sender_name),lower(?))>0 OR instr(lower(t.subject),lower(?))>0 OR EXISTS(SELECT 1 FROM inbox_messages sm WHERE sm.thread_id=t.id AND instr(lower(sm.text_body),lower(?))>0))");
+      params.push(search,search,search,search);
+    }
+    const baseWhere = conditions.join(" AND ");
+    const count = await env.AUTH_DB.prepare("SELECT COUNT(*) AS total FROM inbox_threads t WHERE "+baseWhere).bind(...params).first<{total:number}>();
+    let pageWhere = baseWhere;
+    const pageParams = params.slice();
+    if (cursorRaw) {
+      pageWhere += " AND (t.last_message_at<? OR (t.last_message_at=? AND t.id<?))";
+      pageParams.push(cursorTime,cursorTime,cursorId);
+    }
+    const rows = await env.AUTH_DB.prepare(
+      "SELECT t.id,t.mailbox,t.sender_email,t.sender_name,t.subject,t.status,t.created_at,t.updated_at,t.last_message_at,t.message_count," +
+      "(SELECT m.text_body FROM inbox_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.rowid DESC LIMIT 1) AS snippet," +
+      "(SELECT m.direction FROM inbox_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.rowid DESC LIMIT 1) AS last_direction " +
+      "FROM inbox_threads t WHERE "+pageWhere+" ORDER BY t.last_message_at DESC,t.id DESC LIMIT ?"
+    ).bind(...pageParams,limit).all();
+    const items = rows.results || [];
+    const last = items[items.length-1] as {last_message_at?:number;id?:string}|undefined;
+    const nextCursor = items.length === limit && last?.id ? String(last.last_message_at)+"|"+String(last.id) : null;
+    return json({ok:true,items,total:Number(count?.total||0),next_cursor:nextCursor});
+  }
+
+  const mailThreadMatch = path.match(/^\/api\/mail\/threads\/([a-f0-9]{32})$/);
+  if (mailThreadMatch && method === "GET") {
+    const thread = await env.AUTH_DB.prepare(
+      "SELECT id,mailbox,sender_email,sender_name,subject,status,created_at,updated_at,last_message_at,message_count FROM inbox_threads WHERE id=?"
+    ).bind(mailThreadMatch[1]).first<{id:string;mailbox:string}>();
+    if (!thread || !mailboxNames.includes(thread.mailbox) || (isProductionHost(url.hostname) && thread.mailbox==="mail-test@dolma.cc")) return json({error:"المحادثة غير موجودة"},404);
+    const messages = await env.AUTH_DB.prepare(
+      "SELECT id,thread_id,direction,from_email,to_email,subject,text_body,message_id,in_reply_to,references_header,delivery_status,provider_message_id,forward_status,forward_error,created_at FROM inbox_messages WHERE thread_id=? ORDER BY created_at ASC,rowid ASC"
+    ).bind(thread.id).all();
+    const attachmentRows = await env.AUTH_DB.prepare(
+      "SELECT a.id,a.message_id,a.filename,a.content_type,a.size_bytes FROM inbox_attachments a JOIN inbox_messages m ON m.id=a.message_id WHERE m.thread_id=? ORDER BY m.created_at ASC,a.rowid ASC"
+    ).bind(thread.id).all<{id:string;message_id:string;filename:string;content_type:string;size_bytes:number}>();
+    const attachmentsByMessage: Record<string,unknown[]> = {};
+    for (const item of attachmentRows.results || []) {
+      (attachmentsByMessage[item.message_id] ||= []).push({id:item.id,filename:item.filename,content_type:item.content_type,size_bytes:item.size_bytes});
+    }
+    return json({ok:true,thread,messages:(messages.results||[]).map((message:any)=>({...message,attachments:attachmentsByMessage[message.id]||[]}))});
+  }
+
+  const mailThreadAction = path.match(/^\/api\/mail\/threads\/([a-f0-9]{32})\/(read|unread|archive|restore)$/);
+  if (mailThreadAction && method === "POST") {
+    const thread = await env.AUTH_DB.prepare("SELECT id,mailbox,status FROM inbox_threads WHERE id=?").bind(mailThreadAction[1]).first<{id:string;mailbox:string;status:string}>();
+    if (!thread || !mailboxNames.includes(thread.mailbox) || (isProductionHost(url.hostname) && thread.mailbox==="mail-test@dolma.cc")) return json({error:"المحادثة غير موجودة"},404);
+    const action = mailThreadAction[2];
+    const nextStatus = action === "unread" ? "unread" : action === "archive" ? "archived" : "read";
+    await env.AUTH_DB.prepare("UPDATE inbox_threads SET status=?,updated_at=? WHERE id=?").bind(nextStatus,now(),thread.id).run();
+    if (action === "archive" || action === "restore") await audit(env.AUTH_DB,action === "archive" ? "أرشفة رسالة بريدية" : "استعادة رسالة بريدية","mail_thread",thread.id,{mailbox:thread.mailbox},session.label);
+    return json({ok:true,status:nextStatus});
+  }
+
+  const mailAttachmentMatch = path.match(/^\/api\/mail\/attachments\/([a-f0-9]{32})$/);
+  if (mailAttachmentMatch && method === "GET") {
+    if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن مرفقات البريد غير مربوط ببيئة المعاينة"},503);
+    const attachment = await env.AUTH_DB.prepare(
+      "SELECT a.id,a.filename,a.content_type,a.object_key,t.mailbox FROM inbox_attachments a JOIN inbox_messages m ON m.id=a.message_id JOIN inbox_threads t ON t.id=m.thread_id WHERE a.id=?"
+    ).bind(mailAttachmentMatch[1]).first<{id:string;filename:string;content_type:string;object_key:string;mailbox:string}>();
+    if (!attachment || (isProductionHost(url.hostname) && attachment.mailbox==="mail-test@dolma.cc")) return json({error:"المرفق غير موجود"},404);
+    const object = await env.MAIL_ATTACHMENTS.get(attachment.object_key);
+    if (!object) return json({error:"ملف المرفق غير موجود في التخزين"},404);
+    const safeName = attachment.filename.replace(/[\r\n"\\]/g,"_").slice(0,150) || "attachment";
+    const isSafeImage = ["image/jpeg","image/png","image/webp","image/gif"].includes(attachment.content_type.toLowerCase());
+    const inline = url.searchParams.get("view")==="1" && isSafeImage;
+    const fallbackName = safeName.replace(/[^\x20-\x7E]/g,"_");
+    const encodedName = encodeURIComponent(safeName).replace(/'/g,"%27");
+    return new Response(object.body,{headers:{
+      "content-type":inline?attachment.content_type:"application/octet-stream",
+      "content-disposition":(inline?"inline":"attachment")+"; filename=\""+fallbackName+"\"; filename*=UTF-8''"+encodedName,
+      "content-length":String(object.size),
+      "cache-control":"private, no-store, max-age=0",
+      "x-content-type-options":"nosniff",
+      "referrer-policy":"no-referrer"
+    }});
+  }
+
+  if (/^\/api\/mail\/threads\/[a-f0-9]{32}\/reply$/.test(path) && method === "POST") {
+    return json({error:"إرسال الردود الخارجية غير مفعّل بعد. استلام البريد والحفظ والتنزيل جاهزة، لكن حساب Email Sending حالياً مضبوط على verified_only ولا يملك نطاق إرسال مهيّأ؛ لم نرسل أي رسالة."},503);
+  }
 
   if (path === "/api/me" && method === "GET") return json({ ok: true, user: { id: session.actor_id, role: session.role, label: session.label } });
 
