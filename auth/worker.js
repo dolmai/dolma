@@ -45,7 +45,7 @@ const getCustomer = async (request, env) => {
 };
 const normalizePhone = value => String(value||"").replace(/[^0-9]/g,"");
 const validPhone = value => /^07[0-9]{9}$/.test(normalizePhone(value)) || /^9647[0-9]{9}$/.test(normalizePhone(value));
-const validProductIds = new Set(["dolma-0","dolma-1","dolma-2","dolma-3","dolma-4","lahanah-0","lahanah-1","lahanah-2","lahanah-3","lahanah-4","grape-0","grape-1","grape-2","grape-3","grape-4","grape-5","grape-6","pastries-0","pastries-1","pastries-2","pastries-3","pastries-4","basbousa-0","basbousa-1","cakes-0","cakes-1","cakes-2","cakes-3","cakes-4","cakes-5"]);
+const validProductId = value => /^[a-z0-9][a-z0-9_-]{1,59}$/.test(String(value || ""));
 
 export default {
  async fetch(request, env) {
@@ -252,7 +252,7 @@ export default {
     const customer=await getCustomer(request,env);if(!customer)return json({error:"سجّل دخولك حتى تحفظ مفضلتك على كل أجهزتك."},401,allowedOrigin,env);
     if(body.action==="list"){const rows=await env.DB.prepare("SELECT product_id AS productId,created_at AS createdAt FROM customer_favorites WHERE customer_id=? ORDER BY created_at DESC").bind(customer.id).all();return json({favorites:rows.results||[]},200,allowedOrigin,env);}
     if(!(await rateLimit(env.DB,"customer-write:"+customer.id,60,3600)))return json({error:"وصلت للحد المؤقت من التعديلات. حاول لاحقاً."},429,allowedOrigin,env);
-    const productId=String(body.productId||"");if(!validProductIds.has(productId))return json({error:"الصنف المحدد غير معروف."},400,allowedOrigin,env);
+    const productId=String(body.productId||"");if(!validProductId(productId))return json({error:"معرّف الصنف غير صالح."},400,allowedOrigin,env);
     if(body.action==="add"){await env.DB.prepare("INSERT OR IGNORE INTO customer_favorites(customer_id,product_id) VALUES(?,?)").bind(customer.id,productId).run();return json({message:"انضاف إلى مفضلتك."},200,allowedOrigin,env);}
     if(body.action==="remove"){await env.DB.prepare("DELETE FROM customer_favorites WHERE customer_id=? AND product_id=?").bind(customer.id,productId).run();return json({message:"انحذف من مفضلتك."},200,allowedOrigin,env);}
     return json({error:"العملية غير معروفة."},400,allowedOrigin,env);
