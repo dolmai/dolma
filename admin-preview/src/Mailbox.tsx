@@ -71,14 +71,15 @@ function R2Gauge({ label, value, suffix, percent, hint, compact = false }: {
 }) {
   const safePercent = Math.max(0, Math.min(100, percent || 0));
   const circumference = 2 * Math.PI * 45;
-  const offset = circumference * (1 - safePercent / 100);
+  const arcLength = circumference * 0.75;
+  const offset = arcLength * (1 - safePercent / 100);
   return (
     <div className={"r2-gauge " + (compact ? "compact" : "")}>
       <div className="r2-gauge-dial">
         <svg viewBox="0 0 120 120" role="img" aria-label={label + ": " + value + " " + suffix}>
           <circle className="r2-gauge-track" cx="60" cy="60" r="45"/>
           <circle className="r2-gauge-progress" cx="60" cy="60" r="45"
-            style={{ strokeDasharray: circumference, strokeDashoffset: offset }}/>
+            style={{ strokeDasharray: arcLength + " " + (circumference - arcLength), strokeDashoffset: offset }}/>
           <circle className="r2-gauge-sweep" cx="60" cy="60" r="45"/>
           <g className="r2-gauge-needle" style={{ transform: "rotate(" + (safePercent * 3.6) + "deg)" }}>
             <line x1="60" y1="60" x2="60" y2="24"/>
