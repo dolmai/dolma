@@ -5448,7 +5448,7 @@ var PostalMime = class _PostalMime {
 };
 
 // src/worker.js
-var ALLOWED_MAILBOXES = /* @__PURE__ */ new Set(["support@dolma.cc", "info@dolma.cc"]);
+var ALLOWED_MAILBOXES = /* @__PURE__ */ new Set(["support@dolma.cc", "info@dolma.cc", "mail-test@dolma.cc"]);
 var MAX_MESSAGE_BYTES = 25 * 1024 * 1024;
 var MAX_BODY_CHARS = 35e4;
 var toHex = (bytes) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
