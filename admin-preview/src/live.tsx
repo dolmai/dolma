@@ -25,7 +25,7 @@ const fmt = (value:number|string|null) => {
     hour: '2-digit', minute: '2-digit', hour12: true,
   }).formatToParts(date);
   const part = (type:Intl.DateTimeFormatPartTypes) => parts.find(item => item.type === type)?.value ?? '';
-  return `${part('year')}/${part('month')}/${part('day')} · ${part('hour')}:${part('minute')} ${part('dayPeriod')}`;
+  return `\u2066${part('year')}/${part('month')}/${part('day')} · ${part('hour')}:${part('minute')} ${part('dayPeriod')}\u2069`;
 };
 const orderLines = (raw:string) => { try { const value=JSON.parse(raw); return Array.isArray(value)?value.filter((line):line is string=>typeof line==='string').slice(0,6).join(' · '):'—'; } catch { return '—'; } };
 async function api<T>(path:string, init:RequestInit = {}):Promise<T> {
