@@ -81,6 +81,7 @@ export function ProductCard({
 
   return (
     <article className={tw("item product-card")} data-product-id={product.id}>
+      {product.image && <img className={tw("dolma-product-image")} src={product.image} alt={product.name} loading="lazy" decoding="async" />}
       <b>{product.name}</b>
       {isGrapeBox && <span className={tw("product-detail")}>سعة البوكس ثابتة حسب الحجم المكتوب؛ اختر عدد البوكسات المطلوبة</span>}
       {product.detail && <span className={tw("product-detail")}>{product.detail}</span>}
