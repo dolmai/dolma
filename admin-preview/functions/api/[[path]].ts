@@ -311,6 +311,28 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     await audit(env.AUTH_DB,"إضافة قسم","category",id,{label,sort_order:saved?.sort_order || 0},session.label);
     return json({ok:true,id,sort_order:saved?.sort_order || 0},201);
   }
+  const categoryMatch = path.match(/^\/api\/categories\/([a-z0-9-]+)$/);
+  if (categoryMatch && method === "PATCH") {
+    const denied = ownerOnly(); if (denied) return denied;
+    let body: {label?:unknown;title?:unknown;description?:unknown;sort_order?:unknown;active?:unknown};
+    try { body = await request.json(); } catch { return json({error:"بيانات القسم غير صالحة"},400); }
+    const current = await env.ORDERS_DB.prepare("SELECT id,label,title,description,sort_order,active FROM categories WHERE id=?")
+      .bind(categoryMatch[1]).first<{id:string;label:string;title:string;description:string;sort_order:number;active:number}>();
+    if (!current) return json({error:"القسم غير موجود"},404);
+    const label = body.label === undefined ? current.label : typeof body.label === "string" ? body.label.trim() : "";
+    const title = body.title === undefined ? current.title : typeof body.title === "string" ? body.title.trim() : "";
+    const description = body.description === undefined ? current.description : typeof body.description === "string" ? body.description.trim() : "";
+    const sortOrder = body.sort_order === undefined ? current.sort_order : Number(body.sort_order);
+    const active = body.active === undefined ? current.active : body.active === true ? 1 : body.active === false ? 0 : -1;
+    if (!label || label.length > 80 || title.length > 120 || description.length > 300) return json({error:"تحقق من اسم القسم والعنوان والوصف"},400);
+    if (!Number.isSafeInteger(sortOrder) || sortOrder < 0 || sortOrder > 100000 || ![0,1].includes(active)) return json({error:"حالة القسم أو ترتيبه غير صالح"},400);
+    const stamp = new Date().toISOString();
+    await env.ORDERS_DB.prepare("UPDATE categories SET label=?,title=?,description=?,sort_order=?,active=?,updated_at=? WHERE id=?")
+      .bind(label,title,description,sortOrder,active,stamp,current.id).run();
+    await audit(env.AUTH_DB, "تعديل بيانات قسم", "category", current.id, {label,title,description,sort_order:sortOrder,active}, session.label);
+    return json({ok:true,id:current.id});
+  }
+
   const categoryImageMatch = path.match(/^\/api\/categories\/([a-z0-9-]+)\/image$/);
   if (categoryImageMatch && method === "PATCH") {
     const denied = ownerOnly(); if (denied) return denied;
@@ -391,6 +413,18 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const stamp = new Date().toISOString();
     await env.ORDERS_DB.prepare("UPDATE products SET name=?,detail=?,category=?,price=?,image_url=?,active=?,sort_order=?,updated_at=? WHERE product_id=?").bind(name,detail,category,price,imageUrl,active,sortOrder,stamp,current.product_id).run();
     await audit(env.AUTH_DB,active!==current.active?(active?"تفعيل منتج":"إيقاف منتج"):"تعديل منتج","product",current.product_id,{name,category,price,active},session.label);
+    return json({ok:true,product_id:current.product_id});
+  }
+
+  if (productMatch && method === "DELETE") {
+    const denied = ownerOnly(); if (denied) return denied;
+    const current = await env.ORDERS_DB.prepare("SELECT product_id,name FROM products WHERE product_id=?")
+      .bind(productMatch[1]).first<{product_id:string;name:string}>();
+    if (!current) return json({error:"المنتج غير موجود"},404);
+    // Order rows retain their item snapshots in lines_json; remove only the catalog item and stale favorites.
+    await env.ORDERS_DB.prepare("DELETE FROM products WHERE product_id=?").bind(current.product_id).run();
+    await env.AUTH_DB.prepare("DELETE FROM customer_favorites WHERE product_id=?").bind(current.product_id).run();
+    await audit(env.AUTH_DB,"حذف منتج","product",current.product_id,{name:current.name,preview_only:true},session.label);
     return json({ok:true,product_id:current.product_id});
   }
 
