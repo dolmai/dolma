@@ -294,3 +294,38 @@
 - تم تعديل `production-migrations/catalog/0002_catalog_seed.sql` لإضافة `grape-5` / «بوكس 55 حبة» بسعر 25,000 د.ع وترتيب 155، مستقلاً عن `grape-4` / «بوكس 40 حبة» بسعر 20,000 د.ع.
 - صورة المنتج في مصدر React الحالي نفسها صورة بوكس 40؛ لم يتم اختراع صورة بديلة أو تغيير الأصل. يلزم اعتماد الصورة الصحيحة لاحقاً إن كانت هناك صورة مستقلة للـ55.
 - أصبح seed يحتوي 30 منتجاً ضمن 6 أقسام. لم يُطبّق بعد على قاعدة الإنتاج.
+
+
+## 16) تنفيذ قطع الإنتاج — 2026-12-08
+
+> هذه الفقرة هي الحالة الحالية وتُقدَّم على عبارات «لم يُطبّق» السابقة في سجلات المراحل 14 و15؛ تلك العبارات توثّق الحالة وقت كتابتها.
+
+### D1 الإنتاج
+- حُفظت نقاط استرجاع Cloudflare Time Travel قبل التغيير:
+  - auth: `00000057-00000000-0000513b-ccd830000e0bc772cc0c98c3fc71c528`
+  - orders/catalog: `00000093-00000000-0000513b-c1b0fa70fd575a79d3579dcd3710adb1`
+- طُبقت migrations الإضافية بنجاح على `dolma-customer-auth-dev` و`dolma-orders`: جداول الإدارة وضوابط الحسابات، جداول categories/products، عمود `orders.customer_id` الاختياري والفهارس.
+- تم seed لستة أقسام و30 منتجاً. تأكد من D1 أن `grape-5` «بوكس 55 حبة» سعره 25,000 د.ع ونشط، وأن `grape-4` «بوكس 40 حبة» سعره 20,000 د.ع ونشط؛ المنتجين مستقلين.
+- بعد migration بقيت أعداد السجلات القديمة كما هي: 3 customers، 11 customer_sessions، 18 orders، محادثة واحدة و107 رسائل. لا يوجد أي admin_users حتى الآن؛ يلزم bootstrap المالك من لوحة الإدارة بعد ضبط السر.
+- تم التحقق من وجود الجداول والحقول الجديدة وعمود customer_id في الإنتاج.
+
+### Workers الإنتاجية
+- نُشر Worker الطلبات بالإصدار 76: `fc03fe26-ac69-4464-94be-0516218a5fb2`، بنسبة 100%.
+- نُشر Worker المصادقة بالإصدار 12: `3e1af71b-f7af-49cc-86b7-935bb0f2a39a`، بنسبة 100%.
+- تأكد بعد النشر بقاء bindings واسماء كل الأسرار السابقة كما هي، مع إضافة `PRODUCTS_DB` إلى Auth Worker. لم تُقرأ قيم أي secret ولم تُكشف.
+- تأكد بقاء Cron Worker الطلبات `*/1 * * * *`.
+- أُضيف اختبار CORS preflight لهيدر Authorization؛ نتائج آخر React CI: 6/6 اختبارات Orders Worker و2/2 Auth Worker ناجحة.
+- لم يُنفذ بعد smoke test شبكي خارجي مباشر لـ `GET /catalog` أو OTP/checkout من هذه بيئة التنفيذ؛ لا تعتبر هذه المرحلة تحقق طلب حقيقي أو Telegram فعلي.
+
+### واجهة المتجر
+- أُزيل preview gate من جلب `/catalog` في React؛ الإنتاج والمعاينة يستخدمان مسار API الخاص بكل بيئة، مع الاحتفاظ بالكتالوج الثابت كبديل عند تعذر الاتصال.
+- تم تغيير فرع الإنتاج في Pages project `dollma` إلى `admin/owner-control-center-live`، مع الحفاظ على `react-app` و`npm run check:parity && npm run build` وإعدادات النشر المسبق.
+- نطاقا `dolma.cc` و`www.dolma.cc` ما زالا active حسب Pages Domains. تغيير الفرع لا يثبت اكتمال Pages deployment حتى ظهور deployment إنتاجي بنجاح.
+
+### لوحة الإدارة
+- Pages project `dolma-admin` ما زال يحتاج ربط production D1 بالاسمين `AUTH_DB` و`ORDERS_DB`، وتهيئة secret `ADMIN_PASSWORD` من Cloudflare Pages Settings بطريقة خاصة؛ لا تُرسل كلمة المرور في المحادثة.
+- ما زال `admin.dolma.cc` غير مربوط. لا تضف DNS أو النطاق قبل ضبط سر المالك واختبار تسجيل الدخول.
+
+### اختبارات CI
+- آخر commit اختُبر بنجاح قبل تحديث هذه الفقرة: `3b9a3610470f2157b7a7152c6f36460fb8a10af4`.
+- React migration build `48046483412` وAdmin checks `48046483392` نجحا بالكامل؛ تضمنت الاختبارات typecheck، parity، stability، build، 6 Orders tests، و2 Auth tests.
