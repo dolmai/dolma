@@ -280,3 +280,5 @@ test("a forwarding failure is recorded and a retry resumes the existing message"
   assert.equal(db.messages[0].forward_status, "forwarded");
   assert.deepEqual(retried.forwardedTo, ["bblaock@gmail.com"]);
 });
+
+// Rebuild trigger after the isolated preview alias change.
