@@ -39,7 +39,7 @@ async function mailApi<T>(path: string, init: RequestInit = {}): Promise<T> {
     ...init,
     credentials: "same-origin",
     cache: "no-store",
-    headers: { ...(init.body ? { "content-type": "application/json" } : {}), ...init.headers }
+    headers: { ...(init.body && !(init.body instanceof FormData) ? { "content-type": "application/json" } : {}), ...init.headers }
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "تعذر تحميل بيانات صندوق البريد");
@@ -144,6 +144,8 @@ export default function Mailbox() {
   const [composeTo, setComposeTo] = useState("");
   const [composeSubject, setComposeSubject] = useState("");
   const [composeText, setComposeText] = useState("");
+  const [replyFiles, setReplyFiles] = useState<File[]>([]);
+  const [composeFiles, setComposeFiles] = useState<File[]>([]);
 
 
   const mailboxSummary = summary[mailbox] || { total: 0, unread: 0, archived: 0 };
@@ -312,10 +314,11 @@ export default function Mailbox() {
     if (!selectedId || !replyText.trim() || actionLoading) return;
     setActionLoading(true); setNotice("");
     try {
-      await mailApi("/api/mail/threads/" + encodeURIComponent(selectedId) + "/reply", {
-        method:"POST", body:JSON.stringify({text:replyText})
-      });
-      setReplyText("");
+      const payload = new FormData();
+      payload.set("text", replyText);
+      replyFiles.forEach(file => payload.append("attachments", file, file.name));
+      await mailApi("/api/mail/threads/" + encodeURIComponent(selectedId) + "/reply", {method:"POST",body:payload});
+      setReplyText(""); setReplyFiles([]);
       const refreshed = await mailApi<{thread:MailThreadDetail;messages:MailMessage[]}>("/api/mail/threads/" + encodeURIComponent(selectedId));
       setDetail(refreshed.thread); setMessages(refreshed.messages || []);
       await Promise.all([loadSummary(),loadThreads(false)]);
@@ -328,10 +331,12 @@ export default function Mailbox() {
     if (!composeTo.trim() || !composeSubject.trim() || !composeText.trim() || actionLoading) return;
     setActionLoading(true); setNotice("");
     try {
-      const result = await mailApi<{threadId:string}>("/api/mail/send", {
-        method:"POST", body:JSON.stringify({mailbox:"mail-test@dolma.cc",to:composeTo,subject:composeSubject,text:composeText})
-      });
-      setComposeOpen(false); setComposeTo(""); setComposeSubject(""); setComposeText("");
+      const payload = new FormData();
+      payload.set("mailbox","mail-test@dolma.cc"); payload.set("to",composeTo);
+      payload.set("subject",composeSubject); payload.set("text",composeText);
+      composeFiles.forEach(file => payload.append("attachments",file,file.name));
+      const result = await mailApi<{threadId:string}>("/api/mail/send",{method:"POST",body:payload});
+      setComposeOpen(false); setComposeTo(""); setComposeSubject(""); setComposeText(""); setComposeFiles([]);
       setMailbox("mail-test@dolma.cc"); setFolder("all"); setSelectedId(null);
       await Promise.all([loadSummary(),loadThreads(false),loadStorage()]);
       setNotice("تم إرسال الرسالة التجريبية عبر Resend. رقم المحادثة: " + result.threadId);
