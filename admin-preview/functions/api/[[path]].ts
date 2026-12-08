@@ -525,10 +525,11 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
         }
         resendAttachments.push({filename:file.name,content:btoa(binary),content_type:file.type || "application/octet-stream"});
       }
+      const fromEmail = (thread.mailbox === "info@dolma.cc" ? "Dolma Info" : "Dolma Support")+" <"+thread.mailbox+">";
       const sent = await fetch("https://api.resend.com/emails",{
         method:"POST",
         headers:{"authorization":"Bearer "+resendKey,"content-type":"application/json"},
-        body:JSON.stringify({from:(thread.mailbox === "info@dolma.cc" ? "Dolma Info" : "Dolma Support")+" <"+thread.mailbox+">",to:[toEmail],subject,text:textBody,headers,...(resendAttachments.length?{attachments:resendAttachments}:{})})
+        body:JSON.stringify({from:fromEmail,to:[toEmail],subject,text:textBody,headers,...(resendAttachments.length?{attachments:resendAttachments}:{})})
       });
       const payload = await sent.json().catch(()=>({})) as {id?:unknown;message?:unknown;error?:unknown};
       if (!sent.ok || typeof payload.id !== "string") {
@@ -541,7 +542,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       await mailDb.prepare("UPDATE inbox_threads SET updated_at=?,last_message_at=?,message_count=message_count+1,status='read' WHERE id=?")
         .bind(stamp,stamp,thread.id).run();
       await audit(env.AUTH_DB,mailReplyMatch?"إرسال رد بريدي":"إرسال رسالة بريدية","mail_message",messageId,{mailbox:thread.mailbox,to:toEmail,provider:"Resend",attachments:uploadedFiles.length,attachmentBytes:totalUploadBytes},session.label);
-      return json({ok:true,threadId:thread.id,messageId,providerMessageId:payload.id});
+      return json({ok:true,threadId:thread.id,messageId,providerMessageId:payload.id,fromEmail});
     } catch (error) {
       await mailDb.prepare("UPDATE inbox_messages SET delivery_status='failed',forward_error=? WHERE id=?")
         .bind((error instanceof Error?error.message:"تعذر الاتصال بـResend").slice(0,500),messageId).run().catch(()=>{});
