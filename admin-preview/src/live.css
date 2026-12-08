@@ -187,3 +187,27 @@
  .live-shell .verification-table tbody td:first-child{grid-column:1/-1}
  .live-shell .audit-table tbody td:first-child{grid-column:1/-1}
 }
+
+
+/* Customer details and account actions live inside the selected customer card on phones. */
+.mobile-customer-actions-cell{display:none}
+@media(max-width:700px){
+ .live-shell .desktop-customer-detail{display:none!important}
+ .live-shell .customer-data-table tbody tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .live-shell .customer-data-table tbody td.mobile-customer-actions-cell{
+  display:block;
+  grid-column:1/-1!important;
+  min-width:0;
+  padding:10px 2px 2px;
+  border-top:1px solid #e9ede6;
+  border-bottom:0;
+  background:transparent;
+ }
+ .live-shell .customer-data-table tbody td.mobile-customer-actions-cell::before{content:none;display:none}
+ .live-shell .mobile-customer-detail{min-width:0;width:100%}
+ .live-shell .mobile-customer-detail .detail-contact{margin-top:0;padding:10px 0;border-top:0}
+ .live-shell .mobile-customer-detail .detail-contact div span{min-width:0;overflow-wrap:anywhere}
+ .live-shell .mobile-customer-detail .detail-note{margin-top:8px;font-size:10px}
+ .live-shell .mobile-customer-detail .detail-actions{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+ .live-shell .mobile-customer-detail .detail-actions button{width:100%;min-height:42px;white-space:normal}
+}
