@@ -57,6 +57,8 @@ function App(){
   const [products,setProducts]=useState<Product[]>([]);
   const [categories,setCategories]=useState<CategoryRecord[]>([]);
   const [categoryDraft,setCategoryDraft]=useState('');
+  const [categoryImageDraft,setCategoryImageDraft]=useState('');
+  const [categoryImageEdits,setCategoryImageEdits]=useState<Record<string,string>>({});
   const [productDraft,setProductDraft]=useState({name:'',category:'',price:''});
   const [editingProduct,setEditingProduct]=useState<string|null>(null);
   const [verifications,setVerifications]=useState<Verification[]>([]);
@@ -140,9 +142,17 @@ function App(){
     if(!name||name.length>80){notify('اكتب اسم القسم بحد أقصى 80 حرفاً');return;}
     setBusy(true);
     try{
-      await api('/api/categories',{method:'POST',body:JSON.stringify({name})});
-      setCategoryDraft('');notify('تمت إضافة القسم إلى كتالوج المتجر');await load();
+      await api('/api/categories',{method:'POST',body:JSON.stringify({name,image_url:categoryImageDraft.trim()})});
+      setCategoryDraft('');setCategoryImageDraft('');notify('تمت إضافة القسم إلى كتالوج المتجر');await load();
     }catch(e){notify(e instanceof Error?e.message:'تعذر إضافة القسم');}
+    finally{setBusy(false);}
+  };
+  const saveCategoryImage=async(categoryId:string)=>{
+    const image_url=(categoryImageEdits[categoryId]??categories.find(item=>item.id===categoryId)?.image_url??'').trim();
+    if(!image_url){notify('أدخل رابط صورة ImageKit أولاً');return;}
+    setBusy(true);
+    try{await api(`/api/categories/${encodeURIComponent(categoryId)}/image`,{method:'PATCH',body:JSON.stringify({image_url})});notify('تم حفظ صورة القسم');await load();}
+    catch(e){notify(e instanceof Error?e.message:'تعذر حفظ صورة القسم');}
     finally{setBusy(false);}
   };
   const resetProduct=()=>{setProductDraft({name:'',category:'',price:''});setEditingProduct(null);};
@@ -226,11 +236,12 @@ function App(){
           <div className="panel-head"><div><h2>إدارة الأقسام</h2><p>الأقسام تُحفظ في نفس قاعدة D1 التي تحفظ المنتجات، ويقرأها المتجر مباشرة</p></div><span className="count-pill">{categories.length} قسم</span></div>
           <form className="staff-create product-editor" onSubmit={saveCategory}>
             <div className="product-editor-heading"><h3>إضافة قسم جديد</h3><p>اكتب اسم القسم فقط؛ المعرّف والترتيب يتولدان تلقائياً ويأتي القسم بعد آخر قسم محفوظ.</p></div>
-            <label>اسم القسم<input value={categoryDraft} onChange={e=>setCategoryDraft(e.target.value)} required maxLength={80} placeholder="مثال: حلويات شرقية"/></label>
-            <div className="product-link-hint">القسم الجديد يُحفظ مع بياناته في كتالوج المتجر نفسه. إعداد الثمنيل نعالجه كخطوة مستقلة بعد تثبيت الأقسام.</div>
+            <label>اسم القسم<input value={categoryDraft} onChange={e=>setCategoryDraft(e.target.value)} required maxLength={80} placeholder="مثال: مشروبات"/></label>
+            <label>رابط صورة القسم من ImageKit<input type="url" inputMode="url" dir="ltr" value={categoryImageDraft} onChange={e=>setCategoryImageDraft(e.target.value)} placeholder="https://ik.imagekit.io/fxkqibl4l/..." /></label>
+            <div className="product-link-hint">ارفع صورة PNG بخلفية شفافة على ImageKit، ثم الصق رابطها هنا. تُحفظ الصورة مع القسم في قاعدة بيانات المتجر نفسها.</div>
             <div className="product-form-actions"><button className="secondary-action" disabled={busy}><Save size={14}/>{busy?'جارٍ الحفظ…':'إضافة القسم'}</button></div>
           </form>
-          <div className="table-scroll"><table className="data-table"><thead><tr><th>القسم</th><th>ترتيبه</th><th>عدد المنتجات</th><th>الحالة</th></tr></thead><tbody>{[...categories].sort((a,b)=>a.sort_order-b.sort_order).map(item=><tr key={item.id}><td><b>{item.label}</b><small>{item.id}</small></td><td>{item.sort_order}</td><td>{item.product_count}</td><td><span className={'status '+(item.active?'good':'neutral')}>{item.active?'نشط':'متوقف'}</span></td></tr>)}</tbody></table></div>
+          <div className="table-scroll"><table className="data-table"><thead><tr><th>القسم</th><th>ترتيبه</th><th>عدد المنتجات</th><th>الحالة</th></tr></thead><tbody>{[...categories].sort((a,b)=>a.sort_order-b.sort_order).map(item=><tr key={item.id}><td><b>{item.label}</b><small>{item.id}</small><input className="category-image-url" type="url" inputMode="url" dir="ltr" value={categoryImageEdits[item.id]??item.image_url??''} onChange={e=>setCategoryImageEdits(old=>({...old,[item.id]:e.target.value}))} placeholder="رابط صورة ImageKit"/></td><td>{item.sort_order}</td><td>{item.product_count}</td><td><span className={'status '+(item.active?'good':'neutral')}>{item.active?'نشط':'متوقف'}<button type="button" className="table-action" disabled={busy} onClick={()=>void saveCategoryImage(item.id)}>حفظ الصورة</button></span></td></tr>)}</tbody></table></div>
           {categories.length===0&&<div className="empty-inline">لا توجد أقسام محفوظة في قاعدة البيانات.</div>}
         </section>}
         {section==='products'&&<section className="panel page-panel">
