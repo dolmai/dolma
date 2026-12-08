@@ -155,7 +155,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   // Private email inbox: owner-only access through the existing HttpOnly admin session.
   const mailboxNames = ["support@dolma.cc","info@dolma.cc","mail-test@dolma.cc"];
-  const mailDb = env.MAIL_DB || mailDb;
+  const mailDb = env.MAIL_DB || env.AUTH_DB;
   const production = isProductionHost(url.hostname);
   const resendKey = production ? env.RESEND_API : env.RESEND_API_PREVIEW;
 
