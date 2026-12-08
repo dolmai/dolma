@@ -52,3 +52,4 @@ The auth worker migration `auth/migrations/0004_customer_access_controls.sql` is
 - Owner-only actions include customer ban/unban, customer session revocation, and staff management.
 - Order staff may change order status; support staff are read-only.
 - Production domain `admin.dolma.cc` is intentionally not configured here.
+NaN
