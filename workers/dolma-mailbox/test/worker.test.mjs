@@ -7,8 +7,8 @@ test("HTML fallback produces inert plain text", () => {
 });
 
 test("attachment filenames cannot escape the private object prefix", () => {
-  assert.equal(safeFilename("../../secret.txt", 0), "__/secret.txt");
-  assert.equal(safeFilename("\\0bad", 0), "_bad");
+  assert.equal(safeFilename("../../secret.txt", 0), "____secret.txt");
+  assert.equal(safeFilename("\\0bad", 0), "_0bad");
 });
 
 test("worker rejects a recipient outside the two monitored mailboxes before reading content", async () => {
