@@ -1,0 +1,16 @@
+{
+  "name": "dolma-mailbox-worker",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild src/worker.js --bundle --format=esm --platform=browser --target=es2022 --outfile=dist/worker.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "postal-mime": "4.2.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
