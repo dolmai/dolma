@@ -360,14 +360,15 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   if (path === "/api/products" && method === "POST") {
     const denied = ownerOnly(); if (denied) return denied;
-    let body: {name?:unknown;category?:unknown;price?:unknown;image_url?:unknown};
+    let body: {name?:unknown;detail?:unknown;category?:unknown;price?:unknown;image_url?:unknown;sort_order?:unknown};
     try { body = await request.json(); } catch { return json({error:"بيانات المنتج غير صالحة"},400); }
     const name = typeof body.name === "string" ? body.name.trim() : "";
+    const detail = typeof body.detail === "string" ? body.detail.trim() : "";
     const category = typeof body.category === "string" ? body.category.trim() : "";
     const price = Number(body.price);
     const imageUrl = typeof body.image_url === 'string' ? body.image_url.trim() : '';
     if (body.image_url !== undefined && imageUrl && !isAllowedImageKitUrl(imageUrl)) return json({error:'رابط الصورة لازم يكون HTTPS من ImageKit الخاص بالمتجر'},400);
-    if (!name || name.length > 100) return json({error:"اكتب اسم المنتج بشكل صحيح"},400);
+    if (!name || name.length > 100 || detail.length > 500) return json({error:"تحقق من اسم المنتج وتفاصيله"},400);
     const categoryRow = await env.ORDERS_DB.prepare("SELECT id FROM categories WHERE id=? AND active=1").bind(category).first<{id:string}>();
     if (!categoryRow) return json({error:"اختر قسماً نشطاً من الأقسام الموجودة بالمتجر"},400);
     if (!Number.isSafeInteger(price) || price < 100 || price > 10000000) return json({error:"السعر يجب أن يكون بين 100 و10,000,000 دينار"},400);
@@ -378,11 +379,13 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     while (existingIds.has(id) && suffix < 10000) id = baseId + "-" + suffix++;
     if (existingIds.has(id)) return json({error:"تعذر توليد رابط فريد لهذا المنتج"},409);
     const orderRow = await env.ORDERS_DB.prepare("SELECT COALESCE(MAX(sort_order),0)+10 AS next_order FROM products WHERE category=?").bind(category).first<{next_order:number}>();
-    const sortOrder = Math.max(10, Number(orderRow?.next_order || 10));
+    const requestedSort = body.sort_order === undefined ? null : Number(body.sort_order);
+    if (requestedSort !== null && (!Number.isSafeInteger(requestedSort) || requestedSort < 0 || requestedSort > 100000)) return json({error:"ترتيب المنتج غير صالح"},400);
+    const sortOrder = requestedSort === null ? Math.max(10, Number(orderRow?.next_order || 10)) : requestedSort;
     if (sortOrder > 100000) return json({error:"وصل القسم إلى الحد الأعلى لترتيب الأصناف"},409);
     const stamp = new Date().toISOString();
     try {
-      await env.ORDERS_DB.prepare("INSERT INTO products(product_id,name,detail,category,price,image_url,active,sort_order,updated_at) VALUES(?,?, '',?,?,?,1,?,?)").bind(id,name,category,price,imageUrl,sortOrder,stamp).run();
+      await env.ORDERS_DB.prepare("INSERT INTO products(product_id,name,detail,category,price,image_url,active,sort_order,updated_at) VALUES(?,?,?,?,?,?,1,?,?)").bind(id,name,detail,category,price,imageUrl,sortOrder,stamp).run();
     } catch { return json({error:"تعذر إضافة المنتج. قد يكون الرابط مستخدماً بالفعل."},409); }
     await audit(env.AUTH_DB,"إضافة منتج","product",id,{name,category,price},session.label);
     return json({ok:true,product_id:id,sort_order:sortOrder},201);
