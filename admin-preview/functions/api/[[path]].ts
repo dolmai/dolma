@@ -235,7 +235,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const rows = await env.AUTH_DB.prepare(
       "SELECT t.id,t.mailbox,t.sender_email,t.sender_name,t.subject,t.status,t.created_at,t.updated_at,t.last_message_at,t.message_count," +
       "(SELECT m.text_body FROM inbox_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.rowid DESC LIMIT 1) AS snippet," +
-      "(SELECT m.direction FROM inbox_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.rowid DESC LIMIT 1) AS last_direction " +
+      "(SELECT m.direction FROM inbox_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.rowid DESC LIMIT 1) AS last_direction," +
+       "(SELECT COUNT(*) FROM inbox_attachments a JOIN inbox_messages am ON am.id=a.message_id WHERE am.thread_id=t.id) AS attachment_count " +
       "FROM inbox_threads t WHERE "+pageWhere+" ORDER BY t.last_message_at DESC,t.id DESC LIMIT ?"
     ).bind(...pageParams,limit).all();
     const items = rows.results || [];
