@@ -1,6 +1,6 @@
 import PostalMime from "postal-mime";
 
-const ALLOWED_MAILBOXES = new Set(["support@dolma.cc", "info@dolma.cc"]);
+const ALLOWED_MAILBOXES = new Set(["support@dolma.cc", "info@dolma.cc", "mail-test@dolma.cc"]);
 const MAX_MESSAGE_BYTES = 25 * 1024 * 1024;
 const MAX_BODY_CHARS = 350_000;
 
