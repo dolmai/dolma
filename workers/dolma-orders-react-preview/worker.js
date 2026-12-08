@@ -1,37 +1,7 @@
 const PREVIEW_ORIGIN = "https://dolma-react-preview.pages.dev";
 
-const PRODUCTS = {
-  "dolma-0": { name: "نفر دولمة", price: 5000, detail: "يكفي لشخص" },
-  "dolma-1": { name: "كيلو دولمة", price: 8000, detail: "" },
-  "dolma-2": { name: "جدر صغير", price: 10000, detail: "يكفي لشخصين" },
-  "dolma-3": { name: "جدر وسط", price: 15000, detail: "يكفي 3 أشخاص" },
-  "dolma-4": { name: "جدر كبير – حجم عائلي", price: 25000, detail: "يكفي 5 إلى 6 أشخاص" },
-  "lahanah-0": { name: "نفر لهانة", price: 5000, detail: "يكفي لشخص" },
-  "lahanah-1": { name: "كيلو لهانة", price: 8000, detail: "" },
-  "lahanah-2": { name: "جدر صغير لهانة", price: 10000, detail: "يكفي لشخصين" },
-  "lahanah-3": { name: "جدر وسط لهانة", price: 15000, detail: "يكفي 3 أشخاص" },
-  "lahanah-4": { name: "جدر كبير لهانة – حجم عائلي", price: 25000, detail: "يكفي 5 إلى 6 أشخاص" },
-  "grape-0": { name: "بوكس 10 حبات", price: 5000, detail: "" },
-  "grape-1": { name: "بوكس 15 حبة", price: 8000, detail: "" },
-  "grape-2": { name: "بوكس 20 حبة", price: 10000, detail: "" },
-  "grape-3": { name: "بوكس 30 حبة", price: 15000, detail: "" },
-  "grape-4": { name: "بوكس 40 حبة", price: 20000, detail: "" },
-  "grape-5": { name: "بوكس 55 حبة", price: 25000, detail: "" },
-  "grape-6": { name: "بوكس 100 حبة", price: 55000, detail: "" },
-  "pastries-0": { name: "فطائر الدجاج", price: 3000, detail: "5 قطع" },
-  "pastries-1": { name: "فطائر الجبن", price: 3000, detail: "5 قطع" },
-  "pastries-2": { name: "لحم بعجين", price: 3000, detail: "5 قطع" },
-  "pastries-3": { name: "ميني بيتزا", price: 3000, detail: "5 قطع" },
-  "pastries-4": { name: "فطائر نوتيلا", price: 3500, detail: "5 قطع" },
-  "basbousa-0": { name: "بسبوسة بالقشطة – قالب", price: 10000, detail: "" },
-  "basbousa-1": { name: "طبق بسبوسة – حجم صغير", price: 1000, detail: "" },
-  "cakes-0": { name: "طبق كيك مقطع", price: 3500, detail: "" },
-  "cakes-1": { name: "ميني كيك بركاني", price: 4000, detail: "" },
-  "cakes-2": { name: "كيكة الدسباسيتو", price: 5000, detail: "" },
-  "cakes-3": { name: "كيك شاي – قالب", price: 7000, detail: "" },
-  "cakes-4": { name: "كيك اللوتس", price: 13000, detail: "" },
-  "cakes-5": { name: "كيك بالنوتيلا", price: 13000, detail: "" }
-};
+const PRODUCT_CATEGORIES = ["dolma","lahanah","grape","pastries","basbousa","cakes"];
+const PRODUCT_CATEGORY_SQL = "'dolma','lahanah','grape','pastries','basbousa','cakes'";
 
 const allowed = (origin) => { try { const url = new URL(origin); return url.protocol === "https:" && (origin === PREVIEW_ORIGIN || url.hostname.endsWith(".dolma-react-preview.pages.dev")); } catch { return false; } };
 const headersFor = (origin) => ({
@@ -66,6 +36,24 @@ async function applyRateLimit(db, key, limit) {
     "ON CONFLICT(chat_id) DO UPDATE SET count = customer_rate.count + 1, window_start = excluded.window_start"
   ).bind(key, new Date().toISOString()).run();
   return true;
+}
+
+async function listPreviewCatalog(request, env, origin) {
+  if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405, origin);
+  const result = await env.DB.prepare(
+    "SELECT product_id,name,detail,category,price,sort_order FROM products " +
+    "WHERE active=1 AND category IN (" + PRODUCT_CATEGORY_SQL + ") " +
+    "ORDER BY category,sort_order,name"
+  ).all();
+  const products = (result.results || []).map((row) => ({
+    product_id: String(row.product_id || ""),
+    name: String(row.name || ""),
+    detail: String(row.detail || ""),
+    category: String(row.category || ""),
+    price: Number(row.price || 0),
+    sort_order: Number(row.sort_order || 0)
+  }));
+  return json({ ok: true, products, preview: true }, 200, origin);
 }
 
 async function createPreviewOrder(request, env, origin) {
@@ -127,7 +115,6 @@ async function createPreviewOrder(request, env, origin) {
     if (!item || typeof item.id !== "string" || !Number.isInteger(item.qty) || item.qty < 1 || item.qty > 99) {
       return json({ ok: false, error: "Invalid item" }, 400, origin);
     }
-    if (!PRODUCTS[item.id]) return json({ ok: false, error: "Unknown product" }, 400, origin);
     const totalQty = (quantities.get(item.id) || 0) + item.qty;
     if (totalQty > 99) return json({ ok: false, error: "Quantity limit exceeded" }, 400, origin);
     quantities.set(item.id, totalQty);
@@ -136,8 +123,15 @@ async function createPreviewOrder(request, env, origin) {
   let subtotal = 0;
   const orderLines = [];
   for (const [id, qty] of quantities.entries()) {
-    const product = PRODUCTS[id];
-    const amount = product.price * qty;
+    const product = await env.DB.prepare(
+      "SELECT product_id,name,detail,price FROM products WHERE product_id=? AND active=1 AND category IN (" + PRODUCT_CATEGORY_SQL + ")"
+    ).bind(id).first();
+    if (!product) return json({ ok: false, error: "Unknown product" }, 400, origin);
+    const unitPrice = Number(product.price);
+    if (!Number.isSafeInteger(unitPrice) || unitPrice < 100 || unitPrice > 10000000) {
+      return json({ ok: false, error: "Invalid product price" }, 409, origin);
+    }
+    const amount = unitPrice * qty;
     subtotal += amount;
     const detail = product.detail ? " (" + product.detail + ")" : "";
     orderLines.push(product.name + detail + " × " + qty + " = " + money(amount) + " د.ع");
@@ -242,6 +236,7 @@ export default {
       return json({ ok: true, service: "dolma-orders-react-preview", isolated: true }, 200, origin);
     }
     if (!env.DB) return json({ ok: false, error: "Preview database unavailable" }, 503, origin);
+    if (url.pathname === "/catalog") return listPreviewCatalog(request, env, origin);
     if (url.pathname === "/order") return createPreviewOrder(request, env, origin);
     if (url.pathname === "/customer/orders") return listPreviewOrders(request, env, origin, url);
     return json({ ok: false, error: "Not found" }, 404, origin);
