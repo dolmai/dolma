@@ -273,7 +273,7 @@ function App(){
           <div className="panel-head"><div><h2>إدارة الأقسام</h2><p>الأقسام تُحفظ في نفس قاعدة D1 التي تحفظ المنتجات، ويقرأها المتجر مباشرة</p></div><span className="count-pill">{categories.length} قسم</span></div>
           <form className="staff-create product-editor" onSubmit={saveCategory}>
             <div className="product-editor-heading"><h3>إضافة قسم جديد</h3><p>اكتب اسم القسم فقط؛ المعرّف والترتيب يتولدان تلقائياً ويأتي القسم بعد آخر قسم محفوظ.</p></div>
-            <label>اسم القسم<input value={categoryDraft} onChange={e=>setCategoryDraft(e.target.value)} required maxLength={80} placeholder="مثال: مشروبات"/></label>
+            <label>اسم القسم<input value={categoryDraft} onChange={e=>setCategoryDraft(e.target.value)} required maxLength={80} placeholder="اسم القسم المعتمد"/></label>
             <label>رابط صورة القسم من ImageKit<input type="url" inputMode="url" dir="ltr" value={categoryImageDraft} onChange={e=>setCategoryImageDraft(e.target.value)} placeholder="https://ik.imagekit.io/fxkqibl4l/..." /></label>
             <div className="product-link-hint">ارفع صورة PNG بخلفية شفافة على ImageKit، ثم الصق رابطها هنا. تُحفظ الصورة مع القسم في قاعدة بيانات المتجر نفسها.</div>
             <div className="product-form-actions"><button className="secondary-action" disabled={busy}><Save size={14}/>{busy?'جارٍ الحفظ…':'إضافة القسم'}</button></div>
