@@ -5,6 +5,8 @@ on:
       - "react-app/**"
       - "auth/worker.js"
       - "workers/**"
+      - "admin-preview/**"
+      - "PROJECT_STABILITY.md"
       - ".github/workflows/react-migration-check.yml"
   push:
     branches:
@@ -12,8 +14,12 @@ on:
       - "migration/react-full-parity"
       - "preview/react-only"
       - "migration/react-cleanup-final"
+      - "admin/owner-control-center-live"
     paths:
       - "react-app/**"
+      - "admin-preview/**"
+      - "workers/**"
+      - "PROJECT_STABILITY.md"
       - ".github/workflows/react-migration-check.yml"
 permissions:
   contents: read
