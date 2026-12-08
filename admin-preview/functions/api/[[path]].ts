@@ -160,7 +160,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const resendKey = production ? env.RESEND_API : env.RESEND_API_PREVIEW;
 
   if (path === "/api/mail/storage" && method === "GET") {
-    if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن مرفقات البريد غير مربوط ببيئة المعاينة"},503);
+    if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن مرفقات البريد غير مربوط بهذه البيئة"},503);
     let cursor: string | undefined;
     let pages = 0;
     let objectCount = 0;
@@ -322,7 +322,6 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const mailMessageDeleteMatch = path.match(/^\/api\/mail\/messages\/([a-f0-9]{32})\/delete$/);
   if (mailMessageDeleteMatch && method === "POST") {
-    if (isProductionHost(url.hostname)) return json({error:"الحذف النهائي مفعّل في المعاينة فقط حالياً."},403);
     const message = await mailDb.prepare(
       "SELECT m.id,m.thread_id,m.direction,t.mailbox,t.sender_email,t.sender_name,t.subject,t.original_message_id,t.status " +
       "FROM inbox_messages m JOIN inbox_threads t ON t.id=m.thread_id WHERE m.id=?"
