@@ -225,3 +225,15 @@
 - كتالوج React الثابت يحتوي أيضاً عناصر ورق عنب باسم «بوكس 20 حبة» و«بوكس 55 حبة» مع وجود «بوكس 40 حبة». لا تُنقل هذه البيانات إلى D1 قبل مطابقتها مع آخر اعتماد للمالك.
 - هذه الفروقات تمنع إعلان التكامل الإنتاجي للكتالوج أو تفعيل CRUD المنتجات حالياً. التعديل القادم يجب أن يحوّل مصدر عرض المنتجات والتحقق من السعر إلى D1 مشتركة، مع الحفاظ على كل وظائف Worker الحالي الخاصة بالطلبات وTelegram وخدمة العملاء.
 
+
+
+## 14) حماية مسار الكتالوج أثناء تجهيز الإنتاج — 2026-12-08
+
+- جُرّب مؤقتاً إزالة شرط preview-only من تحميل /catalog في React، لكن بوابة التكافؤ رفضت التغيير بالرسالة: "Database catalog loading must remain preview-gated until production cutover is approved". تم احترام البوابة وإرجاع الشرط إلى حالته الأصلية؛ لم يبقَ هذا التغيير في الكود.
+- commit إعادة الحماية: `69c2fac5f46c22cf20f2308e561dbf0d2e49dcaa`.
+- React migration build run `48040763118` اكتمل بنجاح: typecheck وcheck:parity وbuild والتحقق من المسارات كلها success.
+- Admin preview checks run `48040763224` اكتمل بنجاح: typecheck وbuild success.
+- React Preview Pages deployment `25dfb2b6-2f43-493b-86d9-fc6e9769b5ef` على commit `69c2fac5f46c22cf20f2308e561dbf0d2e49dcaa` اكتمل بنجاح.
+- Admin Preview Pages deployment `f08b879d-d2dd-4899-9ddd-aa8865181a1a` على commit نفسه اكتمل بنجاح.
+- Pages المشروع الإنتاجي الجديد `dolma-admin` ما زال بلا deployments، بلا secrets، بلا D1 bindings، وبلا custom domain. كل إعدادات النشر التلقائي لا تزال معطّلة.
+- أُضيفت مسودات migrations غير مطبقة إلى `production-migrations/`، مع خطة القطع في `docs/ADMIN_PRODUCTION_CUTOVER.md`. لم يتم أي D1 write أو Worker deployment أو DNS update.
