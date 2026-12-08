@@ -155,7 +155,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   if (path === "/api/mail/summary" && method === "GET") {
     const rows = await env.AUTH_DB.prepare(
       "SELECT mailbox,COUNT(*) AS total,SUM(CASE WHEN status='unread' THEN 1 ELSE 0 END) AS unread,SUM(CASE WHEN status='archived' THEN 1 ELSE 0 END) AS archived FROM inbox_threads GROUP BY mailbox"
-    ).all<{mailbox:string;total:number;unread:number}>();
+    ).all<{mailbox:string;total:number;unread:number;archived:number}>();
     const summary: Record<string,{total:number;unread:number;archived:number}> = Object.fromEntries(mailboxNames.map(name => [name,{total:0,unread:0,archived:0}]));
     for (const row of rows.results || []) if (summary[row.mailbox]) summary[row.mailbox] = {total:Number(row.total||0),unread:Number(row.unread||0),archived:Number(row.archived||0)};
     return json({ok:true,summary,send_ready:false,send_provider:"Cloudflare Email Service"});
