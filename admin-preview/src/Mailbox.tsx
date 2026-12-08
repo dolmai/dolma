@@ -66,17 +66,19 @@ const formatBytes = (bytes: number) => bytes < 1024 ? bytes + " بايت" : byte
 const isImage = (mime: string) => ["image/jpeg", "image/png", "image/webp", "image/gif"].includes((mime || "").toLowerCase());
 
 
-function R2Gauge({ label, value, suffix, percent, hint, compact = false }: {
-  label: string; value: string; suffix: string; percent: number; hint: string; compact?: boolean
+function R2Gauge({ label, value, suffix, percent, severityPercent = percent, hint, compact = false }: {
+  label: string; value: string; suffix: string; percent: number; severityPercent?: number; hint: string; compact?: boolean
 }) {
-  const safePercent = Math.max(0, Math.min(100, percent || 0));
+  const safePercent = Math.max(0, Math.min(100, Number.isFinite(percent) ? percent : 0));
+  const safeSeverity = Math.max(0, Math.min(100, Number.isFinite(severityPercent) ? severityPercent : 0));
+  const tone = safeSeverity < 25 ? "green" : safeSeverity < 50 ? "yellow" : safeSeverity < 75 ? "orange" : safeSeverity < 90 ? "deep-orange" : "red";
   const circumference = 2 * Math.PI * 45;
   const arcLength = circumference * 0.75;
   const offset = arcLength * (1 - safePercent / 100);
   return (
-    <div className={"r2-gauge " + (compact ? "compact" : "")}>
+    <div className={"r2-gauge " + (compact ? "compact" : "")} data-tone={tone}>
       <div className="r2-gauge-dial">
-        <svg viewBox="0 0 120 120" role="img" aria-label={label + ": " + value + " " + suffix}>
+        <svg viewBox="0 0 120 120" role="img" aria-label={label + ": " + safePercent.toFixed(1) + "% · " + value}>
           <circle className="r2-gauge-track" cx="60" cy="60" r="45"/>
           <circle className="r2-gauge-progress" cx="60" cy="60" r="45"
             style={{ strokeDasharray: arcLength + " " + (circumference - arcLength), strokeDashoffset: offset }}/>
@@ -87,11 +89,15 @@ function R2Gauge({ label, value, suffix, percent, hint, compact = false }: {
           <circle className="r2-gauge-hub" cx="60" cy="60" r="3.5"/>
         </svg>
         <div className="r2-gauge-center">
-          <strong>{value}</strong>
+          <strong>{safePercent.toFixed(1)}%</strong>
           <small>{suffix}</small>
         </div>
       </div>
-      <div className="r2-gauge-copy"><b>{label}</b><span>{hint}</span></div>
+      <div className="r2-gauge-copy">
+        <b>{label}</b>
+        <span className="r2-gauge-value">{value}</span>
+        <span>{hint}</span>
+      </div>
     </div>
   );
 }
@@ -332,7 +338,7 @@ export default function Mailbox() {
           <>
             <div className="r2-gauges">
               <R2Gauge label="المساحة المستهلكة" value={formatBytes(storage.payloadBytes)} suffix="مستخدم" percent={storage.usedPercent} hint={"من 10 GB-month المجانية · " + storage.usedPercent.toFixed(3) + "%"} />
-              <R2Gauge label="المساحة المتبقية تقديرياً" value={formatBytes(storage.remainingBytes)} suffix="متبقي" percent={100-storage.usedPercent} hint="تقدير لحظي حسب حجم الملفات الحالي" />
+              <R2Gauge label="المساحة المتبقية تقديرياً" value={formatBytes(storage.remainingBytes)} suffix="متبقي" percent={100-storage.usedPercent} severityPercent={storage.usedPercent} hint="لون المؤشر يوضح مستوى امتلاء المخزن" />
               <div className="r2-storage-count">
                 <div className="r2-count-circle"><span>{storage.objectCount.toLocaleString("en-US")}</span><small>ملف</small></div>
                 <b>عدد الملفات في R2</b><span>{storage.attachmentRows.toLocaleString("en-US")} سجل مرفق في D1</span>
