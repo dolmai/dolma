@@ -10,7 +10,7 @@ type Folder = "inbox" | "unread" | "archived" | "all";
 type MailThread = {
   id: string; mailbox: MailboxName; sender_email: string; sender_name: string;
   subject: string; status: "unread" | "read" | "archived"; created_at: number;
-  updated_at: number; last_message_at: number; message_count: number;
+  updated_at: number; last_message_at: number; message_count: number; attachment_count: number;
   snippet: string; last_direction: "inbound" | "outbound";
 };
 type MailAttachment = { id: string; filename: string; content_type: string; size_bytes: number };
@@ -446,7 +446,7 @@ export default function Mailbox() {
                   <span className="mailbox-row-top"><b>{thread.sender_name || thread.sender_email}</b><time>{formatMailDate(thread.last_message_at)}</time></span>
                   <strong>{thread.subject || "(بدون عنوان)"}</strong>
                   <small>{thread.last_direction === "outbound" ? "أنت: " : ""}{(thread.snippet || "").replace(/\s+/g," ").trim() || "لا يوجد نص؛ قد تحتوي الرسالة على مرفق فقط"}</small>
-                  <span className="mailbox-row-tags">{thread.message_count > 1 && <em>{thread.message_count} رسائل</em>}{thread.status === "archived" && <em>مؤرشفة</em>}</span>
+                  <span className="mailbox-row-tags">{thread.attachment_count > 0 && <em className="mailbox-row-attachments" title={thread.attachment_count + " مرفق"} aria-label={thread.attachment_count + " مرفق"}><Paperclip size={11}/><span>{thread.attachment_count}</span></em>}{thread.message_count > 1 && <em>{thread.message_count} رسائل</em>}{thread.status === "archived" && <em>مؤرشفة</em>}</span>
                 </span>
                 {thread.status === "unread" && <span className="mailbox-unread-dot" aria-label="غير مقروءة"/>}
               </button>
