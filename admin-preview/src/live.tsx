@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Activity, AlertTriangle, Bell, CheckCircle2, ChevronLeft, Clock3, LayoutDashboard, LockKeyhole, LogOut, Search, ShieldCheck, UserRound, Users, X, Ban, RefreshCw, Menu, FileText, ShoppingBag, KeyRound, Package, Layers, Save } from 'lucide-react';
 import './style.css';
 import './live.css';
+import Mailbox from './Mailbox';
 
 type Customer = { id:string; full_name:string; email:string; phone:string|null; email_verified_at:string; created_at:string; access_status:'active'|'banned'|'restricted'; reason:string|null; last_login:number|null };
 type Session = { id:string; customer_id:string; created_at:number; expires_at:number; revoked_at:number|null; full_name:string; email:string };
@@ -59,7 +60,7 @@ function App(){
   const [password,setPassword]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const [section,setSection]=useState<'overview'|'customers'|'orders'|'sessions'|'verification'|'notifications'|'audit'|'security'|'products'|'categories'>('overview');
+  const [section,setSection]=useState<'overview'|'customers'|'orders'|'sessions'|'verification'|'notifications'|'audit'|'security'|'products'|'categories'|'mailbox'>('overview');
   const [dashboard,setDashboard]=useState<Dashboard|null>(null);
   const [customers,setCustomers]=useState<Customer[]>([]);
   const [sessions,setSessions]=useState<Session[]>([]);
@@ -269,7 +270,7 @@ function App(){
     <small><LockKeyhole size={13}/> الجلسة مخزنة كـ HttpOnly Cookie ولا تصل إلى JavaScript</small>
   </form></div>;
 
-  const nav=[['overview','نظرة عامة',LayoutDashboard],['customers','حسابات الزبائن',Users],['orders','الطلبات',ShoppingBag],['sessions','الجلسات والأجهزة',UserRound],['verification','التحقق وOTP',KeyRound],['notifications','الإشعارات',Bell],['audit','سجل العمليات',FileText],['security','إعدادات الأمان',LockKeyhole],['products','إدارة المنتجات',Package],['categories','إدارة الأقسام',Layers]] as const;
+  const nav=[['overview','نظرة عامة',LayoutDashboard],['customers','حسابات الزبائن',Users],['orders','الطلبات',ShoppingBag],['sessions','الجلسات والأجهزة',UserRound],['verification','التحقق وOTP',KeyRound],['notifications','الإشعارات',Bell],['mailbox','صندوق البريد',Mail],['audit','سجل العمليات',FileText],['security','إعدادات الأمان',LockKeyhole],['products','إدارة المنتجات',Package],['categories','إدارة الأقسام',Layers]] as const;
   const visibleNav=nav;
   return <div className="app-shell live-shell" dir="rtl">
     <aside className={'sidebar '+(menu?'open':'')}>
@@ -364,6 +365,8 @@ function App(){
           {products.length===0&&<div className="empty-inline">لا توجد منتجات في قاعدة {isProductionAdmin?'المتجر':'المعاينة'}.</div>}
         </section>}
         {section==='verification'&&<section className="panel page-panel"><div className="panel-head"><div><h2>سجل التحقق وOTP</h2><p>عرض بيانات التحقق المقنّعة فقط؛ لا يتم عرض الرمز أو بصمته</p></div><span className="safe-pill"><LockKeyhole size={13}/> OTP مخفي</span></div><div className="table-scroll mobile-card-table-wrap verification-table-scroll"><table className="data-table mobile-card-table verification-table"><thead><tr><th>الوجهة</th><th>الغرض</th><th>المحاولات</th><th>الوقت</th><th>الحالة</th></tr></thead><tbody>{verifications.map(v=><tr key={v.id}><td data-label="الوجهة">{v.destination}</td><td data-label="الغرض">{v.purpose==='signup'?'إنشاء حساب':'تسجيل دخول'}</td><td data-label="المحاولات">{v.attempts}/5</td><td data-label="الوقت">{fmt(v.created_at)}</td><td data-label="الحالة"><span className={'status '+(v.status==='consumed'?'good':v.status==='expired'?'neutral':'warning')}>{v.status==='consumed'?'مستخدم':v.status==='expired'?'منتهي':'بانتظار التحقق'}</span></td></tr>)}</tbody></table></div>{verifications.length===0&&<div className="empty-inline">لا توجد سجلات OTP في قاعدة {isProductionAdmin?'العملاء':'المعاينة'}.</div>}</section>}
+
+        {section==='mailbox'&&<Mailbox/>}
 
         {section==='security'&&<section className="panel page-panel"><div className="panel-head"><div><h2>إعدادات الأمان</h2><p>إدارة كلمة مرور حساب المالك الوحيد</p></div><span className="safe-pill"><LockKeyhole size={13}/> مالك واحد</span></div><form className="staff-create" onSubmit={changeOwnerPassword}><h3>تغيير كلمة مرور المالك</h3><label>كلمة المرور الحالية<input type="password" value={ownerCurrentPassword} onChange={e=>setOwnerCurrentPassword(e.target.value)} required autoComplete="current-password"/></label><label>كلمة المرور الجديدة<input type="password" value={ownerNewPassword} onChange={e=>setOwnerNewPassword(e.target.value)} minLength={14} maxLength={128} required autoComplete="new-password" placeholder="14 خانة على الأقل"/></label><button className="secondary-action" disabled={busy}>تحديث كلمة المرور</button></form></section>}
 
