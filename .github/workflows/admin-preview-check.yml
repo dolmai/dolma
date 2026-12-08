@@ -6,6 +6,9 @@ on:
       - admin/owner-control-center-live
     paths:
       - "admin-preview/**"
+      - "react-app/**"
+      - "workers/**"
+      - "PROJECT_STABILITY.md"
       - ".github/workflows/admin-preview-check.yml"
 
 jobs:
