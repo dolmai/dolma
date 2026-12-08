@@ -512,6 +512,7 @@ export default function Mailbox() {
                     )}
                   </article>
                 ))}
+                {!isProduction && (
                 <div className="mailbox-reply-disabled mailbox-reply-active">
                   <div className="mailbox-reply-disabled-icon"><Send size={18}/></div>
                   <div className="mailbox-reply-editor">
@@ -519,7 +520,8 @@ export default function Mailbox() {
                     <textarea value={replyText} onChange={event => setReplyText(event.target.value)} rows={4} maxLength={100000} placeholder="اكتب ردك هنا…"/>
                     <button type="button" onClick={() => void sendReply()} disabled={actionLoading || !replyText.trim()}>{actionLoading ? "جارٍ الإرسال…" : "إرسال الرد"}</button>
                   </div>
-                </div>
+                </di                )}
+v>
               </div>
             </>
           )}
