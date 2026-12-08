@@ -184,6 +184,15 @@ test("attachment filenames cannot escape the private object prefix", () => {
   assert.equal(safeFilename("\\0bad", 0), "_0bad");
 });
 
+test("accepts the isolated preview mailbox address", async () => {
+  const email = makeEmail({ to: "mail-test@dolma.cc" });
+  const db = new FakeD1();
+  await worker.email(email, makeEnv(db));
+  assert.equal(email.rejected, "");
+  assert.equal(db.messages.length, 1);
+  assert.deepEqual(email.forwardedTo, ["bblaock@gmail.com"]);
+});
+
 test("rejects an unconfigured recipient before reading or forwarding", async () => {
   const email = makeEmail({ to: "other@dolma.cc" });
   await worker.email(email, makeEnv());
