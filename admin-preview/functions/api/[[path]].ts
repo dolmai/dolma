@@ -385,6 +385,46 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     return json({ok:true,deletedAttachments:keys.length,deletedBytes,threadDeleted,remainingMessages:rows.length,auditSaved});
   }
 
+
+  const mailAttachmentDeleteMatch = path.match(/^\/api\/mail\/attachments\/([a-f0-9]{32})\/delete$/);
+  if (mailAttachmentDeleteMatch && method === "POST") {
+    if (isProductionHost(url.hostname)) return json({error:"الحذف النهائي للمرفقات مفعّل في المعاينة فقط حالياً."},403);
+    const attachment = await env.AUTH_DB.prepare(
+      "SELECT a.id,a.message_id,a.object_key,a.size_bytes,t.id AS thread_id,t.mailbox FROM inbox_attachments a " +
+      "JOIN inbox_messages m ON m.id=a.message_id JOIN inbox_threads t ON t.id=m.thread_id WHERE a.id=?"
+    ).bind(mailAttachmentDeleteMatch[1]).first<{
+      id:string;message_id:string;object_key:string;size_bytes:number;thread_id:string;mailbox:string
+    }>();
+    if (!attachment || !mailboxNames.includes(attachment.mailbox)) return json({error:"المرفق غير موجود"},404);
+    if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن R2 غير مربوط؛ لم يتم حذف أي سجل"},503);
+    try {
+      await env.MAIL_ATTACHMENTS.delete(attachment.object_key);
+    } catch (error) {
+      console.error("Mailbox R2 attachment deletion failed",{attachmentId:attachment.id,error});
+      return json({error:"تعذر حذف الملف من R2؛ بقي سجل المرفق كما هو. أعد المحاولة بعد التحقق من الاتصال."},502);
+    }
+    try {
+      await env.AUTH_DB.prepare("DELETE FROM inbox_attachments WHERE id=?").bind(attachment.id).run();
+    } catch (error) {
+      console.error("Mailbox D1 attachment deletion failed after R2 deletion",{attachmentId:attachment.id,error});
+      return json({error:"حُذف الملف من R2 لكن تعذر حذف سجل المرفق من D1. أعد المحاولة لمعالجة السجل المتبقي."},500);
+    }
+    let auditSaved = true;
+    try {
+      await audit(env.AUTH_DB,"حذف مرفق بريد نهائياً","mail_attachment",attachment.id,{
+        mailbox:attachment.mailbox,
+        threadId:attachment.thread_id,
+        messageId:attachment.message_id,
+        bytes:Number(attachment.size_bytes || 0),
+        r2ObjectsDeleted:1
+      },session.label);
+    } catch (error) {
+      auditSaved = false;
+      console.error("Mailbox attachment deletion audit write failed",{attachmentId:attachment.id,error});
+    }
+    return json({ok:true,deletedBytes:Number(attachment.size_bytes || 0),auditSaved});
+  }
+
   const mailAttachmentMatch = path.match(/^\/api\/mail\/attachments\/([a-f0-9]{32})$/);
   if (mailAttachmentMatch && method === "GET") {
     if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن مرفقات البريد غير مربوط ببيئة المعاينة"},503);
