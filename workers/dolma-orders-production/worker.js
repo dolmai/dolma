@@ -56,8 +56,8 @@ function jsonResponse(data, status, origin) {
 
   if (isAllowedOrigin(origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
-    headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
-    headers["Access-Control-Allow-Headers"] = "Content-Type";
+    headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
+    headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, Accept";
   }
 
   return new Response(JSON.stringify(data), { status, headers });
@@ -2816,7 +2816,7 @@ export default {
         headers: {
           "Access-Control-Allow-Origin": origin,
           "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Accept",
+          "Access-Control-Allow-Headers": "Content-Type, Authorization, Accept",
           "Access-Control-Max-Age": "86400",
           "Vary": "Origin"
         }
