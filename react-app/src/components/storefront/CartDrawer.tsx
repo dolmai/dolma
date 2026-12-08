@@ -1,6 +1,6 @@
 import { tw } from "../../tailwind";
-import type { CartItem, CustomerDetails } from "../../types";
-import { findProduct, money } from "../../data/catalog";
+import type { CartItem, CustomerDetails, Product } from "../../types";
+import { money } from "../../data/catalog";
 import { ArrowLeft, Minus, Plus, Frown, X } from "lucide-react";
 import { MapPinIconPlaceholder, PhoneIconPlaceholder, UserIconPlaceholder } from "./StorefrontPrimitives";
 
@@ -14,6 +14,7 @@ type SavedAddress = {
   isDefault: number;
 };
 type Props = {
+  products: Product[];
   cart: CartItem[];
   cartPersistenceAvailable: boolean;
   lastRemovedCartItem: CartItem | null;
@@ -39,6 +40,7 @@ type Props = {
 };
 
 export default function CartDrawer({
+  products,
   cart,
   cartPersistenceAvailable,
   lastRemovedCartItem,
@@ -99,7 +101,7 @@ export default function CartDrawer({
                   <span className={tw("empty-cart-message")}>تصفّح الأقسام وأضف الأصناف اللي تحبها إلى السلة.</span>
                 </div>
               ) : cart.map(item => {
-                const product = findProduct(item.productId);
+                const product = products.find(candidate => candidate.id === item.productId);
                 if (!product) return null;
                 const grape = item.productId.startsWith("grape-");
                 return (
