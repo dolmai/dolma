@@ -466,3 +466,8 @@
  .mailbox-delete-actions{display:grid;grid-template-columns:1fr 1fr}
  .mailbox-delete-cancel,.mailbox-delete-confirm{padding:0 8px;font-size:9px}
 }
+
+.mailbox-attachment-delete{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;margin:5px 0 9px;padding:0 9px;border:1px solid #f0e4e1;border-radius:7px;background:#fff;color:#a46d65;font-size:9px}
+.mailbox-attachment-delete:hover{background:#fbf0ee;color:#985a52}
+.mailbox-attachment-delete:disabled{opacity:.5;cursor:default}
+@media(max-width:700px){.mailbox-attachment-delete{min-height:30px;padding:0 7px;font-size:8px}}
