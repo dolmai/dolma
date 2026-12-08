@@ -476,3 +476,60 @@
 .mailbox-attachment-delete:hover{background:#fbf0ee;color:#985a52}
 .mailbox-attachment-delete:disabled{opacity:.5;cursor:default}
 @media(max-width:700px){.mailbox-attachment-delete{min-height:30px;padding:0 7px;font-size:8px}}
+
+/* Responsive RTL pearlescent mail composer */
+.mail-compose-overlay{padding:22px;overflow-y:auto}
+.mail-compose-dialog{width:min(620px,100%);max-height:min(90dvh,820px);overflow:auto;padding:0;border:1px solid #e7ecdf;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#fcfdf9 100%);box-shadow:0 28px 90px #1c291b40;direction:rtl}
+.mail-compose-header{display:flex;align-items:center;gap:13px;padding:22px 24px 17px;border-bottom:1px solid #edf0e9}
+.mail-composer-icon{display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;border:1px solid #e4eadc;border-radius:13px;background:linear-gradient(145deg,#fff,#edf2e6);color:#70865a}
+.mail-compose-header>div{min-width:0;flex:1}
+.mail-compose-header h3{margin:0 0 4px;color:#46523f;font-size:18px;font-weight:750}
+.mail-compose-header p{margin:0;color:#929b89;font-size:11px}
+.mail-compose-header>button{display:grid;place-items:center;width:35px;height:35px;border:1px solid #e9ede4;border-radius:10px;background:#fff;color:#7d8873}
+.mail-compose-fields{display:grid;gap:12px;padding:18px 24px 8px}
+.mail-compose-fields label{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:12px;color:#65715b;font-size:12px;font-weight:650}
+.mail-compose-fields input{width:100%;height:45px;min-width:0;padding:0 13px;border:1px solid #e5eadd;border-radius:11px;background:#fff;color:#47513f;font:inherit;font-weight:450;outline:none}
+.mail-compose-fields input:focus,.mail-composer-body:focus{border-color:#a7b995;box-shadow:0 0 0 3px #dfe8d64d}
+.mail-compose-message-label{display:grid;grid-template-columns:1fr;gap:8px;padding:12px 24px 0;color:#65715b;font-size:12px;font-weight:650}
+.mail-composer-body{display:block;width:100%;min-height:150px;padding:14px 15px;border:1px solid #e5eadd;border-radius:12px;background:#fff;color:#46513f;font:inherit;font-size:13px;line-height:1.9;resize:vertical;outline:none}
+.mail-compose-message-label .mail-composer-body{min-height:190px}
+.mail-compose-attachments{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 24px 4px}
+.mail-attach-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #dfe7d7;border-radius:11px;background:linear-gradient(145deg,#fff,#f2f6ed);color:#61764c;font-size:12px;font-weight:700;cursor:pointer}
+.mail-attach-button input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.mail-compose-attachments small,.mail-composer-limit{color:#9aa391;font-size:10px}
+.mail-selected-files{display:grid;gap:7px;padding:10px 24px 3px}
+.mail-selected-files>span{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 11px;border:1px solid #e8ede3;border-radius:10px;background:#fbfcf9;color:#65735a;font-size:11px;overflow-wrap:anywhere}
+.mail-selected-files>span>svg{flex:0 0 auto;color:#879878}
+.mail-selected-files>span small{margin-right:auto;flex:0 0 auto;color:#9aa391;font-size:9px}
+.mail-selected-files>span button{display:grid;place-items:center;width:25px;height:25px;flex:0 0 auto;border:0;border-radius:7px;background:#f7ecea;color:#a76f67}
+.mail-compose-footer{display:flex;justify-content:flex-start;gap:9px;padding:18px 24px 22px;margin-top:12px;border-top:1px solid #edf0e9}
+.mail-compose-cancel,.mail-send-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:0 17px;border-radius:11px;font-size:12px;font-weight:700}
+.mail-compose-cancel{border:1px solid #e5eadd;background:#fff;color:#77836b}
+.mail-send-button{border:1px solid #71875b;background:linear-gradient(145deg,#82996a,#657e4f);color:#fff;box-shadow:0 5px 13px #73875a25}
+.mail-send-button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.mail-composer-reply{display:block;margin:20px 0 4px;padding:16px;border:1px solid #e6ecdf;border-radius:15px;background:linear-gradient(145deg,#fff,#fafcf8);box-shadow:0 5px 18px #33432208}
+.mail-composer-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mail-composer-heading>div{display:grid;gap:3px;min-width:0}
+.mail-composer-heading b{color:#4d5a43;font-size:12px}
+.mail-composer-heading small{color:#8d9882;font-size:10px}
+.mail-composer-reply .mail-composer-body{min-height:120px}
+.mail-composer-bottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:11px}
+.mail-composer-bottom .mail-send-button{margin-right:auto}
+@media(max-width:700px){
+ .mail-compose-overlay{align-items:end;padding:8px}
+ .mail-compose-dialog{width:100%;max-height:92dvh;border-radius:18px 18px 12px 12px}
+ .mail-compose-header{padding:17px 15px 13px}
+ .mail-compose-header h3{font-size:16px}
+ .mail-compose-fields{padding:14px 15px 5px;gap:10px}
+ .mail-compose-fields label{grid-template-columns:1fr;gap:6px}
+ .mail-compose-fields input{height:43px;font-size:16px}
+ .mail-compose-message-label{padding:10px 15px 0}
+ .mail-compose-message-label .mail-composer-body{min-height:155px;font-size:16px}
+ .mail-compose-attachments{padding:12px 15px 3px}
+ .mail-selected-files{padding:9px 15px 2px}
+ .mail-compose-footer{padding:14px 15px 17px}
+ .mail-compose-cancel,.mail-send-button{flex:1;min-height:42px;padding:0 10px;font-size:11px}
+ .mail-composer-reply{padding:12px}
+ .mail-composer-reply .mail-composer-body{font-size:16px}
+ .mail-composer-bottom .mail-send-button{flex:0 0 auto}
+}
