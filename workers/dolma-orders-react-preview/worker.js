@@ -43,7 +43,7 @@ async function listPreviewCatalog(request, env, origin) {
       "FROM categories WHERE active=1 ORDER BY sort_order,id"
     ).all(),
     env.DB.prepare(
-      "SELECT p.product_id,p.name,p.detail,p.category,p.price,p.sort_order " +
+      "SELECT p.product_id,p.name,p.detail,p.category,p.price,p.image_url,p.sort_order " +
       "FROM products p INNER JOIN categories c ON c.id=p.category " +
       "WHERE p.active=1 AND c.active=1 " +
       "ORDER BY c.sort_order,c.id,p.sort_order,p.name"
@@ -72,6 +72,7 @@ async function listPreviewCatalog(request, env, origin) {
     detail: String(row.detail || ""),
     category: String(row.category || ""),
     price: Number(row.price || 0),
+    image_url: String(row.image_url || ""),
     sort_order: Number(row.sort_order || 0)
   }));
   return json({ ok: true, categories, products, preview: true }, 200, origin);
