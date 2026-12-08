@@ -329,3 +329,12 @@
 ### اختبارات CI
 - آخر commit اختُبر بنجاح قبل تحديث هذه الفقرة: `3b9a3610470f2157b7a7152c6f36460fb8a10af4`.
 - React migration build `48046483412` وAdmin checks `48046483392` نجحا بالكامل؛ تضمنت الاختبارات typecheck، parity، stability، build، 6 Orders tests، و2 Auth tests.
+
+
+### تحقق نشر واجهة المتجر — 2026-12-08 (نتيجة نهائية)
+- Pages deployment `64f401e8-8ace-4900-a44b-d126f2c33583` اكتمل بجميع المراحل `build` و`deploy` بنجاح على commit `41d7f1cb59176c927218e1c410d5db66b13a0d3d`.
+- aliases الإنتاجية الحالية لهذا النشر: `https://dolma.cc` و`https://www.dolma.cc`.
+- فرع Pages الإنتاجي الحالي `admin/owner-control-center-live`؛ Build command ومجلد الجذر لم يتغيرا.
+- التحذير الوحيد في سجل البناء أن إحدى حزم JS أكبر من 500 kB بعد التصغير؛ البناء والنشر نجحا. هذا تحسين أداء لاحق وليس فشل إطلاق.
+- لوحة الإدارة `dolma-admin`: تم ربط إعداد الإنتاج بـ`AUTH_DB` و`ORDERS_DB` وضبط فرع الإصدار، مع بقاء جميع deployments معطّلة وعدم إضافة أي D1 binding لبيئة Preview. لم يتم النشر ولم يضف `ADMIN_PASSWORD` بعد، لذلك لم يُضف نطاق `admin.dolma.cc`.
+- اختبار HTTP خارجي مباشر للكتالوج وOTP وإرسال طلب فعلي إلى Telegram لم يتوفر من بيئة التنفيذ؛ يجب إجراؤه كاختبار نهائي بعد إعداد كلمة مرور المالك.
