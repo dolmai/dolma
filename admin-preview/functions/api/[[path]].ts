@@ -2,8 +2,10 @@ interface Env {
   AUTH_DB: D1Database;
   ORDERS_DB: D1Database;
   ADMIN_PASSWORD: string;
+  MAIL_DB?: D1Database;
   MAIL_ATTACHMENTS?: R2Bucket;
   RESEND_API_PREVIEW?: string;
+  RESEND_API?: string;
 }
 
 const COOKIE = "__Host-dolma_admin";
@@ -153,9 +155,11 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   // Private email inbox: owner-only access through the existing HttpOnly admin session.
   const mailboxNames = ["support@dolma.cc","info@dolma.cc","mail-test@dolma.cc"];
+  const mailDb = env.MAIL_DB || mailDb;
+  const production = isProductionHost(url.hostname);
+  const resendKey = production ? env.RESEND_API : env.RESEND_API_PREVIEW;
 
   if (path === "/api/mail/storage" && method === "GET") {
-    if (isProductionHost(url.hostname)) return json({error:"مؤشرات مخزن البريد متاحة في المعاينة فقط حالياً."},403);
     if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن مرفقات البريد غير مربوط ببيئة المعاينة"},503);
     let cursor: string | undefined;
     let pages = 0;
@@ -171,13 +175,13 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       truncated = page.truncated;
       cursor = page.cursor;
     } while (truncated && pages < maxPages);
-    const attachments = await env.AUTH_DB.prepare(
+    const attachments = await mailDb.prepare(
       "SELECT COUNT(*) AS count,COALESCE(SUM(size_bytes),0) AS bytes FROM inbox_attachments"
     ).first<{count:number;bytes:number}>();
     const freeTierBytes = 10_000_000_000;
     return json({
       ok:true,
-      bucket:"dolma-mailbox-attachments-preview",
+      bucket:production ? "dolma-mailbox-attachments-prod" : "dolma-mailbox-attachments-preview",
       storageClass:"Standard",
       objectCount,
       payloadBytes,
@@ -193,12 +197,12 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   if (path === "/api/mail/summary" && method === "GET") {
-    const rows = await env.AUTH_DB.prepare(
+    const rows = await mailDb.prepare(
       "SELECT mailbox,COUNT(*) AS total,SUM(CASE WHEN status='unread' THEN 1 ELSE 0 END) AS unread,SUM(CASE WHEN status='archived' THEN 1 ELSE 0 END) AS archived FROM inbox_threads GROUP BY mailbox"
     ).all<{mailbox:string;total:number;unread:number;archived:number}>();
     const summary: Record<string,{total:number;unread:number;archived:number}> = Object.fromEntries(mailboxNames.map(name => [name,{total:0,unread:0,archived:0}]));
     for (const row of rows.results || []) if (summary[row.mailbox]) summary[row.mailbox] = {total:Number(row.total||0),unread:Number(row.unread||0),archived:Number(row.archived||0)};
-    return json({ok:true,summary,send_ready:!!env.RESEND_API_PREVIEW,send_provider:"Resend"});
+    return json({ok:true,summary,send_ready:!!resendKey,send_provider:"Resend"});
   }
 
   if (path === "/api/mail/threads" && method === "GET") {
@@ -225,14 +229,14 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       params.push(search,search,search,search);
     }
     const baseWhere = conditions.join(" AND ");
-    const count = await env.AUTH_DB.prepare("SELECT COUNT(*) AS total FROM inbox_threads t WHERE "+baseWhere).bind(...params).first<{total:number}>();
+    const count = await mailDb.prepare("SELECT COUNT(*) AS total FROM inbox_threads t WHERE "+baseWhere).bind(...params).first<{total:number}>();
     let pageWhere = baseWhere;
     const pageParams = params.slice();
     if (cursorRaw) {
       pageWhere += " AND (t.last_message_at<? OR (t.last_message_at=? AND t.id<?))";
       pageParams.push(cursorTime,cursorTime,cursorId);
     }
-    const rows = await env.AUTH_DB.prepare(
+    const rows = await mailDb.prepare(
       "SELECT t.id,t.mailbox,t.sender_email,t.sender_name,t.subject,t.status,t.created_at,t.updated_at,t.last_message_at,t.message_count," +
       "(SELECT m.text_body FROM inbox_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.rowid DESC LIMIT 1) AS snippet," +
       "(SELECT m.direction FROM inbox_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.rowid DESC LIMIT 1) AS last_direction," +
@@ -247,14 +251,14 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const mailThreadMatch = path.match(/^\/api\/mail\/threads\/([a-f0-9]{32})$/);
   if (mailThreadMatch && method === "GET") {
-    const thread = await env.AUTH_DB.prepare(
+    const thread = await mailDb.prepare(
       "SELECT id,mailbox,sender_email,sender_name,subject,status,created_at,updated_at,last_message_at,message_count FROM inbox_threads WHERE id=?"
     ).bind(mailThreadMatch[1]).first<{id:string;mailbox:string}>();
     if (!thread || !mailboxNames.includes(thread.mailbox) || (isProductionHost(url.hostname) && thread.mailbox==="mail-test@dolma.cc")) return json({error:"المحادثة غير موجودة"},404);
-    const messages = await env.AUTH_DB.prepare(
+    const messages = await mailDb.prepare(
       "SELECT id,thread_id,direction,from_email,to_email,subject,text_body,message_id,in_reply_to,references_header,delivery_status,provider_message_id,forward_status,forward_error,created_at FROM inbox_messages WHERE thread_id=? ORDER BY created_at ASC,rowid ASC"
     ).bind(thread.id).all();
-    const attachmentRows = await env.AUTH_DB.prepare(
+    const attachmentRows = await mailDb.prepare(
       "SELECT a.id,a.message_id,a.filename,a.content_type,a.size_bytes FROM inbox_attachments a JOIN inbox_messages m ON m.id=a.message_id WHERE m.thread_id=? ORDER BY m.created_at ASC,a.rowid ASC"
     ).bind(thread.id).all<{id:string;message_id:string;filename:string;content_type:string;size_bytes:number}>();
     const attachmentsByMessage: Record<string,unknown[]> = {};
@@ -266,11 +270,11 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const mailThreadAction = path.match(/^\/api\/mail\/threads\/([a-f0-9]{32})\/(read|unread|archive|restore)$/);
   if (mailThreadAction && method === "POST") {
-    const thread = await env.AUTH_DB.prepare("SELECT id,mailbox,status FROM inbox_threads WHERE id=?").bind(mailThreadAction[1]).first<{id:string;mailbox:string;status:string}>();
+    const thread = await mailDb.prepare("SELECT id,mailbox,status FROM inbox_threads WHERE id=?").bind(mailThreadAction[1]).first<{id:string;mailbox:string;status:string}>();
     if (!thread || !mailboxNames.includes(thread.mailbox) || (isProductionHost(url.hostname) && thread.mailbox==="mail-test@dolma.cc")) return json({error:"المحادثة غير موجودة"},404);
     const action = mailThreadAction[2];
     const nextStatus = action === "unread" ? "unread" : action === "archive" ? "archived" : "read";
-    await env.AUTH_DB.prepare("UPDATE inbox_threads SET status=?,updated_at=? WHERE id=?").bind(nextStatus,now(),thread.id).run();
+    await mailDb.prepare("UPDATE inbox_threads SET status=?,updated_at=? WHERE id=?").bind(nextStatus,now(),thread.id).run();
     if (action === "archive" || action === "restore") await audit(env.AUTH_DB,action === "archive" ? "أرشفة رسالة بريدية" : "استعادة رسالة بريدية","mail_thread",thread.id,{mailbox:thread.mailbox},session.label);
     return json({ok:true,status:nextStatus});
   }
@@ -278,13 +282,12 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const mailThreadDeleteMatch = path.match(/^\/api\/mail\/threads\/([a-f0-9]{32})\/delete$/);
   if (mailThreadDeleteMatch && method === "POST") {
-    if (isProductionHost(url.hostname)) return json({error:"الحذف النهائي مفعّل في المعاينة فقط حالياً."},403);
-    const thread = await env.AUTH_DB.prepare(
+    const thread = await mailDb.prepare(
       "SELECT id,mailbox,message_count FROM inbox_threads WHERE id=?"
     ).bind(mailThreadDeleteMatch[1]).first<{id:string;mailbox:string;message_count:number}>();
     if (!thread || !mailboxNames.includes(thread.mailbox)) return json({error:"المحادثة غير موجودة"},404);
     if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن R2 غير مربوط؛ لم يتم حذف أي سجل"},503);
-    const attachmentRows = await env.AUTH_DB.prepare(
+    const attachmentRows = await mailDb.prepare(
       "SELECT object_key,size_bytes FROM inbox_attachments WHERE message_id IN (SELECT id FROM inbox_messages WHERE thread_id=?)"
     ).bind(thread.id).all<{object_key:string;size_bytes:number}>();
     const keys = (attachmentRows.results || []).map(item => item.object_key);
@@ -296,7 +299,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       return json({error:"تعذر حذف ملفات المحادثة من R2؛ لم تُحذف سجلات D1. أعد المحاولة بعد التحقق من الاتصال."},502);
     }
     try {
-      await env.AUTH_DB.prepare("DELETE FROM inbox_threads WHERE id=?").bind(thread.id).run();
+      await mailDb.prepare("DELETE FROM inbox_threads WHERE id=?").bind(thread.id).run();
     } catch (error) {
       console.error("Mailbox D1 thread deletion failed after R2 deletion",{threadId:thread.id,error});
       return json({error:"حُذفت ملفات R2 لكن تعذر حذف سجل D1. السجل ما زال موجوداً؛ أعد تنفيذ الحذف لمعالجة المتبقي."},500);
@@ -320,7 +323,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const mailMessageDeleteMatch = path.match(/^\/api\/mail\/messages\/([a-f0-9]{32})\/delete$/);
   if (mailMessageDeleteMatch && method === "POST") {
     if (isProductionHost(url.hostname)) return json({error:"الحذف النهائي مفعّل في المعاينة فقط حالياً."},403);
-    const message = await env.AUTH_DB.prepare(
+    const message = await mailDb.prepare(
       "SELECT m.id,m.thread_id,m.direction,t.mailbox,t.sender_email,t.sender_name,t.subject,t.original_message_id,t.status " +
       "FROM inbox_messages m JOIN inbox_threads t ON t.id=m.thread_id WHERE m.id=?"
     ).bind(mailMessageDeleteMatch[1]).first<{
@@ -329,7 +332,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     }>();
     if (!message || !mailboxNames.includes(message.mailbox)) return json({error:"الرسالة غير موجودة"},404);
     if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن R2 غير مربوط؛ لم يتم حذف أي سجل"},503);
-    const attachmentRows = await env.AUTH_DB.prepare(
+    const attachmentRows = await mailDb.prepare(
       "SELECT object_key,size_bytes FROM inbox_attachments WHERE message_id=?"
     ).bind(message.id).all<{object_key:string;size_bytes:number}>();
     const keys = (attachmentRows.results || []).map(item => item.object_key);
@@ -341,15 +344,15 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       return json({error:"تعذر حذف مرفقات الرسالة من R2؛ لم تُحذف سجلات D1. أعد المحاولة بعد التحقق من الاتصال."},502);
     }
     try {
-      await env.AUTH_DB.batch([
-        env.AUTH_DB.prepare("DELETE FROM inbox_attachments WHERE message_id=?").bind(message.id),
-        env.AUTH_DB.prepare("DELETE FROM inbox_messages WHERE id=?").bind(message.id)
+      await mailDb.batch([
+        mailDb.prepare("DELETE FROM inbox_attachments WHERE message_id=?").bind(message.id),
+        mailDb.prepare("DELETE FROM inbox_messages WHERE id=?").bind(message.id)
       ]);
     } catch (error) {
       console.error("Mailbox D1 message deletion failed after R2 deletion",{messageId:message.id,error});
       return json({error:"حُذفت ملفات R2 لكن تعذر حذف سجل الرسالة من D1. أعد المحاولة لمعالجة المتبقي."},500);
     }
-    const remaining = await env.AUTH_DB.prepare(
+    const remaining = await mailDb.prepare(
       "SELECT id,direction,from_email,to_email,subject,message_id,created_at FROM inbox_messages WHERE thread_id=? ORDER BY created_at ASC,rowid ASC"
     ).bind(message.thread_id).all<{
       id:string;direction:string;from_email:string;to_email:string;subject:string;
@@ -358,14 +361,14 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const rows = remaining.results || [];
     const threadDeleted = rows.length === 0;
     if (threadDeleted) {
-      await env.AUTH_DB.prepare("DELETE FROM inbox_threads WHERE id=?").bind(message.thread_id).run();
+      await mailDb.prepare("DELETE FROM inbox_threads WHERE id=?").bind(message.thread_id).run();
     } else {
       const firstInbound = rows.find(item => item.direction === "inbound") || rows[0];
       const last = rows[rows.length-1];
       const senderEmail = firstInbound.direction === "inbound" ? firstInbound.from_email : firstInbound.to_email;
       const subject = firstInbound.subject || message.subject || "(بدون عنوان)";
       const originalMessageId = firstInbound.direction === "inbound" ? firstInbound.message_id : null;
-      await env.AUTH_DB.prepare(
+      await mailDb.prepare(
         "UPDATE inbox_threads SET original_message_id=?,sender_email=?,subject=?,created_at=?,updated_at=?,last_message_at=?,message_count=? WHERE id=?"
       ).bind(
         originalMessageId,senderEmail,subject,rows[0].created_at,now(),last.created_at,rows.length,message.thread_id
@@ -390,8 +393,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const mailAttachmentDeleteMatch = path.match(/^\/api\/mail\/attachments\/([a-f0-9]{32})\/delete$/);
   if (mailAttachmentDeleteMatch && method === "POST") {
-    if (isProductionHost(url.hostname)) return json({error:"الحذف النهائي للمرفقات مفعّل في المعاينة فقط حالياً."},403);
-    const attachment = await env.AUTH_DB.prepare(
+    const attachment = await mailDb.prepare(
       "SELECT a.id,a.message_id,a.object_key,a.size_bytes,t.id AS thread_id,t.mailbox FROM inbox_attachments a " +
       "JOIN inbox_messages m ON m.id=a.message_id JOIN inbox_threads t ON t.id=m.thread_id WHERE a.id=?"
     ).bind(mailAttachmentDeleteMatch[1]).first<{
@@ -406,7 +408,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       return json({error:"تعذر حذف الملف من R2؛ بقي سجل المرفق كما هو. أعد المحاولة بعد التحقق من الاتصال."},502);
     }
     try {
-      await env.AUTH_DB.prepare("DELETE FROM inbox_attachments WHERE id=?").bind(attachment.id).run();
+      await mailDb.prepare("DELETE FROM inbox_attachments WHERE id=?").bind(attachment.id).run();
     } catch (error) {
       console.error("Mailbox D1 attachment deletion failed after R2 deletion",{attachmentId:attachment.id,error});
       return json({error:"حُذف الملف من R2 لكن تعذر حذف سجل المرفق من D1. أعد المحاولة لمعالجة السجل المتبقي."},500);
@@ -430,7 +432,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const mailAttachmentMatch = path.match(/^\/api\/mail\/attachments\/([a-f0-9]{32})$/);
   if (mailAttachmentMatch && method === "GET") {
     if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن مرفقات البريد غير مربوط ببيئة المعاينة"},503);
-    const attachment = await env.AUTH_DB.prepare(
+    const attachment = await mailDb.prepare(
       "SELECT a.id,a.filename,a.content_type,a.object_key,t.mailbox FROM inbox_attachments a JOIN inbox_messages m ON m.id=a.message_id JOIN inbox_threads t ON t.id=m.thread_id WHERE a.id=?"
     ).bind(mailAttachmentMatch[1]).first<{id:string;filename:string;content_type:string;object_key:string;mailbox:string}>();
     if (!attachment || (isProductionHost(url.hostname) && attachment.mailbox==="mail-test@dolma.cc")) return json({error:"المرفق غير موجود"},404);
@@ -453,8 +455,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const mailReplyMatch = path.match(/^\/api\/mail\/threads\/([a-f0-9]{32})\/reply$/);
   if (((mailReplyMatch && method === "POST") || (path === "/api/mail/send" && method === "POST"))) {
-    if (isProductionHost(url.hostname)) return json({error:"إرسال البريد مفعّل في المعاينة فقط حالياً."},403);
-    if (!env.RESEND_API_PREVIEW) return json({error:"مفتاح Resend غير مربوط ببيئة المعاينة."},503);
+    if (!resendKey) return json({error: production ? "إرسال البريد الإنتاجي متوقف لحين ربط مفتاح Resend الإنتاجي." : "مفتاح Resend غير مربوط ببيئة المعاينة."},503);
     let body: {text?:unknown;to?:unknown;subject?:unknown;mailbox?:unknown};
     let uploadedFiles: File[] = [];
     try {
@@ -478,12 +479,12 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     let inReplyTo: string|null = null;
     let referencesHeader = "";
     if (mailReplyMatch) {
-      thread = await env.AUTH_DB.prepare("SELECT id,mailbox,sender_email,sender_name,subject,original_message_id FROM inbox_threads WHERE id=?")
+      thread = await mailDb.prepare("SELECT id,mailbox,sender_email,sender_name,subject,original_message_id FROM inbox_threads WHERE id=?")
         .bind(mailReplyMatch[1]).first<{id:string;mailbox:string;sender_email:string;sender_name:string;subject:string;original_message_id:string|null}>();
       if (!thread || !mailboxNames.includes(thread.mailbox)) return json({error:"المحادثة غير موجودة."},404);
       toEmail = thread.sender_email.trim().toLowerCase();
       subject = thread.subject.toLowerCase().startsWith("re:") ? thread.subject : "Re: " + thread.subject;
-      const lastInbound = await env.AUTH_DB.prepare("SELECT message_id,references_header FROM inbox_messages WHERE thread_id=? AND direction='inbound' ORDER BY created_at DESC,rowid DESC LIMIT 1")
+      const lastInbound = await mailDb.prepare("SELECT message_id,references_header FROM inbox_messages WHERE thread_id=? AND direction='inbound' ORDER BY created_at DESC,rowid DESC LIMIT 1")
         .bind(thread.id).first<{message_id:string|null;references_header:string|null}>();
       inReplyTo = lastInbound?.message_id || thread.original_message_id || null;
       referencesHeader = [lastInbound?.references_header || "",inReplyTo || ""].join(" ").trim().slice(0,4000);
@@ -491,18 +492,18 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       toEmail = typeof body.to === "string" ? body.to.trim().toLowerCase() : "";
       subject = typeof body.subject === "string" ? body.subject.trim().slice(0,500) : "";
       const requestedMailbox = typeof body.mailbox === "string" ? body.mailbox.trim().toLowerCase() : "mail-test@dolma.cc";
-      if (requestedMailbox !== "mail-test@dolma.cc") return json({error:"الإرسال الجديد مسموح من صندوق الاختبار فقط."},400);
+      if (production ? !["support@dolma.cc","info@dolma.cc"].includes(requestedMailbox) : requestedMailbox !== "mail-test@dolma.cc") return json({error: production ? "الإرسال مسموح من صناديق الدعم والمعلومات فقط." : "الإرسال الجديد مسموح من صندوق الاختبار فقط."},400);
       if (!emailPattern.test(toEmail) || toEmail.length > 254) return json({error:"أدخل بريداً إلكترونياً صحيحاً."},400);
       if (!subject) return json({error:"اكتب عنوان الرسالة."},400);
       thread = {id:randomToken().slice(0,32),mailbox:requestedMailbox,sender_email:toEmail,sender_name:"",subject,original_message_id:null};
-      await env.AUTH_DB.prepare("INSERT INTO inbox_threads(id,mailbox,original_message_id,sender_email,sender_name,subject,status,created_at,updated_at,last_message_at,message_count) VALUES(?,?,NULL,?,'',?,'read',?,?,?,0)")
+      await mailDb.prepare("INSERT INTO inbox_threads(id,mailbox,original_message_id,sender_email,sender_name,subject,status,created_at,updated_at,last_message_at,message_count) VALUES(?,?,NULL,?,'',?,'read',?,?,?,0)")
         .bind(thread.id,thread.mailbox,toEmail,subject,now(),now(),now()).run();
     }
     if (!emailPattern.test(toEmail) || toEmail.length > 254) return json({error:"عنوان المستلم غير صالح."},400);
     const messageId = randomToken().slice(0,32);
     const rfcMessageId = "<" + messageId + "@dolma.cc>";
     const stamp = now();
-    await env.AUTH_DB.prepare("INSERT INTO inbox_messages(id,thread_id,direction,from_email,to_email,subject,text_body,message_id,in_reply_to,references_header,delivery_status,provider_message_id,forward_status,created_at,created_by) VALUES(?,?,'outbound',?,?,?,?,?,?,?,'pending',NULL,'not_applicable',?,?)")
+    await mailDb.prepare("INSERT INTO inbox_messages(id,thread_id,direction,from_email,to_email,subject,text_body,message_id,in_reply_to,references_header,delivery_status,provider_message_id,forward_status,created_at,created_by) VALUES(?,?,'outbound',?,?,?,?,?,?,?,'pending',NULL,'not_applicable',?,?)")
       .bind(messageId,thread.id,thread.mailbox,toEmail,subject,textBody,rfcMessageId,inReplyTo,referencesHeader,stamp,session.label).run();
     try {
       const headers: Record<string,string> = {"X-Entity-Ref-ID":messageId};
@@ -517,7 +518,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
         const objectKey = "mail-outbound/"+thread.id+"/"+messageId+"/"+attachmentId;
         await env.MAIL_ATTACHMENTS!.put(objectKey,bytes,{httpMetadata:{contentType:file.type || "application/octet-stream"}});
         try {
-          await env.AUTH_DB.prepare("INSERT INTO inbox_attachments(id,message_id,filename,content_type,size_bytes,object_key) VALUES(?,?,?,?,?,?)")
+          await mailDb.prepare("INSERT INTO inbox_attachments(id,message_id,filename,content_type,size_bytes,object_key) VALUES(?,?,?,?,?,?)")
             .bind(attachmentId,messageId,file.name,file.type || "application/octet-stream",file.size,objectKey).run();
         } catch (error) {
           await env.MAIL_ATTACHMENTS!.delete(objectKey);
@@ -527,23 +528,23 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       }
       const sent = await fetch("https://api.resend.com/emails",{
         method:"POST",
-        headers:{"authorization":"Bearer "+env.RESEND_API_PREVIEW,"content-type":"application/json"},
+        headers:{"authorization":"Bearer "+resendKey,"content-type":"application/json"},
         body:JSON.stringify({from:"Dolma Support <"+thread.mailbox+">",to:[toEmail],subject,text:textBody,headers,...(resendAttachments.length?{attachments:resendAttachments}:{})})
       });
       const payload = await sent.json().catch(()=>({})) as {id?:unknown;message?:unknown;error?:unknown};
       if (!sent.ok || typeof payload.id !== "string") {
-        await env.AUTH_DB.prepare("UPDATE inbox_messages SET delivery_status='failed',forward_error=? WHERE id=?")
+        await mailDb.prepare("UPDATE inbox_messages SET delivery_status='failed',forward_error=? WHERE id=?")
           .bind(("Resend: "+String(payload.message || payload.error || "send failed")).slice(0,500),messageId).run();
         return json({error:"Resend رفض الإرسال: "+String(payload.message || payload.error || "تحقق من نطاق الإرسال.").slice(0,300)},502);
       }
-      await env.AUTH_DB.prepare("UPDATE inbox_messages SET delivery_status='sent',provider_message_id=? WHERE id=?")
+      await mailDb.prepare("UPDATE inbox_messages SET delivery_status='sent',provider_message_id=? WHERE id=?")
         .bind(payload.id,messageId).run();
-      await env.AUTH_DB.prepare("UPDATE inbox_threads SET updated_at=?,last_message_at=?,message_count=message_count+1,status='read' WHERE id=?")
+      await mailDb.prepare("UPDATE inbox_threads SET updated_at=?,last_message_at=?,message_count=message_count+1,status='read' WHERE id=?")
         .bind(stamp,stamp,thread.id).run();
       await audit(env.AUTH_DB,mailReplyMatch?"إرسال رد بريدي":"إرسال رسالة بريدية","mail_message",messageId,{mailbox:thread.mailbox,to:toEmail,provider:"Resend",attachments:uploadedFiles.length,attachmentBytes:totalUploadBytes},session.label);
       return json({ok:true,threadId:thread.id,messageId,providerMessageId:payload.id});
     } catch (error) {
-      await env.AUTH_DB.prepare("UPDATE inbox_messages SET delivery_status='failed',forward_error=? WHERE id=?")
+      await mailDb.prepare("UPDATE inbox_messages SET delivery_status='failed',forward_error=? WHERE id=?")
         .bind((error instanceof Error?error.message:"تعذر الاتصال بـResend").slice(0,500),messageId).run().catch(()=>{});
       return json({error:"تعذر الاتصال بخدمة Resend. سُجلت محاولة الإرسال كفاشلة."},502);
     }
