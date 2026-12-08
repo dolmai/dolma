@@ -6,7 +6,7 @@ These files are preparation drafts only. They are not connected to a deployment 
 |---|---|---|
 | auth/0001_admin_extension.sql | dolma-customer-auth-dev | Add missing admin notification/user/access-control tables and extend existing admin_sessions |
 | catalog/0001_catalog_schema.sql | dolma-orders | Add the shared categories/products schema without inserting catalog rows |
-| catalog/0002_catalog_seed.sql | dolma-orders | Insert six categories and 29 current React products with INSERT OR IGNORE; excludes legacy duplicate 55-piece row |
+| catalog/0002_catalog_seed.sql | dolma-orders | Insert six approved categories and 30 React catalog products with INSERT OR IGNORE, including distinct 40-piece and 55-piece grape boxes |
 | catalog/0003_orders_customer_link.sql | dolma-orders | Add nullable orders.customer_id required by Admin API; existing guest orders remain unchanged |
 
 ## Mandatory gates before execution
@@ -17,7 +17,7 @@ These files are preparation drafts only. They are not connected to a deployment 
 4. Run each draft against an isolated clone first.
 5. Review SQL effects and ensure no existing rows/tables are dropped or rewritten.
 6. Apply auth migration to dolma-customer-auth-dev and catalog migrations to dolma-orders separately, in numeric order, only after explicit approval.
-7. Review the seed's 29 product rows against the owner's final catalog; specifically confirm whether the current 20-piece grape product remains active. The old 55-piece duplicate is intentionally omitted because the owner previously changed 55 to 40.
+7. Review the seed's 29 product rows against the owner's final catalog; the owner confirmed the 55-piece grape box is an active kitchen menu item and it must remain alongside the 40-piece box.
 8. Afterward, update and test the production customer-auth Worker and Orders Worker before enabling Admin Pages.
 
 The catalog draft intentionally has no seed statements. The preview database contains test data and must not be copied wholesale.
