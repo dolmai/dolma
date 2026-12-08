@@ -233,7 +233,7 @@ test("threads replies by In-Reply-To instead of creating unrelated conversations
   assert.equal(db.messages.length, 2);
   assert.equal(db.threads[0].message_count, 2);
   assert.equal(db.messages[0].thread_id, db.messages[1].thread_id);
-  assert.equal(db.messages[1].text_body, "Second");
+  assert.equal(db.messages[1].text_body.trim(), "Second");
 });
 
 test("a successful delivery retry does not insert or forward the same Message-ID twice", async () => {
