@@ -49,6 +49,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_inbox_messages_message_id
   ON inbox_messages(thread_id, message_id)
   WHERE message_id IS NOT NULL;
 
+CREATE INDEX IF NOT EXISTS idx_inbox_messages_recipient_message_id
+  ON inbox_messages(to_email, message_id)
+  WHERE message_id IS NOT NULL;
+
 CREATE INDEX IF NOT EXISTS idx_inbox_messages_thread_created
   ON inbox_messages(thread_id, created_at ASC);
 
