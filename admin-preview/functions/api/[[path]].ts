@@ -491,7 +491,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       toEmail = typeof body.to === "string" ? body.to.trim().toLowerCase() : "";
       subject = typeof body.subject === "string" ? body.subject.trim().slice(0,500) : "";
       const requestedMailbox = typeof body.mailbox === "string" ? body.mailbox.trim().toLowerCase() : "mail-test@dolma.cc";
-      if (production ? !["support@dolma.cc","info@dolma.cc"].includes(requestedMailbox) : requestedMailbox !== "mail-test@dolma.cc") return json({error: production ? "الإرسال مسموح من صناديق الدعم والمعلومات فقط." : "الإرسال الجديد مسموح من صندوق الاختبار فقط."},400);
+      if (!mailboxNames.includes(requestedMailbox) || (production && requestedMailbox === "mail-test@dolma.cc")) return json({error:"عنوان الإرسال غير متاح في هذه البيئة."},400);
       if (!emailPattern.test(toEmail) || toEmail.length > 254) return json({error:"أدخل بريداً إلكترونياً صحيحاً."},400);
       if (!subject) return json({error:"اكتب عنوان الرسالة."},400);
       thread = {id:randomToken().slice(0,32),mailbox:requestedMailbox,sender_email:toEmail,sender_name:"",subject,original_message_id:null};
