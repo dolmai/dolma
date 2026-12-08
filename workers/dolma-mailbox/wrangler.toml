@@ -1,16 +1,18 @@
-name = "dolma-mailbox"
+name = "dolma-mailbox-preview"
 main = "dist/worker.js"
 compatibility_date = "2026-12-08"
 workers_dev = true
 
+# Safe default: this config is for preview only, never the production auth database.
 [[d1_databases]]
 binding = "MAIL_DB"
-database_name = "dolma-customer-auth-dev"
-database_id = "87cd609c-e3bd-4469-9be7-10550b90e2e0"
+database_name = "dolma-owner-auth-preview"
+database_id = "34e31a11-dc97-4000-b423-c3eb6fdd6e89"
 
+# Create/verify this private preview bucket before any preview deployment.
 [[r2_buckets]]
 binding = "MAIL_ATTACHMENTS"
-bucket_name = "dolma-mailbox-attachments"
+bucket_name = "dolma-mailbox-attachments-preview"
 
 [vars]
 FORWARD_TO_EMAIL = "bblaock@gmail.com"
