@@ -71,6 +71,11 @@ function R2Gauge({ label, value, suffix, percent, severityPercent = percent, hin
 }) {
   const safePercent = Math.max(0, Math.min(100, Number.isFinite(percent) ? percent : 0));
   const safeSeverity = Math.max(0, Math.min(100, Number.isFinite(severityPercent) ? severityPercent : 0));
+  const displayPercent = safePercent > 0 && safePercent < 0.001
+    ? "<0.001%"
+    : safePercent < 1
+      ? safePercent.toFixed(3) + "%"
+      : safePercent.toFixed(1) + "%";
   const tone = safeSeverity < 25 ? "green" : safeSeverity < 50 ? "yellow" : safeSeverity < 75 ? "orange" : safeSeverity < 90 ? "deep-orange" : "red";
   const circumference = 2 * Math.PI * 45;
   const arcLength = circumference * 0.75;
@@ -78,7 +83,7 @@ function R2Gauge({ label, value, suffix, percent, severityPercent = percent, hin
   return (
     <div className={"r2-gauge " + (compact ? "compact" : "")} data-tone={tone}>
       <div className="r2-gauge-dial">
-        <svg viewBox="0 0 120 120" role="img" aria-label={label + ": " + safePercent.toFixed(1) + "% · " + value}>
+        <svg viewBox="0 0 120 120" role="img" aria-label={label + ": " + displayPercent + " · " + value}>
           <circle className="r2-gauge-track" cx="60" cy="60" r="45"/>
           <circle className="r2-gauge-progress" cx="60" cy="60" r="45"
             style={{ strokeDasharray: arcLength + " " + (circumference - arcLength), strokeDashoffset: offset }}/>
@@ -89,7 +94,7 @@ function R2Gauge({ label, value, suffix, percent, severityPercent = percent, hin
           <circle className="r2-gauge-hub" cx="60" cy="60" r="3.5"/>
         </svg>
         <div className="r2-gauge-center">
-          <strong>{safePercent.toFixed(1)}%</strong>
+          <strong>{displayPercent}</strong>
           <small>{suffix}</small>
         </div>
       </div>
