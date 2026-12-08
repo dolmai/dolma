@@ -115,7 +115,8 @@ export default function Mailbox() {
   );
   const availableMailboxes: MailboxName[] = isProduction
     ? ["support@dolma.cc", "info@dolma.cc"]
-    : ["support@dolma.cc", "info@dolma.cc", "mail-test@dolma.cc"];
+    : ["support@dolma.cc", "info@dolma.cc"];
+  const senderMailboxes: MailboxName[] = ["support@dolma.cc", "info@dolma.cc"];
 
   const [mailbox, setMailbox] = useState<MailboxName>(isProduction ? "support@dolma.cc" : "mail-test@dolma.cc");
   const [folder, setFolder] = useState<Folder>("inbox");
@@ -142,7 +143,7 @@ export default function Mailbox() {
   const [replyText, setReplyText] = useState("");
   const [composeOpen, setComposeOpen] = useState(false);
   const [composeTo, setComposeTo] = useState("");
-  const [composeMailbox, setComposeMailbox] = useState<MailboxName>("mail-test@dolma.cc");
+  const [composeMailbox, setComposeMailbox] = useState<MailboxName>("support@dolma.cc");
   const [composeSubject, setComposeSubject] = useState("");
   const [composeText, setComposeText] = useState("");
   const [replyFiles, setReplyFiles] = useState<File[]>([]);
@@ -335,11 +336,11 @@ export default function Mailbox() {
       payload.set("mailbox",composeMailbox); payload.set("to",composeTo);
       payload.set("subject",composeSubject); payload.set("text",composeText);
       composeFiles.forEach(file => payload.append("attachments",file,file.name));
-      const result = await mailApi<{threadId:string}>("/api/mail/send",{method:"POST",body:payload});
+      const result = await mailApi<{threadId:string;fromEmail:string}>("/api/mail/send",{method:"POST",body:payload});
       setComposeOpen(false); setComposeTo(""); setComposeSubject(""); setComposeText(""); setComposeFiles([]);
       setMailbox(composeMailbox); setFolder("all"); setSelectedId(null);
       await Promise.all([loadSummary(),loadThreads(false),loadStorage()]);
-      setNotice("تم إرسال الرسالة التجريبية عبر Resend. رقم المحادثة: " + result.threadId);
+      setNotice("تم الإرسال من " + result.fromEmail + " عبر Resend. رقم المحادثة: " + result.threadId);
     } catch(e) { setNotice(e instanceof Error ? e.message : "تعذر إرسال الرسالة"); }
     finally { setActionLoading(false); }
   };
@@ -366,7 +367,7 @@ export default function Mailbox() {
           <h2>البريد الوارد</h2>
           <p>إدارة الرسائل والمرفقات الخاصة بعناوين ست البيت من مكان واحد</p>
         </div>
-        <button className="mailbox-refresh" type="button" onClick={() => { setComposeMailbox(mailbox); setComposeOpen(true); }} disabled={isProduction}><Send size={15}/> رسالة جديدة</button>
+        <button className="mailbox-refresh" type="button" onClick={() => { setComposeMailbox(senderMailboxes.includes(mailbox) ? mailbox : "support@dolma.cc"); setComposeOpen(true); }} disabled={isProduction}><Send size={15}/> رسالة جديدة</button>
         <button className="mailbox-refresh" type="button" onClick={() => void refresh()} disabled={loading}>
           <RefreshCw size={15} className={loading ? "mailbox-spin" : ""}/> تحديث
         </button>
@@ -540,7 +541,26 @@ export default function Mailbox() {
           <section className="mail-compose-dialog" role="dialog" aria-modal="true" aria-labelledby="mailbox-compose-title">
             <header className="mail-compose-header"><span className="mail-composer-icon"><Mail size={19}/></span><div><h3 id="mailbox-compose-title">رسالة جديدة</h3><p>إرسال تجريبي معزول عن صندوق الزبائن</p></div><button type="button" onClick={()=>setComposeOpen(false)} disabled={actionLoading} aria-label="إغلاق"><X size={18}/></button></header>
             <div className="mail-compose-fields">
-              <label><span>إرسال من</span><select value={composeMailbox} onChange={event=>setComposeMailbox(event.target.value as MailboxName)}>{availableMailboxes.map(address=><option key={address} value={address}>{address}</option>)}</select></label>
+              <div className="mail-sender-picker" role="group" aria-label="اختيار عنوان المرسل">
+                <span className="mail-sender-picker-title">المرسل الفعلي للرسالة</span>
+                <div className="mail-sender-options">
+                  {senderMailboxes.map(address => {
+                    const isInfo = address === "info@dolma.cc";
+                    const selected = composeMailbox === address;
+                    return <button key={address} type="button" aria-pressed={selected}
+                      onClick={() => setComposeMailbox(address)}
+                      style={{flex:1,minWidth:0,padding:"13px 12px",borderRadius:14,border:selected?"2px solid #78834a":"1px solid #dfe3d5",background:selected?"linear-gradient(135deg,#f7f8ed,#ffffff)":"#fff",color:"#303522",textAlign:"right",cursor:"pointer",boxShadow:selected?"0 5px 16px rgba(93,105,55,.12)":"none"}}>
+                      <span style={{display:"flex",alignItems:"center",gap:8,fontWeight:800}}>
+                        <span aria-hidden="true" style={{width:10,height:10,borderRadius:20,background:selected?"#78834a":"#c6cbb8",display:"inline-block"}}/>
+                        {isInfo?"المعلومات العامة":"دعم الزبائن"}
+                        {selected && <span style={{marginInlineStart:"auto",fontSize:11,color:"#66723e"}}>محدد</span>}
+                      </span>
+                      <span dir="ltr" style={{display:"block",fontSize:12,marginTop:7,opacity:.78,textAlign:"left"}}>{address}</span>
+                    </button>;
+                  })}
+                </div>
+                <small style={{display:"block",marginTop:7,color:"#65704c"}}>سيظهر هذا العنوان في خانة «من» لدى المستلم.</small>
+              </div>
               <label><span>إلى</span><input type="email" dir="ltr" value={composeTo} onChange={event=>setComposeTo(event.target.value)} placeholder="recipient@example.com" autoComplete="off"/></label>
               <label><span>الموضوع</span><input value={composeSubject} onChange={event=>setComposeSubject(event.target.value)} maxLength={500} placeholder="عنوان الرسالة"/></label>
             </div>
