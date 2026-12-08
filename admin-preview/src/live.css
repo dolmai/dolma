@@ -260,6 +260,7 @@
 .mailbox-row-copy>small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#9aa194;font-size:9px;line-height:1.6;overflow-wrap:anywhere}
 .mailbox-row-tags{display:flex;gap:5px}
 .mailbox-row-tags em{font-size:8px;font-style:normal;color:#81906e;background:#f0f3eb;border-radius:10px;padding:2px 6px}
+.mailbox-row-tags .mailbox-row-attachments{display:inline-flex;align-items:center;gap:3px;color:#657d50;background:#edf2e7;padding:2px 6px}
 .mailbox-unread-dot{width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:#78925d;margin:5px 0 0}
 .mailbox-reader{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
 .mailbox-reader-empty{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:25px;color:#9aa391;text-align:center}
