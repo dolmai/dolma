@@ -131,9 +131,20 @@ function App(){
 
   const resetProduct=()=>{setProductDraft({product_id:'',name:'',detail:'',category:'',price:'',sort_order:'999'});setEditingProduct(null);};
   const saveProduct=async(e:React.FormEvent)=>{
-    e.preventDefault();setBusy(true);
+    e.preventDefault();
+    const id=productDraft.product_id.trim().toLowerCase();
+    const name=productDraft.name.trim();
+    const category=productDraft.category.trim();
+    const price=Number(productDraft.price);
+    const sortOrder=productDraft.sort_order.trim()===''?999:Number(productDraft.sort_order);
+    if(!editingProduct&&!/^[a-z0-9][a-z0-9_-]{1,59}$/.test(id)){notify('معرّف المنتج يجب أن يكون إنجليزياً، دون مسافات، وبطول 2 إلى 60 خانة');return;}
+    if(!editingProduct&&products.some(p=>p.product_id===id)){notify('هذا المعرّف مستخدم لمنتج آخر');return;}
+    if(!name||!category){notify('أدخل اسم المنتج والتصنيف');return;}
+    if(!Number.isSafeInteger(price)||price<100||price>10000000){notify('السعر يجب أن يكون رقماً صحيحاً بين 100 و10,000,000 دينار');return;}
+    if(!Number.isSafeInteger(sortOrder)||sortOrder<0||sortOrder>100000){notify('ترتيب العرض يجب أن يكون رقماً صحيحاً غير سالب');return;}
+    setBusy(true);
     try{
-      const payload={...productDraft,price:Number(productDraft.price),sort_order:Number(productDraft.sort_order)};
+      const payload={...productDraft,product_id:id,name,category,detail:productDraft.detail.trim(),price,sort_order:sortOrder};
       if(editingProduct) await api('/api/products/'+encodeURIComponent(editingProduct),{method:'PATCH',body:JSON.stringify(payload)});
       else await api('/api/products',{method:'POST',body:JSON.stringify(payload)});
       notify(editingProduct?'تم حفظ تعديلات المنتج':'تمت إضافة المنتج');resetProduct();await load();
@@ -201,15 +212,15 @@ function App(){
         {section==='orders'&&<section className="panel page-panel"><div className="panel-head"><div><h2>إدارة الطلبات</h2><p>طلبات بيئة الاختبار فقط · تحديث الحالة محفوظ في قاعدة البيانات</p></div><span className="count-pill">{orders.length} طلب</span></div><div className="table-scroll"><table className="data-table"><thead><tr><th>رقم الطلب والزبون</th><th>التفاصيل</th><th>الإجمالي</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td><b>{o.id}</b><small>{o.customer_name||'—'} · {o.customer_phone||'—'}</small></td><td><small>{o.area||'—'} · {o.customer_address||'—'}</small><small>{orderLines(o.lines_json)}</small></td><td>{Number(o.total||0).toLocaleString('en-US')} د.ع</td><td><span className={'status '+(o.status==='rejected'?'danger':o.status==='delivered'?'good':'warning')}>{({new:'جديد',accepted:'مقبول',rejected:'مرفوض',preparing:'قيد التحضير',ready:'جاهز',delivered:'تم التوصيل'} as Record<string,string>)[o.status]||o.status}</span></td><td>{o.status==='new'?<><button className="table-action" onClick={()=>void changeOrderStatus(o,'accepted')}>قبول</button><button className="danger-link" onClick={()=>void changeOrderStatus(o,'rejected')}>رفض</button></>:o.status==='accepted'?<button className="table-action" onClick={()=>void changeOrderStatus(o,'preparing')}>بدء التحضير</button>:o.status==='preparing'?<button className="table-action" onClick={()=>void changeOrderStatus(o,'ready')}>جاهز</button>:o.status==='ready'?<button className="table-action" onClick={()=>void changeOrderStatus(o,'delivered')}>تم التوصيل</button>:<span className="muted-text">مكتمل</span>}</td></tr>)}</tbody></table></div>{orders.length===0&&<div className="empty-inline">لا توجد طلبات تجريبية حالياً. لن نضيف طلبات أو بيانات زبائن حقيقية.</div>}</section>}
         {section==='products'&&<section className="panel page-panel">
           <div className="panel-head"><div><h2>إدارة المنتجات</h2><p>التعديلات تُحفظ في قاعدة منتجات المعاينة فقط</p></div><span className="count-pill">{products.length} منتج</span></div>
-          <form className="staff-create" onSubmit={saveProduct}>
-            <h3>{editingProduct?'تعديل المنتج':'إضافة منتج جديد'}</h3>
-            {!editingProduct&&<label>معرّف المنتج<input value={productDraft.product_id} onChange={e=>setProductDraft(v=>({...v,product_id:e.target.value}))} required minLength={2} maxLength={60} placeholder="dolma-small"/></label>}
-            <label>اسم المنتج<input value={productDraft.name} onChange={e=>setProductDraft(v=>({...v,name:e.target.value}))} required maxLength={100}/></label>
-            <label>التصنيف<input value={productDraft.category} onChange={e=>setProductDraft(v=>({...v,category:e.target.value}))} required maxLength={60}/></label>
-            <label>السعر بالدينار<input type="number" inputMode="numeric" min="100" max="10000000" value={productDraft.price} onChange={e=>setProductDraft(v=>({...v,price:e.target.value}))} required/></label>
-            <label>ترتيب العرض<input type="number" min="0" max="100000" value={productDraft.sort_order} onChange={e=>setProductDraft(v=>({...v,sort_order:e.target.value}))}/></label>
-            <label style={{gridColumn:'1/-1'}}>التفاصيل<input value={productDraft.detail} onChange={e=>setProductDraft(v=>({...v,detail:e.target.value}))} maxLength={500}/></label>
-            <div className="product-form-actions"><button className="secondary-action" disabled={busy}><Save size={14}/>{busy?'جارٍ الحفظ…':editingProduct?'حفظ التعديلات':'إضافة المنتج'}</button>{editingProduct&&<button type="button" className="text-link" onClick={resetProduct}>إلغاء التعديل</button>}</div>
+          <form className="staff-create product-editor" onSubmit={saveProduct}>
+            <div className="product-editor-heading"><h3>{editingProduct?'تعديل المنتج':'إضافة منتج جديد'}</h3><p>يُحفظ التغيير في قاعدة منتجات المعاينة فقط، ولا يؤثر على المتجر الرئيسي.</p></div>
+            {!editingProduct&&<label>معرّف المنتج<input dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={productDraft.product_id} onChange={e=>setProductDraft(v=>({...v,product_id:e.target.value.toLowerCase().replace(/\\s+/g,'-')}))} required minLength={2} maxLength={60} pattern="[a-z0-9][a-z0-9_-]{1,59}" placeholder="dolma-small"/><small>إنجليزي فقط، بلا مسافات. يُستخدم كمعرّف ثابت.</small></label>}
+            <label>اسم المنتج<input value={productDraft.name} onChange={e=>setProductDraft(v=>({...v,name:e.target.value}))} required maxLength={100} placeholder="مثال: دولمة صغيرة"/></label>
+            <label>التصنيف<input list="product-category-options" value={productDraft.category} onChange={e=>setProductDraft(v=>({...v,category:e.target.value}))} required maxLength={60} placeholder="اختر أو اكتب تصنيفاً"/><datalist id="product-category-options">{Array.from(new Set(products.map(p=>p.category).filter(Boolean))).sort().map(category=><option key={category} value={category}/>)}</datalist></label>
+            <label>السعر بالدينار العراقي<input type="number" inputMode="numeric" min="100" max="10000000" step="1" value={productDraft.price} onChange={e=>setProductDraft(v=>({...v,price:e.target.value}))} required placeholder="مثال: 5000"/></label>
+            <label>ترتيب العرض<input type="number" inputMode="numeric" min="0" max="100000" step="1" value={productDraft.sort_order} onChange={e=>setProductDraft(v=>({...v,sort_order:e.target.value}))}/><small>الأرقام الأصغر تظهر أولاً.</small></label>
+            <label className="product-detail-field">التفاصيل<input value={productDraft.detail} onChange={e=>setProductDraft(v=>({...v,detail:e.target.value}))} maxLength={500} placeholder="مكونات أو وصف مختصر (اختياري)"/></label>
+            <div className="product-form-actions"><button className="secondary-action" disabled={busy}><Save size={14}/>{busy?'جارٍ الحفظ…':editingProduct?'حفظ التعديلات':'إضافة المنتج'}</button>{editingProduct&&<button type="button" className="text-link" disabled={busy} onClick={resetProduct}>إلغاء التعديل</button>}</div>
           </form>
           <div className="table-scroll"><table className="data-table"><thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>{products.map(p=><tr key={p.product_id}><td><b>{p.name}</b><small>{p.product_id} · {p.detail||'بلا تفاصيل'}</small></td><td>{p.category}</td><td>{Number(p.price).toLocaleString('en-US')} د.ع</td><td><span className={'status '+(p.active?'good':'neutral')}>{p.active?'نشط':'متوقف'}</span></td><td><button className="table-action" onClick={()=>editProduct(p)}>تعديل</button><button className="danger-link" disabled={busy} onClick={()=>void toggleProduct(p)}>{p.active?'إيقاف':'تفعيل'}</button></td></tr>)}</tbody></table></div>
           {products.length===0&&<div className="empty-inline">لا توجد منتجات في قاعدة المعاينة.</div>}
