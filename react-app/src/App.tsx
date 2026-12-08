@@ -87,7 +87,7 @@ export default function App(){
 
 
  const send=useOrderSubmission({
-  orderSending,cart,customer,delivery,subtotal,
+  orderSending,cart,customer,delivery,subtotal,products:allProducts,
   setOrderSending,setCart,setLastRemovedCartItem,setOrderDuplicate,setOrderSuccess,
   setWhatsappUrl,setNotice,onCheckoutAuthRequired:()=>setCheckoutAuthOpen(true),
  });
@@ -109,7 +109,7 @@ export default function App(){
  </main>
  <StoreBottomNav currentHash={currentHash} showHome={showHome} totalQty={totalQty} onHome={home} onOpenCart={()=>setCartOpen(true)}/>
  {cartOpen&&<CartDrawer
-  cart={cart} cartPersistenceAvailable={cartPersistenceAvailable} lastRemovedCartItem={lastRemovedCartItem}
+  products={allProducts} cart={cart} cartPersistenceAvailable={cartPersistenceAvailable} lastRemovedCartItem={lastRemovedCartItem}
   customer={customer} addresses={addresses} selectedAddressId={selectedAddressId}
   addressLabel={addressLabel} addressFeedback={addressFeedback} hasCustomerToken={hasCustomerToken}
   delivery={delivery} subtotal={subtotal}
@@ -119,7 +119,7 @@ export default function App(){
   onCustomerFieldChange={updateCustomerField} onNoteChange={value=>{setNoteTouched(true);updateCustomerField("note",value);}}
   onDeliveryChange={setDelivery} onContinue={handleCartContinue}
 />}<OrderReviewModal
-  open={review} setReview={setReview} orderSending={orderSending}
+  products={allProducts} open={review} setReview={setReview} orderSending={orderSending}
   orderSuccess={orderSuccess} setOrderSuccess={setOrderSuccess}
   finalConfirmation={finalConfirmation} setFinalConfirmation={setFinalConfirmation}
   orderDuplicate={orderDuplicate} setOrderDuplicate={setOrderDuplicate}
