@@ -37,3 +37,20 @@ test("production auth candidate has no hard-coded favorites product allowlist", 
   // The production candidate validates favorite additions against PRODUCTS_DB.
   assert.equal(typeof worker.fetch, "function");
 });
+
+
+test("admin Pages origin can preflight the rate-limited resend-to-email action", async () => {
+  const request = new Request("https://auth.example/api/auth/request-code", {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://admin.dolma.cc",
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "content-type",
+    },
+  });
+  const response = await worker.fetch(request, {});
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://admin.dolma.cc");
+  assert.match(response.headers.get("Access-Control-Allow-Methods") || "", /POST/);
+  assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /content-type/i);
+});
