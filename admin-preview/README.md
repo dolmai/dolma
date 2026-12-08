@@ -61,3 +61,6 @@ NaN
 - Permanent delete actions exist for a single message and for a whole conversation. They require a confirmation dialog, delete linked objects from the R2 preview bucket first, then remove attachment/message/thread rows from preview D1, and record an owner audit event.
 - The destructive controls and R2 monitor are visible only in Pages Preview. The API also explicitly rejects storage and delete actions on production hostnames.
 - The R2 Worker binding `MAIL_ATTACHMENTS` remains preview-only. No production R2 binding, mail routing, or production D1 migration was made.
+
+
+- A single attachment can also be permanently deleted from its message. The API removes its exact private R2 object and then deletes only that attachment row from D1; the email body and other attachments remain.
