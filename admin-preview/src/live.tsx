@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, AlertTriangle, Bell, CheckCircle2, ChevronLeft, Clock3, LayoutDashboard, LockKeyhole, LogOut, Search, ShieldCheck, UserRound, Users, X, Ban, RefreshCw, Menu, FileText, ShoppingBag, KeyRound, Package, Plus, Save } from 'lucide-react';
+import { Activity, AlertTriangle, Bell, CheckCircle2, ChevronLeft, Clock3, LayoutDashboard, LockKeyhole, LogOut, Search, ShieldCheck, UserRound, Users, X, Ban, RefreshCw, Menu, FileText, ShoppingBag, KeyRound, Package, Layers, Save } from 'lucide-react';
 import './style.css';
 import './live.css';
 
@@ -10,7 +10,7 @@ type Notification = { id:number; kind:string; title:string; body:string; target_
 type Audit = { id:number; actor:string; action:string; target_type:string; target_id:string|null; metadata_json:string; created_at:number };
 type Order = { id:string; status:string; customer_name:string|null; customer_phone:string|null; customer_address:string|null; area:string|null; lines_json:string; subtotal:number; delivery_fee:number; total:number; created_at:string; updated_at:string };
 type Product = { product_id:string; name:string; detail:string; category:string; price:number; active:number; sort_order:number; updated_at:string };
-const PRODUCT_CATEGORIES = [{id:'dolma',label:'دولمة'},{id:'lahanah',label:'دولمة لهانة'},{id:'grape',label:'ورق عنب'},{id:'pastries',label:'فطائر'},{id:'basbousa',label:'بسبوسة'},{id:'cakes',label:'كيك'}] as const;
+type CategoryRecord = {id:string;label:string;title:string;description:string;image_url:string;image_alt:string;ingredients_json:string;active:number;sort_order:number;created_at:string;updated_at:string;product_count:number};
 const PRODUCT_THUMBNAILS: Record<string,string> = {dolma:'https://ik.imagekit.io/fxkqibl4l/166E2ADD-DFE9-48A5-9821-0104CBDDE841.png',lahanah:'https://ik.imagekit.io/fxkqibl4l/BB951FD0-C89B-44DF-90A4-BBC16453C1E4.png',grape:'https://ik.imagekit.io/fxkqibl4l/FEB516C4-DDC7-4990-8454-4385C5CDE2B6.png',pastries:'https://ik.imagekit.io/fxkqibl4l/F0BAE711-6028-4661-8316-08A2A5C725A7.png',basbousa:'https://ik.imagekit.io/fxkqibl4l/EE7F65E7-CED1-490D-9269-3DFE8F96ADFB.png',cakes:'https://ik.imagekit.io/fxkqibl4l/CE4BF778-58F8-46A4-A006-15F36668AD29.png'};
 type Verification = { id:string; destination:string; purpose:string; expires_at:number; attempts:number; consumed_at:number|null; created_at:number; status:string };
 type AdminIdentity = { id:string; role:'owner'|'support'|'orders'; label:string };
@@ -47,7 +47,7 @@ function App(){
   const [password,setPassword]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const [section,setSection]=useState<'overview'|'customers'|'orders'|'sessions'|'verification'|'notifications'|'audit'|'security'|'products'>('overview');
+  const [section,setSection]=useState<'overview'|'customers'|'orders'|'sessions'|'verification'|'notifications'|'audit'|'security'|'products'|'categories'>('overview');
   const [dashboard,setDashboard]=useState<Dashboard|null>(null);
   const [customers,setCustomers]=useState<Customer[]>([]);
   const [sessions,setSessions]=useState<Session[]>([]);
@@ -55,6 +55,8 @@ function App(){
   const [audit,setAudit]=useState<Audit[]>([]);
   const [orders,setOrders]=useState<Order[]>([]);
   const [products,setProducts]=useState<Product[]>([]);
+  const [categories,setCategories]=useState<CategoryRecord[]>([]);
+  const [categoryDraft,setCategoryDraft]=useState('');
   const [productDraft,setProductDraft]=useState({name:'',category:'',price:''});
   const [editingProduct,setEditingProduct]=useState<string|null>(null);
   const [verifications,setVerifications]=useState<Verification[]>([]);
@@ -76,7 +78,7 @@ function App(){
   const load=async()=>{
     setLoading(true);
     try{
-      const [d,c,n,a,s,o,v,p]=await Promise.all([
+      const [d,c,n,a,s,o,v,p,k]=await Promise.all([
         api<Dashboard>('/api/dashboard'),
         canCustomers?api<{customers:Customer[]}>('/api/customers'):Promise.resolve({customers:[] as Customer[]}),
         owner?api<{notifications:Notification[]}>('/api/notifications'):Promise.resolve({notifications:[] as Notification[]}),
@@ -84,9 +86,10 @@ function App(){
         canCustomers?api<{sessions:Session[]}>('/api/sessions'):Promise.resolve({sessions:[] as Session[]}),
         canOrders?api<{orders:Order[]}>('/api/orders'):Promise.resolve({orders:[] as Order[]}),
         api<{verifications:Verification[]}>('/api/verification'),
-        owner?api<{products:Product[]}>('/api/products'):Promise.resolve({products:[] as Product[]})
+        owner?api<{products:Product[]}>('/api/products'):Promise.resolve({products:[] as Product[]}),
+        owner?api<{categories:CategoryRecord[]}>('/api/categories'):Promise.resolve({categories:[] as CategoryRecord[]})
       ]);
-      setDashboard(d);setCustomers(c.customers);setNotifications(n.notifications);setAudit(a.audit);setSessions(s.sessions);setOrders(o.orders);setVerifications(v.verifications);setProducts(p.products);
+      setDashboard(d);setCustomers(c.customers);setNotifications(n.notifications);setAudit(a.audit);setSessions(s.sessions);setOrders(o.orders);setVerifications(v.verifications);setProducts(p.products);setCategories(k.categories);
       setSelected(old=>old ? c.customers.find(x=>x.id===old.id)||null : c.customers[0]||null);
     }catch(e){if(e instanceof Error && e.message==='Unauthorized')setAuthenticated(false);else notify(e instanceof Error?e.message:'تعذر تحميل البيانات');}
     finally{setLoading(false);}
@@ -131,6 +134,17 @@ function App(){
     finally{setBusy(false);}
   };
 
+  const saveCategory=async(e:React.FormEvent)=>{
+    e.preventDefault();
+    const name=categoryDraft.trim();
+    if(!name||name.length>80){notify('اكتب اسم القسم بحد أقصى 80 حرفاً');return;}
+    setBusy(true);
+    try{
+      await api('/api/categories',{method:'POST',body:JSON.stringify({name})});
+      setCategoryDraft('');notify('تمت إضافة القسم إلى كتالوج المتجر');await load();
+    }catch(e){notify(e instanceof Error?e.message:'تعذر إضافة القسم');}
+    finally{setBusy(false);}
+  };
   const resetProduct=()=>{setProductDraft({name:'',category:'',price:''});setEditingProduct(null);};
   const saveProduct=async(e:React.FormEvent)=>{
     e.preventDefault();
@@ -138,7 +152,7 @@ function App(){
     const category=productDraft.category.trim();
     const price=Number(productDraft.price);
     if(!name){notify('اكتب اسم المنتج');return;}
-    if(!(PRODUCT_CATEGORIES as readonly {id:string;label:string}[]).some(item=>item.id===category)){notify('اختر القسم الرئيسي');return;}
+    if(!categories.some(item=>item.id===category&&item.active===1)){notify('اختر قسماً نشطاً من الإدارة');return;}
     if(!Number.isSafeInteger(price)||price<100||price>10000000){notify('السعر يجب أن يكون رقماً صحيحاً بين 100 و10,000,000 دينار');return;}
     setBusy(true);
     try{
@@ -149,7 +163,7 @@ function App(){
     }catch(e){notify(e instanceof Error?e.message:'تعذر حفظ المنتج');}
     finally{setBusy(false);}
   };
-  const editProduct=(p:Product)=>{setEditingProduct(p.product_id);setProductDraft({name:p.name,category:(PRODUCT_CATEGORIES as readonly {id:string;label:string}[]).some(item=>item.id===p.category)?p.category:'',price:String(p.price)});};
+  const editProduct=(p:Product)=>{setEditingProduct(p.product_id);setProductDraft({name:p.name,category:categories.some(item=>item.id===p.category&&item.active===1)?p.category:'',price:String(p.price)});};
   const toggleProduct=async(p:Product)=>{
     setBusy(true);
     try{await api('/api/products/'+encodeURIComponent(p.product_id),{method:'PATCH',body:JSON.stringify({active:!p.active})});notify(p.active?'تم إيقاف المنتج':'تم تفعيل المنتج');await load();}
@@ -172,7 +186,7 @@ function App(){
     <small><LockKeyhole size={13}/> الجلسة مخزنة كـ HttpOnly Cookie ولا تصل إلى JavaScript</small>
   </form></div>;
 
-  const nav=[['overview','نظرة عامة',LayoutDashboard],['customers','حسابات الزبائن',Users],['orders','الطلبات',ShoppingBag],['sessions','الجلسات والأجهزة',UserRound],['verification','التحقق وOTP',KeyRound],['notifications','الإشعارات',Bell],['audit','سجل العمليات',FileText],['security','إعدادات الأمان',LockKeyhole],['products','إدارة المنتجات',Package]] as const;
+  const nav=[['overview','نظرة عامة',LayoutDashboard],['customers','حسابات الزبائن',Users],['orders','الطلبات',ShoppingBag],['sessions','الجلسات والأجهزة',UserRound],['verification','التحقق وOTP',KeyRound],['notifications','الإشعارات',Bell],['audit','سجل العمليات',FileText],['security','إعدادات الأمان',LockKeyhole],['products','إدارة المنتجات',Package],['categories','إدارة الأقسام',Layers]] as const;
   const visibleNav=nav;
   return <div className="app-shell live-shell" dir="rtl">
     <aside className={'sidebar '+(menu?'open':'')}>
@@ -208,17 +222,28 @@ function App(){
         {section==='sessions'&&<section className="panel page-panel"><div className="panel-head"><div><h2>الجلسات والأجهزة</h2><p>جلسات العملاء المسجلة فعلياً في قاعدة المعاينة</p></div><span className="count-pill">{sessions.length} جلسة</span></div>{sessions.map(s=><div className="live-list-row" key={s.id}><div><b>{s.full_name} · {s.email}</b><small>بدأت: {fmt(s.created_at)} · تنتهي: {fmt(s.expires_at)}</small></div>{s.revoked_at?<span className="status danger">ملغاة</span>:identity?.role==='owner'?<button className="danger-link" onClick={()=>void revoke(s.id)}><LogOut size={14}/> إنهاء الجلسة</button>:<span className="status good">نشطة</span>}</div>)}{sessions.length===0&&<div className="empty-inline">لا توجد جلسات زبائن في قاعدة المعاينة.</div>}</section>}
 
         {section==='orders'&&<section className="panel page-panel"><div className="panel-head"><div><h2>إدارة الطلبات</h2><p>طلبات بيئة الاختبار فقط · تحديث الحالة محفوظ في قاعدة البيانات</p></div><span className="count-pill">{orders.length} طلب</span></div><div className="table-scroll"><table className="data-table"><thead><tr><th>رقم الطلب والزبون</th><th>التفاصيل</th><th>الإجمالي</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td><b>{o.id}</b><small>{o.customer_name||'—'} · {o.customer_phone||'—'}</small></td><td><small>{o.area||'—'} · {o.customer_address||'—'}</small><small>{orderLines(o.lines_json)}</small></td><td>{Number(o.total||0).toLocaleString('en-US')} د.ع</td><td><span className={'status '+(o.status==='rejected'?'danger':o.status==='delivered'?'good':'warning')}>{({new:'جديد',accepted:'مقبول',rejected:'مرفوض',preparing:'قيد التحضير',ready:'جاهز',delivered:'تم التوصيل'} as Record<string,string>)[o.status]||o.status}</span></td><td>{o.status==='new'?<><button className="table-action" onClick={()=>void changeOrderStatus(o,'accepted')}>قبول</button><button className="danger-link" onClick={()=>void changeOrderStatus(o,'rejected')}>رفض</button></>:o.status==='accepted'?<button className="table-action" onClick={()=>void changeOrderStatus(o,'preparing')}>بدء التحضير</button>:o.status==='preparing'?<button className="table-action" onClick={()=>void changeOrderStatus(o,'ready')}>جاهز</button>:o.status==='ready'?<button className="table-action" onClick={()=>void changeOrderStatus(o,'delivered')}>تم التوصيل</button>:<span className="muted-text">مكتمل</span>}</td></tr>)}</tbody></table></div>{orders.length===0&&<div className="empty-inline">لا توجد طلبات تجريبية حالياً. لن نضيف طلبات أو بيانات زبائن حقيقية.</div>}</section>}
+        {section==='categories'&&<section className="panel page-panel">
+          <div className="panel-head"><div><h2>إدارة الأقسام</h2><p>الأقسام تُحفظ في نفس قاعدة D1 التي تحفظ المنتجات، ويقرأها المتجر مباشرة</p></div><span className="count-pill">{categories.length} قسم</span></div>
+          <form className="staff-create product-editor" onSubmit={saveCategory}>
+            <div className="product-editor-heading"><h3>إضافة قسم جديد</h3><p>اكتب اسم القسم فقط؛ المعرّف والترتيب يتولدان تلقائياً ويأتي القسم بعد آخر قسم محفوظ.</p></div>
+            <label>اسم القسم<input value={categoryDraft} onChange={e=>setCategoryDraft(e.target.value)} required maxLength={80} placeholder="مثال: حلويات شرقية"/></label>
+            <div className="product-link-hint">القسم الجديد يُحفظ مع بياناته في كتالوج المتجر نفسه. إعداد الثمنيل نعالجه كخطوة مستقلة بعد تثبيت الأقسام.</div>
+            <div className="product-form-actions"><button className="secondary-action" disabled={busy}><Save size={14}/>{busy?'جارٍ الحفظ…':'إضافة القسم'}</button></div>
+          </form>
+          <div className="table-scroll"><table className="data-table"><thead><tr><th>القسم</th><th>ترتيبه</th><th>عدد المنتجات</th><th>الحالة</th></tr></thead><tbody>{[...categories].sort((a,b)=>a.sort_order-b.sort_order).map(item=><tr key={item.id}><td><b>{item.label}</b><small>{item.id}</small></td><td>{item.sort_order}</td><td>{item.product_count}</td><td><span className={'status '+(item.active?'good':'neutral')}>{item.active?'نشط':'متوقف'}</span></td></tr>)}</tbody></table></div>
+          {categories.length===0&&<div className="empty-inline">لا توجد أقسام محفوظة في قاعدة البيانات.</div>}
+        </section>}
         {section==='products'&&<section className="panel page-panel">
           <div className="panel-head"><div><h2>إدارة المنتجات</h2><p>التعديلات تُحفظ في قاعدة منتجات المعاينة فقط</p></div><span className="count-pill">{products.length} منتج</span></div>
           <form className="staff-create product-editor" onSubmit={saveProduct}>
             <div className="product-editor-heading"><h3>{editingProduct?'تعديل المنتج':'إضافة منتج جديد'}</h3><p>اكتب الاسم، اختار القسم، واكتب السعر فقط. رابط الصنف وترتيبه يتولدان تلقائياً.</p></div>
             <label>اسم المنتج<input value={productDraft.name} onChange={e=>setProductDraft(v=>({...v,name:e.target.value}))} required maxLength={100} placeholder="مثال: دولمة كبيرة"/></label>
-            <label>القسم الرئيسي<select value={productDraft.category} onChange={e=>setProductDraft(v=>({...v,category:e.target.value}))} required><option value="">اختار القسم</option>{PRODUCT_CATEGORIES.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+            <label>القسم الرئيسي<select value={productDraft.category} onChange={e=>setProductDraft(v=>({...v,category:e.target.value}))} required><option value="">اختار القسم</option>{categories.filter(item=>item.active===1).map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
             <label className="product-price-field">السعر<input type="number" inputMode="numeric" min="100" max="10000000" step="1" value={productDraft.price} onChange={e=>setProductDraft(v=>({...v,price:e.target.value}))} required placeholder="مثال: 5000"/><span>د.ع</span></label>
             <div className="product-link-hint">الرابط والثمنيل وترتيب العرض يتحددون تلقائياً حسب الاسم والقسم.</div>
             <div className="product-form-actions"><button className="secondary-action" disabled={busy}><Save size={14}/>{busy?'جارٍ الحفظ…':editingProduct?'حفظ التعديلات':'إضافة المنتج'}</button>{editingProduct&&<button type="button" className="text-link" disabled={busy} onClick={resetProduct}>إلغاء التعديل</button>}</div>
           </form>
-          <div className="table-scroll"><table className="data-table"><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>{products.map(p=><tr key={p.product_id}><td><div className="product-row-cell"><img className="product-row-thumb" src={PRODUCT_THUMBNAILS[p.category]||PRODUCT_THUMBNAILS.dolma} alt="" loading="lazy"/><div><b>{p.name}</b><small>{p.product_id} · {p.detail||'بلا تفاصيل'}</small></div></div></td><td>{PRODUCT_CATEGORIES.find(item=>item.id===p.category)?.label||'قسم غير مربوط'}</td><td>{Number(p.price).toLocaleString('en-US')} د.ع</td><td><span className={'status '+(p.active?'good':'neutral')}>{p.active?'نشط':'متوقف'}</span></td><td><button className="table-action" onClick={()=>editProduct(p)}>تعديل</button><button className="danger-link" disabled={busy} onClick={()=>void toggleProduct(p)}>{p.active?'إيقاف':'تفعيل'}</button></td></tr>)}</tbody></table></div>
+          <div className="table-scroll"><table className="data-table"><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>{products.map(p=><tr key={p.product_id}><td><div className="product-row-cell"><img className="product-row-thumb" src={PRODUCT_THUMBNAILS[p.category]||PRODUCT_THUMBNAILS.dolma} alt="" loading="lazy"/><div><b>{p.name}</b><small>{p.product_id} · {p.detail||'بلا تفاصيل'}</small></div></div></td><td>{categories.find(item=>item.id===p.category)?.label||'قسم غير مربوط'}</td><td>{Number(p.price).toLocaleString('en-US')} د.ع</td><td><span className={'status '+(p.active?'good':'neutral')}>{p.active?'نشط':'متوقف'}</span></td><td><button className="table-action" onClick={()=>editProduct(p)}>تعديل</button><button className="danger-link" disabled={busy} onClick={()=>void toggleProduct(p)}>{p.active?'إيقاف':'تفعيل'}</button></td></tr>)}</tbody></table></div>
           {products.length===0&&<div className="empty-inline">لا توجد منتجات في قاعدة المعاينة.</div>}
         </section>}
         {section==='verification'&&<section className="panel page-panel"><div className="panel-head"><div><h2>سجل التحقق وOTP</h2><p>عرض بيانات التحقق المقنّعة فقط؛ لا يتم عرض الرمز أو بصمته</p></div><span className="safe-pill"><LockKeyhole size={13}/> OTP مخفي</span></div><div className="table-scroll"><table className="data-table"><thead><tr><th>الوجهة</th><th>الغرض</th><th>المحاولات</th><th>الوقت</th><th>الحالة</th></tr></thead><tbody>{verifications.map(v=><tr key={v.id}><td>{v.destination}</td><td>{v.purpose==='signup'?'إنشاء حساب':'تسجيل دخول'}</td><td>{v.attempts}/5</td><td>{fmt(v.created_at)}</td><td><span className={'status '+(v.status==='consumed'?'good':v.status==='expired'?'neutral':'warning')}>{v.status==='consumed'?'مستخدم':v.status==='expired'?'منتهي':'بانتظار التحقق'}</span></td></tr>)}</tbody></table></div>{verifications.length===0&&<div className="empty-inline">لا توجد سجلات OTP في قاعدة المعاينة.</div>}</section>}
