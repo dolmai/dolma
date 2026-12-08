@@ -15,7 +15,18 @@ const PRODUCT_THUMBNAILS: Record<string,string> = {dolma:'https://ik.imagekit.io
 type Verification = { id:string; destination:string; purpose:string; expires_at:number; attempts:number; consumed_at:number|null; created_at:number; status:string };
 type AdminIdentity = { id:string; role:'owner'|'support'|'orders'; label:string };
 type Dashboard = { customers:number; banned:number; activeSessions:number; unreadNotifications:number; orders:number; newOrders:number; activeProducts:number; active24h:number; active7d:number; active30d:number; source:string };
-const fmt = (value:number|string|null) => value ? new Date(typeof value === 'number' ? value*1000 : value).toLocaleString('ar-IQ') : '—';
+const fmt = (value:number|string|null) => {
+  if (value === null || value === undefined || value === '') return '—';
+  const date = new Date(typeof value === 'number' ? value * 1000 : value);
+  if (Number.isNaN(date.getTime())) return '—';
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Baghdad',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: true,
+  }).formatToParts(date);
+  const part = (type:Intl.DateTimeFormatPartTypes) => parts.find(item => item.type === type)?.value ?? '';
+  return `${part('year')}/${part('month')}/${part('day')} · ${part('hour')}:${part('minute')} ${part('dayPeriod')}`;
+};
 const orderLines = (raw:string) => { try { const value=JSON.parse(raw); return Array.isArray(value)?value.filter((line):line is string=>typeof line==='string').slice(0,6).join(' · '):'—'; } catch { return '—'; } };
 async function api<T>(path:string, init:RequestInit = {}):Promise<T> {
   const response = await fetch(path, { ...init, credentials:'same-origin', headers:{ ...(init.body ? {'content-type':'application/json'} : {}), ...init.headers } });
