@@ -12,6 +12,7 @@ type Props = {
 };
 
 export function ProductCard({ product, qty, favorite, add, change, toggle }: Props) {
+  const categoryKey = product.id.split("-")[0];
   const isGrapeBox =
     product.id.startsWith("grape-") || (product.categoryLabel ?? "").includes("ورق عنب");
 
@@ -58,7 +59,7 @@ export function ProductCard({ product, qty, favorite, add, change, toggle }: Pro
           <span>{favorite ? "محفوظ بمفضلتك" : "حفظ بالمفضلة"}</span>
         </button>
 
-        <div className="store-product-card__action" data-product-action>
+        <div className="store-product-card__action" data-product-action data-cart-key={categoryKey}>
           {qty > 0 ? (
             <>
               <span className="store-product-card__quantity-label">
