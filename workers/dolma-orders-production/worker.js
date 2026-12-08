@@ -7,37 +7,7 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 const isAllowedOrigin = (origin) => ALLOWED_ORIGINS.has(origin);
 
-const PRODUCTS = {
-  "dolma-0": { name: "نفر دولمة", detail: "يكفي لشخص", price: 5000 },
-  "dolma-1": { name: "كيلو دولمة", detail: "", price: 8000 },
-  "dolma-2": { name: "جدر صغير", detail: "يكفي لشخصين", price: 10000 },
-  "dolma-3": { name: "جدر وسط", detail: "يكفي 3 أشخاص", price: 15000 },
-  "dolma-4": { name: "جدر كبير – حجم عائلي", detail: "يكفي 5 إلى 6 أشخاص", price: 25000 },
 
-  "grape-0": { name: "بوكس 10 حبات", detail: "", price: 5000 },
-  "grape-1": { name: "بوكس 15 حبة", detail: "", price: 8000 },
-  "grape-2": { name: "بوكس 20 حبة", detail: "", price: 10000 },
-  "grape-3": { name: "بوكس 30 حبة", detail: "", price: 15000 },
-  "grape-4": { name: "بوكس 40 حبة", detail: "", price: 20000 },
-  "grape-5": { name: "بوكس 55 حبة", detail: "", price: 25000 },
-  "grape-6": { name: "بوكس 100 حبة", detail: "", price: 55000 },
-
-  "pastries-0": { name: "فطائر الدجاج", detail: "5 قطع", price: 3000 },
-  "pastries-1": { name: "فطائر الجبن", detail: "5 قطع", price: 3000 },
-  "pastries-2": { name: "لحم بعجين", detail: "5 قطع", price: 3000 },
-  "pastries-3": { name: "ميني بيتزا", detail: "5 قطع", price: 3000 },
-  "pastries-4": { name: "فطائر نوتيلا", detail: "5 قطع", price: 3500 },
-
-  "cakes-0": { name: "طبق كيك مقطع", detail: "", price: 3500 },
-  "cakes-1": { name: "ميني كيك بركاني", detail: "", price: 4000 },
-  "cakes-2": { name: "كيكة الدسباسيتو", detail: "", price: 5000 },
-  "cakes-3": { name: "كيك شاي – قالب", detail: "", price: 7000 },
-  "cakes-4": { name: "كيك اللوتس", detail: "", price: 13000 },
-  "cakes-5": { name: "كيك بالنوتيلا", detail: "", price: 13000 },
-
-  "basbousa-0": { name: "بسبوسة بالقشطة – قالب", detail: "", price: 10000 },
-  "basbousa-1": { name: "طبق بسبوسة – حجم صغير", detail: "", price: 1000 }
-};
 
 const STATUS_LABELS = {
   new: "🆕 طلب جديد",
@@ -853,6 +823,55 @@ async function handleCustomerOrdersLookup(request, env, origin, url) {
   }
 }
 
+async function listCatalog(request, env, origin) {
+  if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
+  if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
+  try {
+    const [categoryResult, productResult] = await Promise.all([
+      env.DB.prepare(
+        "SELECT id,label,title,description,image_url,image_alt,ingredients_json,sort_order " +
+        "FROM categories WHERE active=1 ORDER BY sort_order,id"
+      ).all(),
+      env.DB.prepare(
+        "SELECT p.product_id,p.name,p.detail,p.category,p.price,p.image_url,p.sort_order " +
+        "FROM products p INNER JOIN categories c ON c.id=p.category " +
+        "WHERE p.active=1 AND c.active=1 " +
+        "ORDER BY c.sort_order,c.id,p.sort_order,p.name"
+      ).all()
+    ]);
+    const categories = (categoryResult.results || []).map((row) => {
+      let ingredients = [];
+      try {
+        const parsed = JSON.parse(row.ingredients_json || "[]");
+        if (Array.isArray(parsed)) ingredients = parsed.filter((item) => typeof item === "string").slice(0, 40);
+      } catch { ingredients = []; }
+      return {
+        id: String(row.id || ""),
+        label: String(row.label || ""),
+        title: String(row.title || ""),
+        description: String(row.description || ""),
+        image_url: String(row.image_url || ""),
+        image_alt: String(row.image_alt || row.label || ""),
+        ingredients,
+        sort_order: Number(row.sort_order || 0)
+      };
+    });
+    const products = (productResult.results || []).map((row) => ({
+      product_id: String(row.product_id || ""),
+      name: String(row.name || ""),
+      detail: String(row.detail || ""),
+      category: String(row.category || ""),
+      price: Number(row.price || 0),
+      image_url: String(row.image_url || ""),
+      sort_order: Number(row.sort_order || 0)
+    }));
+    return jsonResponse({ ok: true, categories, products }, 200, origin);
+  } catch (error) {
+    console.error("catalog read failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+    return jsonResponse({ ok: false, error: "Catalog unavailable" }, 503, origin);
+  }
+}
+
 async function handleOrder(request, env, origin, url) {
   if (request.method !== "POST") {
     return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
@@ -933,10 +952,6 @@ async function handleOrder(request, env, origin, url) {
       return jsonResponse({ ok: false, error: "Invalid item" }, 400, origin);
     }
 
-    if (!PRODUCTS[item.id]) {
-      return jsonResponse({ ok: false, error: "Unknown product" }, 400, origin);
-    }
-
     const previousQty = quantitiesById.get(item.id) || 0;
 
     if (previousQty + item.qty > 99) {
@@ -946,20 +961,45 @@ async function handleOrder(request, env, origin, url) {
     quantitiesById.set(item.id, previousQty + item.qty);
   }
 
+  if (!dbReady(env)) {
+    return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
+  }
+
+  const productIds = Array.from(quantitiesById.keys());
+  const placeholders = productIds.map(() => "?").join(",");
+  let catalogProducts;
+  try {
+    const result = await env.DB.prepare(
+      "SELECT p.product_id,p.name,p.detail,p.price FROM products p " +
+      "INNER JOIN categories c ON c.id=p.category " +
+      `WHERE p.active=1 AND c.active=1 AND p.product_id IN (${placeholders})`
+    ).bind(...productIds).all();
+    catalogProducts = new Map((result.results || []).map((row) => [String(row.product_id), row]));
+  } catch (error) {
+    console.error("order catalog validation failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+    return jsonResponse({ ok: false, error: "Catalog unavailable" }, 503, origin);
+  }
+
+  if (catalogProducts.size !== productIds.length) {
+    return jsonResponse({ ok: false, error: "Unknown or unavailable product" }, 400, origin);
+  }
+
   let subtotal = 0;
   const orderLines = [];
 
   for (const [id, qty] of quantitiesById.entries()) {
-    const product = PRODUCTS[id];
-    const amount = product.price * qty;
-
+    const product = catalogProducts.get(id);
+    const unitPrice = Number(product.price);
+    if (!Number.isSafeInteger(unitPrice) || unitPrice < 100 || unitPrice > 10000000) {
+      return jsonResponse({ ok: false, error: "Invalid product price" }, 409, origin);
+    }
+    const amount = unitPrice * qty;
+    if (!Number.isSafeInteger(amount) || !Number.isSafeInteger(subtotal + amount)) {
+      return jsonResponse({ ok: false, error: "Order total is invalid" }, 400, origin);
+    }
     subtotal += amount;
-
     const detail = product.detail ? ` (${product.detail})` : "";
-
-    orderLines.push(
-      `${product.name}${detail} × ${qty} = ${money(amount)} د.ع`
-    );
+    orderLines.push(`${product.name}${detail} × ${qty} = ${money(amount)} د.ع`);
   }
 
   const total = subtotal + deliveryFee;
@@ -2733,6 +2773,11 @@ export default {
       return handleAdminInboxApi(request, env, origin, url);
     }
 
+    if (url.pathname === "/catalog" && request.method !== "OPTIONS") {
+      if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
+      return listCatalog(request, env, origin);
+    }
+
     if (url.pathname === "/customer/orders" && request.method !== "OPTIONS") {
       return handleCustomerOrdersLookup(request, env, origin, url);
     }
@@ -2771,7 +2816,7 @@ export default {
         headers: {
           "Access-Control-Allow-Origin": origin,
           "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type",
+          "Access-Control-Allow-Headers": "Content-Type, Accept",
           "Access-Control-Max-Age": "86400",
           "Vary": "Origin"
         }
