@@ -41,11 +41,11 @@ const rateLimit = async (db, key, max, windowSeconds) => {
 const getCustomer = async (request, env) => {
   const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if (!/^[a-f0-9]{64}$/i.test(token)) return null;
-  return env.DB.prepare("SELECT c.id,c.email,c.full_name AS name,c.phone,c.gender FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?").bind(await hash(token),Math.floor(Date.now()/1000)).first();
+  return env.DB.prepare("SELECT c.id,c.email,c.full_name AS name,c.phone,c.gender FROM customer_sessions s JOIN customers c ON c.id=s.customer_id LEFT JOIN customer_access_controls ac ON ac.customer_id=c.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND COALESCE(ac.status,'active')<>'banned'").bind(await hash(token),Math.floor(Date.now()/1000)).first();
 };
 const normalizePhone = value => String(value||"").replace(/[^0-9]/g,"");
 const validPhone = value => /^07[0-9]{9}$/.test(normalizePhone(value)) || /^9647[0-9]{9}$/.test(normalizePhone(value));
-const validProductIds = new Set(["dolma-0","dolma-1","dolma-2","dolma-3","dolma-4","lahanah-0","lahanah-1","lahanah-2","lahanah-3","lahanah-4","grape-0","grape-1","grape-2","grape-3","grape-4","grape-5","grape-6","pastries-0","pastries-1","pastries-2","pastries-3","pastries-4","basbousa-0","basbousa-1","cakes-0","cakes-1","cakes-2","cakes-3","cakes-4","cakes-5"]);
+const validProductId = value => /^[a-z0-9][a-z0-9_-]{1,59}$/.test(String(value || ""));
 
 export default {
  async fetch(request, env) {
@@ -107,6 +107,8 @@ export default {
       customer={id,email,full_name:challenge.full_name||"زبون دولمة"};
     }
     if (!customer) return json({error:"الحساب غير موجود."},404,allowedOrigin,env);
+    const access = await env.DB.prepare("SELECT status FROM customer_access_controls WHERE customer_id=?").bind(customer.id).first();
+    if (access?.status === "banned") return json({error:"هذا الحساب موقوف. تواصل مع خدمة الزبائن."},403,allowedOrigin,env);
     const token=hex(bytes(32)), tokenHash=await hash(token), sessionId=hex(bytes(16));
     await env.DB.prepare("INSERT INTO customer_sessions(id,customer_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)")
       .bind(sessionId,customer.id,tokenHash,now+2592000,now).run();
@@ -115,8 +117,8 @@ export default {
    if (path === "/api/auth/me") {
     const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
     if (!token) return json({error:"يلزم تسجيل الدخول."},401,allowedOrigin,env);
-    const customer=await env.DB.prepare("SELECT c.id,c.email,c.full_name AS name FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?").bind(await hash(token),Math.floor(Date.now()/1000)).first();
-    if (!customer) return json({error:"انتهت الجلسة. سجّل دخولك من جديد."},401,allowedOrigin,env);
+    const customer=await env.DB.prepare("SELECT c.id,c.email,c.full_name AS name FROM customer_sessions s JOIN customers c ON c.id=s.customer_id LEFT JOIN customer_access_controls ac ON ac.customer_id=c.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND COALESCE(ac.status,'active')<>'banned'").bind(await hash(token),Math.floor(Date.now()/1000)).first();
+    if (!customer) return json({error:"انتهت الجلسة أو تم إيقاف الحساب. سجّل الدخول أو تواصل مع الدعم."},401,allowedOrigin,env);
     return json({customer},200,allowedOrigin,env);
    }
    if (path === "/api/auth/logout") {
@@ -246,8 +248,14 @@ export default {
     const customer=await getCustomer(request,env);if(!customer)return json({error:"سجّل دخولك حتى تحفظ مفضلتك على كل أجهزتك."},401,allowedOrigin,env);
     if(body.action==="list"){const rows=await env.DB.prepare("SELECT product_id AS productId,created_at AS createdAt FROM customer_favorites WHERE customer_id=? ORDER BY created_at DESC").bind(customer.id).all();return json({favorites:rows.results||[]},200,allowedOrigin,env);}
     if(!(await rateLimit(env.DB,"customer-write:"+customer.id,60,3600)))return json({error:"وصلت للحد المؤقت من التعديلات. حاول لاحقاً."},429,allowedOrigin,env);
-    const productId=String(body.productId||"");if(!validProductIds.has(productId))return json({error:"الصنف المحدد غير معروف."},400,allowedOrigin,env);
-    if(body.action==="add"){await env.DB.prepare("INSERT OR IGNORE INTO customer_favorites(customer_id,product_id) VALUES(?,?)").bind(customer.id,productId).run();return json({message:"انضاف إلى مفضلتك."},200,allowedOrigin,env);}
+    const productId=String(body.productId||"");if(!validProductId(productId))return json({error:"معرّف الصنف غير صالح."},400,allowedOrigin,env);
+    if(body.action==="add"){
+      if(!env.PRODUCTS_DB)return json({error:"كتالوج المنتجات غير متاح حالياً."},503,allowedOrigin,env);
+      const product=await env.PRODUCTS_DB.prepare("SELECT p.product_id FROM products p INNER JOIN categories c ON c.id=p.category WHERE p.product_id=? AND p.active=1 AND c.active=1").bind(productId).first();
+      if(!product)return json({error:"هذا المنتج غير متاح حالياً."},404,allowedOrigin,env);
+      await env.DB.prepare("INSERT OR IGNORE INTO customer_favorites(customer_id,product_id) VALUES(?,?)").bind(customer.id,productId).run();
+      return json({message:"انضاف إلى مفضلتك."},200,allowedOrigin,env);
+    }
     if(body.action==="remove"){await env.DB.prepare("DELETE FROM customer_favorites WHERE customer_id=? AND product_id=?").bind(customer.id,productId).run();return json({message:"انحذف من مفضلتك."},200,allowedOrigin,env);}
     return json({error:"العملية غير معروفة."},400,allowedOrigin,env);
    }
