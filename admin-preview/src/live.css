@@ -62,3 +62,36 @@
  .live-shell .product-row-cell b{font-size:12px}
  .live-shell .product-row-cell small{font-size:9px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
 }
+
+/* Category management: readable, full-width fields on desktop and compact cards on phones. */
+.category-table{min-width:820px}
+.category-fields{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:9px;margin-top:10px;min-width:340px}
+.category-fields label{display:block;color:#899382;font-size:9px;white-space:normal}
+.category-fields input{display:block;width:100%;min-width:0;height:39px;margin-top:5px;padding:0 10px;border:1px solid #e5eae0;border-radius:8px;background:#fff;color:#56604c;font:inherit;font-size:11px}
+.category-fields input:focus,.category-sort-input:focus{outline:2px solid #dce8d1;border-color:#91a77a}
+.category-sort-input{display:block;width:88px;max-width:100%;height:39px;padding:0 9px;border:1px solid #e5eae0;border-radius:8px;background:#fff;color:#56604c;font:inherit;font-size:12px}
+.category-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.category-actions button{width:auto;min-height:36px;padding:7px 10px}
+.category-fields-cell{min-width:350px}
+@media(max-width:700px){
+ .live-shell .category-table-scroll{max-width:100%;overflow:visible}
+ .live-shell .category-table{width:100%;min-width:0;table-layout:fixed;white-space:normal}
+ .live-shell .category-table thead{display:none}
+ .live-shell .category-table tbody{display:grid;gap:12px}
+ .live-shell .category-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;padding:12px;border:1px solid #e9ede6;border-radius:12px;background:#fff;box-shadow:0 3px 12px #25301808}
+ .live-shell .category-table tbody td{display:block;min-width:0;padding:9px 3px;border-bottom:1px solid #f0f2ee;white-space:normal;overflow-wrap:anywhere}
+ .live-shell .category-table tbody td:first-child{grid-column:1/-1;padding-top:3px}
+ .live-shell .category-table tbody td:nth-child(2),.live-shell .category-table tbody td:nth-child(3){display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+ .live-shell .category-table tbody td:nth-child(2)::before,.live-shell .category-table tbody td:nth-child(3)::before{content:attr(data-label);font-size:9px;color:#a0a69b}
+ .live-shell .category-table tbody td:last-child{grid-column:1/-1;border-bottom:0;padding-bottom:2px}
+ .live-shell .category-fields-cell{min-width:0}
+ .live-shell .category-fields{grid-template-columns:minmax(0,1fr);min-width:0;gap:10px;margin-top:12px}
+ .live-shell .category-fields label{font-size:10px}
+ .live-shell .category-fields input{width:100%;height:44px;min-width:0;font-size:14px;padding:0 11px}
+ .live-shell .category-fields input[dir="ltr"]{font-size:12px;text-align:left}
+ .live-shell .category-sort-input{width:100%;height:40px;font-size:14px}
+ .live-shell .category-actions-cell{display:block}
+ .live-shell .category-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:10px}
+ .live-shell .category-actions button{width:100%;min-height:42px;font-size:11px}
+ .live-shell .category-table tbody tr:hover{background:#fff}
+}
