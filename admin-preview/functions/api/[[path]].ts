@@ -152,6 +152,45 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   // Private email inbox: owner-only access through the existing HttpOnly admin session.
   const mailboxNames = ["support@dolma.cc","info@dolma.cc","mail-test@dolma.cc"];
+
+  if (path === "/api/mail/storage" && method === "GET") {
+    if (isProductionHost(url.hostname)) return json({error:"مؤشرات مخزن البريد متاحة في المعاينة فقط حالياً."},403);
+    if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن مرفقات البريد غير مربوط ببيئة المعاينة"},503);
+    let cursor: string | undefined;
+    let pages = 0;
+    let objectCount = 0;
+    let payloadBytes = 0;
+    let truncated = false;
+    const maxPages = 20;
+    do {
+      const page = await env.MAIL_ATTACHMENTS.list({limit:1000,...(cursor ? {cursor} : {})});
+      pages++;
+      objectCount += page.objects.length;
+      for (const object of page.objects) payloadBytes += Number(object.size || 0);
+      truncated = page.truncated;
+      cursor = page.cursor;
+    } while (truncated && pages < maxPages);
+    const attachments = await env.AUTH_DB.prepare(
+      "SELECT COUNT(*) AS count,COALESCE(SUM(size_bytes),0) AS bytes FROM inbox_attachments"
+    ).first<{count:number;bytes:number}>();
+    const freeTierBytes = 10_000_000_000;
+    return json({
+      ok:true,
+      bucket:"dolma-mailbox-attachments-preview",
+      storageClass:"Standard",
+      objectCount,
+      payloadBytes,
+      attachmentRows:Number(attachments?.count || 0),
+      attachmentBytes:Number(attachments?.bytes || 0),
+      freeTierBytes,
+      remainingBytes:Math.max(0,freeTierBytes-payloadBytes),
+      usedPercent:Math.min(100,payloadBytes/freeTierBytes*100),
+      complete:!truncated,
+      pagesScanned:pages,
+      updatedAt:now()
+    });
+  }
+
   if (path === "/api/mail/summary" && method === "GET") {
     const rows = await env.AUTH_DB.prepare(
       "SELECT mailbox,COUNT(*) AS total,SUM(CASE WHEN status='unread' THEN 1 ELSE 0 END) AS unread,SUM(CASE WHEN status='archived' THEN 1 ELSE 0 END) AS archived FROM inbox_threads GROUP BY mailbox"
@@ -232,6 +271,118 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     await env.AUTH_DB.prepare("UPDATE inbox_threads SET status=?,updated_at=? WHERE id=?").bind(nextStatus,now(),thread.id).run();
     if (action === "archive" || action === "restore") await audit(env.AUTH_DB,action === "archive" ? "أرشفة رسالة بريدية" : "استعادة رسالة بريدية","mail_thread",thread.id,{mailbox:thread.mailbox},session.label);
     return json({ok:true,status:nextStatus});
+  }
+
+
+  const mailThreadDeleteMatch = path.match(/^\/api\/mail\/threads\/([a-f0-9]{32})\/delete$/);
+  if (mailThreadDeleteMatch && method === "POST") {
+    if (isProductionHost(url.hostname)) return json({error:"الحذف النهائي مفعّل في المعاينة فقط حالياً."},403);
+    const thread = await env.AUTH_DB.prepare(
+      "SELECT id,mailbox,message_count FROM inbox_threads WHERE id=?"
+    ).bind(mailThreadDeleteMatch[1]).first<{id:string;mailbox:string;message_count:number}>();
+    if (!thread || !mailboxNames.includes(thread.mailbox)) return json({error:"المحادثة غير موجودة"},404);
+    if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن R2 غير مربوط؛ لم يتم حذف أي سجل"},503);
+    const attachmentRows = await env.AUTH_DB.prepare(
+      "SELECT object_key,size_bytes FROM inbox_attachments WHERE message_id IN (SELECT id FROM inbox_messages WHERE thread_id=?)"
+    ).bind(thread.id).all<{object_key:string;size_bytes:number}>();
+    const keys = (attachmentRows.results || []).map(item => item.object_key);
+    const deletedBytes = (attachmentRows.results || []).reduce((sum,item) => sum + Number(item.size_bytes || 0),0);
+    try {
+      for (let index=0; index<keys.length; index+=1000) await env.MAIL_ATTACHMENTS.delete(keys.slice(index,index+1000));
+    } catch (error) {
+      console.error("Mailbox R2 thread deletion failed",{threadId:thread.id,error});
+      return json({error:"تعذر حذف ملفات المحادثة من R2؛ لم تُحذف سجلات D1. أعد المحاولة بعد التحقق من الاتصال."},502);
+    }
+    try {
+      await env.AUTH_DB.prepare("DELETE FROM inbox_threads WHERE id=?").bind(thread.id).run();
+    } catch (error) {
+      console.error("Mailbox D1 thread deletion failed after R2 deletion",{threadId:thread.id,error});
+      return json({error:"حُذفت ملفات R2 لكن تعذر حذف سجل D1. السجل ما زال موجوداً؛ أعد تنفيذ الحذف لمعالجة المتبقي."},500);
+    }
+    let auditSaved = true;
+    try {
+      await audit(env.AUTH_DB,"حذف محادثة بريدية نهائياً","mail_thread",thread.id,{
+        mailbox:thread.mailbox,
+        messages:Number(thread.message_count || 0),
+        attachments:keys.length,
+        bytes:deletedBytes,
+        r2ObjectsDeleted:keys.length
+      },session.label);
+    } catch (error) {
+      auditSaved = false;
+      console.error("Mailbox deletion audit write failed",{threadId:thread.id,error});
+    }
+    return json({ok:true,deletedMessages:Number(thread.message_count || 0),deletedAttachments:keys.length,deletedBytes,auditSaved});
+  }
+
+  const mailMessageDeleteMatch = path.match(/^\/api\/mail\/messages\/([a-f0-9]{32})\/delete$/);
+  if (mailMessageDeleteMatch && method === "POST") {
+    if (isProductionHost(url.hostname)) return json({error:"الحذف النهائي مفعّل في المعاينة فقط حالياً."},403);
+    const message = await env.AUTH_DB.prepare(
+      "SELECT m.id,m.thread_id,m.direction,t.mailbox,t.sender_email,t.sender_name,t.subject,t.original_message_id,t.status " +
+      "FROM inbox_messages m JOIN inbox_threads t ON t.id=m.thread_id WHERE m.id=?"
+    ).bind(mailMessageDeleteMatch[1]).first<{
+      id:string;thread_id:string;direction:string;mailbox:string;sender_email:string;
+      sender_name:string;subject:string;original_message_id:string|null;status:string
+    }>();
+    if (!message || !mailboxNames.includes(message.mailbox)) return json({error:"الرسالة غير موجودة"},404);
+    if (!env.MAIL_ATTACHMENTS) return json({error:"مخزن R2 غير مربوط؛ لم يتم حذف أي سجل"},503);
+    const attachmentRows = await env.AUTH_DB.prepare(
+      "SELECT object_key,size_bytes FROM inbox_attachments WHERE message_id=?"
+    ).bind(message.id).all<{object_key:string;size_bytes:number}>();
+    const keys = (attachmentRows.results || []).map(item => item.object_key);
+    const deletedBytes = (attachmentRows.results || []).reduce((sum,item) => sum + Number(item.size_bytes || 0),0);
+    try {
+      for (let index=0; index<keys.length; index+=1000) await env.MAIL_ATTACHMENTS.delete(keys.slice(index,index+1000));
+    } catch (error) {
+      console.error("Mailbox R2 message deletion failed",{messageId:message.id,error});
+      return json({error:"تعذر حذف مرفقات الرسالة من R2؛ لم تُحذف سجلات D1. أعد المحاولة بعد التحقق من الاتصال."},502);
+    }
+    try {
+      await env.AUTH_DB.batch([
+        env.AUTH_DB.prepare("DELETE FROM inbox_attachments WHERE message_id=?").bind(message.id),
+        env.AUTH_DB.prepare("DELETE FROM inbox_messages WHERE id=?").bind(message.id)
+      ]);
+    } catch (error) {
+      console.error("Mailbox D1 message deletion failed after R2 deletion",{messageId:message.id,error});
+      return json({error:"حُذفت ملفات R2 لكن تعذر حذف سجل الرسالة من D1. أعد المحاولة لمعالجة المتبقي."},500);
+    }
+    const remaining = await env.AUTH_DB.prepare(
+      "SELECT id,direction,from_email,to_email,subject,message_id,created_at FROM inbox_messages WHERE thread_id=? ORDER BY created_at ASC,rowid ASC"
+    ).bind(message.thread_id).all<{
+      id:string;direction:string;from_email:string;to_email:string;subject:string;
+      message_id:string|null;created_at:number
+    }>();
+    const rows = remaining.results || [];
+    const threadDeleted = rows.length === 0;
+    if (threadDeleted) {
+      await env.AUTH_DB.prepare("DELETE FROM inbox_threads WHERE id=?").bind(message.thread_id).run();
+    } else {
+      const firstInbound = rows.find(item => item.direction === "inbound") || rows[0];
+      const last = rows[rows.length-1];
+      const senderEmail = firstInbound.direction === "inbound" ? firstInbound.from_email : firstInbound.to_email;
+      const subject = firstInbound.subject || message.subject || "(بدون عنوان)";
+      const originalMessageId = firstInbound.direction === "inbound" ? firstInbound.message_id : null;
+      await env.AUTH_DB.prepare(
+        "UPDATE inbox_threads SET original_message_id=?,sender_email=?,subject=?,created_at=?,updated_at=?,last_message_at=?,message_count=? WHERE id=?"
+      ).bind(
+        originalMessageId,senderEmail,subject,rows[0].created_at,now(),last.created_at,rows.length,message.thread_id
+      ).run();
+    }
+    let auditSaved = true;
+    try {
+      await audit(env.AUTH_DB,"حذف رسالة بريدية نهائياً","mail_message",message.id,{
+        mailbox:message.mailbox,
+        threadId:message.thread_id,
+        attachments:keys.length,
+        bytes:deletedBytes,
+        threadDeleted
+      },session.label);
+    } catch (error) {
+      auditSaved = false;
+      console.error("Mailbox message deletion audit write failed",{messageId:message.id,error});
+    }
+    return json({ok:true,deletedAttachments:keys.length,deletedBytes,threadDeleted,remainingMessages:rows.length,auditSaved});
   }
 
   const mailAttachmentMatch = path.match(/^\/api\/mail\/attachments\/([a-f0-9]{32})$/);
