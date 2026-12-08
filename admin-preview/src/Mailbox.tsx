@@ -134,6 +134,7 @@ export default function Mailbox() {
 
 
   const loadStorage = useCallback(async () => {
+    if (isProduction) return;
     setStorageLoading(true);
     setStorageError("");
     try {
@@ -144,7 +145,7 @@ export default function Mailbox() {
     } finally {
       setStorageLoading(false);
     }
-  }, []);
+  }, [isProduction]);
 
   const loadSummary = useCallback(async () => {
     const data = await mailApi<{ summary: MailSummary }>("/api/mail/summary");
@@ -309,7 +310,7 @@ export default function Mailbox() {
       </div>
 
       
-      <section className="r2-storage-panel" aria-label="استهلاك R2">
+      {!isProduction && <section className="r2-storage-panel" aria-label="استهلاك R2">
         <div className="r2-storage-heading">
           <div><span className="mailbox-eyebrow"><ShieldCheck size={13}/> مراقبة التخزين</span><h3>مساحة المرفقات في R2</h3><p>قراءة مباشرة من مخزن المرفقات الخاص</p></div>
           <button type="button" className="mailbox-storage-refresh" onClick={() => void loadStorage()} disabled={storageLoading}>
@@ -333,7 +334,7 @@ export default function Mailbox() {
           </>
         ) : !storageLoading && !storageError ? <div className="r2-storage-loading">اضغط «تحديث القياس» لقراءة حجم المخزن.</div> : null}
         <p className="r2-storage-note">هذا قياس لحظي لحجم بيانات الملفات في مخزن مرفقات البريد، وليس قراءة فاتورة Cloudflare. احتساب التخزين يتم بوحدة GB-month على متوسط مدة الفوترة، وقد تختلف المساحة المفوترة قليلاً بسبب بيانات metadata وبقية مخازن الحساب.</p>
-      </section>
+      </section>}
 
 <div className="mailbox-account-switch" role="group" aria-label="اختيار عنوان البريد">
         {availableMailboxes.map(address => (
@@ -405,7 +406,7 @@ export default function Mailbox() {
                     : <button type="button" onClick={() => void runAction("archive")} disabled={actionLoading} title="أرشفة"><Archive size={17}/><span>أرشفة</span></button>}
                   <button type="button" onClick={() => void runAction("unread")} disabled={actionLoading} title="تحديد كغير مقروءة"><MailOpen size={17}/><span>غير مقروءة</span></button>
                   <button type="button" onClick={() => void refresh()} disabled={loading} title="تحديث"><RefreshCw size={17}/></button>
-                  <button type="button" className="mailbox-delete-action" onClick={() => setDeleteTarget({kind:"thread",id:detail.id,label:detail.subject || "هذه المحادثة"})} disabled={actionLoading} title="حذف المحادثة نهائياً"><Trash2 size={17}/><span>حذف المحادثة</span></button>
+                  {!isProduction && <button type="button" className="mailbox-delete-action" onClick={() => setDeleteTarget({kind:"thread",id:detail.id,label:detail.subject || "هذه المحادثة"})} disabled={actionLoading} title="حذف المحادثة نهائياً"><Trash2 size={17}/><span>حذف المحادثة</span></button>}
 
                 </div>
               </header>
@@ -422,7 +423,7 @@ export default function Mailbox() {
                       </div>
                       <time>{formatMailDate(message.created_at)}</time>
                       <button type="button" className="mailbox-details-toggle" onClick={() => setDetailsExpanded(v => !v)} aria-label="تفاصيل الرسالة"><ChevronDown size={16}/></button>
-                      <button type="button" className="mailbox-message-delete" onClick={() => setDeleteTarget({kind:"message",id:message.id,label:message.subject || detail.subject || "هذه الرسالة"})} disabled={actionLoading} aria-label="حذف الرسالة نهائياً" title="حذف الرسالة ومرفقاتها نهائياً"><Trash2 size={15}/></button>
+                      {!isProduction && <button type="button" className="mailbox-message-delete" onClick={() => setDeleteTarget({kind:"message",id:message.id,label:message.subject || detail.subject || "هذه الرسالة"})} disabled={actionLoading} aria-label="حذف الرسالة نهائياً" title="حذف الرسالة ومرفقاتها نهائياً"><Trash2 size={15}/></button>}
 
                     </div>
                     {detailsExpanded && (
