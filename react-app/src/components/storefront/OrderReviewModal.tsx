@@ -1,11 +1,12 @@
 import { tw } from "../../tailwind";
 import type { Dispatch, SetStateAction } from "react";
 import { CheckCircle, Check, Leaf, Sprout, AlertTriangle } from "lucide-react";
-import type { CartItem, CustomerDetails } from "../../types";
-import { findProduct, money } from "../../data/catalog";
+import type { CartItem, CustomerDetails, Product } from "../../types";
+import { money } from "../../data/catalog";
 import { normalizeIraqiPhone } from "../../utils/phone";
 
 type Props = {
+  products: Product[];
   open: boolean;
   setReview: Dispatch<SetStateAction<boolean>>;
   orderSending: boolean;
@@ -26,6 +27,7 @@ type Props = {
 };
 
 export default function OrderReviewModal({
+  products,
   open,
   setReview,
   orderSending,
@@ -52,7 +54,7 @@ export default function OrderReviewModal({
        <div className={tw("review-body")} style={{display:orderSuccess?"none":undefined}}>
         <div className={tw("order-steps review-progress")} aria-label="مراحل الطلب"><span className={tw("order-step done")}><span className={tw("order-step-number")}><Check size={14} aria-hidden="true"/></span> السلة</span><i className={tw("order-step-line")}/><span className={tw("order-step active")}><span className={tw("order-step-number")}>2</span> المراجعة</span><i className={tw("order-step-line")}/><span className={tw("order-step")}><span className={tw("order-step-number")}>3</span> التأكيد</span></div>
         <p className={tw("review-intro")}>كل التفاصيل قدامك، راجع الكميات والمبالغ بهدوء.</p><div className={tw("review-table-head")}><span>الصنف والكمية</span><span>السعر</span></div>
-        <div className={tw("review-lines")} id="review-lines">{cart.map((item,index)=>{const product=findProduct(item.productId)!;return <div className={tw("review-line")} key={item.productId}><Leaf className={tw("review-line-icon")} size={19} aria-hidden="true"/><span>{index+1}. {product.name} × {item.quantity}</span><strong>{money(product.price*item.quantity)}</strong></div>;})}</div>
+        <div className={tw("review-lines")} id="review-lines">{cart.map((item,index)=>{const product=products.find(candidate=>candidate.id===item.productId);if(!product)return null;return <div className={tw("review-line")} key={item.productId}><Leaf className={tw("review-line-icon")} size={19} aria-hidden="true"/><span>{index+1}. {product.name} × {item.quantity}</span><strong>{money(product.price*item.quantity)}</strong></div>;})}</div>
         <div className={tw("review-totals")}><div className={tw("review-total-row")}><span>مجموع الأصناف</span><strong id="review-subtotal">{money(subtotal)}</strong></div><div className={tw("review-total-row")}><span>أجور التوصيل</span><strong id="review-delivery">{money(delivery)}</strong></div><div className={tw("review-total-row final")}><span>المجموع النهائي</span><strong id="review-total">{money(subtotal+delivery)}</strong></div></div>
         <div className={tw("review-customer")} id="review-customer">الاسم: {customer.name} · الهاتف: {normalizeIraqiPhone(customer.phone)}<br/>العنوان: {customer.address}<br/>منطقة التوصيل: {delivery===5000?"الأقضية والنواحي — 5,000 دينار":"داخل مركز محافظة الديوانية — 3,000 دينار"}</div>
         {customer.note.trim()&&<div className={tw("review-note")} id="review-note">ملاحظة الزبون: {customer.note.trim()}</div>}
