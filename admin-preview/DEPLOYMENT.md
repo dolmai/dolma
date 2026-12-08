@@ -7,3 +7,5 @@
 - Production D1 bindings: `AUTH_DB` and `ORDERS_DB`
 - Production secret: `ADMIN_PASSWORD` (Cloudflare Pages Secret; never store its value in Git)
 - Preview deployments remain disabled to keep production data isolated.
+
+- Production deployment trigger: verified after Cloudflare watch-path filter was broadened for the release branch.
