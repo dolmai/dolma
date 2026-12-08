@@ -15,6 +15,7 @@ This project is an isolated preview only. It is not the production admin domain 
 
 - `AUTH_DB`: `dolma-owner-auth-preview`
 - `ORDERS_DB`: `dolma-orders-audit-test`
+- `ORDERS_DB` is the shared preview catalog for both admin and storefront: categories, products, sort order, and ImageKit URLs are read from this same D1 database.
 
 Do not bind `dolma-customer-auth-dev` or `dolma-orders` to this Pages project. Those are separate resources and are not the preview databases.
 
@@ -38,6 +39,7 @@ Do not set this variable in the Production environment.
 Apply migrations only to their named preview database:
 - `0001_admin_core.sql`, `0002_admin_staff_roles.sql`: `dolma-owner-auth-preview`
 - `0003_orders_customer_link.sql`: `dolma-orders-audit-test`
+- `workers/dolma-orders-react-preview/migrations/0001_categories.sql`, `0002_products_image_url.sql`: `dolma-orders-audit-test`.
 
 The auth worker migration `auth/migrations/0004_customer_access_controls.sql` is separate and must not be applied to `dolma-customer-auth-dev` without a reviewed migration plan.
 
