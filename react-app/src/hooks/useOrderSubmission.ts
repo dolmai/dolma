@@ -1,8 +1,8 @@
 import type { Dispatch, SetStateAction } from "react";
 import { ORDERS_API, isPreviewDeployment } from "../config/endpoints";
-import { findProduct, money } from "../data/catalog";
+import { money } from "../data/catalog";
 import { normalizeIraqiPhone } from "../utils/phone";
-import type { CartItem, CustomerDetails } from "../types";
+import type { CartItem, CustomerDetails, Product } from "../types";
 
 const STORE_WHATSAPP_PHONE = "9647880029517";
 
@@ -12,6 +12,7 @@ type Options = {
   customer: CustomerDetails;
   delivery: number;
   subtotal: number;
+  products: Product[];
   setOrderSending: Dispatch<SetStateAction<boolean>>;
   setCart: Dispatch<SetStateAction<CartItem[]>>;
   setLastRemovedCartItem: Dispatch<SetStateAction<CartItem | null>>;
@@ -28,6 +29,7 @@ export function useOrderSubmission({
   customer,
   delivery,
   subtotal,
+  products,
   setOrderSending,
   setCart,
   setLastRemovedCartItem,
@@ -116,7 +118,8 @@ export function useOrderSubmission({
         "",
         "*تفاصيل الطلب:*",
         ...cart.map((item, index) => {
-          const product = findProduct(item.productId)!;
+          const product = products.find(candidate => candidate.id === item.productId);
+          if (!product) return `${index + 1}. صنف غير متاح × ${item.quantity}`;
           return `${index + 1}. ${product.name} × ${item.quantity} = ${money(product.price * item.quantity)}`;
         }),
         "",
