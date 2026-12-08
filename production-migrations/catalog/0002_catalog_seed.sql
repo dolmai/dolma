@@ -3,9 +3,9 @@
 -- Target: dolma-orders (22eeaf29-a8b2-4d31-81ff-511c67278de0).
 -- Intended only after 0001_catalog_schema.sql has been reviewed and applied.
 -- Uses INSERT OR IGNORE to avoid overwriting any existing product/category row.
--- The legacy grape-5 / "بوكس 55 حبة" duplicate is intentionally excluded:
--- owner previously specified 55 should be changed to 40; grape-4 already represents 40.
--- Current catalog's grape-2 / 20 piece item is retained unchanged pending any future explicit correction.
+-- Owner confirmed on 2026-12-08 that "بوكس 55 حبة" is a real, active kitchen menu item.
+-- Keep grape-5 / 55 pieces as a distinct product alongside grape-4 / 40 pieces.
+-- Keep the current catalog's grape-2 / 20 piece item unchanged.
 
 INSERT OR IGNORE INTO categories
 (id,label,title,description,image_url,image_alt,ingredients_json,active,sort_order,created_at,updated_at)
@@ -35,6 +35,7 @@ VALUES
 ('grape-2','بوكس 20 حبة','','grape',10000,1,130,strftime('%Y-%m-%dT%H:%M:%fZ','now'),'https://ik.imagekit.io/fxkqibl4l/63A6A5B9-9A98-42D4-8EC0-BE448774D951.png'),
 ('grape-3','بوكس 30 حبة','','grape',15000,1,140,strftime('%Y-%m-%dT%H:%M:%fZ','now'),'https://ik.imagekit.io/fxkqibl4l/F02E3DC5-CA51-426F-9515-D8546A0AB7A1.png'),
 ('grape-4','بوكس 40 حبة','','grape',20000,1,150,strftime('%Y-%m-%dT%H:%M:%fZ','now'),'https://ik.imagekit.io/fxkqibl4l/936211A7-CD4D-4DC7-A8A3-7A61DCEDC48C.png'),
+('grape-5','بوكس 55 حبة','','grape',25000,1,155,strftime('%Y-%m-%dT%H:%M:%fZ','now'),'https://ik.imagekit.io/fxkqibl4l/936211A7-CD4D-4DC7-A8A3-7A61DCEDC48C.png'),
 ('grape-6','بوكس 100 حبة','','grape',55000,1,160,strftime('%Y-%m-%dT%H:%M:%fZ','now'),'https://ik.imagekit.io/fxkqibl4l/89C49B83-2EDE-4E2C-BF40-6BE807F9499C.png'),
 ('pastries-0','فطائر الدجاج','5 قطع','pastries',3000,1,170,strftime('%Y-%m-%dT%H:%M:%fZ','now'),''),
 ('pastries-1','فطائر الجبن','5 قطع','pastries',3000,1,180,strftime('%Y-%m-%dT%H:%M:%fZ','now'),''),
