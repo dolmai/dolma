@@ -9,7 +9,7 @@ type Session = { id:string; customer_id:string; created_at:number; expires_at:nu
 type Notification = { id:number; kind:string; title:string; body:string; target_type:string|null; target_id:string|null; read_at:number|null; created_at:number };
 type Audit = { id:number; actor:string; action:string; target_type:string; target_id:string|null; metadata_json:string; created_at:number };
 type Order = { id:string; status:string; customer_name:string|null; customer_phone:string|null; customer_address:string|null; area:string|null; lines_json:string; subtotal:number; delivery_fee:number; total:number; created_at:string; updated_at:string };
-type Product = { product_id:string; name:string; detail:string; category:string; price:number; active:number; sort_order:number; updated_at:string };
+type Product = { product_id:string; name:string; detail:string; category:string; price:number; image_url:string; active:number; sort_order:number; updated_at:string };
 type CategoryRecord = {id:string;label:string;title:string;description:string;image_url:string;image_alt:string;ingredients_json:string;active:number;sort_order:number;created_at:string;updated_at:string;product_count:number};
 const PRODUCT_THUMBNAILS: Record<string,string> = {dolma:'https://ik.imagekit.io/fxkqibl4l/166E2ADD-DFE9-48A5-9821-0104CBDDE841.png',lahanah:'https://ik.imagekit.io/fxkqibl4l/BB951FD0-C89B-44DF-90A4-BBC16453C1E4.png',grape:'https://ik.imagekit.io/fxkqibl4l/FEB516C4-DDC7-4990-8454-4385C5CDE2B6.png',pastries:'https://ik.imagekit.io/fxkqibl4l/F0BAE711-6028-4661-8316-08A2A5C725A7.png',basbousa:'https://ik.imagekit.io/fxkqibl4l/EE7F65E7-CED1-490D-9269-3DFE8F96ADFB.png',cakes:'https://ik.imagekit.io/fxkqibl4l/CE4BF778-58F8-46A4-A006-15F36668AD29.png'};
 type Verification = { id:string; destination:string; purpose:string; expires_at:number; attempts:number; consumed_at:number|null; created_at:number; status:string };
@@ -59,7 +59,7 @@ function App(){
   const [categoryDraft,setCategoryDraft]=useState('');
   const [categoryImageDraft,setCategoryImageDraft]=useState('');
   const [categoryImageEdits,setCategoryImageEdits]=useState<Record<string,string>>({});
-  const [productDraft,setProductDraft]=useState({name:'',category:'',price:''});
+  const [productDraft,setProductDraft]=useState({name:'',category:'',price:'',image_url:''});
   const [editingProduct,setEditingProduct]=useState<string|null>(null);
   const [verifications,setVerifications]=useState<Verification[]>([]);
   const [query,setQuery]=useState('');
@@ -155,7 +155,7 @@ function App(){
     catch(e){notify(e instanceof Error?e.message:'تعذر حفظ صورة القسم');}
     finally{setBusy(false);}
   };
-  const resetProduct=()=>{setProductDraft({name:'',category:'',price:''});setEditingProduct(null);};
+  const resetProduct=()=>{setProductDraft({name:'',category:'',price:'',image_url:''});setEditingProduct(null);};
   const saveProduct=async(e:React.FormEvent)=>{
     e.preventDefault();
     const name=productDraft.name.trim();
@@ -166,14 +166,16 @@ function App(){
     if(!Number.isSafeInteger(price)||price<100||price>10000000){notify('السعر يجب أن يكون رقماً صحيحاً بين 100 و10,000,000 دينار');return;}
     setBusy(true);
     try{
-      const payload={name,category,price};
+      const image_url=productDraft.image_url.trim();
+      if(image_url&&!/^https:\/\/ik\.imagekit\.io\/fxkqibl4l\/.+/.test(image_url)){notify('رابط الصورة لازم يكون HTTPS من ImageKit الخاص بالمتجر');return;}
+      const payload={name,category,price,image_url};
       if(editingProduct) await api('/api/products/'+encodeURIComponent(editingProduct),{method:'PATCH',body:JSON.stringify(payload)});
       else await api('/api/products',{method:'POST',body:JSON.stringify(payload)});
       notify(editingProduct?'تم حفظ تعديلات المنتج':'تمت إضافة المنتج');resetProduct();await load();
     }catch(e){notify(e instanceof Error?e.message:'تعذر حفظ المنتج');}
     finally{setBusy(false);}
   };
-  const editProduct=(p:Product)=>{setEditingProduct(p.product_id);setProductDraft({name:p.name,category:categories.some(item=>item.id===p.category&&item.active===1)?p.category:'',price:String(p.price)});};
+  const editProduct=(p:Product)=>{setEditingProduct(p.product_id);setProductDraft({name:p.name,category:categories.some(item=>item.id===p.category&&item.active===1)?p.category:'',price:String(p.price),image_url:p.image_url||''});};
   const toggleProduct=async(p:Product)=>{
     setBusy(true);
     try{await api('/api/products/'+encodeURIComponent(p.product_id),{method:'PATCH',body:JSON.stringify({active:!p.active})});notify(p.active?'تم إيقاف المنتج':'تم تفعيل المنتج');await load();}
@@ -250,11 +252,13 @@ function App(){
             <div className="product-editor-heading"><h3>{editingProduct?'تعديل المنتج':'إضافة منتج جديد'}</h3><p>اكتب الاسم، اختار القسم، واكتب السعر فقط. رابط الصنف وترتيبه يتولدان تلقائياً.</p></div>
             <label>اسم المنتج<input value={productDraft.name} onChange={e=>setProductDraft(v=>({...v,name:e.target.value}))} required maxLength={100} placeholder="مثال: دولمة كبيرة"/></label>
             <label>القسم الرئيسي<select value={productDraft.category} onChange={e=>setProductDraft(v=>({...v,category:e.target.value}))} required><option value="">اختار القسم</option>{categories.filter(item=>item.active===1).map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+            <label>رابط صورة المنتج (ImageKit)<input type="url" inputMode="url" dir="ltr" value={productDraft.image_url} onChange={e=>setProductDraft(v=>({...v,image_url:e.target.value}))} placeholder="https://ik.imagekit.io/fxkqibl4l/..."/></label>
+            {productDraft.image_url&&<div className="product-image-preview"><img src={productDraft.image_url} alt="معاينة صورة المنتج" loading="lazy"/><span>معاينة صورة المنتج</span></div>}
             <label className="product-price-field">السعر<input type="number" inputMode="numeric" min="100" max="10000000" step="1" value={productDraft.price} onChange={e=>setProductDraft(v=>({...v,price:e.target.value}))} required placeholder="مثال: 5000"/><span>د.ع</span></label>
             <div className="product-link-hint">الرابط والثمنيل وترتيب العرض يتحددون تلقائياً حسب الاسم والقسم.</div>
             <div className="product-form-actions"><button className="secondary-action" disabled={busy}><Save size={14}/>{busy?'جارٍ الحفظ…':editingProduct?'حفظ التعديلات':'إضافة المنتج'}</button>{editingProduct&&<button type="button" className="text-link" disabled={busy} onClick={resetProduct}>إلغاء التعديل</button>}</div>
           </form>
-          <div className="table-scroll"><table className="data-table"><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>{products.map(p=><tr key={p.product_id}><td><div className="product-row-cell"><img className="product-row-thumb" src={PRODUCT_THUMBNAILS[p.category]||PRODUCT_THUMBNAILS.dolma} alt="" loading="lazy"/><div><b>{p.name}</b><small>{p.product_id} · {p.detail||'بلا تفاصيل'}</small></div></div></td><td>{categories.find(item=>item.id===p.category)?.label||'قسم غير مربوط'}</td><td>{Number(p.price).toLocaleString('en-US')} د.ع</td><td><span className={'status '+(p.active?'good':'neutral')}>{p.active?'نشط':'متوقف'}</span></td><td><button className="table-action" onClick={()=>editProduct(p)}>تعديل</button><button className="danger-link" disabled={busy} onClick={()=>void toggleProduct(p)}>{p.active?'إيقاف':'تفعيل'}</button></td></tr>)}</tbody></table></div>
+          <div className="table-scroll"><table className="data-table"><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>{products.map(p=><tr key={p.product_id}><td><div className="product-row-cell"><img className="product-row-thumb" src={p.image_url||PRODUCT_THUMBNAILS[p.category]||PRODUCT_THUMBNAILS.dolma} alt="" loading="lazy"/><div><b>{p.name}</b><small>{p.product_id} · {p.detail||'بلا تفاصيل'}</small></div></div></td><td>{categories.find(item=>item.id===p.category)?.label||'قسم غير مربوط'}</td><td>{Number(p.price).toLocaleString('en-US')} د.ع</td><td><span className={'status '+(p.active?'good':'neutral')}>{p.active?'نشط':'متوقف'}</span></td><td><button className="table-action" onClick={()=>editProduct(p)}>تعديل</button><button className="danger-link" disabled={busy} onClick={()=>void toggleProduct(p)}>{p.active?'إيقاف':'تفعيل'}</button></td></tr>)}</tbody></table></div>
           {products.length===0&&<div className="empty-inline">لا توجد منتجات في قاعدة المعاينة.</div>}
         </section>}
         {section==='verification'&&<section className="panel page-panel"><div className="panel-head"><div><h2>سجل التحقق وOTP</h2><p>عرض بيانات التحقق المقنّعة فقط؛ لا يتم عرض الرمز أو بصمته</p></div><span className="safe-pill"><LockKeyhole size={13}/> OTP مخفي</span></div><div className="table-scroll"><table className="data-table"><thead><tr><th>الوجهة</th><th>الغرض</th><th>المحاولات</th><th>الوقت</th><th>الحالة</th></tr></thead><tbody>{verifications.map(v=><tr key={v.id}><td>{v.destination}</td><td>{v.purpose==='signup'?'إنشاء حساب':'تسجيل دخول'}</td><td>{v.attempts}/5</td><td>{fmt(v.created_at)}</td><td><span className={'status '+(v.status==='consumed'?'good':v.status==='expired'?'neutral':'warning')}>{v.status==='consumed'?'مستخدم':v.status==='expired'?'منتهي':'بانتظار التحقق'}</span></td></tr>)}</tbody></table></div>{verifications.length===0&&<div className="empty-inline">لا توجد سجلات OTP في قاعدة المعاينة.</div>}</section>}
