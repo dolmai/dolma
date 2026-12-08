@@ -44,7 +44,7 @@ export default function App(){
  const utilityPages=["about","featured","delivery","faq"].includes(currentHash),showHome=!category&&!utilityPages,pageTitle:Record<string,string>={about:"من نحن",featured:"الأكثر طلباً",delivery:"الطلب والتوصيل",faq:"الأسئلة الشائعة"};
  useEffect(()=>{if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});const params=new URLSearchParams(location.search);if(params.get("checkout")==="1"){setCartOpen(true);history.replaceState(null,"",location.pathname+location.hash);}},[]);
  useEffect(()=>{
-   if(!isPreviewDeployment)return;
+   // The shared D1 catalog is authoritative in both preview and production.
    let current=true;
    fetch(ORDERS_API+"/catalog",{headers:{Accept:"application/json"},cache:"no-store"})
     .then(async response=>{if(!response.ok)throw new Error("Catalog unavailable");return response.json();})
