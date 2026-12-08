@@ -516,8 +516,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
         const objectKey = "mail-outbound/"+thread.id+"/"+messageId+"/"+attachmentId;
         await env.MAIL_ATTACHMENTS!.put(objectKey,bytes,{httpMetadata:{contentType:file.type || "application/octet-stream"}});
         try {
-          await env.AUTH_DB.prepare("INSERT INTO inbox_attachments(id,message_id,filename,content_type,size_bytes,object_key,created_at) VALUES(?,?,?,?,?,?,?)")
-            .bind(attachmentId,messageId,file.name,file.type || "application/octet-stream",file.size,objectKey,stamp).run();
+          await env.AUTH_DB.prepare("INSERT INTO inbox_attachments(id,message_id,filename,content_type,size_bytes,object_key) VALUES(?,?,?,?,?,?)")
+            .bind(attachmentId,messageId,file.name,file.type || "application/octet-stream",file.size,objectKey).run();
         } catch (error) {
           await env.MAIL_ATTACHMENTS!.delete(objectKey);
           throw error;
