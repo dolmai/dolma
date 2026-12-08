@@ -3,6 +3,7 @@
 This Worker is dedicated to the public React preview only.
 
 - Allowed browser origin: `https://dolma-react-preview.pages.dev`
+- Auth service: `https://dolma-customer-auth-preview.bblaock.workers.dev`
 - D1 binding: `DB` -> `dolma-orders-audit-test`
 - Required plain-text variable: `PREVIEW_ONLY=true`
 - No Telegram, WhatsApp, AI service, or production DB bindings.
