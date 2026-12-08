@@ -1,5 +1,8 @@
 # React + Vite — active frontend
 
+> قبل أي تغيير في المتجر أو الإدارة، راجع المرجع الإلزامي `../PROJECT_STABILITY.md`. بوابة `npm run check:parity` تشمل الآن اختبار عقد الكتالوج والتصميم بين المتجر والإدارة، وليس فقط تكافؤ ترحيل الواجهة.
+
+
 This directory is the only frontend application to modify for the Dolma project.
 
 ## Routes
