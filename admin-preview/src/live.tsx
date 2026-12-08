@@ -79,6 +79,7 @@ function App(){
   const [selected,setSelected]=useState<Customer|null>(null);
   const [reason,setReason]=useState('مراجعة أمنية مطلوبة');
   const [confirm,setConfirm]=useState<'ban'|'unban'|null>(null);
+  const [resendingOtpFor,setResendingOtpFor]=useState<string|null>(null);
   const [toast,setToast]=useState('');
   const [loading,setLoading]=useState(false);
   const [menu,setMenu]=useState(false);
@@ -133,6 +134,29 @@ function App(){
   const revoke=async(id:string)=>{
     try{await api(`/api/sessions/${encodeURIComponent(id)}/revoke`,{method:'POST'});notify('تم إنهاء الجلسة');await load();}
     catch(e){notify(e instanceof Error?e.message:'تعذر إنهاء الجلسة');}
+  };
+
+  const resendCustomerOtp=async(customer:Customer)=>{
+    if(customer.access_status==='banned'){notify('الحساب محظور؛ ارفع الحظر بعد مراجعة السبب قبل إرسال رمز دخول جديد.');return;}
+    if(!window.confirm('إرسال رمز تحقق جديد إلى البريد المسجل للزبون؟ لن يظهر الرمز داخل لوحة الإدارة.'))return;
+    setResendingOtpFor(customer.id);
+    try{
+      const response=await fetch('https://dolma-customer-auth-dev.bblaock.workers.dev/api/auth/request-code',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({email:customer.email,purpose:'login'})
+      });
+      const result=await response.json().catch(()=>({error:'استجابة غير صالحة من خدمة التحقق'}));
+      if(!response.ok)throw new Error(typeof result.error==='string'?result.error:'تعذر إرسال رمز جديد');
+      try{
+        await api('/api/otp/resend-audit',{method:'POST',body:JSON.stringify({customerId:customer.id})});
+      }catch{
+        notify('تم إرسال الرمز إلى بريد الزبون، لكن تعذر تسجيل العملية في سجل الإدارة.');return;
+      }
+      notify('تم إرسال رمز جديد إلى بريد الزبون. خلي يراجع الوارد والرسائل غير المرغوب بها.');
+      await load();
+    }catch(e){notify(e instanceof Error?e.message:'تعذر إرسال رمز جديد');}
+    finally{setResendingOtpFor(null);}
   };
 
   const changeOwnerPassword=async(e:React.FormEvent)=>{
@@ -274,8 +298,21 @@ function App(){
         {section==='customers'&&<section className="panel page-panel">
           <div className="panel-head"><div><h2>حسابات الزبائن</h2><p>سجلات قاعدة بيانات العملاء</p></div><span className="count-pill">{customers.length} حساب</span></div>
           <div className="customer-toolbar"><div className="search-box"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="بحث بالاسم أو البريد أو الهاتف أو المعرّف"/></div></div>
-          <div className="customer-layout"><div className="customer-table-wrap mobile-card-table-wrap"><table className="data-table mobile-card-table customer-data-table"><thead><tr><th>الحساب</th><th>تاريخ التسجيل</th><th>الحالة</th></tr></thead><tbody>{filtered.map(c=><tr key={c.id} onClick={()=>setSelected(c)} className={selected?.id===c.id?'selected-row':''}><td data-label="الحساب"><div className="person-cell"><div className="mini-avatar">{c.full_name.slice(0,1)}</div><div><b>{c.full_name}</b><small>{c.email}</small></div></div></td><td data-label="تاريخ التسجيل">{fmt(c.created_at)}</td><td data-label="الحالة"><span className={'status '+(c.access_status==='banned'?'danger':c.access_status==='restricted'?'warning':'good')}>{c.access_status==='banned'?'محظور':c.access_status==='restricted'?'مقيّد':'نشط'}</span></td></tr>)}</tbody></table>{filtered.length===0&&<div className="empty-inline">{isProductionAdmin?'لا توجد حسابات زبائن مسجلة حتى الآن.':'لا توجد حسابات في قاعدة المعاينة.'}</div>}</div>
-          {selected&&<div className="customer-detail"><div className="detail-top"><div className="detail-avatar">{selected.full_name.slice(0,1)}</div><div><b>{selected.full_name}</b><small>{selected.id}</small></div></div><div className="detail-contact"><div><span>{selected.email}</span></div><div><span>{selected.phone||'لا يوجد هاتف'}</span></div><div><span>{selected.email_verified_at?'البريد موثّق':'غير موثّق'}</span></div></div><div className="detail-note"><Clock3 size={14}/> آخر دخول: {fmt(selected.last_login)}</div>{selected.reason&&<div className="detail-note"><AlertTriangle size={14}/>{selected.reason}</div>}{<div className="detail-actions"><button className="primary-action" onClick={()=>setConfirm(selected.access_status==='banned'?'unban':'ban')}><Ban size={14}/>{selected.access_status==='banned'?'رفع الحظر':'حظر الحساب'}</button></div>}</div>}
+          <div className="customer-layout"><div className="customer-table-wrap mobile-card-table-wrap"><table className="data-table mobile-card-table customer-data-table"><thead><tr><th>الحساب</th><th>تاريخ التسجيل</th><th>الحالة</th></tr></thead><tbody>{filtered.map(c=><tr key={c.id} onClick={()=>setSelected(c)} className={selected?.id===c.id?'selected-row':''}>
+              <td data-label="الحساب"><div className="person-cell"><div className="mini-avatar">{c.full_name.slice(0,1)}</div><div><b>{c.full_name}</b><small>{c.email}</small></div></div></td>
+              <td data-label="تاريخ التسجيل">{fmt(c.created_at)}</td>
+              <td data-label="الحالة"><span className={'status '+(c.access_status==='banned'?'danger':c.access_status==='restricted'?'warning':'good')}>{c.access_status==='banned'?'محظور':c.access_status==='restricted'?'مقيّد':'نشط'}</span></td>
+              {selected?.id===c.id&&<td colSpan={3} className="mobile-customer-actions-cell"><div className="mobile-customer-detail">
+                <div className="detail-contact"><div><span>{c.email}</span></div><div><span>{c.phone||'لا يوجد هاتف'}</span></div><div><span>{c.email_verified_at?'البريد موثّق':'غير موثّق'}</span></div></div>
+                <div className="detail-note"><Clock3 size={14}/> آخر دخول: {fmt(c.last_login)}</div>
+                {c.reason&&<div className="detail-note"><AlertTriangle size={14}/>{c.reason}</div>}
+                <div className="detail-actions">
+                  <button className="primary-action" disabled={resendingOtpFor===c.id||c.access_status==='banned'} onClick={e=>{e.stopPropagation();void resendCustomerOtp(c);}}><KeyRound size={14}/>{resendingOtpFor===c.id?'جارٍ إرسال الرمز…':'إرسال رمز تحقق جديد'}</button>
+                  <button className="secondary-action" onClick={e=>{e.stopPropagation();setConfirm(c.access_status==='banned'?'unban':'ban');}}><Ban size={14}/>{c.access_status==='banned'?'رفع الحظر':'حظر الحساب'}</button>
+                </div>
+              </div></td>}
+            </tr>)}</tbody></table>{filtered.length===0&&<div className="empty-inline">{isProductionAdmin?'لا توجد حسابات زبائن مسجلة حتى الآن.':'لا توجد حسابات في قاعدة المعاينة.'}</div>}</div>
+          {selected&&<div className="customer-detail desktop-customer-detail"><div className="detail-top"><div className="detail-avatar">{selected.full_name.slice(0,1)}</div><div><b>{selected.full_name}</b><small>{selected.id}</small></div></div><div className="detail-contact"><div><span>{selected.email}</span></div><div><span>{selected.phone||'لا يوجد هاتف'}</span></div><div><span>{selected.email_verified_at?'البريد موثّق':'غير موثّق'}</span></div></div><div className="detail-note"><Clock3 size={14}/> آخر دخول: {fmt(selected.last_login)}</div>{selected.reason&&<div className="detail-note"><AlertTriangle size={14}/>{selected.reason}</div>}<div className="detail-actions"><button className="primary-action" disabled={resendingOtpFor===selected.id||selected.access_status==='banned'} onClick={()=>void resendCustomerOtp(selected)}><KeyRound size={14}/>{resendingOtpFor===selected.id?'جارٍ إرسال الرمز…':'إرسال رمز تحقق جديد'}</button><button className="secondary-action" onClick={()=>setConfirm(selected.access_status==='banned'?'unban':'ban')}><Ban size={14}/>{selected.access_status==='banned'?'رفع الحظر':'حظر الحساب'}</button></div></div>}
           </div>
         </section>}
         {section==='sessions'&&<section className="panel page-panel"><div className="panel-head"><div><h2>الجلسات والأجهزة</h2><p>جلسات العملاء المسجلة في {isProductionAdmin?'قاعدة الإنتاج':'قاعدة المعاينة'}</p></div><span className="count-pill">{sessions.length} جلسة</span></div>{sessions.map(s=><div className="live-list-row" key={s.id}><div><b>{s.full_name} · {s.email}</b><small>بدأت: {fmt(s.created_at)} · تنتهي: {fmt(s.expires_at)}</small></div>{s.revoked_at?<span className="status danger">ملغاة</span>:identity?.role==='owner'?<button className="danger-link" onClick={()=>void revoke(s.id)}><LogOut size={14}/> إنهاء الجلسة</button>:<span className="status good">نشطة</span>}</div>)}{sessions.length===0&&<div className="empty-inline">لا توجد جلسات زبائن في قاعدة {isProductionAdmin?'الإنتاج':'المعاينة'}.</div>}</section>}
