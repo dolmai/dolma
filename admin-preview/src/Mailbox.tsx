@@ -61,7 +61,8 @@ const formatFullDate = (stamp: number) => new Intl.DateTimeFormat("ar-IQ", {
   timeZone: "Asia/Baghdad", dateStyle: "full", timeStyle: "short"
 }).format(new Date(stamp * 1000));
 const formatBytes = (bytes: number) => bytes < 1024 ? bytes + " بايت" : bytes < 1024 * 1024
-  ? (bytes / 1024).toFixed(1) + " كيلوبايت" : (bytes / (1024 * 1024)).toFixed(2) + " ميغابايت";
+  ? (bytes / 1024).toFixed(1) + " كيلوبايت" : bytes < 1_000_000_000
+    ? (bytes / (1024 * 1024)).toFixed(2) + " ميغابايت" : (bytes / 1_000_000_000).toFixed(3) + " GB";
 const isImage = (mime: string) => ["image/jpeg", "image/png", "image/webp", "image/gif"].includes((mime || "").toLowerCase());
 
 
@@ -148,6 +149,8 @@ export default function Mailbox() {
     const data = await mailApi<{ summary: MailSummary }>("/api/mail/summary");
     setSummary(data.summary || {});
   }, []);
+
+  useEffect(() => { void loadStorage(); }, [loadStorage]);
 
   const queryString = useMemo(() => new URLSearchParams({
     mailbox, folder, search: debouncedSearch, limit: "30"
