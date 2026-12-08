@@ -1,0 +1,20 @@
+name = "dolma-orders"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dolma-orders"
+database_id = "22eeaf29-a8b2-4d31-81ff-511c67278de0"
+
+[[services]]
+binding = "CUSTOMER_AI"
+service = "dolma-customer-ai-dev"
+environment = "production"
+
+[vars]
+TELEGRAM_CUSTOMER_BOT_USERNAME = "customersbdolmabot"
+
+[triggers]
+crons = ["*/1 * * * *"]
