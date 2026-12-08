@@ -237,3 +237,44 @@
 - Admin Preview Pages deployment `f08b879d-d2dd-4899-9ddd-aa8865181a1a` على commit نفسه اكتمل بنجاح.
 - Pages المشروع الإنتاجي الجديد `dolma-admin` ما زال بلا deployments، بلا secrets، بلا D1 bindings، وبلا custom domain. كل إعدادات النشر التلقائي لا تزال معطّلة.
 - أُضيفت مسودات migrations غير مطبقة إلى `production-migrations/`، مع خطة القطع في `docs/ADMIN_PRODUCTION_CUTOVER.md`. لم يتم أي D1 write أو Worker deployment أو DNS update.
+
+
+## 15) توحيد Workers الإنتاجية — تجهيز واختبار مرشحين دون نشر — 2026-12-08
+
+### Worker الطلبات
+- استُرجع المصدر الحي الكامل لـ `dolma-orders` من Cloudflare وحُفظ في `workers/dolma-orders-production/worker.js` تحت GitHub. لم يتغير Worker المنشور.
+- أُزيلت خريطة `PRODUCTS` الثابتة من المرشح فقط. أضيف `GET /catalog` من D1، وأصبح تحقق الطلب وتسعيره يقرآن المنتج والسعر والنشاط من `products` مع التحقق من نشاط القسم في `categories`.
+- تم الحفاظ على تدفق Telegram والويبهوكات والبحث عن الطلبات كما هي في لقطة المصدر؛ التغيير محصور بمصدر الكتالوج والتحقق من الأسعار.
+- أُضيفت إعدادات نشر قابلة للمراجعة في `workers/dolma-orders-production/wrangler.toml`، مع أسماء الأسرار فقط في README دون قيم.
+- أُضيفت اختبارات GET /catalog وCORS والـmethod validation.
+
+### Worker مصادقة الزبائن
+- استُرجع المصدر الحي الكامل لـ `dolma-customer-auth-dev` وحُفظ في `workers/dolma-auth-production/worker.js` تحت GitHub. لم يتغير Worker المنشور.
+- أُضيف إلى المرشح فقط فرض `customer_access_controls` عند فحص الجلسة و`/api/auth/me` وبعد OTP، بحيث لا يستطيع الحساب المحظور الاستمرار بجلسة سابقة أو فتح جلسة جديدة.
+- أُزيلت قائمة المفضلة الثابتة من المرشح، وأصبحت إضافة المفضلة تتحقق من وجود منتج نشط وقسم نشط عبر `PRODUCTS_DB`؛ إزالة المفضلة القديمة تبقى ممكنة.
+- أُضيفت إعدادات D1 للقاعدة الحالية `dolma-customer-auth-dev` وقاعدة الكتالوج `dolma-orders`، دون تضمين قيم الأسرار.
+
+### اكتشاف توافق قاعدة الطلبات مع لوحة الإدارة
+- جدول `orders` الإنتاجي لا يحتوي `customer_id`، بينما لوحة الإدارة تستعلم عنه في صفحة طلبات الزبون. أُضيفت مسودة migration `production-migrations/catalog/0003_orders_customer_link.sql` لإضافة العمود اختيارياً وفهرسته.
+- الطلبات القديمة وطلبات الضيف تبقى صالحة؛ العمود الجديد nullable ولا يعيد كتابة أي طلب.
+
+### بيانات الكتالوج
+- أُضيفت مسودة seed من كتالوج React الحالي لستة أقسام و29 منتجاً.
+- تم استبعاد `grape-5` / «بوكس 55 حبة» من seed لأنه النسخة القديمة المكررة التي سبق اعتماد تحويلها إلى 40؛ يبقى `grape-4` / «بوكس 40 حبة». بقي منتج 20 حبة كما هو في مصدر React الحالي ولم يُعدّل.
+- لا توجد أي بيانات seed مطبقة على D1 الإنتاجية.
+
+### الاختبارات
+- React migration build run `48042850285`: typecheck وparity وbuild والتحقق من المسارات كلها ناجحة.
+- Admin preview checks run `48042850449`: typecheck وbuild ناجحة.
+- سجل parity: 30 منتجاً في baseline، 13 مسار Auth، 5 أسئلة FAQ؛ stability check ناجح.
+- اختبارات Worker الطلبات: 3/3 ناجحة.
+- اختبارات Worker المصادقة: 2/2 ناجحة.
+- جميع هذه النتائج تخص الكود المرشح في GitHub فقط؛ لم يتم نشر أي Worker إنتاجي أو تطبيق أي migration أو seed.
+
+### ما تبقى قبل إطلاق اليوم
+1. مراجعة نسخة seed النهائية والأسعار/المنتجات المتضاربة، خصوصاً «بوكس 20» وقرار 55→40.
+2. اعتماد وتنفيذ migrations وseed على D1 الإنتاجية بعد نسخة احتياطية وموافقة صريحة.
+3. نشر Worker الطلبات وWorker المصادقة المرشحين مع الحفاظ على كل الأسرار والـbindings.
+4. ربط Admin Pages بقاعدتي D1 وتهيئة سر المالك.
+5. إزالة preview gate من متجر React فقط بعد نجاح smoke tests على Worker الإنتاجي.
+6. نشر متجر React ولوحة الإدارة وربط admin.dolma.cc بعد اكتمال اختبارات الطلب الفعلي.
