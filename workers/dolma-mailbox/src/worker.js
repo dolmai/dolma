@@ -92,7 +92,7 @@ export default {
           ? attachment.content
           : new Uint8Array(attachment.content || []);
         const filename = safeFilename(attachment.filename, index);
-        const attachmentId = randomId();
+        const attachmentId = (await sha256(actualThreadId + "|" + index + "|" + filename)).slice(0, 32);
         const objectKey = `inbox/${actualThreadId}/${attachmentId}-${filename}`;
         await env.MAIL_ATTACHMENTS.put(objectKey, content, {
           httpMetadata: { contentType: "application/octet-stream" },
