@@ -1,0 +1,16 @@
+name = "dolma-mailbox"
+main = "dist/worker.js"
+compatibility_date = "2026-12-08"
+workers_dev = true
+
+[[d1_databases]]
+binding = "MAIL_DB"
+database_name = "dolma-customer-auth-dev"
+database_id = "87cd609c-e3bd-4469-9be7-10550b90e2e0"
+
+[[r2_buckets]]
+binding = "MAIL_ATTACHMENTS"
+bucket_name = "dolma-mailbox-attachments"
+
+[vars]
+FORWARD_TO_EMAIL = "bblaock@gmail.com"
