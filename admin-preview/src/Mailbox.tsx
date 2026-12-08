@@ -518,14 +518,16 @@ export default function Mailbox() {
                   </article>
                 ))}
                 {!isProduction && (
-                <div className="mailbox-reply-disabled mailbox-reply-active">
-                  <div className="mailbox-reply-disabled-icon"><Send size={18}/></div>
-                  <div className="mailbox-reply-editor">
-                    <b>الرد على {detail.sender_email}</b>
-                    <textarea value={replyText} onChange={event => setReplyText(event.target.value)} rows={4} maxLength={100000} placeholder="اكتب ردك هنا…"/>
-                    <button type="button" onClick={() => void sendReply()} disabled={actionLoading || !replyText.trim()}>{actionLoading ? "جارٍ الإرسال…" : "إرسال الرد"}</button>
+                  <div className="mail-composer mail-composer-reply">
+                    <div className="mail-composer-heading"><span className="mail-composer-icon"><Send size={17}/></span><div><b>اكتب ردك</b><small dir="ltr">{detail.sender_email}</small></div></div>
+                    <textarea className="mail-composer-body" value={replyText} onChange={event => setReplyText(event.target.value)} rows={5} maxLength={100000} placeholder="اكتب ردك هنا…"/>
+                    <div className="mail-composer-bottom">
+                      <label className="mail-attach-button"><Paperclip size={16}/> إرفاق ملفات<input type="file" multiple onChange={event=>{const picked=Array.from(event.target.files||[]);setReplyFiles(current=>[...current,...picked].slice(0,5));event.currentTarget.value="";}}/></label>
+                      <span className="mail-composer-limit">5 ملفات · 20 MB إجمالي</span>
+                      <button type="button" className="mail-send-button" onClick={() => void sendReply()} disabled={actionLoading || (!replyText.trim() && !replyFiles.length)}>{actionLoading ? "جارٍ الإرسال…" : <><Send size={15}/> إرسال الرد</>}</button>
+                    </div>
+                    {!!replyFiles.length && <div className="mail-selected-files">{replyFiles.map((file,index)=><span key={index}><FileText size={14}/>{file.name}<small>{formatBytes(file.size)}</small><button type="button" onClick={()=>setReplyFiles(current=>current.filter((_,i)=>i!==index))} aria-label="إزالة المرفق"><X size={13}/></button></span>)}</div>}
                   </div>
-                </div>
                 )}
               </div>
             </>
@@ -534,17 +536,17 @@ export default function Mailbox() {
       </div>
 
       {composeOpen && (
-        <div className="mailbox-delete-overlay" role="presentation">
-          <section className="mailbox-delete-dialog mailbox-compose-dialog" role="dialog" aria-modal="true" aria-labelledby="mailbox-compose-title">
-            <h3 id="mailbox-compose-title">رسالة جديدة — صندوق الاختبار</h3>
-            <p>الإرسال الجديد معزول عن عناوين الدعم والإنتاج.</p>
-            <label>إلى <input type="email" dir="ltr" value={composeTo} onChange={event=>setComposeTo(event.target.value)} placeholder="recipient@example.com"/></label>
-            <label>الموضوع <input value={composeSubject} onChange={event=>setComposeSubject(event.target.value)} maxLength={500} placeholder="عنوان الرسالة"/></label>
-            <label>نص الرسالة <textarea value={composeText} onChange={event=>setComposeText(event.target.value)} rows={6} maxLength={100000} placeholder="اكتب رسالتك…"/></label>
-            <div className="mailbox-delete-actions">
-              <button type="button" className="mailbox-delete-cancel" disabled={actionLoading} onClick={()=>setComposeOpen(false)}>إلغاء</button>
-              <button type="button" className="mailbox-delete-confirm" disabled={actionLoading || !composeTo.trim() || !composeSubject.trim() || !composeText.trim()} onClick={()=>void sendNewMail()}>{actionLoading ? "جارٍ الإرسال…" : "إرسال عبر Resend"}</button>
+        <div className="mailbox-delete-overlay mail-compose-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!actionLoading)setComposeOpen(false);}}>
+          <section className="mail-compose-dialog" role="dialog" aria-modal="true" aria-labelledby="mailbox-compose-title">
+            <header className="mail-compose-header"><span className="mail-composer-icon"><Mail size={19}/></span><div><h3 id="mailbox-compose-title">رسالة جديدة</h3><p>إرسال تجريبي معزول عن صندوق الزبائن</p></div><button type="button" onClick={()=>setComposeOpen(false)} disabled={actionLoading} aria-label="إغلاق"><X size={18}/></button></header>
+            <div className="mail-compose-fields">
+              <label><span>إلى</span><input type="email" dir="ltr" value={composeTo} onChange={event=>setComposeTo(event.target.value)} placeholder="recipient@example.com" autoComplete="off"/></label>
+              <label><span>الموضوع</span><input value={composeSubject} onChange={event=>setComposeSubject(event.target.value)} maxLength={500} placeholder="عنوان الرسالة"/></label>
             </div>
+            <label className="mail-compose-message-label"><span>نص الرسالة</span><textarea className="mail-composer-body" value={composeText} onChange={event=>setComposeText(event.target.value)} rows={7} maxLength={100000} placeholder="اكتب رسالتك هنا…"/></label>
+            <div className="mail-compose-attachments"><label className="mail-attach-button"><Paperclip size={17}/> إرفاق ملفات<input type="file" multiple onChange={event=>{const picked=Array.from(event.target.files||[]);setComposeFiles(current=>[...current,...picked].slice(0,5));event.currentTarget.value="";}}/></label><small>صور ومستندات وملفات · 5 ملفات كحد أقصى · 20 MB إجمالي</small></div>
+            {!!composeFiles.length && <div className="mail-selected-files">{composeFiles.map((file,index)=><span key={index}><FileText size={14}/>{file.name}<small>{formatBytes(file.size)}</small><button type="button" onClick={()=>setComposeFiles(current=>current.filter((_,i)=>i!==index))} aria-label="إزالة المرفق"><X size={13}/></button></span>)}</div>}
+            <footer className="mail-compose-footer"><button type="button" className="mail-compose-cancel" disabled={actionLoading} onClick={()=>setComposeOpen(false)}>إلغاء</button><button type="button" className="mail-send-button" disabled={actionLoading || !composeTo.trim() || !composeSubject.trim() || (!composeText.trim()&&!composeFiles.length)} onClick={()=>void sendNewMail()}>{actionLoading ? "جارٍ الإرسال…" : <><Send size={16}/> إرسال عبر Resend</>}</button></footer>
           </section>
         </div>
       )}
