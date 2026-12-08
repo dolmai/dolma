@@ -1,19 +1,21 @@
 import { tw } from "../../tailwind";
 import { ArrowLeft } from "lucide-react";
 import { categories } from "../../data/catalog";
+import type { Category } from "../../types";
 import { CategoryGlyph } from "./StorefrontPrimitives";
 
 type Props = {
-  items: typeof categories;
+  items: Category[];
   onChoose: (id: string) => void;
 };
 
 const CATEGORY_ORDER = ["dolma", "lahanah", "grape", "pastries", "cakes", "basbousa"];
 
 export default function CategorySection({ items, onChoose }: Props) {
-  const ordered = [...items].sort(
-    (left, right) => CATEGORY_ORDER.indexOf(left.id) - CATEGORY_ORDER.indexOf(right.id),
-  );
+  const hasDatabaseOrder = items.some((item) => typeof item.sortOrder === "number");
+  const ordered = [...items].sort((left, right) => hasDatabaseOrder
+    ? (left.sortOrder ?? 999999) - (right.sortOrder ?? 999999)
+    : CATEGORY_ORDER.indexOf(left.id) - CATEGORY_ORDER.indexOf(right.id));
 
   return (
     <section className={tw("section")} id="categories">
@@ -42,15 +44,35 @@ export default function CategorySection({ items, onChoose }: Props) {
               onChoose(category.id);
             }}
           >
-            <img
-              className={tw("category-thumb")}
-              src={category.image}
-              alt={category.imageAlt}
-              width="1024"
-              height="1024"
-              loading="lazy"
-              decoding="async"
-            />
+            {category.image ? (
+              <img
+                className={tw("category-thumb")}
+                src={category.image}
+                alt={category.imageAlt}
+                width="1024"
+                height="1024"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <div
+                className="category-thumb"
+                role="img"
+                aria-label={category.imageAlt || category.label}
+                style={{
+                  width: "clamp(136px, 25vw, 230px)",
+                  height: "clamp(136px, 25vw, 230px)",
+                  display: "grid",
+                  placeItems: "center",
+                  background: "linear-gradient(145deg,#f5f9f3,#fff)",
+                  border: "1px solid rgba(104,130,101,.15)",
+                  borderRadius: "20px",
+                  color: "#637b66"
+                }}
+              >
+                <CategoryGlyph id={category.id} />
+              </div>
+            )}
             <div>
               <h2><CategoryGlyph id={category.id} />{category.label}</h2>
               <p>
