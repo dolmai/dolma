@@ -14,6 +14,8 @@ const [
   adminUi,
   adminApi,
   ordersWorker,
+  productionOrdersWorker,
+  productionCatalogSeed,
   categoryMigration,
   productImageMigration,
   tailwindUtilitiesSource,
@@ -30,6 +32,8 @@ const [
   read("../../admin-preview/src/live.tsx"),
   read("../../admin-preview/functions/api/[[path]].ts"),
   read("../../workers/dolma-orders-react-preview/worker.js"),
+  read("../../workers/dolma-orders-production/worker.js"),
+  read("../../production-migrations/catalog/0002_catalog_seed.sql"),
   read("../../workers/dolma-orders-react-preview/migrations/0001_categories.sql"),
   read("../../workers/dolma-orders-react-preview/migrations/0002_products_image_url.sql"),
   read("../src/tailwind.ts"),
@@ -78,8 +82,8 @@ assert.ok(categorySection.includes("hasDatabaseOrder") && categorySection.includ
 assert.ok(categorySection.includes("ordered.map((category)"), "All returned active categories must use the same category tile renderer");
 
 // Preview storefront and admin must share the same catalog records, not duplicate local category/product data.
-assert.ok(app.includes("if(!isPreviewDeployment)return;"), "Database catalog loading must remain preview-gated until production cutover is approved");
-assert.ok(app.includes('fetch(ORDERS_API+"/catalog"'), "Storefront must read the shared preview catalog endpoint");
+assert.ok(!app.includes("if(!isPreviewDeployment)return;"), "Production storefront must load the shared D1 catalog after the approved cutover");
+assert.ok(app.includes('fetch(ORDERS_API+"/catalog"'), "Storefront must read the shared catalog endpoint in preview and production");
 assert.ok(app.includes("row.image_url||original?.image"), "Product-specific ImageKit URL must take precedence in the storefront");
 assert.ok(adminUi.includes("api<{categories:CategoryRecord[]}>('/api/categories')"), "Admin must load categories from its shared D1 API");
 assert.ok(adminUi.includes("api<{products:Product[]}>('/api/products')"), "Admin must load products from its shared D1 API");
@@ -97,7 +101,12 @@ assert.ok(ordersWorker.includes("FROM categories WHERE active=1"), "Storefront W
 assert.ok(ordersWorker.includes("p.price,p.image_url,p.sort_order"), "Storefront Worker must read the product price and image from D1");
 assert.ok(ordersWorker.includes("INNER JOIN categories c ON c.id=p.category"), "Products must be filtered through the same active category records");
 assert.ok(ordersWorker.includes("WHERE p.product_id=? AND p.active=1 AND c.active=1"), "Order pricing must validate active products and categories from D1");
-assert.ok(!ordersWorker.includes("PRODUCT_CATEGORY_SQL"), "The Worker must not retain a hardcoded category allowlist");
+assert.ok(!ordersWorker.includes("PRODUCT_CATEGORY_SQL"), "The preview Worker must not retain a hardcoded category allowlist");
+assert.ok(productionOrdersWorker.includes('url.pathname === "/catalog"'), "Production Orders Worker must expose the shared D1 catalog");
+assert.ok(productionOrdersWorker.includes("INNER JOIN categories c ON c.id=p.category"), "Production order validation must use the active D1 category");
+assert.ok(productionOrdersWorker.includes('"Access-Control-Allow-Headers": "Content-Type, Authorization, Accept"'), "Production checkout CORS must allow Authorization");
+assert.ok(productionOrdersWorker.includes('"Access-Control-Allow-Methods": "GET, POST, OPTIONS"'), "Production catalog and checkout CORS methods must be declared");
+assert.ok(productionCatalogSeed.includes("('grape-5','بوكس 55 حبة'") && productionCatalogSeed.includes(",25000,1,155,"), "The confirmed 55-piece grape box must remain a distinct active catalog product");
 
 const seededCategoryIds = [...categoryMigration.matchAll(/^\s*\('([a-z0-9-]+)'/gm)].map((match) => match[1]);
 assert.deepEqual(seededCategoryIds, ["dolma", "lahanah", "grape", "pastries", "cakes", "basbousa"], "Preview database seed must contain only the six approved categories in order");
