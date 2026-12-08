@@ -253,7 +253,13 @@ export default {
     if(body.action==="list"){const rows=await env.DB.prepare("SELECT product_id AS productId,created_at AS createdAt FROM customer_favorites WHERE customer_id=? ORDER BY created_at DESC").bind(customer.id).all();return json({favorites:rows.results||[]},200,allowedOrigin,env);}
     if(!(await rateLimit(env.DB,"customer-write:"+customer.id,60,3600)))return json({error:"وصلت للحد المؤقت من التعديلات. حاول لاحقاً."},429,allowedOrigin,env);
     const productId=String(body.productId||"");if(!validProductId(productId))return json({error:"معرّف الصنف غير صالح."},400,allowedOrigin,env);
-    if(body.action==="add"){await env.DB.prepare("INSERT OR IGNORE INTO customer_favorites(customer_id,product_id) VALUES(?,?)").bind(customer.id,productId).run();return json({message:"انضاف إلى مفضلتك."},200,allowedOrigin,env);}
+    if(body.action==="add"){
+      if(!env.PRODUCTS_DB)return json({error:"كتالوج المنتجات غير متاح حالياً."},503,allowedOrigin,env);
+      const product=await env.PRODUCTS_DB.prepare("SELECT p.product_id FROM products p INNER JOIN categories c ON c.id=p.category WHERE p.product_id=? AND p.active=1 AND c.active=1").bind(productId).first();
+      if(!product)return json({error:"هذا المنتج غير متاح حالياً."},404,allowedOrigin,env);
+      await env.DB.prepare("INSERT OR IGNORE INTO customer_favorites(customer_id,product_id) VALUES(?,?)").bind(customer.id,productId).run();
+      return json({message:"انضاف إلى مفضلتك."},200,allowedOrigin,env);
+    }
     if(body.action==="remove"){await env.DB.prepare("DELETE FROM customer_favorites WHERE customer_id=? AND product_id=?").bind(customer.id,productId).run();return json({message:"انحذف من مفضلتك."},200,allowedOrigin,env);}
     return json({error:"العملية غير معروفة."},400,allowedOrigin,env);
    }
