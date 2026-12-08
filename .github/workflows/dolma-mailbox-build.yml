@@ -1,0 +1,45 @@
+name: Dolma mailbox Worker build
+
+on:
+  push:
+    branches:
+      - admin/owner-control-center-live
+    paths:
+      - "workers/dolma-mailbox/src/**"
+      - "workers/dolma-mailbox/test/**"
+      - "workers/dolma-mailbox/package.json"
+      - "workers/dolma-mailbox/wrangler.toml"
+      - ".github/workflows/dolma-mailbox-build.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Create lockfile
+        working-directory: workers/dolma-mailbox
+        run: npm install --package-lock-only
+      - name: Install locked dependencies
+        working-directory: workers/dolma-mailbox
+        run: npm ci
+      - name: Run mailbox Worker tests
+        working-directory: workers/dolma-mailbox
+        run: npm test
+      - name: Bundle Worker for Cloudflare upload
+        working-directory: workers/dolma-mailbox
+        run: npm run build
+      - name: Commit distributable bundle and lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add workers/dolma-mailbox/package-lock.json workers/dolma-mailbox/dist/worker.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Build verified Dolma mailbox Worker bundle"
+            git push
+          fi
