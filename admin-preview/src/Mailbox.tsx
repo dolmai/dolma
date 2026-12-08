@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Archive, ArrowLeft, Bell, Check, ChevronDown, ChevronLeft, CircleAlert,
+  Archive, ArrowLeft, Check, ChevronDown, CircleAlert,
   Download, FileText, Inbox, Mail, MailOpen, Paperclip, RefreshCw, Search,
-  Send, ShieldCheck, UserRound, X
+  Send, ShieldCheck, X
 } from "lucide-react";
 
 type MailboxName = "support@dolma.cc" | "info@dolma.cc" | "mail-test@dolma.cc";
@@ -20,7 +20,7 @@ type MailMessage = {
   delivery_status: string; provider_message_id: string | null; forward_status: string;
   forward_error: string | null; created_at: number; attachments: MailAttachment[];
 };
-type MailSummary = Record<string, { total: number; unread: number }>;
+type MailSummary = Record<string, { total: number; unread: number; archived: number }>;
 type MailThreadDetail = {
   id: string; mailbox: MailboxName; sender_email: string; sender_name: string;
   subject: string; status: "unread" | "read" | "archived"; created_at: number;
@@ -86,8 +86,7 @@ export default function Mailbox() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
-  const mailboxSummary = summary[mailbox] || { total: 0, unread: 0 };
-  const selectedMessage = messages[0] || null;
+  const mailboxSummary = summary[mailbox] || { total: 0, unread: 0, archived: 0 };
 
   const loadSummary = useCallback(async () => {
     const data = await mailApi<{ summary: MailSummary }>("/api/mail/summary");
@@ -194,9 +193,9 @@ export default function Mailbox() {
   const closeDetail = () => { setSelectedId(null); setDetail(null); setMessages([]); };
 
   const folders: { id: Folder; label: string; count?: number; icon: React.ElementType }[] = [
-    { id: "inbox", label: "صندوق الوارد", count: mailboxSummary.total, icon: Inbox },
+    { id: "inbox", label: "صندوق الوارد", count: Math.max(0, mailboxSummary.total - mailboxSummary.archived), icon: Inbox },
     { id: "unread", label: "غير مقروءة", count: mailboxSummary.unread, icon: MailOpen },
-    { id: "archived", label: "المؤرشفة", icon: Archive },
+    { id: "archived", label: "المؤرشفة", count: mailboxSummary.archived, icon: Archive },
     { id: "all", label: "كل الرسائل", icon: Mail }
   ];
 
@@ -281,7 +280,7 @@ export default function Mailbox() {
                   {detail.status === "archived"
                     ? <button type="button" onClick={() => void runAction("restore")} disabled={actionLoading} title="استعادة من الأرشيف"><Inbox size={17}/><span>استعادة</span></button>
                     : <button type="button" onClick={() => void runAction("archive")} disabled={actionLoading} title="أرشفة"><Archive size={17}/><span>أرشفة</span></button>}
-                  <button type="button" onClick={() => void runAction(detail.status === "unread" ? "unread" : "unread")} disabled={actionLoading} title="تحديد كغير مقروءة"><MailOpen size={17}/><span>غير مقروءة</span></button>
+                  <button type="button" onClick={() => void runAction("unread")} disabled={actionLoading} title="تحديد كغير مقروءة"><MailOpen size={17}/><span>غير مقروءة</span></button>
                   <button type="button" onClick={() => void refresh()} disabled={loading} title="تحديث"><RefreshCw size={17}/></button>
                 </div>
               </header>
