@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, AlertTriangle, Bell, CheckCircle2, ChevronLeft, Clock3, LayoutDashboard, LockKeyhole, LogOut, Search, ShieldCheck, UserRound, Users, X, Ban, RefreshCw, Menu, FileText, ShoppingBag, KeyRound, Package, Layers, Save } from 'lucide-react';
+import { Activity, AlertTriangle, Bell, Mail, CheckCircle2, ChevronLeft, Clock3, LayoutDashboard, LockKeyhole, LogOut, Search, ShieldCheck, UserRound, Users, X, Ban, RefreshCw, Menu, FileText, ShoppingBag, KeyRound, Package, Layers, Save } from 'lucide-react';
 import './style.css';
 import './live.css';
 import Mailbox from './Mailbox';
