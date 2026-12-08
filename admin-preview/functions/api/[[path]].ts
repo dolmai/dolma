@@ -86,7 +86,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const origin = request.headers.get("origin");
     if (origin !== url.origin) return json({ error: "Origin rejected" }, 403);
     if (request.headers.get("sec-fetch-site") === "cross-site") return json({ error: "Cross-site request rejected" }, 403);
-    if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return json({ error: "JSON required" }, 415);
+    if (!/^(application\\/json|multipart\\/form-data)(;|$)/i.test(request.headers.get("content-type") || "")) return json({ error: "JSON or multipart form required" }, 415);
   }
 
   const path = url.pathname.replace(/\/+$/, "");
@@ -455,9 +455,21 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     if (isProductionHost(url.hostname)) return json({error:"إرسال البريد مفعّل في المعاينة فقط حالياً."},403);
     if (!env.RESEND_API_PREVIEW) return json({error:"مفتاح Resend غير مربوط ببيئة المعاينة."},503);
     let body: {text?:unknown;to?:unknown;subject?:unknown;mailbox?:unknown};
-    try { body = await request.json(); } catch { return json({error:"بيانات الإرسال غير صالحة."},400); }
+    let uploadedFiles: File[] = [];
+    try {
+      if ((request.headers.get("content-type") || "").toLowerCase().startsWith("multipart/form-data")) {
+        const form = await request.formData();
+        body = {text:form.get("text"),to:form.get("to"),subject:form.get("subject"),mailbox:form.get("mailbox")};
+        uploadedFiles = form.getAll("attachments").filter((item): item is File => item instanceof File && item.size > 0);
+      } else body = await request.json();
+    } catch { return json({error:"بيانات الإرسال أو المرفقات غير صالحة."},400); }
+    if (uploadedFiles.length > 5) return json({error:"الحد الأعلى 5 مرفقات."},400);
+    const totalUploadBytes = uploadedFiles.reduce((sum,file)=>sum+file.size,0);
+    if (totalUploadBytes > 20*1024*1024 || uploadedFiles.some(file=>file.size>10*1024*1024)) return json({error:"الحد 10 MB للملف و20 MB إجمالي."},413);
+    if (uploadedFiles.some(file=>!file.name || file.name.length>180 || /[\\\\/\\r\\n]/.test(file.name))) return json({error:"اسم أحد المرفقات غير صالح."},400);
+    if (uploadedFiles.length && !env.MAIL_ATTACHMENTS) return json({error:"مخزن R2 غير مربوط."},503);
     const textBody = typeof body.text === "string" ? body.text.trim() : "";
-    if (!textBody || textBody.length > 100000) return json({error:"اكتب نصاً للرسالة (حتى 100 ألف حرف)."},400);
+    if ((!textBody && !uploadedFiles.length) || textBody.length > 100000) return json({error:"اكتب نصاً أو أرفق ملفاً (حتى 100 ألف حرف)."},400);
     const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
     let thread: {id:string;mailbox:string;sender_email:string;sender_name:string;subject:string;original_message_id:string|null}|null = null;
     let toEmail = "";
@@ -495,10 +507,27 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       const headers: Record<string,string> = {"X-Entity-Ref-ID":messageId};
       if (inReplyTo) headers["In-Reply-To"] = inReplyTo;
       if (referencesHeader) headers["References"] = referencesHeader;
+      const resendAttachments: {filename:string;content:string;content_type:string}[] = [];
+      for (const file of uploadedFiles) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        let binary = "";
+        for (let offset=0; offset<bytes.length; offset+=32768) binary += String.fromCharCode(...bytes.subarray(offset,Math.min(offset+32768,bytes.length)));
+        const attachmentId = randomToken().slice(0,32);
+        const objectKey = "mail-outbound/"+thread.id+"/"+messageId+"/"+attachmentId;
+        await env.MAIL_ATTACHMENTS!.put(objectKey,bytes,{httpMetadata:{contentType:file.type || "application/octet-stream"}});
+        try {
+          await env.AUTH_DB.prepare("INSERT INTO inbox_attachments(id,message_id,filename,content_type,size_bytes,object_key,created_at) VALUES(?,?,?,?,?,?,?)")
+            .bind(attachmentId,messageId,file.name,file.type || "application/octet-stream",file.size,objectKey,stamp).run();
+        } catch (error) {
+          await env.MAIL_ATTACHMENTS!.delete(objectKey);
+          throw error;
+        }
+        resendAttachments.push({filename:file.name,content:btoa(binary),content_type:file.type || "application/octet-stream"});
+      }
       const sent = await fetch("https://api.resend.com/emails",{
         method:"POST",
         headers:{"authorization":"Bearer "+env.RESEND_API_PREVIEW,"content-type":"application/json"},
-        body:JSON.stringify({from:"Dolma Support <"+thread.mailbox+">",to:[toEmail],subject,text:textBody,headers})
+        body:JSON.stringify({from:"Dolma Support <"+thread.mailbox+">",to:[toEmail],subject,text:textBody,headers,...(resendAttachments.length?{attachments:resendAttachments}:{})})
       });
       const payload = await sent.json().catch(()=>({})) as {id?:unknown;message?:unknown;error?:unknown};
       if (!sent.ok || typeof payload.id !== "string") {
@@ -510,7 +539,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
         .bind(payload.id,messageId).run();
       await env.AUTH_DB.prepare("UPDATE inbox_threads SET updated_at=?,last_message_at=?,message_count=message_count+1,status='read' WHERE id=?")
         .bind(stamp,stamp,thread.id).run();
-      await audit(env.AUTH_DB,mailReplyMatch?"إرسال رد بريدي":"إرسال رسالة بريدية","mail_message",messageId,{mailbox:thread.mailbox,to:toEmail,provider:"Resend"},session.label);
+      await audit(env.AUTH_DB,mailReplyMatch?"إرسال رد بريدي":"إرسال رسالة بريدية","mail_message",messageId,{mailbox:thread.mailbox,to:toEmail,provider:"Resend",attachments:uploadedFiles.length,attachmentBytes:totalUploadBytes},session.label);
       return json({ok:true,threadId:thread.id,messageId,providerMessageId:payload.id});
     } catch (error) {
       await env.AUTH_DB.prepare("UPDATE inbox_messages SET delivery_status='failed',forward_error=? WHERE id=?")
