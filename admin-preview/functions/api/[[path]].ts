@@ -39,6 +39,15 @@ const cookieValue = (request: Request) => {
 const cookieHeader = (value: string, maxAge: number) =>
   `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 const now = () => Math.floor(Date.now() / 1000);
+const PRODUCT_CATEGORY_IDS = ["dolma","lahanah","grape","pastries","basbousa","cakes"] as const;
+const arabicSlugMap: Record<string,string> = {
+  "ا":"a","أ":"a","إ":"a","آ":"a","ٱ":"a","ء":"a","ؤ":"w","ئ":"y","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","ة":"h","و":"w","ي":"y","ى":"a",
+  "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"
+};
+const productSlug = (value: string) => Array.from(value.normalize("NFKD").toLowerCase())
+  .map(char => arabicSlugMap[char] ?? (/[a-z0-9]/.test(char) ? char : " "))
+  .join("").replace(/\s+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"").slice(0,42) || "item";
+
 
 async function audit(db: D1Database, action: string, targetType: string, targetId: string | null, metadata: Record<string, unknown> = {}, actor = "المالك") {
   const stamp = now();
@@ -267,24 +276,29 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   if (path === "/api/products" && method === "POST") {
     const denied = ownerOnly(); if (denied) return denied;
-    let body: {product_id?:unknown;name?:unknown;detail?:unknown;category?:unknown;price?:unknown;active?:unknown;sort_order?:unknown};
+    let body: {name?:unknown;category?:unknown;price?:unknown};
     try { body = await request.json(); } catch { return json({error:"بيانات المنتج غير صالحة"},400); }
-    const id = typeof body.product_id === "string" ? body.product_id.trim().toLowerCase() : "";
     const name = typeof body.name === "string" ? body.name.trim() : "";
-    const detail = typeof body.detail === "string" ? body.detail.trim() : "";
     const category = typeof body.category === "string" ? body.category.trim() : "";
     const price = Number(body.price);
-    const sortOrder = body.sort_order === undefined ? 999 : Number(body.sort_order);
-    if (!/^[a-z0-9][a-z0-9_-]{1,59}$/.test(id)) return json({error:"معرّف المنتج يجب أن يكون إنجليزياً وبلا مسافات"},400);
-    if (!name || name.length > 100 || !category || category.length > 60 || detail.length > 500) return json({error:"تحقق من الاسم والتصنيف والتفاصيل"},400);
+    if (!name || name.length > 100) return json({error:"اكتب اسم المنتج بشكل صحيح"},400);
+    if (!(PRODUCT_CATEGORY_IDS as readonly string[]).includes(category)) return json({error:"اختر قسماً رئيسياً من الأقسام الموجودة بالمتجر"},400);
     if (!Number.isSafeInteger(price) || price < 100 || price > 10000000) return json({error:"السعر يجب أن يكون بين 100 و10,000,000 دينار"},400);
-    if (!Number.isSafeInteger(sortOrder) || sortOrder < 0 || sortOrder > 100000) return json({error:"ترتيب المنتج غير صالح"},400);
+    const baseId = category + "-" + productSlug(name);
+    const existingRows = await env.ORDERS_DB.prepare("SELECT product_id FROM products WHERE product_id LIKE ?").bind(category + "-%").all<{product_id:string}>();
+    const existingIds = new Set((existingRows.results || []).map(row => row.product_id));
+    let id = baseId, suffix = 2;
+    while (existingIds.has(id) && suffix < 10000) id = baseId + "-" + suffix++;
+    if (existingIds.has(id)) return json({error:"تعذر توليد رابط فريد لهذا المنتج"},409);
+    const orderRow = await env.ORDERS_DB.prepare("SELECT COALESCE(MAX(sort_order),0)+10 AS next_order FROM products WHERE category=?").bind(category).first<{next_order:number}>();
+    const sortOrder = Math.max(10, Number(orderRow?.next_order || 10));
+    if (sortOrder > 100000) return json({error:"وصل القسم إلى الحد الأعلى لترتيب الأصناف"},409);
     const stamp = new Date().toISOString();
     try {
-      await env.ORDERS_DB.prepare("INSERT INTO products(product_id,name,detail,category,price,active,sort_order,updated_at) VALUES(?,?,?,?,?,1,?,?)").bind(id,name,detail,category,price,sortOrder,stamp).run();
-    } catch { return json({error:"تعذر إضافة المنتج. تأكد أن المعرّف غير مستخدم."},409); }
+      await env.ORDERS_DB.prepare("INSERT INTO products(product_id,name,detail,category,price,active,sort_order,updated_at) VALUES(?,?, '',?,?,1,?,?)").bind(id,name,category,price,sortOrder,stamp).run();
+    } catch { return json({error:"تعذر إضافة المنتج. قد يكون الرابط مستخدماً بالفعل."},409); }
     await audit(env.AUTH_DB,"إضافة منتج","product",id,{name,category,price},session.label);
-    return json({ok:true,product_id:id},201);
+    return json({ok:true,product_id:id,sort_order:sortOrder},201);
   }
 
   const productMatch = path.match(/^\/api\/products\/([a-z0-9][a-z0-9_-]{1,59})$/);
@@ -301,6 +315,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const active = body.active === undefined ? current.active : body.active === true ? 1 : body.active === false ? 0 : -1;
     const sortOrder = body.sort_order === undefined ? current.sort_order : Number(body.sort_order);
     if (!name || name.length > 100 || !category || category.length > 60 || detail.length > 500) return json({error:"تحقق من الاسم والتصنيف والتفاصيل"},400);
+    if (body.category !== undefined && !(PRODUCT_CATEGORY_IDS as readonly string[]).includes(category)) return json({error:"اختر قسماً رئيسياً من الأقسام الموجودة بالمتجر"},400);
     if (!Number.isSafeInteger(price) || price < 100 || price > 10000000) return json({error:"السعر يجب أن يكون بين 100 و10,000,000 دينار"},400);
     if (![0,1].includes(active) || !Number.isSafeInteger(sortOrder) || sortOrder < 0 || sortOrder > 100000) return json({error:"حالة المنتج أو ترتيبه غير صالح"},400);
     const stamp = new Date().toISOString();
