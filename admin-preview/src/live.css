@@ -38,3 +38,27 @@
 .product-row-cell b,.product-row-cell small{display:block}
 .product-row-cell small{font-size:9px;color:#929b8b;margin-top:4px}
 @media(max-width:700px){.product-editor{grid-template-columns:minmax(0,1fr)}.product-link-hint{grid-column:1}.product-price-field span{bottom:14px}}
+
+/* Mobile product management: keep every product action visible without horizontal scrolling. */
+.product-edit-trigger{width:100%;min-width:0;padding:0;border:0;background:transparent;text-align:right;cursor:pointer;color:inherit}
+.product-edit-trigger:focus-visible{outline:2px solid #9caf86;outline-offset:4px;border-radius:8px}
+.product-edit-trigger>span{min-width:0}
+@media(max-width:700px){
+ .live-shell .product-table-scroll{overflow:visible;max-width:100%}
+ .live-shell .product-table{width:100%;min-width:0;white-space:normal;table-layout:fixed}
+ .live-shell .product-table thead{display:none}
+ .live-shell .product-table tbody{display:grid;gap:10px}
+ .live-shell .product-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:10px 12px;border:1px solid #e9ede6;border-radius:12px;background:#fff;box-shadow:0 3px 12px #25301808}
+ .live-shell .product-table tbody tr:hover{background:#fff}
+ .live-shell .product-table tbody td{min-width:0;padding:9px 5px;border-bottom:1px solid #f0f2ee;white-space:normal;overflow-wrap:anywhere}
+ .live-shell .product-table tbody td:first-child,.live-shell .product-table tbody td:last-child{grid-column:1/-1}
+ .live-shell .product-table tbody td:first-child{padding-top:3px}
+ .live-shell .product-table tbody td:nth-child(2),.live-shell .product-table tbody td:nth-child(3),.live-shell .product-table tbody td:nth-child(4){display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+ .live-shell .product-table tbody td:nth-child(2)::before,.live-shell .product-table tbody td:nth-child(3)::before,.live-shell .product-table tbody td:nth-child(4)::before{content:attr(data-label);font-size:9px;color:#a0a69b}
+ .live-shell .product-table tbody td:last-child{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:0;padding-bottom:2px}
+ .live-shell .product-table .table-action,.live-shell .product-table .danger-link{min-height:36px;padding:7px 10px;font-size:10px}
+ .live-shell .product-row-cell{min-width:0;gap:10px}
+ .live-shell .product-row-thumb{width:52px;height:52px;flex-basis:52px}
+ .live-shell .product-row-cell b{font-size:12px}
+ .live-shell .product-row-cell small{font-size:9px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
+}
