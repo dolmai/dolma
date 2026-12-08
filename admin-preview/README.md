@@ -53,3 +53,11 @@ The auth worker migration `auth/migrations/0004_customer_access_controls.sql` is
 - Order staff may change order status; support staff are read-only.
 - Production domain `admin.dolma.cc` is intentionally not configured here.
 NaN
+
+## R2 mailbox storage and deletion controls
+
+- The mailbox preview lists the private preview bucket through its Pages R2 binding to calculate current object count and payload bytes. The scan is capped at 20 pages of 1,000 objects; when the cap is reached, the UI marks the reading as partial.
+- The gauges compare the live bucket payload snapshot with the Standard R2 monthly free allowance of 10 GB-month. This is an operational estimate, not the billed GB-month average; metadata overhead and any future buckets outside the mailbox bucket are not included.
+- Permanent delete actions exist for a single message and for a whole conversation. They require a confirmation dialog, delete linked objects from the R2 preview bucket first, then remove attachment/message/thread rows from preview D1, and record an owner audit event.
+- The destructive controls and R2 monitor are visible only in Pages Preview. The API also explicitly rejects storage and delete actions on production hostnames.
+- The R2 Worker binding `MAIL_ATTACHMENTS` remains preview-only. No production R2 binding, mail routing, or production D1 migration was made.
