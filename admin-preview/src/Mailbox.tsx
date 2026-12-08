@@ -142,6 +142,7 @@ export default function Mailbox() {
   const [replyText, setReplyText] = useState("");
   const [composeOpen, setComposeOpen] = useState(false);
   const [composeTo, setComposeTo] = useState("");
+  const [composeMailbox, setComposeMailbox] = useState<MailboxName>("mail-test@dolma.cc");
   const [composeSubject, setComposeSubject] = useState("");
   const [composeText, setComposeText] = useState("");
   const [replyFiles, setReplyFiles] = useState<File[]>([]);
@@ -331,12 +332,12 @@ export default function Mailbox() {
     setActionLoading(true); setNotice("");
     try {
       const payload = new FormData();
-      payload.set("mailbox","mail-test@dolma.cc"); payload.set("to",composeTo);
+      payload.set("mailbox",composeMailbox); payload.set("to",composeTo);
       payload.set("subject",composeSubject); payload.set("text",composeText);
       composeFiles.forEach(file => payload.append("attachments",file,file.name));
       const result = await mailApi<{threadId:string}>("/api/mail/send",{method:"POST",body:payload});
       setComposeOpen(false); setComposeTo(""); setComposeSubject(""); setComposeText(""); setComposeFiles([]);
-      setMailbox("mail-test@dolma.cc"); setFolder("all"); setSelectedId(null);
+      setMailbox(composeMailbox); setFolder("all"); setSelectedId(null);
       await Promise.all([loadSummary(),loadThreads(false),loadStorage()]);
       setNotice("تم إرسال الرسالة التجريبية عبر Resend. رقم المحادثة: " + result.threadId);
     } catch(e) { setNotice(e instanceof Error ? e.message : "تعذر إرسال الرسالة"); }
@@ -365,7 +366,7 @@ export default function Mailbox() {
           <h2>البريد الوارد</h2>
           <p>إدارة الرسائل والمرفقات الخاصة بعناوين ست البيت من مكان واحد</p>
         </div>
-        <button className="mailbox-refresh" type="button" onClick={() => setComposeOpen(true)} disabled={isProduction}><Send size={15}/> رسالة جديدة</button>
+        <button className="mailbox-refresh" type="button" onClick={() => { setComposeMailbox(mailbox); setComposeOpen(true); }} disabled={isProduction}><Send size={15}/> رسالة جديدة</button>
         <button className="mailbox-refresh" type="button" onClick={() => void refresh()} disabled={loading}>
           <RefreshCw size={15} className={loading ? "mailbox-spin" : ""}/> تحديث
         </button>
@@ -539,6 +540,7 @@ export default function Mailbox() {
           <section className="mail-compose-dialog" role="dialog" aria-modal="true" aria-labelledby="mailbox-compose-title">
             <header className="mail-compose-header"><span className="mail-composer-icon"><Mail size={19}/></span><div><h3 id="mailbox-compose-title">رسالة جديدة</h3><p>إرسال تجريبي معزول عن صندوق الزبائن</p></div><button type="button" onClick={()=>setComposeOpen(false)} disabled={actionLoading} aria-label="إغلاق"><X size={18}/></button></header>
             <div className="mail-compose-fields">
+              <label><span>إرسال من</span><select value={composeMailbox} onChange={event=>setComposeMailbox(event.target.value as MailboxName)}>{availableMailboxes.map(address=><option key={address} value={address}>{address}</option>)}</select></label>
               <label><span>إلى</span><input type="email" dir="ltr" value={composeTo} onChange={event=>setComposeTo(event.target.value)} placeholder="recipient@example.com" autoComplete="off"/></label>
               <label><span>الموضوع</span><input value={composeSubject} onChange={event=>setComposeSubject(event.target.value)} maxLength={500} placeholder="عنوان الرسالة"/></label>
             </div>
