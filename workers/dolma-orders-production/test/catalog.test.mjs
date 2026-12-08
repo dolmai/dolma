@@ -70,3 +70,99 @@ test("POST /catalog is rejected", async () => {
   const response = await worker.fetch(request, env);
   assert.equal(response.status, 405);
 });
+
+test("checkout uses the D1 price and persists the D1-derived total", async () => {
+  let savedOrder = null;
+  let telegramBody = null;
+  const orderProduct = {
+    product_id: "dolma-0",
+    name: "نفر دولمة",
+    detail: "يكفي لشخص",
+    price: 5500,
+  };
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            first: async () => sql.includes("RETURNING count") ? { count: 1 } : null,
+            all: async () => sql.includes("FROM products p")
+              ? { results: [orderProduct] }
+              : { results: [] },
+            run: async () => {
+              if (sql.includes("INSERT INTO orders")) savedOrder = values;
+              return { meta: { changes: 1 } };
+            },
+          };
+        },
+      };
+    },
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (_url, options) => {
+    telegramBody = JSON.parse(options.body);
+    return new Response(JSON.stringify({ ok: true, result: { message_id: 987 } }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+  try {
+    const request = new Request("https://orders.example/order", {
+      method: "POST",
+      headers: { Origin: "https://dolma.cc", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customer: { name: "Test Customer", phone: "07700000000", address: "Baghdad, test street" },
+        items: [{ id: "dolma-0", qty: 1, price: 1 }],
+        deliveryFee: 3000,
+      }),
+    });
+    const response = await worker.fetch(request, { DB: db, TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.ok, true);
+    assert.equal(savedOrder[7], 5500);
+    assert.equal(savedOrder[9], 8500);
+    assert.match(telegramBody.text, /5,500/);
+    assert.match(telegramBody.text, /8,500/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("checkout rejects products that are not active in the shared catalog", async () => {
+  let telegramCalled = false;
+  const db = {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            first: async () => sql.includes("RETURNING count") ? { count: 1 } : null,
+            all: async () => ({ results: [] }),
+            run: async () => ({ meta: { changes: 1 } }),
+          };
+        },
+      };
+    },
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    telegramCalled = true;
+    return new Response(JSON.stringify({ ok: true, result: { message_id: 987 } }), { status: 200 });
+  };
+  try {
+    const request = new Request("https://orders.example/order", {
+      method: "POST",
+      headers: { Origin: "https://dolma.cc", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customer: { name: "Test Customer", phone: "07700000000", address: "Baghdad, test street" },
+        items: [{ id: "disabled-product", qty: 1 }],
+        deliveryFee: 3000,
+      }),
+    });
+    const response = await worker.fetch(request, { DB: db, TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
+    assert.equal(response.status, 400);
+    assert.equal(telegramCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
