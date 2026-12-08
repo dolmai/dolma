@@ -5,13 +5,13 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const legacy = JSON.parse(await read("./fixtures/legacy-baseline.json"));
 const [
   reactHome, reactEntry, reactShellStyles, reactCatalogStyles, reactCheckoutStyles, reactAssistantStyles, reactStore, reactInbox, reactAccount, accountUtils, categorySection, accountOrderCard, faqSection,
-  assistant, catalog, cartUtils, orderSubmission, authWorker, serviceWorker, previewOrdersWorker, qwenWorker, apiConfig,
+  assistant, catalog, cartUtils, orderSubmission, authWorker, serviceWorker, previewOrdersWorker, productionOrdersWorker, qwenWorker, apiConfig,
 ] = await Promise.all([
   read("../index.html"), read("../src/main.tsx"), read("../src/styles.css"), read("../src/tailwind.ts"), read("../src/components/storefront/CartDrawer.tsx"), read("../src/Assistant.tsx"),
   read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"), read("../src/components/account/accountUtils.ts"), read("../src/components/storefront/CategorySection.tsx"), read("../src/components/account/AccountOrderCard.tsx"), read("../src/components/storefront/FaqSection.tsx"),
   read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../src/utils/cart.ts"), read("../src/hooks/useOrderSubmission.ts"), read("../../auth/worker.js"),
   read("../public/sw.js"), read("../../workers/dolma-orders-react-preview/worker.js"),
-  read("../../workers/dolma-customer-ai-qwen-dev/worker.js"), read("../src/config/endpoints.ts"),
+  read("../../workers/dolma-orders-production/worker.js"), read("../../workers/dolma-customer-ai-qwen-dev/worker.js"), read("../src/config/endpoints.ts"),
 ]);
 const legacyProducts = legacy.products;
 
@@ -169,6 +169,11 @@ assert.ok(previewOrdersWorker.includes('env.PREVIEW_ONLY !== "true"'), "Preview 
 assert.ok(previewOrdersWorker.includes('INSERT INTO orders'), "Preview orders Worker does not persist test orders");
 assert.ok(!previewOrdersWorker.includes("TELEGRAM_BOT_TOKEN") && !previewOrdersWorker.includes("api.telegram.org"), "Preview orders Worker must not have Telegram side effects");
 assert.ok(!reactStore.includes('fetch("https://dolma-orders.bblaock.workers.dev/order"'), "Preview must not send checkout traffic directly to production");
+assert.ok(productionOrdersWorker.includes('async function listCatalog'), "Production Orders Worker must expose the shared D1 catalog reader");
+assert.ok(productionOrdersWorker.includes('url.pathname === "/catalog"'), "Production Orders Worker must route GET /catalog");
+assert.ok(productionOrdersWorker.includes('p.product_id IN ('), "Production checkout must validate selected products against D1");
+assert.ok(productionOrdersWorker.includes('p.active=1 AND c.active=1'), "Production checkout must reject inactive products or categories");
+assert.ok(!productionOrdersWorker.includes("const PRODUCTS ="), "Production Orders Worker must not keep a second hard-coded product catalog");
 
 console.log(
   "Migration parity checks passed: " + legacyProducts.length + " products, " +
