@@ -95,3 +95,95 @@
  .live-shell .category-actions button{width:100%;min-height:42px;font-size:11px}
  .live-shell .category-table tbody tr:hover{background:#fff}
 }
+
+
+/* Mobile data tables: render operational records as labelled cards instead of clipped wide tables. */
+@media(max-width:700px){
+ .live-shell .mobile-card-table-wrap,
+ .live-shell .customer-table-wrap{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow:visible;
+ }
+ .live-shell .mobile-card-table{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  table-layout:fixed;
+  white-space:normal;
+  border-collapse:separate;
+ }
+ .live-shell .mobile-card-table thead{display:none}
+ .live-shell .mobile-card-table tbody{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+  width:100%;
+ }
+ .live-shell .mobile-card-table tbody tr{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 11px;
+  width:100%;
+  min-width:0;
+  padding:9px 11px;
+  border:1px solid #e9ede6;
+  border-radius:12px;
+  background:#fff;
+  box-shadow:0 3px 12px #25301808;
+ }
+ .live-shell .mobile-card-table tbody tr:hover,
+ .live-shell .mobile-card-table tbody tr.selected-row{background:#fbfcf9}
+ .live-shell .mobile-card-table tbody td{
+  display:block;
+  width:100%;
+  min-width:0;
+  padding:9px 3px;
+  border:0;
+  border-bottom:1px solid #f0f2ee;
+  color:#687263;
+  font-size:11px;
+  line-height:1.7;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+ }
+ .live-shell .mobile-card-table tbody td::before{
+  content:attr(data-label);
+  display:block;
+  margin-bottom:3px;
+  color:#a0a69b;
+  font-size:9px;
+  font-weight:500;
+  line-height:1.5;
+ }
+ .live-shell .mobile-card-table tbody td:last-child{border-bottom:0}
+ .live-shell .mobile-card-table tbody td b{font-size:11px;overflow-wrap:anywhere}
+ .live-shell .mobile-card-table tbody td small{font-size:10px;line-height:1.65;white-space:normal;overflow-wrap:anywhere}
+ .live-shell .customer-data-table tbody td:first-child,
+ .live-shell .orders-table tbody td:nth-child(1),
+ .live-shell .orders-table tbody td:nth-child(2),
+ .live-shell .orders-table tbody td:last-child,
+ .live-shell .verification-table tbody td:first-child,
+ .live-shell .audit-table tbody td:first-child{grid-column:1/-1}
+ .live-shell .customer-data-table .person-cell{min-width:0;gap:9px}
+ .live-shell .customer-data-table .person-cell>div:last-child{min-width:0;overflow-wrap:anywhere}
+ .live-shell .orders-table tbody td:last-child{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  padding-top:11px;
+ }
+ .live-shell .orders-table tbody td:last-child::before{width:100%}
+ .live-shell .orders-table .table-action,
+ .live-shell .orders-table .danger-link{
+  min-height:36px;
+  padding:7px 11px;
+  font-size:10px;
+ }
+ .live-shell .verification-table tbody td:first-child{grid-column:1/-1}
+ .live-shell .audit-table tbody td:first-child{grid-column:1/-1}
+}
