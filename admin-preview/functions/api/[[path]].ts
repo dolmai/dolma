@@ -43,6 +43,12 @@ const arabicSlugMap: Record<string,string> = {
   "ا":"a","أ":"a","إ":"a","آ":"a","ٱ":"a","ء":"a","ؤ":"w","ئ":"y","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","ة":"h","و":"w","ي":"y","ى":"a",
   "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"
 };
+const isAllowedImageKitUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "ik.imagekit.io" && url.pathname.startsWith("/fxkqibl4l/") && url.pathname.length > 14;
+  } catch { return false; }
+};
 const productSlug = (value: string, maxLength = 42) => Array.from(value.normalize("NFKD").toLowerCase())
   .map(char => arabicSlugMap[char] ?? (/[a-z0-9]/.test(char) ? char : " "))
   .join("").replace(/\s+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"").slice(0,maxLength) || "item";
@@ -279,10 +285,12 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   if (path === "/api/categories" && method === "POST") {
     const denied = ownerOnly(); if (denied) return denied;
-    let body: {name?:unknown;label?:unknown};
+    let body: {name?:unknown;label?:unknown;image_url?:unknown};
     try { body = await request.json(); } catch { return json({error:"بيانات القسم غير صالحة"},400); }
     const label = typeof body.name === "string" ? body.name.trim() : typeof body.label === "string" ? body.label.trim() : "";
     if (!label || label.length > 80) return json({error:"اكتب اسم القسم بحد أقصى 80 حرفاً"},400);
+    const imageUrl = typeof body.image_url === "string" ? body.image_url.trim() : "";
+    if (imageUrl && !isAllowedImageKitUrl(imageUrl)) return json({error:"رابط الصورة لازم يكون HTTPS من ImageKit الخاص بالمتجر"},400);
     const baseId = productSlug(label,24);
     const existingRows = await env.ORDERS_DB.prepare("SELECT id FROM categories WHERE id LIKE ?").bind(baseId + "%").all<{id:string}>();
     const existingIds = new Set((existingRows.results || []).map(row => row.id));
@@ -297,12 +305,27 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       await env.ORDERS_DB.prepare(
         "INSERT INTO categories(id,label,title,description,image_url,image_alt,ingredients_json,active,sort_order,created_at,updated_at) " +
         "VALUES(?,?,?,?,?,?,?,1,(SELECT COALESCE(MAX(sort_order),0)+10 FROM categories),?,?)"
-      ).bind(id,label,"أسعار " + label,"أنواع " + label,"",label,"[]",stamp,stamp).run();
+      ).bind(id,label,"أسعار " + label,"أنواع " + label,imageUrl,label,"[]",stamp,stamp).run();
     } catch { return json({error:"تعذر إضافة القسم. قد يكون الاسم مستخدماً بالفعل."},409); }
     const saved = await env.ORDERS_DB.prepare("SELECT sort_order FROM categories WHERE id=?").bind(id).first<{sort_order:number}>();
     await audit(env.AUTH_DB,"إضافة قسم","category",id,{label,sort_order:saved?.sort_order || 0},session.label);
     return json({ok:true,id,sort_order:saved?.sort_order || 0},201);
   }
+  const categoryImageMatch = path.match(/^\/api\/categories\/([a-z0-9-]+)\/image$/);
+  if (categoryImageMatch && method === "PATCH") {
+    const denied = ownerOnly(); if (denied) return denied;
+    let body: {image_url?:unknown};
+    try { body = await request.json(); } catch { return json({error:"بيانات الصورة غير صالحة"},400); }
+    const imageUrl = typeof body.image_url === "string" ? body.image_url.trim() : "";
+    if (!isAllowedImageKitUrl(imageUrl)) return json({error:"أدخل رابط HTTPS صحيحاً من ImageKit الخاص بالمتجر"},400);
+    const categoryId = categoryImageMatch[1];
+    const changed = await env.ORDERS_DB.prepare("UPDATE categories SET image_url=?,image_alt=label,updated_at=? WHERE id=?")
+      .bind(imageUrl,new Date().toISOString(),categoryId).run();
+    if (changed.meta.changes !== 1) return json({error:"القسم غير موجود"},404);
+    await audit(env.AUTH_DB,"تحديث صورة قسم","category",categoryId,{image_url:imageUrl},session.label);
+    return json({ok:true,id:categoryId,image_url:imageUrl});
+  }
+
   if (path === "/api/products" && method === "GET") {
     const denied = rolesAllowed("owner","orders"); if (denied) return denied;
     const rows = await env.ORDERS_DB.prepare(
