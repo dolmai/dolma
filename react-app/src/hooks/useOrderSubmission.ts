@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { ORDERS_API, isPreviewDeployment } from "../config/endpoints";
 import { money } from "../data/catalog";
 import { normalizeIraqiPhone } from "../utils/phone";
+import { getTurnstileToken } from "../utils/turnstile";
 import type { CartItem, CustomerDetails, Product } from "../types";
 
 const STORE_WHATSAPP_PHONE = "9647880029517";
@@ -43,7 +44,9 @@ export function useOrderSubmission({
     setLastRemovedCartItem(null);
     setOrderSending(true);
 
+    const turnstileToken = await getTurnstileToken("checkout");
     const payload = {
+      turnstileToken,
       customer: {
         name: customer.name.trim(),
         phone: normalizeIraqiPhone(customer.phone),
