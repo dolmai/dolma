@@ -15,6 +15,7 @@ environment = "production"
 
 [vars]
 TELEGRAM_CUSTOMER_BOT_USERNAME = "customersbdolmabot"
+AUTH_API = "https://dolma-customer-auth-dev.bblaock.workers.dev"
 
 [triggers]
 crons = ["*/1 * * * *"]
