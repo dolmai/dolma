@@ -3312,54 +3312,33 @@ button {
   width: 104px !important;
   height: 104px !important;
   margin: 0 auto 18px !important;
-  border: 1px solid #dce9d8 !important;
+  border: 2px solid #83a287 !important;
   border-radius: 50% !important;
-  color: #5c8062 !important;
+  color: #4e7355 !important;
   background: radial-gradient(circle at 30% 20%, #fff, #edf5e9 75%) !important;
   box-shadow: 0 10px 28px rgba(75, 111, 81, .11), inset 0 1px 0 #fff !important;
   transform: scale(.85);
   opacity: .65;
 }
 
-#root .checkout-v3__success-mark svg {
-  width: 70px !important;
-  height: 70px !important;
-  overflow: visible !important;
-}
-
-#root .checkout-v3__success-ring,
-#root .checkout-v3__success-tick {
-  fill: none !important;
-  stroke-linecap: round !important;
-  stroke-linejoin: round !important;
-}
-
-#root .checkout-v3__success-ring {
-  stroke: #83a287 !important;
-  stroke-width: 3 !important;
-  stroke-dasharray: 176 !important;
-  stroke-dashoffset: 176 !important;
-  transform: rotate(-90deg) !important;
-  transform-origin: 36px 36px !important;
-}
-
-#root .checkout-v3__success-tick {
+#root .checkout-v3__success-check {
+  display: block !important;
+  width: 48px !important;
+  height: 48px !important;
+  color: #4e7355 !important;
   stroke: #4e7355 !important;
-  stroke-width: 4.5 !important;
-  stroke-dasharray: 50 !important;
-  stroke-dashoffset: 50 !important;
+  stroke-width: 4 !important;
+  overflow: visible !important;
+  opacity: 0;
+  transform: scale(.35) rotate(-12deg);
 }
 
 #root .checkout-v3__success-mark {
   animation: checkoutV3Badge .5s .08s cubic-bezier(.18,.9,.25,1) both !important;
 }
 
-#root .checkout-v3__success-ring {
-  animation: checkoutV3RingDraw .85s .2s ease-out forwards !important;
-}
-
-#root .checkout-v3__success-tick {
-  animation: checkoutV3TickDraw .48s .88s cubic-bezier(.2,.8,.25,1) forwards !important;
+#root .checkout-v3__success-check {
+  animation: checkoutV3CheckPop .55s .72s cubic-bezier(.18,.9,.25,1) forwards !important;
 }
 
 #root .checkout-v3__success-label {
@@ -3430,14 +3409,10 @@ button {
   100% { opacity: 1; transform: scale(1); }
 }
 
-@keyframes checkoutV3RingDraw {
-  0% { stroke-dashoffset: 176; opacity: .35; }
-  100% { stroke-dashoffset: 0; opacity: 1; }
-}
-
-@keyframes checkoutV3TickDraw {
-  0% { stroke-dashoffset: 50; opacity: .4; }
-  100% { stroke-dashoffset: 0; opacity: 1; }
+@keyframes checkoutV3CheckPop {
+  0% { opacity: 0; transform: scale(.35) rotate(-12deg); }
+  70% { opacity: 1; transform: scale(1.12) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
 }
 
 @keyframes checkoutV3Spin {
@@ -3621,15 +3596,10 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   #root .checkout-v3__success-mark,
-  #root .checkout-v3__success-ring,
-  #root .checkout-v3__success-tick,
+  #root .checkout-v3__success-check,
   #root .checkout-v3__spinner {
     animation: none !important;
     opacity: 1 !important;
-    stroke-dashoffset: 0 !important;
-  }
-
-  #root .checkout-v3__success-ring {
-    transform: rotate(-90deg) !important;
+    transform: none !important;
   }
 }
