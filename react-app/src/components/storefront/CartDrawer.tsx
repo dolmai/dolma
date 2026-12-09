@@ -37,6 +37,7 @@ type Props = {
   onNoteChange: (value: string) => void;
   onDeliveryChange: (value: number) => void;
   onContinue: () => void;
+  validationMessage?: string;
 };
 
 export default function CartDrawer({
@@ -63,6 +64,7 @@ export default function CartDrawer({
   onNoteChange,
   onDeliveryChange,
   onContinue,
+  validationMessage="",
 }: Props) {
   return (
     <div className={tw("cart-overlay open")} id="cart-overlay" aria-hidden="false" onMouseDown={event => {
@@ -204,6 +206,7 @@ export default function CartDrawer({
           <p hidden={!cart.length} className={tw("cart-hint")}>الطلب والتوصيل حصراً داخل محافظة الديوانية.</p>
         </div>
         <footer className={tw("cart-footer")}>
+          {validationMessage && <p className="cart-validation-message" role="alert" aria-live="assertive">{validationMessage}</p>}
           <p>{hasCustomerToken ? "كل التفاصيل صحيحة؟ انتقل لمراجعة طلبك." : "تگدر تكمل طلبك كضيف بدون إنشاء حساب أو تسجيل دخول."}</p>
           <button hidden={!cart.length} type="button" className={tw("send-order-btn")} id="send-order-whatsapp" onClick={onContinue}>
             <span>مراجعة الطلب</span>
