@@ -882,10 +882,24 @@ button {
   background-image: none !important;
 }
 
-/* Each category tile remains a clean pearl surface with no halftone overlay. */
-#root #categories .cards > .card {
-  background: linear-gradient(145deg, rgba(255,255,255,.99), rgba(249,251,245,.98)) !important;
-  background-image: linear-gradient(145deg, rgba(255,255,255,.99), rgba(249,251,245,.98)) !important;
+/* Opaque category tiles physically cover the section texture.
+   The transparent PNG/photo areas must reveal pearl white, never the dots. */
+#root #categories .cards > a.card {
+  position: relative !important;
+  z-index: 1 !important;
+  isolation: isolate !important;
+  box-sizing: border-box !important;
+  border: 1px solid rgba(221, 226, 214, .92) !important;
+  border-radius: 24px !important;
+  padding: 9px 9px 13px !important;
+  background-color: #fffefa !important;
+  background-image: linear-gradient(145deg, #fffefa 0%, #fbfcf8 100%) !important;
+  box-shadow: 0 7px 22px rgba(53, 75, 54, .055), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+#root #categories .cards > a.card > img.category-thumb,
+#root #categories .cards > a.card > div.category-thumb {
+  background: #fffefa !important;
+  background-color: #fffefa !important;
 }
 
 #root #subpage #items > .store-product-card {
