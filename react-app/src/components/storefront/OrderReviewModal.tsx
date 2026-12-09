@@ -38,9 +38,11 @@ type Props = {
   whatsappUrl: string;
   trackingToken: string;
   customerLink: string;
+  orderId: string;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
   setTrackingToken: Dispatch<SetStateAction<string>>;
   setCustomerLink: Dispatch<SetStateAction<string>>;
+  setOrderId: Dispatch<SetStateAction<string>>;
   onSend: () => void | Promise<void>;
 };
 
@@ -64,9 +66,11 @@ export default function OrderReviewModal({
   whatsappUrl,
   trackingToken,
   customerLink,
+  orderId,
   setWhatsappUrl,
   setTrackingToken,
   setCustomerLink,
+  setOrderId,
   onSend,
 }: Props) {
   if (!open) return null;
@@ -80,6 +84,7 @@ export default function OrderReviewModal({
     setWhatsappUrl("");
     setTrackingToken("");
     setCustomerLink("");
+    setOrderId("");
   };
 
   return (
@@ -132,6 +137,7 @@ export default function OrderReviewModal({
               </div>
               <span className="checkout-v3__success-label">اكتمل إرسال الطلب</span>
               <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم استلام طلبك بنجاح"}</h2>
+              {orderId && <p className="checkout-v3__order-reference">رقم الطلب: <strong dir="ltr">{orderId}</strong></p>}
               <p>{orderDuplicate ? "ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة." : isPreviewDeployment ? "تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ." : "تم استلام طلبك. راح نتابعه ونباشر بتجهيزه حسب تفاصيل التوصيل."}</p>
               {!isPreviewDeployment && !orderDuplicate && (
                 <div className="checkout-v3__success-contact"><MessageCircle size={17} /> تحتاج مساعدة؟ تواصل ويانه على واتساب.</div>
