@@ -114,13 +114,25 @@ export default function OrderReviewModal({
             </div>
             <span className="checkout-v3__count"><PackageCheck size={21} /></span>
           </div>
-          {!orderSuccess && (
-            <div className="checkout-v3__steps">
+          {(!orderSuccess || (!isPreviewDeployment && !orderDuplicate && Boolean(whatsappUrl))) && (
+            <div className="checkout-v3__steps" aria-label="مراحل الطلب">
+              <span className="is-done"><b><Check size={13} /></b> المنتجات</span>
+              <i />
               <span className="is-done"><b><Check size={13} /></b> السلة</span>
               <i />
-              <span className="is-active"><b>2</b> المراجعة</span>
-              <i />
-              <span><b>3</b> التأكيد</span>
+              {orderSuccess ? (
+                <>
+                  <span className="is-done"><b><Check size={13} /></b> المراجعة</span>
+                  <i />
+                  <span className="is-active"><b>4</b> واتساب</span>
+                </>
+              ) : (
+                <>
+                  <span className="is-active"><b>3</b> المراجعة</span>
+                  <i />
+                  <span><b>4</b> واتساب</span>
+                </>
+              )}
             </div>
           )}
         </header>
