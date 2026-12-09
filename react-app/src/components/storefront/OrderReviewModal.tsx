@@ -4,8 +4,6 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
-  Clock3,
-  Leaf,
   LoaderCircle,
   MapPin,
   MessageCircle,
