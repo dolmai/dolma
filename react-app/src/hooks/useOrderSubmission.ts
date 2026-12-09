@@ -13,6 +13,9 @@ type Options = {
   delivery: number;
   subtotal: number;
   products: Product[];
+  customerToken: string;
+  setOrderId: Dispatch<SetStateAction<string>>;
+  setCustomerLink: Dispatch<SetStateAction<string>>;
   setOrderSending: Dispatch<SetStateAction<boolean>>;
   setCart: Dispatch<SetStateAction<CartItem[]>>;
   setLastRemovedCartItem: Dispatch<SetStateAction<CartItem | null>>;
@@ -29,6 +32,9 @@ export function useOrderSubmission({
   delivery,
   subtotal,
   products,
+  customerToken,
+  setOrderId,
+  setCustomerLink,
   setOrderSending,
   setCart,
   setLastRemovedCartItem,
@@ -39,7 +45,13 @@ export function useOrderSubmission({
 }: Options) {
   return async function sendOrder(): Promise<void> {
     if (orderSending) return;
+    if (!customerToken) {
+      setNotice("سجّل دخولك أو أنشئ حسابك أولاً حتى نربط الطلب بحسابك.");
+      return;
+    }
 
+    setOrderId("");
+    setCustomerLink("");
     setLastRemovedCartItem(null);
     setOrderSending(true);
 
@@ -66,6 +78,7 @@ export function useOrderSubmission({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: "Bearer " + customerToken,
           },
           body: JSON.stringify(payload),
           signal: controller.signal,
@@ -75,7 +88,15 @@ export function useOrderSubmission({
       }
 
       const result = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        setNotice("انتهت جلسة حسابك. سجّل دخولك مرة ثانية حتى تكمل الطلب.");
+        window.location.assign("/account/?mode=login&returnTo=checkout");
+        return;
+      }
+
       if (response.status === 409) {
+        setOrderId("");
+        setCustomerLink("");
         setCart([]);
         setLastRemovedCartItem(null);
         setOrderDuplicate(true);
@@ -88,6 +109,9 @@ export function useOrderSubmission({
       if (!response.ok || result.ok !== true || !result.orderId) {
         throw new Error(result.error || "تعذر تأكيد إرسال الطلب. سلتك محفوظة، حاول مرة ثانية.");
       }
+
+      setOrderId(String(result.orderId));
+      setCustomerLink(typeof result.customerLink === "string" ? result.customerLink : "");
 
       const message = [
         "*طلب جديد إلى دولمة ست البيت*",
