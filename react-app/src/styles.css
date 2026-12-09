@@ -846,31 +846,42 @@ button {
   display: none !important;
 }
 
-/* Soft pearlescent halftone texture behind the category cards.
-   Individual category cards retain their own clean surface; the header is excluded. */
-#root #categories .cards {
+/* Restrained orange halftone belongs to the category SECTION background only.
+   Category tiles, product cards, ingredient panels and the header stay clean. */
+#root #categories {
+  background-color: #fffefa;
   background-image:
-    radial-gradient(circle, rgba(101, 132, 99, .17) .8px, transparent 1px),
-    linear-gradient(145deg, rgba(255, 255, 255, .99) 0%, rgba(250, 252, 247, .98) 100%);
-  background-size: 7px 7px, 100% 100%;
-  background-position: 0 0, 0 0;
-  border-radius: 24px;
+    radial-gradient(circle, rgba(207, 143, 91, .19) .7px, transparent .95px),
+    radial-gradient(ellipse at 8% 0%, rgba(255, 255, 255, .98), transparent 52%),
+    linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(250, 251, 246, .96));
+  background-size: 8px 8px, 100% 100%, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
+  border-radius: 26px;
+}
+
+/* Transparent category grid reveals only the section-level texture between tiles. */
+#root #categories .cards {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+#root #categories .cards > .card {
+  background: linear-gradient(145deg, rgba(255,255,255,.99), rgba(249,251,245,.98)) !important;
+  background-image: linear-gradient(145deg, rgba(255,255,255,.99), rgba(249,251,245,.98)) !important;
 }
 
 #root #subpage #items > .store-product-card {
-  /* Keep product cards clean: halftone belongs only behind the category tiles. */
-  background-image: linear-gradient(145deg, #fff 0%, #fbfcf8 58%, #f0f5ed 100%);
-  background-size: 100% 100%;
-  background-position: 0 0;
+  background: linear-gradient(145deg, #fff 0%, #fbfcf8 58%, #f0f5ed 100%) !important;
+  background-image: linear-gradient(145deg, #fff 0%, #fbfcf8 58%, #f0f5ed 100%) !important;
 }
 
 #root .ingredients-panel {
-  background-image:
-    radial-gradient(circle, rgba(101, 132, 99, .14) .75px, transparent 1px),
+  background:
     radial-gradient(ellipse at 8% 0%, rgba(255, 255, 255, .98), transparent 48%),
-    linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(241, 247, 238, .96));
-  background-size: 7px 7px, 100% 100%, 100% 100%;
-  background-position: 0 0, 0 0, 0 0;
+    linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(241, 247, 238, .96)) !important;
+  background-image:
+    radial-gradient(ellipse at 8% 0%, rgba(255, 255, 255, .98), transparent 48%),
+    linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(241, 247, 238, .96)) !important;
 }
 
 /* Favorite and checkout authentication dialogs: explicit layout and stacking. */
