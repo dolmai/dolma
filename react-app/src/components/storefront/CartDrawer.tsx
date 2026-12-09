@@ -2,6 +2,7 @@ import type { CartItem, CustomerDetails, Product } from "../../types";
 import { money } from "../../data/catalog";
 import {
   ArrowRight,
+  ClipboardCheck,
   Check,
   ChevronDown,
   CircleAlert,
@@ -294,8 +295,8 @@ export default function CartDrawer({
             <strong>{money(total)}</strong>
           </div>
           <button hidden={!cart.length} type="button" className="checkout-v3__primary" id="send-order-whatsapp" onClick={onContinue}>
+            <ClipboardCheck size={19} aria-hidden="true" />
             <span>مراجعة الطلب</span>
-            <ArrowRight size={19} aria-hidden="true" />
           </button>
           <p className="checkout-v3__guest-note">{hasCustomerToken ? "بياناتك محفوظة ضمن حسابك." : "اطلب كضيف بدون إنشاء حساب أو تسجيل دخول."}</p>
         </footer>
