@@ -30,7 +30,7 @@ const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
 export default function App(){
  const [active,setActive]=useState<string|null>(null),[currentHash,setCurrentHash]=useState(()=>location.hash.slice(1)||"home"),[homeSearch,setHomeSearch]=useState(""),[cart,setCart,cartPersistenceAvailable]=usePersistentState<CartItem[]>("dolmaCart",[],sanitizeCart),[customer,setCustomer]=usePersistentState<CustomerDetails>("dolmaCustomerDetails",blank),[favoriteAuthOpen,setFavoriteAuthOpen]=useState(false);
  const [storeCategories,setStoreCategories]=useState<Category[]>(categories);
- const [delivery,setDelivery]=useState(()=>{try{return Number(localStorage.getItem("dolmaDeliveryArea"))===5000?5000:3000;}catch{return 3000;}}),[cartOpen,setCartOpen]=useState(false),[review,setReview]=useState(false),[finalConfirmation,setFinalConfirmation]=useState(false),[search,setSearch]=useState(""),[notice,setNotice]=useState(""),[orderSending,setOrderSending]=useState(false),[orderSuccess,setOrderSuccess]=useState(false),[orderDuplicate,setOrderDuplicate]=useState(false),[whatsappUrl,setWhatsappUrl]=useState(""),[addresses,setAddresses]=useState<SavedAddress[]>([]),[selectedAddressId,setSelectedAddressId]=useState(""),[addressLabel,setAddressLabel]=useState("البيت"),[addressFeedback,setAddressFeedback]=useState(""),[noteTouched,setNoteTouched]=useState(false),[showBackToTop,setShowBackToTop]=useState(false);
+ const [delivery,setDelivery]=useState(()=>{try{return Number(localStorage.getItem("dolmaDeliveryArea"))===5000?5000:3000;}catch{return 3000;}}),[cartOpen,setCartOpen]=useState(false),[review,setReview]=useState(false),[finalConfirmation,setFinalConfirmation]=useState(false),[search,setSearch]=useState(""),[notice,setNotice]=useState(""),[orderSending,setOrderSending]=useState(false),[orderSuccess,setOrderSuccess]=useState(false),[orderDuplicate,setOrderDuplicate]=useState(false),[whatsappUrl,setWhatsappUrl]=useState(""),[trackingToken,setTrackingToken]=useState(""),[customerLink,setCustomerLink]=useState(""),[addresses,setAddresses]=useState<SavedAddress[]>([]),[selectedAddressId,setSelectedAddressId]=useState(""),[addressLabel,setAddressLabel]=useState("البيت"),[addressFeedback,setAddressFeedback]=useState(""),[noteTouched,setNoteTouched]=useState(false),[showBackToTop,setShowBackToTop]=useState(false);
  const {favorites,setFavorites,pendingFavorites,toggleFavorite}=useCustomerFavorites({onRequireAuth:()=>setFavoriteAuthOpen(true),onError:setNotice});
  const {quantityFor:qty,setQuantity:setQty,removeCartItem,undoRemoveCartItem,lastRemovedCartItem,setLastRemovedCartItem}=useCartActions(cart,setCart);
  const allProducts=useMemo(()=>storeCategories.flatMap(group=>group.products),[storeCategories]);
@@ -143,7 +143,7 @@ export default function App(){
  const send=useOrderSubmission({
   orderSending,cart,customer,delivery,subtotal,products:allProducts,
   setOrderSending,setCart,setLastRemovedCartItem,setOrderDuplicate,setOrderSuccess,
-  setWhatsappUrl,setNotice,
+  setWhatsappUrl,setTrackingToken,setCustomerLink,setNotice,
  });
  return <div className={tw("app-shell")} dir="rtl">
  <StoreHeader onHome={home}/>
@@ -179,7 +179,8 @@ export default function App(){
   orderDuplicate={orderDuplicate} setOrderDuplicate={setOrderDuplicate}
   cart={cart} customer={customer} delivery={delivery} subtotal={subtotal}
   isPreviewDeployment={isPreviewDeployment} whatsappUrl={whatsappUrl}
-  setWhatsappUrl={setWhatsappUrl} onSend={send}
+  trackingToken={trackingToken} customerLink={customerLink}
+  setWhatsappUrl={setWhatsappUrl} setTrackingToken={setTrackingToken} setCustomerLink={setCustomerLink} onSend={send}
 />
  <AuthDialogs favoritesOpen={favoriteAuthOpen} onCloseFavorites={()=>setFavoriteAuthOpen(false)} />{notice&&<div className={tw("notice")} role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
  <StoreFooter />
