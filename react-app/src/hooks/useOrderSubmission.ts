@@ -22,6 +22,7 @@ type Options = {
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
   setTrackingToken: Dispatch<SetStateAction<string>>;
   setCustomerLink: Dispatch<SetStateAction<string>>;
+  setOrderId: Dispatch<SetStateAction<string>>;
   setNotice: Dispatch<SetStateAction<string>>;
 };
 
@@ -40,6 +41,7 @@ export function useOrderSubmission({
   setWhatsappUrl,
   setTrackingToken,
   setCustomerLink,
+  setOrderId,
   setNotice,
 }: Options) {
   return async function sendOrder(): Promise<void> {
@@ -92,11 +94,12 @@ export function useOrderSubmission({
         return;
       }
 
-      if (!response.ok || result.ok !== true || !result.orderId || !/^[A-Za-z0-9_-]{43}$/.test(String(result.trackingToken || ""))) {
+      if (!response.ok || result.ok !== true || !result.orderId || (!isPreviewDeployment && !/^[A-Za-z0-9_-]{43}$/.test(String(result.trackingToken || "")))) {
         throw new Error(result.error || "تعذر تأكيد إرسال الطلب. سلتك محفوظة، حاول مرة ثانية.");
       }
 
-      setTrackingToken(result.trackingToken);
+      setOrderId(String(result.orderId));
+      setTrackingToken(typeof result.trackingToken === "string" ? result.trackingToken : "");
       setCustomerLink(typeof result.customerLink === "string" ? result.customerLink : "");
 
       const message = [
