@@ -111,9 +111,33 @@ export default function App(){
  });
  const hasCustomerToken=(()=>{try{return !!(localStorage.getItem("dolma_customer_token")||sessionStorage.getItem("dolma_customer_token"));}catch{return false;}})();
  const valid=customer.name.trim().length>=2&&/^07[0-9]{9}$/.test(normalizeIraqiPhone(customer.phone))&&customer.address.trim().length>=8;
- const updateCustomerField=(field:keyof CustomerDetails,value:string)=>setCustomer(current=>({...current,[field]:value}));
+ const updateCustomerField=(field:keyof CustomerDetails,value:string)=>{setCustomer(current=>({...current,[field]:value}));setNotice("");};
  const selectAddress=(id:string)=>{setSelectedAddressId(id);const address=addresses.find(item=>item.id===id);if(address){setCustomer(current=>({...current,name:address.recipientName,phone:address.phone,address:address.address}));setDelivery(address.areaFee===5000?5000:3000);}};
- const handleCartContinue=()=>{if(!valid){setNotice("أكمل الاسم ورقم الهاتف العراقي والعنوان بشكل صحيح.");return;}setCartOpen(false);setFinalConfirmation(false);setOrderDuplicate(false);setReview(true);};
+ const handleCartContinue=()=>{
+  if(!valid){
+   const missing=!customer.name.trim()||customer.name.trim().length<2?"customer-name":
+    !/^07[0-9]{9}$/.test(normalizeIraqiPhone(customer.phone))?"customer-phone":"customer-address";
+   const messages:Record<string,string>={
+    "customer-name":"اكتب الاسم الكامل (حرفين على الأقل).",
+    "customer-phone":"رقم الهاتف لازم يكون عراقي صحيح ويبدأ بـ 07 ويتكوّن من 11 رقماً.",
+    "customer-address":"العنوان قصير. اكتب المنطقة والشارع وأقرب نقطة دالة (8 أحرف على الأقل)."
+   };
+   setNotice(messages[missing]);
+   const field=document.getElementById(missing);
+   const scrollArea=document.querySelector<HTMLElement>("#cart-overlay .cart-scroll-area");
+   window.setTimeout(()=>{
+    field?.scrollIntoView({behavior:"smooth",block:"center"});
+    field?.focus({preventScroll:true});
+   },80);
+   if(scrollArea)scrollArea.scrollTo({top:Math.max(0,(field?.getBoundingClientRect().top||0)-scrollArea.getBoundingClientRect().top-scrollArea.clientHeight/2),behavior:"smooth"});
+   return;
+  }
+  setNotice("");
+  setCartOpen(false);
+  setFinalConfirmation(false);
+  setOrderDuplicate(false);
+  setReview(true);
+ };
 
 
  const send=useOrderSubmission({
@@ -147,7 +171,7 @@ export default function App(){
   onUndoRemove={undoRemoveCartItem} onSelectAddress={selectAddress}
   onAddressLabelChange={setAddressLabel} onSaveAddress={saveAddress}
   onCustomerFieldChange={updateCustomerField} onNoteChange={value=>{setNoteTouched(true);updateCustomerField("note",value);}}
-  onDeliveryChange={setDelivery} onContinue={handleCartContinue}
+  onDeliveryChange={setDelivery} onContinue={handleCartContinue} validationMessage={notice}
 />}<OrderReviewModal
   products={allProducts} open={review} setReview={setReview} orderSending={orderSending}
   orderSuccess={orderSuccess} setOrderSuccess={setOrderSuccess}
