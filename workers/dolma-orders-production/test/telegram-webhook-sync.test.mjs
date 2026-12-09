@@ -84,7 +84,7 @@ test("customer webhook sync registers and verifies using only the customer bot t
     assert.equal(setCall.body.url, target);
     assert.equal(setCall.body.secret_token, "customer-secret");
     assert.deepEqual(setCall.body.allowed_updates, ["message", "callback_query"]);
-    assert.equal(calls.some((call) => call.url.includes("admin-test-token/getWebhookInfo")), true);
+    assert.equal(calls.some((call) => call.url.includes("admin-test-token/setWebhook")), true);
     assert.equal(calls.some((call) => call.url.includes("admin-test-token/sendMessage")), false);
   } finally {
     globalThis.fetch = originalFetch;
