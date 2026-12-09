@@ -3188,7 +3188,15 @@ button {
   min-width: 0 !important;
   color: #526955 !important;
   font-weight: 800 !important;
+  text-align: right !important;
   overflow-wrap: anywhere !important;
+}
+
+#root .checkout-v3__review-details p strong.checkout-v3__phone-value {
+  direction: ltr !important;
+  text-align: right !important;
+  justify-self: stretch !important;
+  unicode-bidi: isolate !important;
 }
 
 #root .checkout-v3__review-note {
@@ -3322,20 +3330,24 @@ button {
 #root .checkout-v3__success-ring,
 #root .checkout-v3__success-tick {
   fill: none !important;
-  stroke: currentColor !important;
   stroke-linecap: round !important;
   stroke-linejoin: round !important;
-  stroke-dasharray: 100 !important;
-  stroke-dashoffset: 100 !important;
 }
 
 #root .checkout-v3__success-ring {
+  stroke: #83a287 !important;
   stroke-width: 3 !important;
+  stroke-dasharray: 176 !important;
+  stroke-dashoffset: 176 !important;
+  transform: rotate(-90deg) !important;
+  transform-origin: 36px 36px !important;
 }
 
 #root .checkout-v3__success-tick {
   stroke: #4e7355 !important;
-  stroke-width: 4 !important;
+  stroke-width: 4.5 !important;
+  stroke-dasharray: 50 !important;
+  stroke-dashoffset: 50 !important;
 }
 
 #root .checkout-v3__success-mark {
@@ -3343,11 +3355,11 @@ button {
 }
 
 #root .checkout-v3__success-ring {
-  animation: checkoutV3Draw .7s .22s ease-out forwards !important;
+  animation: checkoutV3RingDraw .85s .2s ease-out forwards !important;
 }
 
 #root .checkout-v3__success-tick {
-  animation: checkoutV3Draw .42s .82s ease-out forwards !important;
+  animation: checkoutV3TickDraw .48s .88s cubic-bezier(.2,.8,.25,1) forwards !important;
 }
 
 #root .checkout-v3__success-label {
@@ -3418,8 +3430,14 @@ button {
   100% { opacity: 1; transform: scale(1); }
 }
 
-@keyframes checkoutV3Draw {
-  to { stroke-dashoffset: 0; }
+@keyframes checkoutV3RingDraw {
+  0% { stroke-dashoffset: 176; opacity: .35; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes checkoutV3TickDraw {
+  0% { stroke-dashoffset: 50; opacity: .4; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
 }
 
 @keyframes checkoutV3Spin {
@@ -3608,7 +3626,10 @@ button {
   #root .checkout-v3__spinner {
     animation: none !important;
     opacity: 1 !important;
-    transform: none !important;
     stroke-dashoffset: 0 !important;
+  }
+
+  #root .checkout-v3__success-ring {
+    transform: rotate(-90deg) !important;
   }
 }
