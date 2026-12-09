@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { CartItem, CustomerDetails, Product } from "../../types";
 import { money } from "../../data/catalog";
 import {
@@ -47,6 +48,7 @@ type Props = {
   onClose: () => void;
   onSetQuantity: (id: string, quantity: number) => void;
   onRemove: (id: string) => void;
+  onClearCart: () => void;
   onUndoRemove: () => void;
   onSelectAddress: (id: string) => void;
   onAddressLabelChange: (value: string) => void;
@@ -74,6 +76,7 @@ export default function CartDrawer({
   onClose,
   onSetQuantity,
   onRemove,
+  onClearCart,
   onUndoRemove,
   onSelectAddress,
   onAddressLabelChange,
@@ -84,6 +87,7 @@ export default function CartDrawer({
   onContinue,
   validationMessage = "",
 }: Props) {
+  const [clearConfirmationOpen, setClearConfirmationOpen] = useState(false);
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = subtotal + (cart.length ? delivery : 0);
 
@@ -118,13 +122,17 @@ export default function CartDrawer({
               <strong>{itemCount}</strong>
             </div>
           </div>
-          <div className="checkout-v3__steps" aria-label="مراحل الطلب">
-            <span className="is-active"><b>1</b> السلة</span>
-            <i />
-            <span><b>2</b> المراجعة</span>
-            <i />
-            <span><b>3</b> التأكيد</span>
-          </div>
+          {cart.length > 0 && (
+            <div className="checkout-v3__steps" aria-label="مراحل الطلب">
+              <span className="is-done"><b><Check size={13} /></b> المنتجات</span>
+              <i />
+              <span className="is-active"><b>2</b> السلة</span>
+              <i />
+              <span><b>3</b> المراجعة</span>
+              <i />
+              <span><b>4</b> واتساب</span>
+            </div>
+          )}
         </header>
 
         <div className="checkout-v3__scroll" id="cart-scroll-area">
@@ -143,6 +151,46 @@ export default function CartDrawer({
               </div>
               <span className="checkout-v3__section-icon"><Package size={19} aria-hidden="true" /></span>
             </div>
+
+            {cart.length > 0 && (
+              <div className="checkout-v3__section-actions">
+                <button
+                  type="button"
+                  className="checkout-v3__clear-cart"
+                  id="clear-cart"
+                  onClick={() => setClearConfirmationOpen(true)}
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                  إفراغ السلة
+                </button>
+              </div>
+            )}
+
+            {clearConfirmationOpen && cart.length > 0 && (
+              <div className="checkout-v3__clear-confirmation" id="clear-cart-confirmation" role="alert">
+                <strong>تأكيد إفراغ السلة؟</strong>
+                <p>راح تنحذف كل الأصناف من السلة. بياناتك وعناوينك المحفوظة ما راح تنحذف.</p>
+                <div className="checkout-v3__clear-confirmation-actions">
+                  <button
+                    type="button"
+                    className="checkout-v3__clear-confirm"
+                    onClick={() => {
+                      onClearCart();
+                      setClearConfirmationOpen(false);
+                    }}
+                  >
+                    نعم، إفراغ السلة
+                  </button>
+                  <button
+                    type="button"
+                    className="checkout-v3__clear-cancel"
+                    onClick={() => setClearConfirmationOpen(false)}
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </div>
+            )}
 
             {!cart.length ? (
               <div className="checkout-v3__empty">
@@ -288,18 +336,20 @@ export default function CartDrawer({
           </section>
         </div>
 
-        <footer className="checkout-v3__footer">
-          {validationMessage && <div className="checkout-v3__validation" role="alert" aria-live="assertive"><CircleAlert size={17} /><span>{validationMessage}</span></div>}
-          <div className="checkout-v3__footer-total">
-            <span>المجموع النهائي</span>
-            <strong>{money(total)}</strong>
-          </div>
-          <button hidden={!cart.length} type="button" className="checkout-v3__primary" id="send-order-whatsapp" onClick={onContinue}>
-            <ClipboardCheck size={19} aria-hidden="true" />
-            <span>مراجعة الطلب</span>
-          </button>
-          <p className="checkout-v3__guest-note">{hasCustomerToken ? "بياناتك محفوظة ضمن حسابك." : "اطلب كضيف بدون إنشاء حساب أو تسجيل دخول."}</p>
-        </footer>
+        {cart.length > 0 && (
+          <footer className="checkout-v3__footer">
+            {validationMessage && <div className="checkout-v3__validation" role="alert" aria-live="assertive"><CircleAlert size={17} /><span>{validationMessage}</span></div>}
+            <div className="checkout-v3__footer-total">
+              <span>المجموع النهائي</span>
+              <strong>{money(total)}</strong>
+            </div>
+            <button type="button" className="checkout-v3__primary" id="send-order-whatsapp" onClick={onContinue}>
+              <ClipboardCheck size={19} aria-hidden="true" />
+              <span>مراجعة الطلب</span>
+            </button>
+            <p className="checkout-v3__guest-note">{hasCustomerToken ? "بياناتك محفوظة ضمن حسابك." : "اطلب كضيف بدون إنشاء حساب أو تسجيل دخول."}</p>
+          </footer>
+        )}
       </section>
     </div>
   );
