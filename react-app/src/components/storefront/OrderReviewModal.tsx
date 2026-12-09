@@ -118,10 +118,7 @@ export default function OrderReviewModal({
           <div className="checkout-v3__success-scroll">
             <div className="checkout-v3__success">
               <div className="checkout-v3__success-mark" role="img" aria-label="تم استلام الطلب بنجاح">
-                <svg viewBox="0 0 72 72" aria-hidden="true">
-                  <circle className="checkout-v3__success-ring" cx="36" cy="36" r="28" />
-                  <path className="checkout-v3__success-tick" d="M20 37 L31 48 L53 25" />
-                </svg>
+                <Check className="checkout-v3__success-check" size={46} strokeWidth={4} aria-hidden="true" />
               </div>
               <span className="checkout-v3__success-label">اكتمل إرسال الطلب</span>
               <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم استلام طلبك بنجاح"}</h2>
