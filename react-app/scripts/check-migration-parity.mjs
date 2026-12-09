@@ -166,7 +166,7 @@ assert.match(orderSubmission, /fetch\(ORDERS_API\s*\+\s*"\/order"/, "Checkout do
 assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
 assert.ok(reactAccount.includes('tw("account-menu-toggle")') && reactAccount.includes('tw("account-menu-drawer")'), "Customer account navigation must stay inside the Tailwind-styled hamburger menu");
 assert.match(accountUtils, /value\s*===\s*"overview"\)\s*return\s*"orders"/, "Customer account must open on order tracking by default");
-assert.ok(reactAccount.includes('auth("/api/customer/orders",{action:"claim",orderCode:normalized})'), "Customer account must claim orders through the authenticated account API");
+assert.ok(reactAccount.includes('auth("/api/customer/orders",{action:"claim",orderCode:normalized,trackingToken:proof})'), "Customer account must require the private proof token to claim orders");
 assert.ok(customerAuthWorker.includes('path === "/api/customer/orders"'), "Customer Auth Worker must own authenticated customer order tracking");
 assert.ok(productionOrdersWorker.includes('Phone-based order tracking has been retired'), "Public phone-only order lookup must remain disabled");
 assert.match(accountOrderCard, /orderStatusDetails\s*:\s*Record<string,\s*\{\s*label:\s*string;\s*icon:\s*ReactNode\s*\}>/, "Customer account is missing Phosphor order status labels and icons");
@@ -181,6 +181,9 @@ assert.ok(productionOrdersWorker.includes('async function listCatalog'), "Produc
 assert.ok(productionOrdersWorker.includes('url.pathname === "/catalog"'), "Production Orders Worker must route GET /catalog");
 assert.ok(productionOrdersWorker.includes('p.product_id IN ('), "Production checkout must validate selected products against D1");
 assert.ok(productionOrdersWorker.includes('p.active=1 AND c.active=1'), "Production checkout must reject inactive products or categories");
+assert.ok(productionOrdersWorker.includes("tracking_token_hash") && productionOrdersWorker.includes("tracking_token_expires_at"), "Production checkout must store only a hashed, expiring order proof");
+assert.ok(productionOrdersWorker.includes("trackingToken") && productionOrdersWorker.includes("customerOrderLink(env, orderCode, trackingToken)"), "Production checkout must return the proof only to the customer and create a secure Telegram deep link");
+assert.ok(productionOrdersWorker.includes("tracking_token_hash = ?") && productionOrdersWorker.includes("رقم الطلب وحده ما يكفي"), "Telegram order linking must reject order-code-only access");
 assert.ok(!productionOrdersWorker.includes("const PRODUCTS ="), "Production Orders Worker must not keep a second hard-coded product catalog");
 
 console.log(
