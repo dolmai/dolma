@@ -910,42 +910,32 @@ button {
     linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(241, 247, 238, .96)) !important;
 }
 
-/* Ivory curved divider beneath the centered brand mark.
-   Follows the requested raised ends and gently lowered center; header/nav content stays unchanged. */
+/* Restore the original shallow ivory curved header divider from the earlier design. */
 #root .site-header {
   position: relative !important;
-  overflow: visible !important;
-  isolation: isolate;
+  border-bottom: 0 !important;
 }
 #root .site-header::after {
-  content: "";
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 22px;
-  pointer-events: none;
-  background: linear-gradient(180deg, #fffdf7 0%, #f5efdf 100%);
-  clip-path: polygon(
-    0 0,
-    14% 48%,
-    31% 78%,
-    47% 92%,
-    60% 92%,
-    76% 76%,
-    89% 43%,
-    100% 0,
-    100% 24%,
-    89% 62%,
-    76% 91%,
-    60% 100%,
-    47% 100%,
-    31% 88%,
-    14% 60%,
-    0 14%
-  );
-  filter: drop-shadow(0 4px 3px rgba(107, 91, 61, .16));
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: -1px !important;
+  height: 12px !important;
+  border-bottom: 2px solid #d9d2b8 !important;
+  border-radius: 0 0 50% 50% / 0 0 100% 100% !important;
+  pointer-events: none !important;
+}
+
+/* Keep the logo lifted clear of the curved divider, as in the earlier version. */
+#root .site-header .logo .brand-logo-image {
+  transform: translateY(-6px) scale(1.28) !important;
+  transform-origin: center center !important;
+}
+@media (max-width: 760px) {
+  #root .site-header .logo .brand-logo-image {
+    transform: translateY(-5px) scale(1.34) !important;
+  }
 }
 
 /* Favorite and checkout authentication dialogs: explicit layout and stacking. */
