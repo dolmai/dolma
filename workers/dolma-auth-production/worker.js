@@ -302,19 +302,26 @@ export default {
     }
     if(body.action==="claim"){
       const orderCode=String(body.orderCode||"").trim().toUpperCase();
+      const trackingToken=String(body.trackingToken||"").trim();
       if(!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(orderCode))return json({error:"رقم الطلب لازم يتكوّن من 6 خانات صحيحة."},400,allowedOrigin,env);
-      const existing=await env.PRODUCTS_DB.prepare("SELECT id,customer_id,status,lines_json,total,delivery_fee,created_at FROM orders WHERE id=?").bind(orderCode).first();
-      if(!existing)return json({error:"ما لقينا طلب بهذا الرقم. تأكد من الرمز وحاول مرة ثانية."},404,allowedOrigin,env);
-      if(existing.customer_id && String(existing.customer_id)!==String(customer.id))return json({error:"هذا الرقم مربوط بحساب ثاني وما يمكن تتبعه من حسابك."},409,allowedOrigin,env);
+      if(!/^[A-Za-z0-9_-]{43}$/.test(trackingToken))return json({error:"رمز إثبات الملكية غير صالح."},400,allowedOrigin,env);
+      const tokenHash=await hash(trackingToken),now=Math.floor(Date.now()/1000);
+      const existing=await env.PRODUCTS_DB.prepare("SELECT id,customer_id,status,lines_json,total,delivery_fee,created_at FROM orders WHERE id=? AND tracking_token_hash=? AND tracking_token_expires_at>=?")
+        .bind(orderCode,tokenHash,now).first();
+      if(!existing)return json({error:"رمز إثبات الملكية غير صحيح أو انتهت صلاحيته. رقم الطلب وحده لا يكفي."},404,allowedOrigin,env);
+      if(existing.customer_id && String(existing.customer_id)!==String(customer.id))return json({error:"هذا الطلب مربوط بحساب ثاني وما يمكن تتبعه من حسابك."},409,allowedOrigin,env);
       if(!existing.customer_id){
-        const claimed=await env.PRODUCTS_DB.prepare("UPDATE orders SET customer_id=? WHERE id=? AND customer_id IS NULL").bind(customer.id,orderCode).run();
+        const claimed=await env.PRODUCTS_DB.prepare("UPDATE orders SET customer_id=? WHERE id=? AND customer_id IS NULL AND tracking_token_hash=? AND tracking_token_expires_at>=?")
+          .bind(customer.id,orderCode,tokenHash,now).run();
         if((claimed.meta?.changes??0)!==1){
-          const latest=await env.PRODUCTS_DB.prepare("SELECT customer_id,status,lines_json,total,delivery_fee,created_at,id FROM orders WHERE id=?").bind(orderCode).first();
-          if(!latest || String(latest.customer_id||"")!==String(customer.id))return json({error:"هذا الرقم مربوط بحساب ثاني وما يمكن تتبعه من حسابك."},409,allowedOrigin,env);
+          const latest=await env.PRODUCTS_DB.prepare("SELECT id,customer_id,status,lines_json,total,delivery_fee,created_at FROM orders WHERE id=? AND tracking_token_hash=? AND tracking_token_expires_at>=?")
+            .bind(orderCode,tokenHash,now).first();
+          if(!latest || String(latest.customer_id||"")!==String(customer.id))return json({error:"هذا الطلب تم ربطه بحساب آخر أو انتهت صلاحيته."},409,allowedOrigin,env);
           return json({message:"هذا الطلب محفوظ بحسابك من قبل.",order:presentOrder(latest)},200,allowedOrigin,env);
         }
       }
-      return json({message:"تم ربط الطلب بحسابك وحفظه.",order:presentOrder(existing)},200,allowedOrigin,env);
+      const claimedOrder={...existing,customer_id:customer.id};
+      return json({message:"تم إثبات ملكية الطلب وحفظه بحسابك.",order:presentOrder(claimedOrder)},200,allowedOrigin,env);
     }
     return json({error:"العملية غير معروفة."},400,allowedOrigin,env);
    }
