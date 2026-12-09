@@ -19,7 +19,7 @@ let scriptPromise: Promise<void> | null = null;
 function loadTurnstile(): Promise<void> {
   if (window.turnstile) return Promise.resolve();
   if (!scriptPromise) {
-    scriptPromise = new Promise((resolve, reject) => {
+    scriptPromise = new Promise<void>((resolve, reject) => {
       const existing = document.querySelector<HTMLScriptElement>('script[data-dolma-turnstile="true"]');
       const script = existing || document.createElement("script");
       const timeout = window.setTimeout(() => reject(new Error("تعذر تحميل التحقق الأمني. تحقق من الاتصال وحاول مرة ثانية.")), 15000);
