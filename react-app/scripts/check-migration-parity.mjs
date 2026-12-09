@@ -183,7 +183,7 @@ assert.ok(productionOrdersWorker.includes('p.product_id IN ('), "Production chec
 assert.ok(productionOrdersWorker.includes('p.active=1 AND c.active=1'), "Production checkout must reject inactive products or categories");
 assert.ok(productionOrdersWorker.includes("tracking_token_hash") && productionOrdersWorker.includes("tracking_token_expires_at"), "Production checkout must store only a hashed, expiring order proof");
 assert.ok(productionOrdersWorker.includes("trackingToken") && productionOrdersWorker.includes("customerOrderLink(env, orderCode, trackingToken)"), "Production checkout must return the proof only to the customer and create a secure Telegram deep link");
-assert.ok(productionOrdersWorker.includes("tracking_token_hash = ?") && productionOrdersWorker.includes("رقم الطلب وحده ما يكفي"), "Telegram order linking must reject order-code-only access");
+assert.ok(productionOrdersWorker.includes("tracking_token_hash=?") && productionOrdersWorker.includes("رقم الطلب وحده ما يكفي"), "Telegram order linking must reject order-code-only access");
 assert.ok(!productionOrdersWorker.includes("const PRODUCTS ="), "Production Orders Worker must not keep a second hard-coded product catalog");
 
 console.log(
