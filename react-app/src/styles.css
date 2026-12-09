@@ -873,3 +873,194 @@ button {
   background-position: 0 0, 0 0, 0 0;
 }
 
+/* Favorite and checkout authentication dialogs: explicit layout and stacking. */
+#root .favorite-auth-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(25, 39, 29, .54);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+#root .favorite-auth-dialog {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 1 460px;
+  width: min(100%, 460px);
+  max-width: 100%;
+  max-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 36px);
+  margin: auto;
+  padding: clamp(25px, 5vw, 36px) clamp(19px, 5vw, 30px) 25px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(255, 255, 255, .96);
+  border-radius: 25px;
+  color: #344b39;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.98), transparent 48%),
+    linear-gradient(145deg, #fff 0%, #fbfdf9 58%, #eef5eb 100%);
+  box-shadow: 0 24px 80px rgba(12, 25, 16, .30), inset 0 1px 0 rgba(255,255,255,.98);
+  font-family: Tajawal, "Noto Sans Arabic", sans-serif;
+  isolation: isolate;
+}
+
+#root .favorite-auth-close {
+  position: absolute;
+  top: 13px;
+  inset-inline-start: 13px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #e4ebe1;
+  border-radius: 13px;
+  color: #617663;
+  background: rgba(255,255,255,.92);
+  cursor: pointer;
+}
+
+#root .favorite-auth-mark {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  margin: 2px auto 15px;
+  border: 1px solid #e0eadc;
+  border-radius: 21px;
+  color: #668368;
+  background: linear-gradient(145deg, #fff, #eaf3e7);
+  box-shadow: 0 8px 22px rgba(69, 99, 72, .10);
+}
+
+#root .favorite-auth-kicker {
+  display: block;
+  margin-bottom: 8px;
+  color: #789078;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+#root .favorite-auth-dialog h2 {
+  margin: 0 0 12px;
+  color: #344d39;
+  font-size: clamp(21px, 5vw, 26px);
+  font-weight: 900;
+  line-height: 1.55;
+}
+
+#root .favorite-auth-dialog p {
+  margin: 0 auto 18px;
+  max-width: 38em;
+  color: #6e7d70;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.9;
+}
+
+#root .favorite-auth-benefits {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 21px;
+  padding: 14px;
+  border: 1px solid #e8eee5;
+  border-radius: 16px;
+  text-align: right;
+  background: rgba(247, 250, 244, .88);
+}
+
+#root .favorite-auth-benefits span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #526b55;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.7;
+}
+
+#root .favorite-auth-benefits svg {
+  flex: 0 0 19px;
+  color: #7b9b79;
+}
+
+#root .favorite-auth-primary,
+#root .favorite-auth-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 49px;
+  margin-top: 10px;
+  padding: 11px 15px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+#root .favorite-auth-primary {
+  border: 1px solid #789477;
+  color: #fff;
+  background: linear-gradient(135deg, #789477, #58775d);
+  box-shadow: 0 7px 18px rgba(75, 111, 79, .20);
+}
+
+#root .favorite-auth-secondary {
+  border: 1px solid #dce7d9;
+  color: #58715b;
+  background: rgba(255,255,255,.86);
+}
+
+#root .favorite-auth-dialog small {
+  display: block;
+  margin-top: 14px;
+  color: #8a9689;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+  #root .favorite-auth-backdrop {
+    align-items: center;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  #root .favorite-auth-dialog {
+    flex-basis: 100%;
+    width: 100%;
+    max-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+    padding: 25px 18px 20px;
+    border-radius: 22px;
+  }
+
+  #root .favorite-auth-dialog p {
+    font-size: 13px;
+  }
+
+  #root .favorite-auth-benefits {
+    gap: 8px;
+    padding: 12px;
+  }
+}
+
