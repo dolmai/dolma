@@ -1,6 +1,19 @@
-import { tw } from "../../tailwind";
 import type { Dispatch, SetStateAction } from "react";
-import { CheckCircle, Check, Leaf, Sprout, AlertTriangle } from "lucide-react";
+import {
+  ArrowRight,
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  LoaderCircle,
+  MapPin,
+  MessageCircle,
+  PackageCheck,
+  Phone,
+  ShieldCheck,
+  Sprout,
+  Truck,
+  UserRound,
+} from "lucide-react";
 import type { CartItem, CustomerDetails, Product } from "../../types";
 import { money } from "../../data/catalog";
 import { normalizeIraqiPhone } from "../../utils/phone";
@@ -9,6 +22,7 @@ type Props = {
   products: Product[];
   open: boolean;
   setReview: Dispatch<SetStateAction<boolean>>;
+  onBackToCart: () => void;
   orderSending: boolean;
   orderSuccess: boolean;
   setOrderSuccess: Dispatch<SetStateAction<boolean>>;
@@ -30,6 +44,7 @@ export default function OrderReviewModal({
   products,
   open,
   setReview,
+  onBackToCart,
   orderSending,
   orderSuccess,
   setOrderSuccess,
@@ -47,22 +62,171 @@ export default function OrderReviewModal({
   onSend,
 }: Props) {
   if (!open) return null;
+
+  const total = subtotal + delivery;
+  const closeSuccess = () => {
+    setReview(false);
+    setOrderSuccess(false);
+    setFinalConfirmation(false);
+    setOrderDuplicate(false);
+    setWhatsappUrl("");
+  };
+
   return (
-    <div className={tw("review-overlay open")} id="order-review-overlay" aria-hidden="false" onMouseDown={event=>{if(event.target===event.currentTarget&&!orderSending){setReview(false);setOrderSuccess(false);setFinalConfirmation(false);setOrderDuplicate(false);}}}>
-      <section className={tw("review-panel")} role="dialog" aria-modal="true" aria-labelledby="review-title">
-       <div className={tw("review-head")}><span className={tw("review-head-mark")} aria-hidden="true"><Sprout size={38} aria-hidden="true"/></span><div><span className={tw("review-kicker")}>دولمة ست البيت</span><h2 id="review-title">مراجعة تفاصيل طلبك</h2><p>راجع التفاصيل ثم أكّد طلبك حتى يوصلنا مباشرةً.</p></div></div>
-       <div className={tw("review-body")} style={{display:orderSuccess?"none":undefined}}>
-        <div className={tw("order-steps review-progress")} aria-label="مراحل الطلب"><span className={tw("order-step done")}><span className={tw("order-step-number")}><Check size={14} aria-hidden="true"/></span> السلة</span><i className={tw("order-step-line")}/><span className={tw("order-step active")}><span className={tw("order-step-number")}>2</span> المراجعة</span><i className={tw("order-step-line")}/><span className={tw("order-step")}><span className={tw("order-step-number")}>3</span> التأكيد</span></div>
-        <p className={tw("review-intro")}>كل التفاصيل قدامك، راجع الكميات والمبالغ بهدوء.</p><div className={tw("review-table-head")}><span>الصنف والكمية</span><span>السعر</span></div>
-        <div className={tw("review-lines")} id="review-lines">{cart.map((item,index)=>{const product=products.find(candidate=>candidate.id===item.productId);if(!product)return null;return <div className={tw("review-line")} key={item.productId}><Leaf className={tw("review-line-icon")} size={19} aria-hidden="true"/><span>{index+1}. {product.name} × {item.quantity}</span><strong>{money(product.price*item.quantity)}</strong></div>;})}</div>
-        <div className={tw("review-totals")}><div className={tw("review-total-row")}><span>مجموع الأصناف</span><strong id="review-subtotal">{money(subtotal)}</strong></div><div className={tw("review-total-row")}><span>أجور التوصيل</span><strong id="review-delivery">{money(delivery)}</strong></div><div className={tw("review-total-row final")}><span>المجموع النهائي</span><strong id="review-total">{money(subtotal+delivery)}</strong></div></div>
-        <div className={tw("review-customer")} id="review-customer">الاسم: {customer.name} · الهاتف: {normalizeIraqiPhone(customer.phone)}<br/>العنوان: {customer.address}<br/>منطقة التوصيل: {delivery===5000?"الأقضية والنواحي — 5,000 دينار":"داخل مركز محافظة الديوانية — 3,000 دينار"}</div>
-        {customer.note.trim()&&<div className={tw("review-note")} id="review-note">ملاحظة الزبون: {customer.note.trim()}</div>}
-        <div className={tw("review-actions")} id="review-actions" style={{display:finalConfirmation?"none":undefined}}><button type="button" className={tw("review-edit")} onClick={()=>setReview(false)}>رجوع للتعديل</button><button type="button" className={tw("review-confirm")} onClick={()=>setFinalConfirmation(true)}><Check className={tw("order-review-icon")} size={20} aria-hidden="true"/><span>متابعة للتأكيد</span></button></div>
-        {finalConfirmation&&<div className={tw("final-order-confirmation")} id="final-order-confirmation"><div className={tw("final-confirmation-mark")} aria-hidden="true"><AlertTriangle size={26} aria-hidden="true"/></div><h3>تأكيد إرسال الطلب</h3><p>{isPreviewDeployment?"هذا طلب تجريبي يُحفظ في قاعدة اختبار منفصلة، ولا يرسل للمطبخ أو تيليگرام. تأكد من الأصناف والكميات والعنوان قبل التجربة.":"بعد تأكيدك، راح يوصل طلبك مباشرةً إلى مطبخ دولمة ست البيت حتى نبدأ بمتابعته وتجهيزه. تأكد أن الأصناف والكميات والعنوان صحيحة."}</p><div className={tw("final-confirmation-actions")}><button type="button" className={tw("final-confirmation-back")} onClick={()=>setFinalConfirmation(false)}>رجوع للمراجعة</button><button type="button" className={tw("final-confirmation-send")} disabled={orderSending} onClick={onSend}>{orderSending?"جاري إرسال الطلب...":"إرسال الطلب الآن"}</button></div></div>}
-       </div>
-       <div className={tw("review-success")} id="review-success" aria-live="polite" style={{display:orderSuccess?"block":"none"}}><div className={tw("order-steps review-progress")}><span className={tw("order-step done")}><Check size={14} aria-hidden="true"/> السلة</span><i className={tw("order-step-line")}/><span className={tw("order-step done")}><Check size={14} aria-hidden="true"/> المراجعة</span><i className={tw("order-step-line")}/><span className={tw("order-step active")}>3 تم الاستلام</span></div><div className={tw("review-success-icon")}><CheckCircle size={30} aria-hidden="true"/></div><h3>{orderDuplicate?"هذا الطلب مسجّل من قبل":"تم استلام طلبك بنجاح"}</h3><p>{orderDuplicate?"ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة.":isPreviewDeployment?"تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ.":"تم استلام طلبك بنجاح. إذا تحتاج مساعدة بخصوص طلبك، تواصل ويانه على واتساب."}</p>{!isPreviewDeployment&&!orderDuplicate&&<p className={tw("whatsapp-followup-note")}>وإذا تحتاج تتواصل ويانه، تگدر ترسل تفاصيل الطلب على واتساب.</p>}{whatsappUrl&&!orderDuplicate&&<a id="review-open-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">إرسال تفاصيل الطلب على واتساب أيضاً</a>}<button type="button" id="review-success-close" onClick={()=>{setReview(false);setOrderSuccess(false);setFinalConfirmation(false);setOrderDuplicate(false);setWhatsappUrl("");}}>رجوع للموقع</button></div>
+    <div
+      className="checkout-v3 checkout-v3--review"
+      id="order-review-overlay"
+      dir="rtl"
+      role="presentation"
+      onMouseDown={event => {
+        if (event.target === event.currentTarget && !orderSending) {
+          if (orderSuccess) closeSuccess();
+          else onBackToCart();
+        }
+      }}
+    >
+      <section className="checkout-v3__frame checkout-v3__frame--review" role="dialog" aria-modal="true" aria-labelledby="review-title">
+        <header className="checkout-v3__header checkout-v3__header--review">
+          <button className="checkout-v3__back" type="button" onClick={orderSuccess ? closeSuccess : onBackToCart} disabled={orderSending}>
+            <ArrowRight size={19} aria-hidden="true" />
+            <span>{orderSuccess ? "رجوع للموقع" : "رجوع للسلة"}</span>
+          </button>
+          <div className="checkout-v3__brand">
+            <span className="checkout-v3__brand-mark"><StoreMark /></span>
+            <span>ست البيت</span>
+          </div>
+          <div className="checkout-v3__heading">
+            <div>
+              <span className="checkout-v3__eyebrow">{orderSuccess ? "اكتملت الخطوة الأخيرة" : "تأكد قبل الإرسال"}</span>
+              <h1 id="review-title">{orderSuccess ? "تم استلام طلبك" : "مراجعة الطلب"}</h1>
+              <p>{orderSuccess ? "وصلتنا تفاصيل طلبك بنجاح." : "هذه تفاصيل طلبك كاملة. راجعها قبل التأكيد."}</p>
+            </div>
+            <span className="checkout-v3__count"><PackageCheck size={21} /></span>
+          </div>
+          {!orderSuccess && (
+            <div className="checkout-v3__steps">
+              <span className="is-done"><b><Check size={13} /></b> السلة</span>
+              <i />
+              <span className="is-active"><b>2</b> المراجعة</span>
+              <i />
+              <span><b>3</b> التأكيد</span>
+            </div>
+          )}
+        </header>
+
+        {orderSuccess ? (
+          <div className="checkout-v3__success-scroll">
+            <div className="checkout-v3__success">
+              <div className="checkout-v3__success-mark" role="img" aria-label="تم استلام الطلب بنجاح">
+                <Check className="checkout-v3__success-check" size={46} strokeWidth={4} aria-hidden="true" />
+              </div>
+              <span className="checkout-v3__success-label">اكتمل إرسال الطلب</span>
+              <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم استلام طلبك بنجاح"}</h2>
+              <p>{orderDuplicate ? "ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة." : isPreviewDeployment ? "تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ." : "تم استلام طلبك. راح نتابعه ونباشر بتجهيزه حسب تفاصيل التوصيل."}</p>
+              {!isPreviewDeployment && !orderDuplicate && (
+                <div className="checkout-v3__success-contact"><MessageCircle size={17} /> تحتاج مساعدة؟ تواصل ويانه على واتساب.</div>
+              )}
+              {whatsappUrl && !orderDuplicate && (
+                <a className="checkout-v3__success-whatsapp" id="review-open-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle size={17} /> إرسال تفاصيل الطلب على واتساب
+                </a>
+              )}
+              <button type="button" className="checkout-v3__primary checkout-v3__success-home" id="review-success-close" onClick={closeSuccess}>
+                <ArrowRight size={18} /> رجوع للموقع
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="checkout-v3__scroll checkout-v3__scroll--review">
+              <div className="checkout-v3__review-intro">
+                <ShieldCheck size={19} aria-hidden="true" />
+                <span>تأكد من الأصناف والكميات والعنوان قبل إرسال الطلب.</span>
+              </div>
+
+              <section className="checkout-v3__section">
+                <div className="checkout-v3__section-title">
+                  <div><span className="checkout-v3__section-kicker">تفاصيل السلة</span><h2>الأصناف المطلوبة</h2></div>
+                  <span className="checkout-v3__section-icon"><PackageCheck size={19} /></span>
+                </div>
+                <div className="checkout-v3__review-items" id="review-lines">
+                  {cart.map((item,index) => {
+                    const product = products.find(candidate => candidate.id === item.productId);
+                    if (!product) return null;
+                    return (
+                      <article className="checkout-v3__review-item" key={item.productId}>
+                        <div className="checkout-v3__review-item-name"><span>{index + 1}</span><strong>{product.name}</strong><small>× {item.quantity}</small></div>
+                        <strong className="checkout-v3__review-item-price">{money(product.price * item.quantity)}</strong>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section className="checkout-v3__section checkout-v3__summary">
+                <div className="checkout-v3__section-title">
+                  <div><span className="checkout-v3__section-kicker">المبالغ</span><h2>ملخص الحساب</h2></div>
+                  <span className="checkout-v3__section-icon"><CheckCircle2 size={19} /></span>
+                </div>
+                <div className="checkout-v3__summary-row"><span>مجموع الأصناف</span><strong id="review-subtotal">{money(subtotal)}</strong></div>
+                <div className="checkout-v3__summary-row"><span>أجور التوصيل</span><strong id="review-delivery">{money(delivery)}</strong></div>
+                <div className="checkout-v3__summary-row checkout-v3__summary-row--total"><span>المجموع النهائي</span><strong id="review-total">{money(total)}</strong></div>
+              </section>
+
+              <section className="checkout-v3__section">
+                <div className="checkout-v3__section-title">
+                  <div><span className="checkout-v3__section-kicker">معلومات الاستلام</span><h2>بيانات التوصيل</h2></div>
+                  <span className="checkout-v3__section-icon"><Truck size={19} /></span>
+                </div>
+                <div className="checkout-v3__review-details" id="review-customer">
+                  <p><UserRound size={16} /><span>الاسم</span><strong>{customer.name}</strong></p>
+                  <p><Phone size={16} /><span>الهاتف</span><strong className="checkout-v3__phone-value" dir="ltr">{normalizeIraqiPhone(customer.phone)}</strong></p>
+                  <p><MapPin size={16} /><span>العنوان</span><strong>{customer.address}</strong></p>
+                  <p><Truck size={16} /><span>منطقة التوصيل</span><strong>{delivery === 5000 ? "الأقضية والنواحي — 5,000 دينار" : "داخل مركز محافظة الديوانية — 3,000 دينار"}</strong></p>
+                </div>
+                {customer.note.trim() && (
+                  <div className="checkout-v3__review-note" id="review-note"><MessageCircle size={16} /><span><b>ملاحظة للمطبخ:</b> {customer.note.trim()}</span></div>
+                )}
+              </section>
+
+              {finalConfirmation && (
+                <section className="checkout-v3__final-check" id="final-order-confirmation">
+                  <span className="checkout-v3__final-check-icon"><AlertTriangle size={21} /></span>
+                  <div>
+                    <h2>تأكيد إرسال الطلب</h2>
+                    <p>{isPreviewDeployment ? "هذا طلب تجريبي يُحفظ في قاعدة اختبار منفصلة، ولا يرسل للمطبخ أو تيليگرام. تأكد من الأصناف والكميات والعنوان قبل التجربة." : "بعد تأكيدك، راح يوصل طلبك مباشرةً إلى مطبخ دولمة ست البيت حتى نبدأ بمتابعته وتجهيزه. تأكد أن الأصناف والكميات والعنوان صحيحة."}</p>
+                  </div>
+                </section>
+              )}
+            </div>
+
+            <footer className="checkout-v3__footer checkout-v3__footer--review">
+              <div className="checkout-v3__footer-total">
+                <span>المبلغ المطلوب</span>
+                <strong>{money(total)}</strong>
+              </div>
+              {!finalConfirmation ? (
+                <div className="checkout-v3__footer-actions">
+                  <button type="button" className="checkout-v3__secondary" id="review-edit" onClick={onBackToCart}><ArrowRight size={17} /> تعديل الطلب</button>
+                  <button type="button" className="checkout-v3__primary" id="review-confirm" onClick={() => setFinalConfirmation(true)}><Check size={18} /> متابعة للتأكيد</button>
+                </div>
+              ) : (
+                <div className="checkout-v3__footer-actions">
+                  <button type="button" className="checkout-v3__secondary" onClick={() => setFinalConfirmation(false)}>رجوع للمراجعة</button>
+                  <button type="button" className="checkout-v3__primary" id="final-confirmation-send" disabled={orderSending} onClick={onSend}>
+                    {orderSending ? <><LoaderCircle className="checkout-v3__spinner" size={18} /> جاري إرسال الطلب</> : <><CheckCircle2 size={18} /> تأكيد وإرسال الطلب</>}
+                  </button>
+                </div>
+              )}
+              <p className="checkout-v3__footer-note"><ShieldCheck size={14} /> {isPreviewDeployment ? "بيئة اختبار منفصلة — لن يصل الطلب إلى المطبخ." : "راجع بياناتك قبل التأكيد النهائي."}</p>
+            </footer>
+          </>
+        )}
       </section>
-     </div>
+    </div>
   );
+}
+
+function StoreMark() {
+  return <Sprout size={18} aria-hidden="true" />;
 }

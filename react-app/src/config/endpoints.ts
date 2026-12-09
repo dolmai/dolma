@@ -1,7 +1,11 @@
 const PREVIEW_HOST = "dolma-react-preview.pages.dev";
 
 export const isPreviewDeployment =
-  typeof window !== "undefined" && (window.location.hostname === PREVIEW_HOST || window.location.hostname.endsWith("." + PREVIEW_HOST));
+  typeof window !== "undefined" && (
+    window.location.hostname === PREVIEW_HOST ||
+    window.location.hostname.endsWith("." + PREVIEW_HOST) ||
+    window.location.hostname.endsWith(".dollma.pages.dev")
+  );
 
 export const AUTH_API = isPreviewDeployment
   ? "https://dolma-customer-auth-preview.bblaock.workers.dev"

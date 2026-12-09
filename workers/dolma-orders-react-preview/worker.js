@@ -1,6 +1,6 @@
 const PREVIEW_ORIGIN = "https://dolma-react-preview.pages.dev";
 
-const allowed = (origin) => { try { const url = new URL(origin); return url.protocol === "https:" && (origin === PREVIEW_ORIGIN || url.hostname.endsWith(".dolma-react-preview.pages.dev")); } catch { return false; } };
+const allowed = (origin) => { try { const url = new URL(origin); return url.protocol === "https:" && (origin === PREVIEW_ORIGIN || url.hostname.endsWith(".dolma-react-preview.pages.dev") || url.hostname.endsWith(".dollma.pages.dev")); } catch { return false; } };
 const headersFor = (origin) => ({
   "Access-Control-Allow-Origin": allowed(origin) ? origin : "null",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -79,27 +79,6 @@ async function listPreviewCatalog(request, env, origin) {
 }
 async function createPreviewOrder(request, env, origin) {
   if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405, origin);
-  const authorization = request.headers.get("Authorization") || "";
-  if (!/^Bearer\s+\S+$/i.test(authorization) || !env.AUTH_API) {
-    return json({ ok: false, error: "يلزم تسجيل الدخول بحسابك قبل إرسال الطلب." }, 401, origin);
-  }
-  let accountResponse;
-  try {
-    accountResponse = await fetch(env.AUTH_API + "/api/auth/me", {
-      method: "POST",
-      headers: { Authorization: authorization, Accept: "application/json", "Content-Type": "application/json" },
-      body: "{}",
-      signal: AbortSignal.timeout(8000)
-    });
-  } catch {
-    return json({ ok: false, error: "تعذر التحقق من حسابك حالياً. حاول مرة ثانية." }, 503, origin);
-  }
-  if (!accountResponse.ok) {
-    return json({ ok: false, error: "انتهت جلسة حسابك. سجّل الدخول من جديد." }, 401, origin);
-  }
-  const accountData = await accountResponse.json().catch(() => null);
-  const customerId = typeof accountData?.customer?.id === "string" ? accountData.customer.id : "";
-  if (!customerId) return json({ ok: false, error: "تعذر ربط الطلب بحسابك. سجّل الدخول مجدداً." }, 401, origin);
   const raw = await request.text();
   if (raw.length > 16384) return json({ ok: false, error: "Payload too large" }, 413, origin);
 
@@ -186,7 +165,7 @@ async function createPreviewOrder(request, env, origin) {
       "VALUES(?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)"
     ).bind(
       orderId,
-      customerId,
+      null,
       customer.name.trim(),
       normalizePhone(customer.phone),
       customer.address.trim(),

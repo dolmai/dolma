@@ -20,7 +20,6 @@ type Options = {
   setOrderSuccess: Dispatch<SetStateAction<boolean>>;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
   setNotice: Dispatch<SetStateAction<string>>;
-  onCheckoutAuthRequired: () => void;
 };
 
 export function useOrderSubmission({
@@ -37,22 +36,9 @@ export function useOrderSubmission({
   setOrderSuccess,
   setWhatsappUrl,
   setNotice,
-  onCheckoutAuthRequired,
 }: Options) {
   return async function sendOrder(): Promise<void> {
     if (orderSending) return;
-
-    let sessionToken = "";
-    try {
-      sessionToken = localStorage.getItem("dolma_customer_token")
-        || sessionStorage.getItem("dolma_customer_token")
-        || "";
-    } catch {}
-
-    if (!sessionToken) {
-      onCheckoutAuthRequired();
-      return;
-    }
 
     setLastRemovedCartItem(null);
     setOrderSending(true);
@@ -80,7 +66,6 @@ export function useOrderSubmission({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: "Bearer " + sessionToken,
           },
           body: JSON.stringify(payload),
           signal: controller.signal,
