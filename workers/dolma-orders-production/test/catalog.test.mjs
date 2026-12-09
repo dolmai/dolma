@@ -122,8 +122,13 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.ok, true);
+    assert.match(body.trackingToken, /^[A-Za-z0-9_-]{43}$/);
     assert.equal(savedOrder[6], 5500);
     assert.equal(savedOrder[8], 8500);
+    assert.match(savedOrder[11], /^[a-f0-9]{64}$/);
+    assert.notEqual(savedOrder[11], body.trackingToken);
+    assert.equal(savedOrder[12] > Math.floor(Date.now() / 1000), true);
+    assert.equal(telegramBody.text.includes(body.trackingToken), false);
     assert.match(telegramBody.text, /5,500/);
     assert.match(telegramBody.text, /8,500/);
   } finally {
