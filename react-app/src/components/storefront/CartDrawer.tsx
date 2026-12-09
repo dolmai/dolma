@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CartItem, CustomerDetails, Product } from "../../types";
+import { WhatsappIcon } from "./WhatsappIcon";
 import { money } from "../../data/catalog";
 import {
   ArrowRight,
@@ -130,7 +131,7 @@ export default function CartDrawer({
               <i />
               <span><b>3</b> المراجعة</span>
               <i />
-              <span><b>4</b> واتساب</span>
+              <span><b><WhatsappIcon size={13} /></b> واتساب</span>
             </div>
           )}
         </header>
