@@ -1198,3 +1198,39 @@ button {
     font-size: 15px !important;
   }
 }
+
+
+/* Contextual Lucide icon treatment inside smart-assistant replies. */
+#root .qwen-assistant-msg.bot {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 9px !important;
+  text-align: right;
+}
+#root .qwen-assistant-msg-icon {
+  display: inline-flex !important;
+  flex: 0 0 29px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 29px !important;
+  height: 29px !important;
+  margin-top: 1px !important;
+  border: 1px solid rgba(205, 218, 198, .9) !important;
+  border-radius: 10px !important;
+  color: #668267 !important;
+  background: linear-gradient(145deg, #fffefa, #edf4e9) !important;
+  box-shadow: 0 2px 7px rgba(65, 91, 66, .07) !important;
+}
+#root .qwen-assistant-msg-icon svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.9;
+}
+#root .qwen-assistant-msg-text {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
