@@ -7,7 +7,6 @@ import {
   ReceiptText,
   X,
 } from "lucide-react";
-import { ORDERS_API } from "./config/endpoints";
 import { findProduct, money } from "./data/catalog";
 import { normalizeIraqiPhone } from "./utils/phone";
 import { api, clearToken, defaults, names, normalizePanel, readToken, saveToken, type AccountSaveResponse, type Address, type AddressDraft, type Bundle, type Customer, type CustomerOrder } from "./components/account/accountUtils";
