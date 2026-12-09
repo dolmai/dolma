@@ -1574,7 +1574,7 @@ function isStartCommand(text) {
 
 function parseStartPayload(text) {
   if (typeof text !== "string") return null;
-  const match = text.trim().match(/^\\/start(?:@\\w+)?\\s+([A-Za-z0-9_-]{49})$/);
+  const match = text.trim().match(/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{49})$/);
   if (!match) return null;
   const payload = match[1], code = payload.slice(0, 6).toUpperCase(), token = payload.slice(6);
   if (!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(code) || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
