@@ -205,15 +205,27 @@ async function createPreviewOrder(request, env, origin) {
   return json({ ok: true, orderId, customerLink: null, preview: true }, 200, origin);
 }
 
-async function listPreviewOrders(request, env, origin) {
+async function listPreviewOrders(request, env, origin, url) {
   if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405, origin);
-  const customerId = await authenticateAccount(request, env, origin);
-  if (!customerId) return json({ ok: false, error: "يلزم تسجيل الدخول لعرض طلبات الحساب." }, 401, origin);
-  const result = await env.DB.prepare(
-    "SELECT id, status, lines_json, subtotal, delivery_fee, total, created_at " +
-    "FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 10"
-  ).bind(customerId).all();
 
+  const authorization = String(request.headers.get("Authorization") || "");
+  let sql;
+  let values;
+  if (authorization) {
+    const customerId = await authenticateAccount(request, env, origin);
+    if (!customerId) return json({ ok: false, error: "يلزم تسجيل الدخول لعرض طلبات الحساب." }, 401, origin);
+    sql = "SELECT id, status, lines_json, subtotal, delivery_fee, total, created_at FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 10";
+    values = [customerId];
+  } else {
+    // Keep the existing storefront assistant's phone lookup for compatibility.
+    const phone = normalizePhone(url.searchParams.get("phone"));
+    if (!/^07[0-9]{9}$/.test(phone)) return json({ ok: false, error: "Invalid Iraqi phone number" }, 400, origin);
+    const local = phone.slice(1);
+    values = [phone, local, "964" + local, "+964" + local];
+    sql = "SELECT id, status, lines_json, subtotal, delivery_fee, total, created_at FROM orders WHERE customer_phone IN (?, ?, ?, ?) ORDER BY created_at DESC LIMIT 10";
+  }
+
+  const result = await env.DB.prepare(sql).bind(...values).all();
   const orders = (result.results || []).map((order) => {
     let items = [];
     try {
