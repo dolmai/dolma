@@ -2,11 +2,27 @@ import { tw } from "./tailwind";
 import { useEffect, useRef, useState } from "react";
 import { AI_API, ORDERS_API } from "./config/endpoints";
 import { normalizeIraqiPhone } from "./utils/phone";
-import { Send, Bot, X } from "lucide-react";
+import { Send, Bot, X, Truck, UserRound, ShoppingBasket, ChefHat, Wallet, MapPin, ClipboardList, CircleCheck, Clock3, Info, PackageCheck, Sparkles } from "lucide-react";
 const CHAT=AI_API+"/web",ORDERS=ORDERS_API+"/customer/orders";
 type Message={text:string;who:"bot"|"user"};
 type Order={id:string|number;status:string;items?:string[];total:number;createdAt?:string};
 const statuses:Record<string,string>={new:"تم استلام الطلب",accepted:"تم قبول الطلب",preparing:"قيد التحضير",ready:"جاهز للتوصيل",delivered:"تم التوصيل",rejected:"تم رفض الطلب"};
+function assistantMessageIcon(text:string){
+ const s=text.toLowerCase();
+ if(/توصيل|الدليفري|أجرة|اجرة|يوصل|نوصل/.test(s)) return <Truck size={17} aria-hidden="true"/>;
+ if(/حساب|تسجيل|دخول|كلمة المرور|بريد/.test(s)) return <UserRound size={17} aria-hidden="true"/>;
+ if(/منيو|أكلات|اكلات|أصناف|اصناف|دولمة|ورق عنب|فطائر|كيك|بسبوسة/.test(s)) return <ShoppingBasket size={17} aria-hidden="true"/>;
+ if(/سعر|دينار|تكلفة|كلفة|مجموع|المبلغ/.test(s)) return <Wallet size={17} aria-hidden="true"/>;
+ if(/عنوان|منطقة|محافظة|الديوانية|موقع/.test(s)) return <MapPin size={17} aria-hidden="true"/>;
+ if(/طلب|طلبات|رقم الطلب|تأكيد الطلب/.test(s)) return <ClipboardList size={17} aria-hidden="true"/>;
+ if(/تم قبول|تم التوصيل|جاهز|نجاح|اكتمل/.test(s)) return <CircleCheck size={17} aria-hidden="true"/>;
+ if(/وقت|موعد|ساعة|اليوم|باجر|غداً/.test(s)) return <Clock3 size={17} aria-hidden="true"/>;
+ if(/تحضير|مكونات|مكوّنات|طبخ/.test(s)) return <ChefHat size={17} aria-hidden="true"/>;
+ if(/استلم|تغليف|تجهيز|شحن/.test(s)) return <PackageCheck size={17} aria-hidden="true"/>;
+ if(/ملاحظة|تنبيه|ما نكدر|لا يمكن|تأكد|تأكيد/.test(s)) return <Info size={17} aria-hidden="true"/>;
+ return <Sparkles size={17} aria-hidden="true"/>;
+}
+
 export default function Assistant(){const [open,setOpen]=useState(false),[tab,setTab]=useState<"chat"|"orders">("chat"),[input,setInput]=useState(""),[busy,setBusy]=useState(false),[messages,setMessages]=useState<Message[]>([{who:"bot",text:"هلا بيك. اسألني عن المنيو والأسعار والتوصيل، وأساعدك تختار طلبك."}]),[phone,setPhone]=useState(""),[ordersPhoneForRefresh,setOrdersPhoneForRefresh]=useState(""),[orders,setOrders]=useState<Order[]>([]),[feedback,setFeedback]=useState("");const lastOrdersRefreshAt=useRef(0);const ordersRefreshBusy=useRef(false);const messagesRef=useRef<HTMLDivElement|null>(null);const inputRef=useRef<HTMLTextAreaElement|null>(null);const fabRef=useRef<HTMLButtonElement|null>(null);
  useEffect(()=>{const openOrders=()=>{setOpen(true);setTab("orders");};const openAssistant=()=>setOpen(true);window.addEventListener("dolma:open-orders",openOrders);window.addEventListener("dolma:open-assistant",openAssistant);if(location.hash==="#orders")openOrders();return()=>{window.removeEventListener("dolma:open-orders",openOrders);window.removeEventListener("dolma:open-assistant",openAssistant);};},[]);
  useEffect(()=>{if(!open)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();setOpen(false);fabRef.current?.focus({preventScroll:true});}};window.addEventListener("keydown",onKeyDown);const timer=window.setTimeout(()=>{if(tab==="chat")inputRef.current?.focus({preventScroll:true});},80);return()=>{window.clearTimeout(timer);window.removeEventListener("keydown",onKeyDown);};},[open,tab]);
@@ -24,7 +40,7 @@ export default function Assistant(){const [open,setOpen]=useState(false),[tab,se
    <section className={tw("qwen-assistant-panel open")} id="qwen-assistant-panel" role="dialog" aria-label="مساعد دولمة ست البيت" aria-modal="false">
     <header className={tw("qwen-assistant-head")}><div><strong>مساعد دولمة ست البيت</strong><small>مساعدك للطلبات والاستفسارات</small></div><button className={tw("qwen-assistant-close")} id="qwen-assistant-close" type="button" onClick={()=>setOpen(false)} aria-label="إغلاق"><X size={18} aria-hidden="true"/></button></header>
     {tab==="chat"?<section className={tw("qwen-assistant-chat-view")} id="qwen-chat-view">
-     <div className={tw("qwen-assistant-messages")} id="qwen-assistant-messages" ref={messagesRef} aria-live="polite">{messages.map((message,index)=><div key={index} className={tw("qwen-assistant-msg "+message.who)}>{message.text}</div>)}{busy&&<div className={tw("qwen-assistant-msg bot")}>دا أجهزلك الجواب...</div>}</div>
+     <div className={tw("qwen-assistant-messages")} id="qwen-assistant-messages" ref={messagesRef} aria-live="polite">{messages.map((message,index)=><div key={index} className={tw("qwen-assistant-msg "+message.who)}>{message.who==="bot"?<><span className={tw("qwen-assistant-msg-icon")}>{assistantMessageIcon(message.text)}</span><span className={tw("qwen-assistant-msg-text")}>{message.text}</span></>:message.text}</div>)}{busy&&<div className={tw("qwen-assistant-msg bot")}>دا أجهزلك الجواب...</div>}</div>
      {!messages.some(message=>message.who==="user")&&<div className={tw("qwen-assistant-suggestions")} id="qwen-assistant-suggestions">{["شنو عندكم أكلات؟","شكد أجور التوصيل؟","شنو تنصحني لأربعة أشخاص؟"].map(question=><button key={question} type="button" onClick={()=>void ask(question)}>{question}</button>)}</div>}
      <form className={tw("qwen-assistant-compose")} id="qwen-assistant-form" onSubmit={event=>{event.preventDefault();void ask(input);}}><textarea id="qwen-assistant-input" ref={inputRef} value={input} maxLength={700} rows={1} onChange={event=>setInput(event.target.value)} placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"/><button className={tw("qwen-assistant-send")} id="qwen-assistant-send" type="submit" disabled={busy||!input.trim()} aria-label="إرسال"><Send size={20} aria-hidden="true"/></button></form>
      <div className={tw("qwen-assistant-note")}>المساعد الذكي قد يحتاج تأكيد الإدارة ببعض التفاصيل</div>
