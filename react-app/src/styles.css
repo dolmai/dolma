@@ -845,3 +845,31 @@ button {
 #root [hidden] {
   display: none !important;
 }
+
+/* Soft pearlescent halftone texture — limited to white storefront surfaces.
+   The site header is intentionally excluded. */
+#root #categories .cards > .card {
+  background-image:
+    radial-gradient(circle, rgba(112, 139, 108, .105) .65px, transparent .9px),
+    linear-gradient(145deg, rgba(255, 255, 255, .99) 0%, rgba(250, 252, 247, .98) 100%);
+  background-size: 7px 7px, 100% 100%;
+  background-position: 0 0, 0 0;
+}
+
+#root #subpage #items > .store-product-card {
+  background-image:
+    radial-gradient(circle, rgba(112, 139, 108, .095) .65px, transparent .9px),
+    linear-gradient(145deg, #fff 0%, #fbfcf8 58%, #f0f5ed 100%);
+  background-size: 7px 7px, 100% 100%;
+  background-position: 0 0, 0 0;
+}
+
+#root .ingredients-panel {
+  background-image:
+    radial-gradient(circle, rgba(112, 139, 108, .085) .6px, transparent .9px),
+    radial-gradient(ellipse at 8% 0%, rgba(255, 255, 255, .98), transparent 48%),
+    linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(241, 247, 238, .96));
+  background-size: 7px 7px, 100% 100%, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
+}
+
