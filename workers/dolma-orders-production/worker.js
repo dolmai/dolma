@@ -802,41 +802,9 @@ async function clearRateKey(env, key) {
   }
 }
 
-async function handleCustomerOrdersLookup(request, env, origin, url) {
-  if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
+async function handleCustomerOrdersLookup(request, env, origin) {
   if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
-  if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
-  const rawPhone = String(url.searchParams.get("phone") || "").replace(/[^0-9]/g, "");
-  let phone = rawPhone;
-  if (phone.startsWith("964")) phone = "0" + phone.slice(3);
-  if (/^7[0-9]{9}$/.test(phone)) phone = "0" + phone;
-  if (!/^07[0-9]{9}$/.test(phone)) return jsonResponse({ ok: false, error: "Invalid Iraqi phone number" }, 400, origin);
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const ipHash = await sha256Hex("customer-orders-lookup:" + ip);
-  const attempts = await bumpRateKey(env, "orders-lookup:" + ipHash, 60 * 60 * 1000);
-  if (attempts > 20) return jsonResponse({ ok: false, error: "Too many attempts. Try again later." }, 429, origin);
-  const local = phone.slice(1);
-  const variants = [phone, local, "964" + local, "+964" + local];
-  try {
-    const result = await env.DB.prepare(
-      "SELECT id, status, lines_json, total, delivery_fee, created_at FROM orders WHERE customer_phone IN (?, ?, ?, ?) ORDER BY created_at DESC LIMIT 10"
-    ).bind(...variants).all();
-    const orders = (result && result.results ? result.results : []).map((order) => {
-      let items = [];
-      try {
-        const parsed = JSON.parse(order.lines_json || "[]");
-        if (Array.isArray(parsed)) items = parsed.filter((line) => typeof line === "string").slice(0, 25);
-      } catch { items = []; }
-      return { id: String(order.id || ""), status: String(order.status || "new"), items,
-        subtotal: Math.max(0, Number(order.total || 0) - Number(order.delivery_fee || 0)),
-        deliveryFee: Number(order.delivery_fee || 0), total: Number(order.total || 0),
-        createdAt: String(order.created_at || "") };
-    });
-    return jsonResponse({ ok: true, orders }, 200, origin);
-  } catch (error) {
-    console.error("customer orders lookup failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
-    return jsonResponse({ ok: false, error: "Lookup unavailable" }, 500, origin);
-  }
+  return jsonResponse({ ok: false, error: "Phone-based order tracking has been retired. Sign in to your customer account and claim the order code." }, 410, origin);
 }
 
 async function listCatalog(request, env, origin) {
@@ -1043,6 +1011,9 @@ async function handleOrder(request, env, origin, url) {
   }
 
   const orderCode = await allocateOrderCode(env);
+  const trackingToken = newTrackingToken();
+  const trackingTokenHash = await sha256Hex(trackingToken);
+  const trackingTokenExpiresAt = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
 
   const text = formatOrderMessage({
     code: orderCode,
@@ -1086,7 +1057,9 @@ async function handleOrder(request, env, origin, url) {
       deliveryFee,
       total,
       adminChatId: env.TELEGRAM_CHAT_ID,
-      adminMessageId
+      adminMessageId,
+      trackingTokenHash,
+      trackingTokenExpiresAt
     });
 
     if (!stored) {
@@ -1097,7 +1070,8 @@ async function handleOrder(request, env, origin, url) {
     return jsonResponse({
       ok: true,
       orderId: orderCode,
-      customerLink: customerOrderLink(env, orderCode)
+      trackingToken,
+      customerLink: customerOrderLink(env, orderCode, trackingToken)
     }, 200, origin);
   } catch {
     await clearRateKey(env, duplicateKey);
@@ -1138,16 +1112,18 @@ function dbReady(env) {
   return Boolean(env && env.DB && typeof env.DB.prepare === "function");
 }
 
-function customerOrderLink(env, code) {
-  const raw = String((env && env.TELEGRAM_CUSTOMER_BOT_USERNAME) || "")
-    .trim()
-    .replace(/^@/, "");
+function customerOrderLink(env, code, token) {
+  const raw = String((env && env.TELEGRAM_CUSTOMER_BOT_USERNAME) || "").trim().replace(/^@/, "");
+  if (!raw || /^REPLACE/i.test(raw) || !/^[A-Za-z0-9_]{5,32}$/.test(raw)) return null;
+  if (!/^[A-Z0-9]{6}$/.test(code) || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  return "https://t.me/" + raw + "?start=" + code + token;
+}
 
-  if (!raw || /^REPLACE/i.test(raw) || !/^[A-Za-z0-9_]{5,32}$/.test(raw)) {
-    return null;
-  }
-
-  return "https://t.me/" + raw + "?start=" + code;
+function newTrackingToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 async function allocateOrderCode(env) {
@@ -1178,7 +1154,7 @@ async function persistOrder(env, order) {
 
   try {
     await env.DB.prepare(
-      "INSERT INTO orders (id, status, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, admin_chat_id, admin_message_id) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      "INSERT INTO orders (id, status, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, admin_chat_id, admin_message_id, tracking_token_hash, tracking_token_expires_at) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     ).bind(
       order.id,
       order.name,
@@ -1190,7 +1166,9 @@ async function persistOrder(env, order) {
       order.deliveryFee,
       order.total,
       order.adminChatId === null || order.adminChatId === undefined ? null : String(order.adminChatId),
-      order.adminMessageId === null || order.adminMessageId === undefined ? null : order.adminMessageId
+      order.adminMessageId === null || order.adminMessageId === undefined ? null : order.adminMessageId,
+      order.trackingTokenHash,
+      order.trackingTokenExpiresAt
     ).run();
 
     return true;
@@ -1595,101 +1573,54 @@ function isStartCommand(text) {
 }
 
 function parseStartPayload(text) {
-  if (typeof text !== "string") {
-    return null;
-  }
-
-  const match = text.trim().match(/^\/start(?:@\w+)?\s+(\S+)$/);
-
-  if (!match) {
-    return null;
-  }
-
-  const code = match[1].trim().toUpperCase();
-
-  return /^[0-9A-HJKMNP-TV-Z]{6}$/.test(code) ? code : null;
+  if (typeof text !== "string") return null;
+  const match = text.trim().match(/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{49})$/);
+  if (!match) return null;
+  const payload = match[1], code = payload.slice(0, 6).toUpperCase(), token = payload.slice(6);
+  if (!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(code) || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  return { code, token };
 }
 
-async function handleCustomerStart(env, chatId, code) {
+async function handleCustomerStart(env, chatId, claim) {
   if (!dbReady(env)) {
     await replyCustomer(env, chatId, "الخدمة غير متاحة حالياً");
     return;
   }
-
-  if (!code) {
-    await replyCustomer(
-      env,
-      chatId,
-      "أهلاً بك في دولمة ست البيت 👋\n\n" +
-        "يمكنك متابعة طلباتك ومعرفة حالتها في أي وقت من هنا.\n\n" +
-        "اضغط «متابعة طلباتي» لعرض طلباتك، أو أرسل رمز الطلب مع الأمر:\n/start ABC123",
-      customerWelcomeKeyboard()
-    );
+  if (!claim || typeof claim !== "object" || !claim.code || !claim.token) {
+    await replyCustomer(env, chatId, "أهلاً بك في دولمة ست البيت 👋\n\nلربط طلبك بتيليگرام، افتح رابط المتابعة الآمن الذي ظهر بعد إتمام الطلب. رقم الطلب وحده ما يكفي لإثبات الملكية.", customerWelcomeKeyboard());
     return;
   }
-
+  const now = Math.floor(Date.now() / 1000), tokenHash = await sha256Hex(claim.token);
   let order = null;
-
   try {
-    order = await env.DB.prepare(
-      "SELECT id, status, total, delivery_fee, area, created_at, customer_chat_id FROM orders WHERE id = ?"
-    ).bind(code).first();
-  } catch {
-    order = null;
-  }
-
+    order = await env.DB.prepare("SELECT id,status,total,delivery_fee,area,created_at,customer_chat_id FROM orders WHERE id=? AND tracking_token_hash=? AND tracking_token_expires_at>=?")
+      .bind(claim.code, tokenHash, now).first();
+  } catch { order = null; }
   if (!order) {
-    await replyCustomer(env, chatId, "⚠️ لم يتم العثور على الطلب #" + code);
+    await replyCustomer(env, chatId, "⚠️ رابط المتابعة غير صالح أو انتهت صلاحيته. رقم الطلب وحده لا يتيح الوصول.");
     return;
   }
-
-  const owner = order.customer_chat_id === null || order.customer_chat_id === undefined
-    ? null
-    : String(order.customer_chat_id);
-
+  const owner = order.customer_chat_id == null ? null : String(order.customer_chat_id);
   if (owner !== null && owner !== String(chatId)) {
     await replyCustomer(env, chatId, "⚠️ هذا الطلب مرتبط بمحادثة أخرى.");
     return;
   }
-
-  if (owner === null) {
-    try {
-      const claim = await env.DB.prepare(
-        "UPDATE orders SET customer_chat_id = ?, linked_at = ?, updated_at = ? WHERE id = ? AND customer_chat_id IS NULL"
-      ).bind(String(chatId), isoNow(), isoNow(), code).run();
-
-      const claimed = Boolean(claim && claim.meta && Number(claim.meta.changes) > 0);
-
-      if (!claimed) {
-        const fresh = await env.DB.prepare(
-          "SELECT customer_chat_id FROM orders WHERE id = ?"
-        ).bind(code).first();
-
-        if (fresh && String(fresh.customer_chat_id) !== String(chatId)) {
-          await replyCustomer(env, chatId, "⚠️ هذا الطلب مرتبط بمحادثة أخرى.");
-          return;
-        }
-      }
-    } catch {
-      // a failed claim must not block the status reply
-    }
+  const linked = await env.DB.prepare("UPDATE orders SET customer_chat_id=?,linked_at=?,updated_at=? WHERE id=? AND tracking_token_hash=? AND tracking_token_expires_at>=? AND (customer_chat_id IS NULL OR customer_chat_id=?)")
+    .bind(String(chatId), isoNow(), isoNow(), claim.code, tokenHash, now, String(chatId)).run();
+  if ((linked.meta?.changes ?? 0) !== 1 && owner !== String(chatId)) {
+    await replyCustomer(env, chatId, "⚠️ تعذر ربط الطلب. ربما تم ربطه بمحادثة أخرى.");
+    return;
   }
-
-  const linked = await replyCustomer(
-    env,
-    chatId,
-    "✓ تم ربط الطلب بمحادثتك\n\n" + renderCustomerOrderCard(order),
-    customerOrderKeyboard(order.id),
-    "HTML"
-  );
-
-  if (linked && linked.ok && linked.data && linked.data.result && linked.data.result.message_id) {
-    try {
-      await env.DB.prepare("UPDATE orders SET notified_status = ? WHERE id = ? AND customer_chat_id = ?")
-        .bind(String(linked.data.result.message_id), order.id, String(chatId)).run();
-    } catch {
-      // pointer is best-effort
-    }
+  const current = await env.DB.prepare("SELECT id,status,total,delivery_fee,area,created_at,customer_chat_id FROM orders WHERE id=? AND customer_chat_id=?")
+    .bind(claim.code, String(chatId)).first();
+  if (!current) {
+    await replyCustomer(env, chatId, "⚠️ تعذر تأكيد ربط الطلب.");
+    return;
+  }
+  const sent = await replyCustomer(env, chatId, "✓ تم ربط الطلب بمحادثتك\n\n" + renderCustomerOrderCard(current), customerOrderKeyboard(current.id), "HTML");
+  if (sent?.ok && sent.data?.result?.message_id) {
+    await env.DB.prepare("UPDATE orders SET notified_status=? WHERE id=? AND customer_chat_id=?")
+      .bind(String(sent.data.result.message_id), current.id, String(chatId)).run();
   }
 }
 
@@ -1735,7 +1666,7 @@ async function handleCustomerCommand(env, chatId, text) {
   const bareCode = trimmed.toUpperCase();
 
   if (/^[0-9A-HJKMNP-TV-Z]{6}$/.test(bareCode)) {
-    await handleCustomerStart(env, chatId, bareCode);
+    await replyCustomer(env, chatId, "رقم الطلب وحده ما يكفي للوصول. افتح رابط المتابعة الآمن الذي استلمته بعد الطلب.");
     return;
   }
 

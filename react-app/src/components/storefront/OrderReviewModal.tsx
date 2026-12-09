@@ -36,7 +36,13 @@ type Props = {
   subtotal: number;
   isPreviewDeployment: boolean;
   whatsappUrl: string;
+  trackingToken: string;
+  customerLink: string;
+  orderId: string;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
+  setTrackingToken: Dispatch<SetStateAction<string>>;
+  setCustomerLink: Dispatch<SetStateAction<string>>;
+  setOrderId: Dispatch<SetStateAction<string>>;
   onSend: () => void | Promise<void>;
 };
 
@@ -58,7 +64,13 @@ export default function OrderReviewModal({
   subtotal,
   isPreviewDeployment,
   whatsappUrl,
+  trackingToken,
+  customerLink,
+  orderId,
   setWhatsappUrl,
+  setTrackingToken,
+  setCustomerLink,
+  setOrderId,
   onSend,
 }: Props) {
   if (!open) return null;
@@ -70,6 +82,9 @@ export default function OrderReviewModal({
     setFinalConfirmation(false);
     setOrderDuplicate(false);
     setWhatsappUrl("");
+    setTrackingToken("");
+    setCustomerLink("");
+    setOrderId("");
   };
 
   return (
@@ -122,14 +137,28 @@ export default function OrderReviewModal({
               </div>
               <span className="checkout-v3__success-label">اكتمل إرسال الطلب</span>
               <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم استلام طلبك بنجاح"}</h2>
+              {orderId && <p className="checkout-v3__order-reference">رقم الطلب: <strong dir="ltr">{orderId}</strong></p>}
               <p>{orderDuplicate ? "ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة." : isPreviewDeployment ? "تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ." : "تم استلام طلبك. راح نتابعه ونباشر بتجهيزه حسب تفاصيل التوصيل."}</p>
               {!isPreviewDeployment && !orderDuplicate && (
                 <div className="checkout-v3__success-contact"><MessageCircle size={17} /> تحتاج مساعدة؟ تواصل ويانه على واتساب.</div>
+              )}
+              {!isPreviewDeployment && !orderDuplicate && (
+                <a className="checkout-v3__success-whatsapp" href="/account/?mode=signup">
+                  <UserRound size={17} /> تريد تتابع طلبك؟ أنشئ حساباً مجانياً واحفظ رقم الطلب بحسابك.
+                </a>
               )}
               {whatsappUrl && !orderDuplicate && (
                 <a className="checkout-v3__success-whatsapp" id="review-open-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                   <MessageCircle size={17} /> إرسال تفاصيل الطلب على واتساب
                 </a>
+              )}
+              {!isPreviewDeployment && !orderDuplicate && trackingToken && (
+                <section className="checkout-v3__tracking-proof" aria-label="رمز إثبات ملكية الطلب">
+                  <h3>احتفظ برمز إثبات ملكية طلبك</h3>
+                  <p>هذا الرمز سري، تحتاجه حتى تضيف الطلب لحسابك أو تربطه بتيليگرام. لا تشاركه مع أي شخص. صالح لمدة 30 يوماً.</p>
+                  <code dir="ltr" className="checkout-v3__tracking-token">{trackingToken}</code>
+                  {customerLink && <a className="checkout-v3__success-whatsapp" href={customerLink} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/> ربط الطلب بتيليگرام بأمان</a>}
+                </section>
               )}
               <button type="button" className="checkout-v3__primary checkout-v3__success-home" id="review-success-close" onClick={closeSuccess}>
                 <ArrowRight size={18} /> رجوع للموقع

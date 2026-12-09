@@ -284,6 +284,47 @@ export default {
     await env.DB.prepare("INSERT INTO customer_preferences(customer_id,acidity,spice,avoid_ingredients,preparation_notes,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(customer_id) DO UPDATE SET acidity=excluded.acidity,spice=excluded.spice,avoid_ingredients=excluded.avoid_ingredients,preparation_notes=excluded.preparation_notes,updated_at=excluded.updated_at").bind(customer.id,acidity,spice,avoid,notes,now).run();
     return json({message:"تم حفظ تفضيلاتك.",preferences:{acidity,spice,avoidIngredients:avoid,preparationNotes:notes}},200,allowedOrigin,env);
    }
+   if (path === "/api/customer/orders") {
+    const customer=await getCustomer(request,env);
+    if(!customer)return json({error:"يلزم تسجيل الدخول أولاً."},401,allowedOrigin,env);
+    if(!env.PRODUCTS_DB || typeof env.PRODUCTS_DB.prepare!=="function")return json({error:"خدمة الطلبات غير متاحة حالياً."},503,allowedOrigin,env);
+    const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+    if(!(await rateLimit(env.DB,"customer-orders:"+customer.id,30,3600)) ||
+       !(await rateLimit(env.DB,"customer-orders-ip:"+ip,60,3600)))return json({error:"محاولات كثيرة. حاول لاحقاً."},429,allowedOrigin,env);
+    const presentOrder=(row)=>{
+      let items=[];
+      try{const parsed=JSON.parse(row.lines_json||"[]");if(Array.isArray(parsed))items=parsed.filter(line=>typeof line==="string").slice(0,25);}catch{}
+      return {id:String(row.id||""),status:String(row.status||"new"),items,total:Number(row.total||0),deliveryFee:Number(row.delivery_fee||0),createdAt:String(row.created_at||"")};
+    };
+    if(body.action==="list"){
+      const result=await env.PRODUCTS_DB.prepare("SELECT id,status,lines_json,total,delivery_fee,created_at FROM orders WHERE customer_id=? ORDER BY created_at DESC LIMIT 25").bind(customer.id).all();
+      return json({orders:(result.results||[]).map(presentOrder)},200,allowedOrigin,env);
+    }
+    if(body.action==="claim"){
+      const orderCode=String(body.orderCode||"").trim().toUpperCase();
+      const trackingToken=String(body.trackingToken||"").trim();
+      if(!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(orderCode))return json({error:"رقم الطلب لازم يتكوّن من 6 خانات صحيحة."},400,allowedOrigin,env);
+      if(!/^[A-Za-z0-9_-]{43}$/.test(trackingToken))return json({error:"رمز إثبات الملكية غير صالح."},400,allowedOrigin,env);
+      const tokenHash=await hash(trackingToken),now=Math.floor(Date.now()/1000);
+      const existing=await env.PRODUCTS_DB.prepare("SELECT id,customer_id,status,lines_json,total,delivery_fee,created_at FROM orders WHERE id=? AND tracking_token_hash=? AND tracking_token_expires_at>=?")
+        .bind(orderCode,tokenHash,now).first();
+      if(!existing)return json({error:"رمز إثبات الملكية غير صحيح أو انتهت صلاحيته. رقم الطلب وحده لا يكفي."},404,allowedOrigin,env);
+      if(existing.customer_id && String(existing.customer_id)!==String(customer.id))return json({error:"هذا الطلب مربوط بحساب ثاني وما يمكن تتبعه من حسابك."},409,allowedOrigin,env);
+      if(!existing.customer_id){
+        const claimed=await env.PRODUCTS_DB.prepare("UPDATE orders SET customer_id=? WHERE id=? AND customer_id IS NULL AND tracking_token_hash=? AND tracking_token_expires_at>=?")
+          .bind(customer.id,orderCode,tokenHash,now).run();
+        if((claimed.meta?.changes??0)!==1){
+          const latest=await env.PRODUCTS_DB.prepare("SELECT id,customer_id,status,lines_json,total,delivery_fee,created_at FROM orders WHERE id=? AND tracking_token_hash=? AND tracking_token_expires_at>=?")
+            .bind(orderCode,tokenHash,now).first();
+          if(!latest || String(latest.customer_id||"")!==String(customer.id))return json({error:"هذا الطلب تم ربطه بحساب آخر أو انتهت صلاحيته."},409,allowedOrigin,env);
+          return json({message:"هذا الطلب محفوظ بحسابك من قبل.",order:presentOrder(latest)},200,allowedOrigin,env);
+        }
+      }
+      const claimedOrder={...existing,customer_id:customer.id};
+      return json({message:"تم إثبات ملكية الطلب وحفظه بحسابك.",order:presentOrder(claimedOrder)},200,allowedOrigin,env);
+    }
+    return json({error:"العملية غير معروفة."},400,allowedOrigin,env);
+   }
    if (path === "/api/customer/delete-code") {
     const customer=await getCustomer(request,env);if(!customer)return json({error:"يلزم تسجيل الدخول أولاً."},401,allowedOrigin,env);
     if(!(await rateLimit(env.DB,"delete-ip:"+(request.headers.get("CF-Connecting-IP")||"unknown"),3,3600))||!(await rateLimit(env.DB,"delete-customer:"+customer.id,2,3600)))return json({error:"تعذر طلب رمز حذف آخر حالياً. حاول لاحقاً."},429,allowedOrigin,env);
@@ -305,6 +346,7 @@ export default {
     if(supplied!==challenge.code_hash){await env.DB.prepare("UPDATE customer_delete_challenges SET attempts=attempts+1 WHERE id=? AND consumed_at IS NULL AND attempts<5").bind(challenge.id).run();return json({error:"رمز الحذف غير صحيح."},400,allowedOrigin,env);}
     const consumed=await env.DB.prepare("UPDATE customer_delete_challenges SET consumed_at=? WHERE id=? AND consumed_at IS NULL AND expires_at>=? AND attempts<5").bind(now,challenge.id,now).run();
     if((consumed.meta?.changes??0)!==1)return json({error:"الرمز مستخدم أو منتهي."},400,allowedOrigin,env);
+    if(env.PRODUCTS_DB && typeof env.PRODUCTS_DB.prepare==="function")await env.PRODUCTS_DB.prepare("UPDATE orders SET customer_id=NULL WHERE customer_id=?").bind(customer.id).run();
     await env.DB.batch([
       env.DB.prepare("DELETE FROM customer_favorites WHERE customer_id=?").bind(customer.id),
       env.DB.prepare("DELETE FROM customer_addresses WHERE customer_id=?").bind(customer.id),
