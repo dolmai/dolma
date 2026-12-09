@@ -163,7 +163,7 @@ test("checkout rejects products that are not active in the shared catalog", asyn
         deliveryFee: 3000,
       }),
     });
-    const response = await worker.fetch(request, { DB: db, TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
+    const response = await worker.fetch(request, { DB: db, TURNSTILE_SECRET: "test-secret", TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
     assert.equal(response.status, 400);
     assert.equal(telegramCalled, false);
   } finally {
