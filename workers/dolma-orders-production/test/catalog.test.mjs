@@ -188,3 +188,16 @@ test("OPTIONS preflight allows browser Authorization header for authenticated ch
   assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /authorization/i);
   assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /content-type/i);
 });
+
+
+test("GET /customer/orders no longer exposes orders by phone number", async () => {
+  const request = new Request("https://orders.example/customer/orders?phone=07700000000", {
+    method: "GET",
+    headers: { Origin: "https://dolma.cc" },
+  });
+  const response = await worker.fetch(request, env);
+  const body = await response.json();
+  assert.equal(response.status, 410);
+  assert.equal(body.ok, false);
+  assert.match(body.error, /retired/i);
+});
