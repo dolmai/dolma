@@ -54,3 +54,18 @@ test("admin Pages origin can preflight the rate-limited resend-to-email action",
   assert.match(response.headers.get("Access-Control-Allow-Methods") || "", /POST/);
   assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /content-type/i);
 });
+
+test("OTP sending fails closed when Turnstile verification is not configured", async () => {
+  const env = {
+    AUTH_PEPPER: "test-pepper",
+    RESEND_API_KEY: "test-resend-key",
+    DB: { prepare() { throw new Error("OTP database must not be reached before Turnstile"); } },
+  };
+  const request = new Request("https://auth.example/api/auth/request-code", {
+    method: "POST",
+    headers: { Origin: "https://dolma.cc", "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "customer@example.com", purpose: "signup", name: "Test Customer" }),
+  });
+  const response = await worker.fetch(request, env);
+  assert.equal(response.status, 403);
+});
