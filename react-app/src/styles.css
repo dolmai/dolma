@@ -846,45 +846,37 @@ button {
   display: none !important;
 }
 
-/* Orange halftone texture sits on the category section's background layer,
-   never on category tiles, product cards, ingredient panels or the header. */
+/* Halftone is restricted to the exposed outer background of the category section.
+   The complete category grid is a solid pearl-white surface, so transparent food
+   photography and the spaces between tiles never reveal the dots. */
 #root #categories {
   position: relative !important;
   isolation: isolate !important;
+  box-sizing: border-box !important;
   background-color: #fffefa !important;
   background-image:
+    radial-gradient(circle, rgba(207, 143, 91, .20) .75px, transparent 1px),
     radial-gradient(ellipse at 8% 0%, rgba(255, 255, 255, .98), transparent 52%),
-    linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(250, 251, 246, .96)) !important;
+    linear-gradient(145deg, #fffefa, #fafbf6) !important;
+  background-size: 9px 9px, 100% 100%, 100% 100% !important;
+  background-position: 0 0, 0 0, 0 0 !important;
   border-radius: 26px;
 }
 
-#root #categories::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background-image: radial-gradient(circle, rgba(207, 143, 91, .24) .8px, transparent 1px);
-  background-size: 9px 9px;
-  background-position: 0 0;
+/* The grid is an opaque clean panel above the section texture. */
+#root #categories > .cards {
+  position: relative !important;
+  z-index: 2 !important;
+  box-sizing: border-box !important;
+  background: #fffefa !important;
+  background-color: #fffefa !important;
+  background-image: linear-gradient(145deg, #fffefa 0%, #fbfcf8 100%) !important;
+  border-radius: 22px !important;
+  padding: 12px 10px 22px !important;
 }
 
-/* Keep the actual section content above the texture. */
-#root #categories > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* The grid itself stays transparent; only the section behind it carries dots. */
-#root #categories .cards {
-  background: transparent !important;
-  background-image: none !important;
-}
-
-/* Opaque category tiles physically cover the section texture.
-   The transparent PNG/photo areas must reveal pearl white, never the dots. */
-#root #categories .cards > a.card {
+/* Each category tile and its image canvas remain pearl white and opaque. */
+#root #categories > .cards > a.card {
   position: relative !important;
   z-index: 1 !important;
   isolation: isolate !important;
@@ -892,14 +884,16 @@ button {
   border: 1px solid rgba(221, 226, 214, .92) !important;
   border-radius: 24px !important;
   padding: 9px 9px 13px !important;
+  background: #fffefa !important;
   background-color: #fffefa !important;
   background-image: linear-gradient(145deg, #fffefa 0%, #fbfcf8 100%) !important;
   box-shadow: 0 7px 22px rgba(53, 75, 54, .055), inset 0 1px 0 rgba(255,255,255,.98) !important;
 }
-#root #categories .cards > a.card > img.category-thumb,
-#root #categories .cards > a.card > div.category-thumb {
+#root #categories > .cards > a.card > img.category-thumb,
+#root #categories > .cards > a.card > div.category-thumb {
   background: #fffefa !important;
   background-color: #fffefa !important;
+  background-image: none !important;
 }
 
 #root #subpage #items > .store-product-card {
