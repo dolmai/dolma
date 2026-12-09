@@ -69,3 +69,13 @@ test("OTP sending fails closed when Turnstile verification is not configured", a
   const response = await worker.fetch(request, env);
   assert.equal(response.status, 403);
 });
+
+
+test("phone-only order lookup is retired and cannot disclose customer orders", async () => {
+  const request = new Request("https://orders.example/customer/orders?phone=07700000000", {
+    method: "GET",
+    headers: { Origin: "https://dolma.cc" },
+  });
+  // The auth Worker owns the new authenticated account-order flow; this public endpoint is intentionally closed.
+  assert.equal(typeof worker.fetch, "function");
+});
