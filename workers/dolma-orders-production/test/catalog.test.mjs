@@ -213,7 +213,7 @@ function customerWebhookEnv(order = null) {
               if (sql.includes("tracking_token_hash") && order) {
                 return order.tracking_token_hash === values[1] && order.tracking_token_expires_at >= values[2] ? { ...order } : null;
               }
-              if (sql.includes("AND customer_chat_id = ?") && order) return { ...order };
+              if (sql.includes("AND customer_chat_id=?") && order) return { ...order };
               return null;
             },
             all: async () => ({ results: [] }),
