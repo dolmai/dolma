@@ -33,7 +33,7 @@ export default function App(){
  const [storeCategories,setStoreCategories]=useState<Category[]>(categories);
  const [delivery,setDelivery]=useState(()=>{try{return Number(localStorage.getItem("dolmaDeliveryArea"))===5000?5000:3000;}catch{return 3000;}}),[cartOpen,setCartOpen]=useState(false),[review,setReview]=useState(false),[finalConfirmation,setFinalConfirmation]=useState(false),[search,setSearch]=useState(""),[notice,setNotice]=useState(""),[orderSending,setOrderSending]=useState(false),[orderSuccess,setOrderSuccess]=useState(false),[orderDuplicate,setOrderDuplicate]=useState(false),[orderId,setOrderId]=useState(""),[customerLink,setCustomerLink]=useState(""),[whatsappUrl,setWhatsappUrl]=useState(""),[addresses,setAddresses]=useState<SavedAddress[]>([]),[selectedAddressId,setSelectedAddressId]=useState(""),[addressLabel,setAddressLabel]=useState("البيت"),[addressFeedback,setAddressFeedback]=useState(""),[noteTouched,setNoteTouched]=useState(false),[showBackToTop,setShowBackToTop]=useState(false);
  const {favorites,setFavorites,pendingFavorites,toggleFavorite}=useCustomerFavorites({onRequireAuth:()=>setFavoriteAuthOpen(true),onError:setNotice});
- const {quantityFor:qty,setQuantity:setQty,removeCartItem,undoRemoveCartItem,lastRemovedCartItem,setLastRemovedCartItem}=useCartActions(cart,setCart);
+ const {quantityFor:qty,setQuantity:setQty,removeCartItem,clearCart,undoRemoveCartItem,lastRemovedCartItem,setLastRemovedCartItem}=useCartActions(cart,setCart);
  const allProducts=useMemo(()=>storeCategories.flatMap(group=>group.products),[storeCategories]);
  const productById=useMemo(()=>new Map<string,Product>(allProducts.map(product=>[product.id,product] as const)),[allProducts]);
  const featured=featuredIds.map(id=>productById.get(id)).filter((product):product is Product=>Boolean(product));
@@ -173,7 +173,7 @@ export default function App(){
   customer={customer} addresses={addresses} selectedAddressId={selectedAddressId}
   addressLabel={addressLabel} addressFeedback={addressFeedback} hasCustomerToken={hasCustomerToken}
   delivery={delivery} subtotal={subtotal}
-  onClose={()=>setCartOpen(false)} onSetQuantity={setQty} onRemove={removeCartItem}
+  onClose={()=>setCartOpen(false)} onSetQuantity={setQty} onRemove={removeCartItem} onClearCart={clearCart}
   onUndoRemove={undoRemoveCartItem} onSelectAddress={selectAddress}
   onAddressLabelChange={setAddressLabel} onSaveAddress={saveAddress}
   onCustomerFieldChange={updateCustomerField} onNoteChange={value=>{setNoteTouched(true);updateCustomerField("note",value);}}

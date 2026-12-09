@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { CartItem, CustomerDetails, Product } from "../../types";
 import { money } from "../../data/catalog";
+import { WhatsappIcon } from "./WhatsappIcon";
 import { normalizeIraqiPhone } from "../../utils/phone";
 
 type Props = {
@@ -114,13 +115,25 @@ export default function OrderReviewModal({
             </div>
             <span className="checkout-v3__count"><PackageCheck size={21} /></span>
           </div>
-          {!orderSuccess && (
-            <div className="checkout-v3__steps">
+          {(!orderSuccess || (!isPreviewDeployment && !orderDuplicate && Boolean(whatsappUrl))) && (
+            <div className="checkout-v3__steps" aria-label="مراحل الطلب">
+              <span className="is-done"><b><Check size={13} /></b> المنتجات</span>
+              <i />
               <span className="is-done"><b><Check size={13} /></b> السلة</span>
               <i />
-              <span className="is-active"><b>2</b> المراجعة</span>
-              <i />
-              <span><b>3</b> التأكيد</span>
+              {orderSuccess ? (
+                <>
+                  <span className="is-done"><b><Check size={13} /></b> المراجعة</span>
+                  <i />
+                  <span className="is-active"><b><WhatsappIcon size={13} /></b> واتساب</span>
+                </>
+              ) : (
+                <>
+                  <span className="is-active"><b>3</b> المراجعة</span>
+                  <i />
+                  <span><b>4</b> واتساب</span>
+                </>
+              )}
             </div>
           )}
         </header>
@@ -150,12 +163,12 @@ export default function OrderReviewModal({
                 <div className="checkout-v3__success-contact">افتح بوت الزبائن وأرسل له رمز الطلب الظاهر أعلاه.</div>
               )}
               {!isPreviewDeployment && !orderDuplicate && (
-                <div className="checkout-v3__success-contact"><MessageCircle size={17} /> تگدر ترسل تفاصيل الطلب يدوياً عبر واتساب.</div>
+                <div className="checkout-v3__success-contact"><WhatsappIcon size={17} /> تگدر ترسل تفاصيل الطلب يدوياً عبر واتساب.</div>
               )}
               {whatsappUrl && !orderDuplicate && (
                 <>
                   <a className="checkout-v3__success-whatsapp" id="review-open-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle size={17} /> فتح واتساب برسالة الطلب
+                    <WhatsappIcon size={17} /> فتح واتساب برسالة الطلب
                   </a>
                   <small className="checkout-v3__success-manual-note">الرسالة جاهزة؛ لازم تضغط إرسال داخل واتساب بنفسك.</small>
                 </>

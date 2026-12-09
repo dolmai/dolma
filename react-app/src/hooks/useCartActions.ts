@@ -25,6 +25,11 @@ export function useCartActions(
     setCart(cart.filter(cartItem => cartItem.productId !== id));
   };
 
+  const clearCart = (): void => {
+    setCart([]);
+    setLastRemovedCartItem(null);
+  };
+
   const undoRemoveCartItem = (): void => {
     if (!lastRemovedCartItem) return;
     setCart(current => {
@@ -48,6 +53,7 @@ export function useCartActions(
     quantityFor,
     setQuantity,
     removeCartItem,
+    clearCart,
     undoRemoveCartItem,
     lastRemovedCartItem,
     setLastRemovedCartItem,
