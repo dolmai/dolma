@@ -173,7 +173,7 @@ export default function App(){
   onCustomerFieldChange={updateCustomerField} onNoteChange={value=>{setNoteTouched(true);updateCustomerField("note",value);}}
   onDeliveryChange={setDelivery} onContinue={handleCartContinue} validationMessage={notice}
 />}<OrderReviewModal
-  products={allProducts} open={review} setReview={setReview} orderSending={orderSending}
+  products={allProducts} open={review} setReview={setReview} onBackToCart={()=>{setReview(false);setCartOpen(true);}} orderSending={orderSending}
   orderSuccess={orderSuccess} setOrderSuccess={setOrderSuccess}
   finalConfirmation={finalConfirmation} setFinalConfirmation={setFinalConfirmation}
   orderDuplicate={orderDuplicate} setOrderDuplicate={setOrderDuplicate}
