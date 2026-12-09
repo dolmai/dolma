@@ -1,2 +1,2 @@
-Temporary marker to trigger an isolated Cloudflare Pages preview build for admin/mailbox-release-candidate. Not application code.
-Build trigger: preview validation pass 2.
+Temporary marker to trigger isolated Cloudflare Pages preview validation for admin/mailbox-release-candidate. Not application code.
+Preview validation pass 3: run with isolated D1 and R2 bindings.
