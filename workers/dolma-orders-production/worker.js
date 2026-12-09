@@ -102,7 +102,9 @@ function formatOrderMessage(order) {
 }
 
 async function telegram(env, method, payload, token) {
-  const botTokenValue = token || env.TELEGRAM_BOT_TOKEN;
+  // Omitted token means the admin bot. An explicitly supplied missing token
+  // must fail closed; never silently fall back to the admin bot.
+  const botTokenValue = arguments.length < 4 ? env.TELEGRAM_BOT_TOKEN : token;
 
   if (!botTokenValue) {
     return { ok: false, status: 0, errorCode: null,
@@ -135,7 +137,9 @@ async function telegram(env, method, payload, token) {
 }
 
 async function telegramGet(env, method, token) {
-  const botTokenValue = token || env.TELEGRAM_BOT_TOKEN;
+  // Omitted token means the admin bot. An explicitly supplied missing token
+  // must fail closed; never silently fall back to the admin bot.
+  const botTokenValue = arguments.length < 3 ? env.TELEGRAM_BOT_TOKEN : token;
 
   if (!botTokenValue) {
     return { ok: false, status: 0, errorCode: null,
@@ -2387,59 +2391,68 @@ async function syncAdminWebhook(env) {
 async function scheduledSync(env) {
   await syncAdminWebhook(env);
 
-  let syncResult = null;
+  const result = await syncCustomerWebhook(env);
+  if (result.ok) return;
+
+  const details = [
+    "⚠️ تعذر مزامنة ويبهوك بوت الزبائن",
+    "السبب: " + result.reason,
+    result.httpStatus ? "HTTP: " + result.httpStatus : "",
+    result.errorCode ? "Telegram code: " + result.errorCode : "",
+    result.description ? "تفاصيل Telegram: " + String(result.description).slice(0, 180) : "",
+    result.url ? "الرابط الحالي: " + result.url : "الرابط الحالي: (غير مسجل)",
+    Number.isInteger(result.pendingUpdateCount) ? "تحديثات معلقة: " + result.pendingUpdateCount : "",
+    result.lastErrorMessage ? "آخر خطأ استقبال: " + String(result.lastErrorMessage).slice(0, 180) : ""
+  ].filter(Boolean).join("\n");
 
   try {
-    syncResult = await syncCustomerWebhook(env);
-  } catch (error) {
-    syncResult = "threw";
-  }
-
-  try {
-    const info = await telegramGet(env, "getWebhookInfo", env.TELEGRAM_CUSTOMER_BOT_TOKEN);
-    const r = (info.ok && info.result) ? info.result : {};
-    const url = typeof r.url === "string" ? r.url : "";
-
-    if (info.ok && url === CUSTOMER_WEBHOOK_TARGET) {
-      return;
-    }
-
     await telegram(env, "sendMessage", {
       chat_id: env.TELEGRAM_CHAT_ID,
-      text: "⚠️ مزامنة ويبهوك بوت العملاء\nurl: " + (url || "(لا يوجد)"),
+      text: details,
       disable_web_page_preview: true
     });
-  } catch {
-    // never throw from the scheduled handler
+  } catch (error) {
+    console.error("customer webhook diagnostic notification failed", JSON.stringify({
+      errorName: error?.name || "Error"
+    }));
   }
 }
 
 async function syncCustomerWebhook(env) {
-  if (!env.TELEGRAM_CUSTOMER_BOT_TOKEN || !env.TELEGRAM_CUSTOMER_WEBHOOK_SECRET) {
-    return false;
+  if (!env.TELEGRAM_CUSTOMER_BOT_TOKEN) {
+    return { ok: false, reason: "customer_bot_token_missing" };
+  }
+  if (!env.TELEGRAM_CUSTOMER_WEBHOOK_SECRET) {
+    return { ok: false, reason: "customer_webhook_secret_missing" };
   }
 
   try {
     const info = await telegramGet(env, "getWebhookInfo", env.TELEGRAM_CUSTOMER_BOT_TOKEN);
-
     if (!info.ok || !info.result) {
       console.error("customer getWebhookInfo failed", JSON.stringify({
         status: info.status,
+        errorCode: info.errorCode,
         description: info.description
       }));
-      return true;
+      return {
+        ok: false,
+        reason: "get_webhook_info_failed",
+        httpStatus: info.status,
+        errorCode: info.errorCode,
+        description: info.description
+      };
     }
 
     const current = typeof info.result.url === "string" ? info.result.url : "";
     const allowed = Array.isArray(info.result.allowed_updates) ? info.result.allowed_updates : [];
     const hasRequiredUpdates = allowed.includes("message") && allowed.includes("callback_query");
+    const pendingUpdateCount = Number.isInteger(info.result.pending_update_count)
+      ? info.result.pending_update_count : 0;
+    const lastErrorMessage = typeof info.result.last_error_message === "string"
+      ? info.result.last_error_message : null;
 
     if (current === CUSTOMER_WEBHOOK_TARGET && hasRequiredUpdates) {
-      return false;
-    }
-
-    if (current !== "") {
-      console.error("customer webhook pointed elsewhere; enforcing correct target");
+      return { ok: true, reason: "webhook_healthy", url: current, pendingUpdateCount, lastErrorMessage };
     }
 
     const set = await telegram(env, "setWebhook", {
@@ -2451,17 +2464,66 @@ async function syncCustomerWebhook(env) {
     if (!set.ok) {
       console.error("customer setWebhook failed", JSON.stringify({
         status: set.status,
+        errorCode: set.errorCode,
         description: set.description
       }));
-      return true;
+      return {
+        ok: false,
+        reason: "set_webhook_failed",
+        httpStatus: set.status,
+        errorCode: set.errorCode,
+        description: set.description,
+        url: current,
+        pendingUpdateCount,
+        lastErrorMessage
+      };
     }
 
-    return false;
+    const verify = await telegramGet(env, "getWebhookInfo", env.TELEGRAM_CUSTOMER_BOT_TOKEN);
+    if (!verify.ok || !verify.result) {
+      return {
+        ok: false,
+        reason: "webhook_verification_failed",
+        httpStatus: verify.status,
+        errorCode: verify.errorCode,
+        description: verify.description,
+        url: current,
+        pendingUpdateCount,
+        lastErrorMessage
+      };
+    }
+
+    const verifiedUrl = typeof verify.result.url === "string" ? verify.result.url : "";
+    const verifiedAllowed = Array.isArray(verify.result.allowed_updates) ? verify.result.allowed_updates : [];
+    const verifiedPending = Number.isInteger(verify.result.pending_update_count)
+      ? verify.result.pending_update_count : 0;
+    const verifiedLastError = typeof verify.result.last_error_message === "string"
+      ? verify.result.last_error_message : null;
+
+    if (verifiedUrl !== CUSTOMER_WEBHOOK_TARGET ||
+        !verifiedAllowed.includes("message") ||
+        !verifiedAllowed.includes("callback_query")) {
+      return {
+        ok: false,
+        reason: "webhook_verification_mismatch",
+        url: verifiedUrl,
+        pendingUpdateCount: verifiedPending,
+        lastErrorMessage: verifiedLastError
+      };
+    }
+
+    return {
+      ok: true,
+      reason: "webhook_registered_and_verified",
+      url: verifiedUrl,
+      pendingUpdateCount: verifiedPending,
+      lastErrorMessage: verifiedLastError
+    };
   } catch (error) {
     console.error("syncCustomerWebhook threw", JSON.stringify({
-      errorName: (error && error.name) || "Error"
+      errorName: error?.name || "Error"
     }));
-    return true;
+    return { ok: false, reason: "webhook_sync_exception", description: error?.name || "Error" };
   }
 }
 
