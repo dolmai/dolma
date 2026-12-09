@@ -156,6 +156,22 @@ test("wrong and expired order proof tokens are rejected", async () => {
   }
 });
 
+test("two accounts racing to claim the same order cannot both become owners", async () => {
+  const order = validOrder();
+  const makeRequest = () => new Request("https://auth.example/api/customer/orders", {
+    method: "POST",
+    headers: { Origin: "https://dolma.cc", Authorization: "Bearer " + "a".repeat(64), "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "claim", orderCode: "A7K29M", trackingToken: proofToken }),
+  });
+  const [first, second] = await Promise.all([
+    worker.fetch(makeRequest(), orderClaimEnv(order, "customer-1")),
+    worker.fetch(makeRequest(), orderClaimEnv(order, "customer-2")),
+  ]);
+  const statuses = [first.status, second.status].sort();
+  assert.deepEqual(statuses, [200, 409]);
+  assert.ok(["customer-1", "customer-2"].includes(order.customer_id));
+});
+
 test("customer cannot claim an order already linked to another account", async () => {
   const order = validOrder(); order.customer_id = "customer-2";
   const request = new Request("https://auth.example/api/customer/orders", {
