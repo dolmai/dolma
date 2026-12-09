@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { ORDERS_API, isPreviewDeployment } from "../config/endpoints";
 import { money } from "../data/catalog";
 import { normalizeIraqiPhone } from "../utils/phone";
+import { getTurnstileToken } from "../utils/turnstile";
 import type { CartItem, CustomerDetails, Product } from "../types";
 
 const STORE_WHATSAPP_PHONE = "9647880029517";
@@ -43,21 +44,23 @@ export function useOrderSubmission({
     setLastRemovedCartItem(null);
     setOrderSending(true);
 
-    const payload = {
-      customer: {
-        name: customer.name.trim(),
-        phone: normalizeIraqiPhone(customer.phone),
-        address: customer.address.trim(),
-      },
-      deliveryFee: delivery,
-      area: delivery === 5000
-        ? "الأقضية والنواحي — 5,000 دينار"
-        : "داخل مركز محافظة الديوانية — 3,000 دينار",
-      note: customer.note.trim(),
-      items: cart.map(item => ({ id: item.productId, qty: item.quantity })),
-    };
-
     try {
+      const turnstileToken = await getTurnstileToken("checkout");
+      const payload = {
+        turnstileToken,
+        customer: {
+          name: customer.name.trim(),
+          phone: normalizeIraqiPhone(customer.phone),
+          address: customer.address.trim(),
+        },
+        deliveryFee: delivery,
+        area: delivery === 5000
+          ? "الأقضية والنواحي — 5,000 دينار"
+          : "داخل مركز محافظة الديوانية — 3,000 دينار",
+        note: customer.note.trim(),
+        items: cart.map(item => ({ id: item.productId, qty: item.quantity })),
+      };
+
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 15000);
       let response: Response;

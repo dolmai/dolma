@@ -46,6 +46,21 @@ const getCustomer = async (request, env) => {
 const normalizePhone = value => String(value||"").replace(/[^0-9]/g,"");
 const validPhone = value => /^07[0-9]{9}$/.test(normalizePhone(value)) || /^9647[0-9]{9}$/.test(normalizePhone(value));
 const validProductId = value => /^[a-z0-9][a-z0-9_-]{1,59}$/.test(String(value || ""));
+const verifyTurnstile = async (token, action, request, env) => {
+  if (!env.TURNSTILE_SECRET || typeof token !== "string" || !token || token.length > 2048) return false;
+  const form = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) form.set("remoteip", ip);
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: form
+    });
+    if (!response.ok) return false;
+    const result = await response.json();
+    return result.success === true && result.action === action &&
+      (result.hostname === "dolma.cc" || result.hostname === "www.dolma.cc");
+  } catch { return false; }
+};
 
 export default {
  async fetch(request, env) {
@@ -64,6 +79,7 @@ export default {
     const email = normalizeEmail(body.email), purpose = body.purpose === "signup" ? "signup" : "login";
     const name = String(body.name || "").trim().slice(0,70);
     if (!validEmail(email) || (purpose === "signup" && name.length < 2)) return json({error:"تحقق من البريد والاسم."},400,allowedOrigin,env);
+    if (!(await verifyTurnstile(body.turnstileToken, "customer_otp", request, env))) return json({error:"تعذر التحقق الأمني. حدّث الصفحة وحاول مرة ثانية."},403,allowedOrigin,env);
     if (!(await rateLimit(env.DB,"ip:"+((request.headers.get("CF-Connecting-IP")||"unknown")),12,3600)) ||
         !(await rateLimit(env.DB,"email:"+await hash(email),5,3600))) return json({error:"محاولات كثيرة. حاول بعد ساعة."},429,allowedOrigin,env);
     const customer = await env.DB.prepare("SELECT id FROM customers WHERE email=?").bind(email).first();

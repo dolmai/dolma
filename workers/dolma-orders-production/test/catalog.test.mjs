@@ -99,7 +99,8 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
     },
   };
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (_url, options) => {
+  globalThis.fetch = async (url, options) => {
+    if (String(url).includes("/siteverify")) return new Response(JSON.stringify({ success: true, action: "checkout", hostname: "dolma.cc" }), { status: 200 });
     telegramBody = JSON.parse(options.body);
     return new Response(JSON.stringify({ ok: true, result: { message_id: 987 } }), {
       status: 200,
@@ -111,12 +112,13 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
       method: "POST",
       headers: { Origin: "https://dolma.cc", "Content-Type": "application/json" },
       body: JSON.stringify({
+        turnstileToken: "test-turnstile-token",
         customer: { name: "Test Customer", phone: "07700000000", address: "Baghdad, test street" },
         items: [{ id: "dolma-0", qty: 1, price: 1 }],
         deliveryFee: 3000,
       }),
     });
-    const response = await worker.fetch(request, { DB: db, TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
+    const response = await worker.fetch(request, { DB: db, TURNSTILE_SECRET: "test-secret", TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.ok, true);
@@ -145,7 +147,8 @@ test("checkout rejects products that are not active in the shared catalog", asyn
     },
   };
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async () => {
+  globalThis.fetch = async url => {
+    if (String(url).includes("/siteverify")) return new Response(JSON.stringify({ success: true, action: "checkout", hostname: "dolma.cc" }), { status: 200 });
     telegramCalled = true;
     return new Response(JSON.stringify({ ok: true, result: { message_id: 987 } }), { status: 200 });
   };
@@ -154,12 +157,13 @@ test("checkout rejects products that are not active in the shared catalog", asyn
       method: "POST",
       headers: { Origin: "https://dolma.cc", "Content-Type": "application/json" },
       body: JSON.stringify({
+        turnstileToken: "test-turnstile-token",
         customer: { name: "Test Customer", phone: "07700000000", address: "Baghdad, test street" },
         items: [{ id: "disabled-product", qty: 1 }],
         deliveryFee: 3000,
       }),
     });
-    const response = await worker.fetch(request, { DB: db, TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
+    const response = await worker.fetch(request, { DB: db, TURNSTILE_SECRET: "test-secret", TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
     assert.equal(response.status, 400);
     assert.equal(telegramCalled, false);
   } finally {
