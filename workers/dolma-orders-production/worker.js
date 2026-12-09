@@ -814,12 +814,29 @@ async function handleCustomerOrdersLookup(request, env, origin, url) {
   if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
   if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
 
-  const auth = await authenticateAccount(request, env, origin);
-  if (!auth.customer) {
-    const message = auth.status === 401 ? "سجّل دخولك حتى تعرض الطلبات المرتبطة بحسابك."
-      : auth.status === 403 ? "هذا الحساب موقوف أو غير مخوّل."
-      : "تعذر التحقق من جلسة الحساب حالياً.";
-    return jsonResponse({ ok: false, error: message }, auth.status, origin);
+  const authorization = String(request.headers.get("Authorization") || "");
+  let sql;
+  let values;
+  if (authorization) {
+    const auth = await authenticateAccount(request, env, origin);
+    if (!auth.customer) {
+      const message = auth.status === 401 ? "سجّل دخولك حتى تعرض الطلبات المرتبطة بحسابك."
+        : auth.status === 403 ? "هذا الحساب موقوف أو غير مخوّل."
+        : "تعذر التحقق من جلسة الحساب حالياً.";
+      return jsonResponse({ ok: false, error: message }, auth.status, origin);
+    }
+    sql = "SELECT id, status, lines_json, total, delivery_fee, created_at FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 10";
+    values = [auth.customer.id];
+  } else {
+    // Keep the existing storefront assistant's phone lookup for compatibility.
+    const rawPhone = String(url.searchParams.get("phone") || "").replace(/[^0-9]/g, "");
+    let phone = rawPhone;
+    if (phone.startsWith("964")) phone = "0" + phone.slice(3);
+    if (/^7[0-9]{9}$/.test(phone)) phone = "0" + phone;
+    if (!/^07[0-9]{9}$/.test(phone)) return jsonResponse({ ok: false, error: "Invalid Iraqi phone number" }, 400, origin);
+    const local = phone.slice(1);
+    values = [phone, local, "964" + local, "+964" + local];
+    sql = "SELECT id, status, lines_json, total, delivery_fee, created_at FROM orders WHERE customer_phone IN (?, ?, ?, ?) ORDER BY created_at DESC LIMIT 10";
   }
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -828,9 +845,7 @@ async function handleCustomerOrdersLookup(request, env, origin, url) {
   if (attempts > 20) return jsonResponse({ ok: false, error: "Too many attempts. Try again later." }, 429, origin);
 
   try {
-    const result = await env.DB.prepare(
-      "SELECT id, status, lines_json, total, delivery_fee, created_at FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 10"
-    ).bind(auth.customer.id).all();
+    const result = await env.DB.prepare(sql).bind(...values).all();
     const orders = (result && result.results ? result.results : []).map((order) => {
       let items = [];
       try {
