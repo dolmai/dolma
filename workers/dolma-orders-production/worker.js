@@ -802,41 +802,9 @@ async function clearRateKey(env, key) {
   }
 }
 
-async function handleCustomerOrdersLookup(request, env, origin, url) {
-  if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
+async function handleCustomerOrdersLookup(request, env, origin) {
   if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
-  if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
-  const rawPhone = String(url.searchParams.get("phone") || "").replace(/[^0-9]/g, "");
-  let phone = rawPhone;
-  if (phone.startsWith("964")) phone = "0" + phone.slice(3);
-  if (/^7[0-9]{9}$/.test(phone)) phone = "0" + phone;
-  if (!/^07[0-9]{9}$/.test(phone)) return jsonResponse({ ok: false, error: "Invalid Iraqi phone number" }, 400, origin);
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const ipHash = await sha256Hex("customer-orders-lookup:" + ip);
-  const attempts = await bumpRateKey(env, "orders-lookup:" + ipHash, 60 * 60 * 1000);
-  if (attempts > 20) return jsonResponse({ ok: false, error: "Too many attempts. Try again later." }, 429, origin);
-  const local = phone.slice(1);
-  const variants = [phone, local, "964" + local, "+964" + local];
-  try {
-    const result = await env.DB.prepare(
-      "SELECT id, status, lines_json, total, delivery_fee, created_at FROM orders WHERE customer_phone IN (?, ?, ?, ?) ORDER BY created_at DESC LIMIT 10"
-    ).bind(...variants).all();
-    const orders = (result && result.results ? result.results : []).map((order) => {
-      let items = [];
-      try {
-        const parsed = JSON.parse(order.lines_json || "[]");
-        if (Array.isArray(parsed)) items = parsed.filter((line) => typeof line === "string").slice(0, 25);
-      } catch { items = []; }
-      return { id: String(order.id || ""), status: String(order.status || "new"), items,
-        subtotal: Math.max(0, Number(order.total || 0) - Number(order.delivery_fee || 0)),
-        deliveryFee: Number(order.delivery_fee || 0), total: Number(order.total || 0),
-        createdAt: String(order.created_at || "") };
-    });
-    return jsonResponse({ ok: true, orders }, 200, origin);
-  } catch (error) {
-    console.error("customer orders lookup failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
-    return jsonResponse({ ok: false, error: "Lookup unavailable" }, 500, origin);
-  }
+  return jsonResponse({ ok: false, error: "Phone-based order tracking has been retired. Sign in to your customer account and claim the order code." }, 410, origin);
 }
 
 async function listCatalog(request, env, origin) {
