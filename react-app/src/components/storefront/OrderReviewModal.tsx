@@ -119,8 +119,8 @@ export default function OrderReviewModal({
             <div className="checkout-v3__success">
               <div className="checkout-v3__success-mark" role="img" aria-label="تم استلام الطلب بنجاح">
                 <svg viewBox="0 0 72 72" aria-hidden="true">
-                  <circle className="checkout-v3__success-ring" cx="36" cy="36" r="28" pathLength="100" />
-                  <path className="checkout-v3__success-tick" d="M21 37 31 47 52 25" pathLength="100" />
+                  <circle className="checkout-v3__success-ring" cx="36" cy="36" r="28" />
+                  <path className="checkout-v3__success-tick" d="M20 37 L31 48 L53 25" />
                 </svg>
               </div>
               <span className="checkout-v3__success-label">اكتمل إرسال الطلب</span>
@@ -183,7 +183,7 @@ export default function OrderReviewModal({
                 </div>
                 <div className="checkout-v3__review-details" id="review-customer">
                   <p><UserRound size={16} /><span>الاسم</span><strong>{customer.name}</strong></p>
-                  <p><Phone size={16} /><span>الهاتف</span><strong dir="ltr">{normalizeIraqiPhone(customer.phone)}</strong></p>
+                  <p><Phone size={16} /><span>الهاتف</span><strong className="checkout-v3__phone-value" dir="ltr">{normalizeIraqiPhone(customer.phone)}</strong></p>
                   <p><MapPin size={16} /><span>العنوان</span><strong>{customer.address}</strong></p>
                   <p><Truck size={16} /><span>منطقة التوصيل</span><strong>{delivery === 5000 ? "الأقضية والنواحي — 5,000 دينار" : "داخل مركز محافظة الديوانية — 3,000 دينار"}</strong></p>
                 </div>
