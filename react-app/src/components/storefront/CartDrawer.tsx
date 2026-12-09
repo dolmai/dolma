@@ -1,4 +1,3 @@
-import { tw } from "../../tailwind";
 import type { CartItem, CustomerDetails, Product } from "../../types";
 import { money } from "../../data/catalog";
 import {
@@ -18,7 +17,6 @@ import {
   Phone,
   MessageSquareText,
   RotateCcw,
-  Heart,
   Store,
 } from "lucide-react";
 
