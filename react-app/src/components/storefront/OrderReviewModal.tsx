@@ -126,6 +126,11 @@ export default function OrderReviewModal({
               {!isPreviewDeployment && !orderDuplicate && (
                 <div className="checkout-v3__success-contact"><MessageCircle size={17} /> تحتاج مساعدة؟ تواصل ويانه على واتساب.</div>
               )}
+              {!isPreviewDeployment && !orderDuplicate && (
+                <a className="checkout-v3__success-whatsapp" href="/account/?mode=signup">
+                  <UserRound size={17} /> تريد تتابع طلبك؟ أنشئ حساباً مجانياً واحفظ رقم الطلب بحسابك.
+                </a>
+              )}
               {whatsappUrl && !orderDuplicate && (
                 <a className="checkout-v3__success-whatsapp" id="review-open-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                   <MessageCircle size={17} /> إرسال تفاصيل الطلب على واتساب
