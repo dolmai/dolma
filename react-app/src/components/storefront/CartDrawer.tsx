@@ -204,9 +204,9 @@ export default function CartDrawer({
           <p hidden={!cart.length} className={tw("cart-hint")}>الطلب والتوصيل حصراً داخل محافظة الديوانية.</p>
         </div>
         <footer className={tw("cart-footer")}>
-          <p>{hasCustomerToken ? "كل التفاصيل صحيحة؟ انتقل لمراجعة طلبك" : "خطوة أخيرة: سجّل دخولك حتى نربط الطلب بحسابك وتكدر تتابع حالته."}</p>
+          <p>{hasCustomerToken ? "كل التفاصيل صحيحة؟ انتقل لمراجعة طلبك." : "تگدر تكمل طلبك كضيف بدون إنشاء حساب أو تسجيل دخول."}</p>
           <button hidden={!cart.length} type="button" className={tw("send-order-btn")} id="send-order-whatsapp" onClick={onContinue}>
-            <span>{hasCustomerToken ? "مراجعة الطلب" : "تسجيل الدخول والمتابعة"}</span>
+            <span>مراجعة الطلب</span>
           </button>
         </footer>
       </section>
