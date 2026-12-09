@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -b --pretty false",
-    "check:parity": "node scripts/check-migration-parity.mjs && npm run check:stability && node --check ../workers/dolma-orders-react-preview/worker.js && node --check ../workers/dolma-orders-production/worker.js && node --test ../workers/dolma-orders-production/test/catalog.test.mjs && node --check ../workers/dolma-auth-production/worker.js && node --test ../workers/dolma-auth-production/test/access-control.test.mjs && node --check ../workers/dolma-customer-ai-qwen-dev/worker.js && node --check ../auth/worker.js",
+    "check:parity": "node scripts/check-migration-parity.mjs && npm run check:stability && node --check ../workers/dolma-orders-react-preview/worker.js && node --test ../workers/dolma-orders-react-preview/test/guest-checkout.test.mjs && node --check ../workers/dolma-orders-production/worker.js && node --test ../workers/dolma-orders-production/test/catalog.test.mjs && node --check ../workers/dolma-auth-production/worker.js && node --test ../workers/dolma-auth-production/test/access-control.test.mjs && node --check ../workers/dolma-customer-ai-qwen-dev/worker.js && node --check ../auth/worker.js",
     "check:stability": "node scripts/check-project-stability.mjs"
   },
   "dependencies": {
