@@ -776,6 +776,29 @@ async function sha256Hex(input) {
     .join("");
 }
 
+async function authenticateAccount(request, env, origin) {
+  const authorization = String(request.headers.get("Authorization") || "");
+  if (!/^Bearer [a-f0-9]{64}$/i.test(authorization)) return { customer: null, status: 401 };
+  const authApi = String(env.AUTH_API || "").replace(/\/+$/, "");
+  if (!/^https:\/\//i.test(authApi)) return { customer: null, status: 503 };
+  try {
+    const response = await fetch(authApi + "/api/auth/me", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: authorization, Origin: origin },
+      body: "{}"
+    });
+    if (response.status === 401 || response.status === 403) return { customer: null, status: response.status };
+    if (!response.ok) return { customer: null, status: 503 };
+    const data = await response.json();
+    const customer = data && data.customer;
+    const id = String(customer && customer.id || "");
+    if (!/^[a-f0-9]{32}$/i.test(id)) return { customer: null, status: 401 };
+    return { customer: { id, name: String(customer.name || ""), email: String(customer.email || "") }, status: 200 };
+  } catch {
+    return { customer: null, status: 503 };
+  }
+}
+
 async function clearRateKey(env, key) {
   if (!dbReady(env) || !key) return;
 
@@ -790,31 +813,36 @@ async function handleCustomerOrdersLookup(request, env, origin, url) {
   if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
   if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
   if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
-  const rawPhone = String(url.searchParams.get("phone") || "").replace(/[^0-9]/g, "");
-  let phone = rawPhone;
-  if (phone.startsWith("964")) phone = "0" + phone.slice(3);
-  if (/^7[0-9]{9}$/.test(phone)) phone = "0" + phone;
-  if (!/^07[0-9]{9}$/.test(phone)) return jsonResponse({ ok: false, error: "Invalid Iraqi phone number" }, 400, origin);
+
+  const auth = await authenticateAccount(request, env, origin);
+  if (!auth.customer) {
+    const message = auth.status === 401 ? "سجّل دخولك حتى تعرض الطلبات المرتبطة بحسابك."
+      : auth.status === 403 ? "هذا الحساب موقوف أو غير مخوّل."
+      : "تعذر التحقق من جلسة الحساب حالياً.";
+    return jsonResponse({ ok: false, error: message }, auth.status, origin);
+  }
+
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const ipHash = await sha256Hex("customer-orders-lookup:" + ip);
   const attempts = await bumpRateKey(env, "orders-lookup:" + ipHash, 60 * 60 * 1000);
   if (attempts > 20) return jsonResponse({ ok: false, error: "Too many attempts. Try again later." }, 429, origin);
-  const local = phone.slice(1);
-  const variants = [phone, local, "964" + local, "+964" + local];
+
   try {
     const result = await env.DB.prepare(
-      "SELECT id, status, lines_json, total, delivery_fee, created_at FROM orders WHERE customer_phone IN (?, ?, ?, ?) ORDER BY created_at DESC LIMIT 10"
-    ).bind(...variants).all();
+      "SELECT id, status, lines_json, total, delivery_fee, created_at FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 10"
+    ).bind(auth.customer.id).all();
     const orders = (result && result.results ? result.results : []).map((order) => {
       let items = [];
       try {
         const parsed = JSON.parse(order.lines_json || "[]");
         if (Array.isArray(parsed)) items = parsed.filter((line) => typeof line === "string").slice(0, 25);
       } catch { items = []; }
-      return { id: String(order.id || ""), status: String(order.status || "new"), items,
+      return {
+        id: String(order.id || ""), status: String(order.status || "new"), items,
         subtotal: Math.max(0, Number(order.total || 0) - Number(order.delivery_fee || 0)),
         deliveryFee: Number(order.delivery_fee || 0), total: Number(order.total || 0),
-        createdAt: String(order.created_at || "") };
+        createdAt: String(order.created_at || "")
+      };
     });
     return jsonResponse({ ok: true, orders }, 200, origin);
   } catch (error) {
@@ -883,6 +911,14 @@ async function handleOrder(request, env, origin, url) {
 
   if (!isAllowedOrigin(origin)) {
     return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
+  }
+
+  const auth = await authenticateAccount(request, env, origin);
+  if (!auth.customer) {
+    const message = auth.status === 401 ? "سجّل دخولك بحسابك قبل تأكيد الطلب."
+      : auth.status === 403 ? "هذا الحساب موقوف أو غير مخوّل."
+      : "تعذر التحقق من جلسة الحساب حالياً.";
+    return jsonResponse({ ok: false, error: message }, auth.status, origin);
   }
 
   const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -1057,6 +1093,7 @@ async function handleOrder(request, env, origin, url) {
 
     const stored = await persistOrder(env, {
       id: orderCode,
+      customerId: auth.customer.id,
       name: customer.name.trim(),
       phone: customer.phone.trim(),
       address: customer.address.trim(),
@@ -1158,9 +1195,10 @@ async function persistOrder(env, order) {
 
   try {
     await env.DB.prepare(
-      "INSERT INTO orders (id, status, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, admin_chat_id, admin_message_id) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      "INSERT INTO orders (id, customer_id, status, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, admin_chat_id, admin_message_id) VALUES (?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     ).bind(
       order.id,
+      order.customerId,
       order.name,
       order.phone,
       order.address,
