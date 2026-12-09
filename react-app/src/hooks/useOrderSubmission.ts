@@ -20,6 +20,8 @@ type Options = {
   setOrderDuplicate: Dispatch<SetStateAction<boolean>>;
   setOrderSuccess: Dispatch<SetStateAction<boolean>>;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
+  setTrackingToken: Dispatch<SetStateAction<string>>;
+  setCustomerLink: Dispatch<SetStateAction<string>>;
   setNotice: Dispatch<SetStateAction<string>>;
 };
 
@@ -36,6 +38,8 @@ export function useOrderSubmission({
   setOrderDuplicate,
   setOrderSuccess,
   setWhatsappUrl,
+  setTrackingToken,
+  setCustomerLink,
   setNotice,
 }: Options) {
   return async function sendOrder(): Promise<void> {
@@ -88,9 +92,12 @@ export function useOrderSubmission({
         return;
       }
 
-      if (!response.ok || result.ok !== true || !result.orderId) {
+      if (!response.ok || result.ok !== true || !result.orderId || !/^[A-Za-z0-9_-]{43}$/.test(String(result.trackingToken || ""))) {
         throw new Error(result.error || "تعذر تأكيد إرسال الطلب. سلتك محفوظة، حاول مرة ثانية.");
       }
+
+      setTrackingToken(result.trackingToken);
+      setCustomerLink(typeof result.customerLink === "string" ? result.customerLink : "");
 
       const message = [
         "*طلب جديد إلى دولمة ست البيت*",
