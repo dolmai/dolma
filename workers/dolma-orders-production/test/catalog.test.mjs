@@ -255,7 +255,7 @@ async function postCustomerBotUpdate(env, messageText) {
 
 test("Telegram bot refuses to link an order from its six-character code alone", async () => {
   const { env, queries } = customerWebhookEnv();
-  const { response, sent } = await postCustomerBotUpdate(env, "A7K29M");
+  const { response, sent } = await postCustomerBotUpdate(env, "/start A7K29M");
   assert.equal(response.status, 200);
   assert.equal(queries.some(sql => sql.includes("FROM orders WHERE id = ?")), false);
   assert.match(sent[0].text, /رقم الطلب وحده ما يكفي/);
