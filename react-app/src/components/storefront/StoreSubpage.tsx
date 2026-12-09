@@ -15,6 +15,7 @@ type Props = {
   products: Product[];
   quantityFor: (id: string) => number;
   favorites: string[];
+  pendingFavorites: string[];
   onSetQuantity: (id: string, quantity: number) => void;
   onToggleFavorite: (id: string) => void | Promise<void>;
   onHome: () => void;
@@ -29,6 +30,7 @@ export default function StoreSubpage({
   products,
   quantityFor,
   favorites,
+  pendingFavorites,
   onSetQuantity,
   onToggleFavorite,
   onHome,
@@ -46,6 +48,7 @@ export default function StoreSubpage({
           products={products}
           quantityFor={quantityFor}
           favorites={favorites}
+          pendingFavorites={pendingFavorites}
           onSetQuantity={onSetQuantity}
           onToggleFavorite={onToggleFavorite}
         />

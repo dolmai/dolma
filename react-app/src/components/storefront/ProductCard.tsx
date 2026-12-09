@@ -6,12 +6,13 @@ type Props = {
   product: Product;
   qty: number;
   favorite: boolean;
+  favoritePending?: boolean;
   add: () => void;
   change: (quantity: number) => void;
   toggle: () => void;
 };
 
-export function ProductCard({ product, qty, favorite, add, change, toggle }: Props) {
+export function ProductCard({ product, qty, favorite, favoritePending = false, add, change, toggle }: Props) {
   const categoryKey = product.id.split("-")[0];
   const isGrapeBox =
     product.id.startsWith("grape-") || (product.categoryLabel ?? "").includes("ورق عنب");
@@ -53,10 +54,12 @@ export function ProductCard({ product, qty, favorite, add, change, toggle }: Pro
             ? "store-product-card__favorite is-favorite"
             : "store-product-card__favorite"}
           onClick={toggle}
+          disabled={favoritePending}
+          aria-busy={favoritePending}
           aria-pressed={favorite}
         >
           <span aria-hidden="true"><Glyph kind="heart" /></span>
-          <span>{favorite ? "محفوظ بمفضلتك" : "حفظ بالمفضلة"}</span>
+          <span>{favoritePending ? "جارٍ الحفظ..." : favorite ? "محفوظ بمفضلتك" : "حفظ بالمفضلة"}</span>
         </button>
 
         <div className="store-product-card__action" data-product-action data-cart-key={categoryKey}>

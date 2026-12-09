@@ -845,3 +845,392 @@ button {
 #root [hidden] {
   display: none !important;
 }
+
+/* Halftone is restricted to the exposed outer background of the category section.
+   The complete category grid is a solid pearl-white surface, so transparent food
+   photography and the spaces between tiles never reveal the dots. */
+#root #categories {
+  position: relative !important;
+  isolation: isolate !important;
+  box-sizing: border-box !important;
+  background-color: #fffefa !important;
+  background-image:
+    radial-gradient(circle, rgba(207, 143, 91, .20) .75px, transparent 1px),
+    radial-gradient(ellipse at 8% 0%, rgba(255, 255, 255, .98), transparent 52%),
+    linear-gradient(145deg, #fffefa, #fafbf6) !important;
+  background-size: 9px 9px, 100% 100%, 100% 100% !important;
+  background-position: 0 0, 0 0, 0 0 !important;
+  border-radius: 26px;
+}
+
+/* The grid is an opaque clean panel above the section texture. */
+#root #categories > .cards {
+  position: relative !important;
+  z-index: 2 !important;
+  box-sizing: border-box !important;
+  background: #fffefa !important;
+  background-color: #fffefa !important;
+  background-image: linear-gradient(145deg, #fffefa 0%, #fbfcf8 100%) !important;
+  border-radius: 22px !important;
+  padding: 12px 10px 22px !important;
+}
+
+/* Each category tile and its image canvas remain pearl white and opaque. */
+#root #categories > .cards > a.card {
+  position: relative !important;
+  z-index: 1 !important;
+  isolation: isolate !important;
+  box-sizing: border-box !important;
+  border: 1px solid rgba(221, 226, 214, .92) !important;
+  border-radius: 24px !important;
+  padding: 9px 9px 13px !important;
+  background: #fffefa !important;
+  background-color: #fffefa !important;
+  background-image: linear-gradient(145deg, #fffefa 0%, #fbfcf8 100%) !important;
+  box-shadow: 0 7px 22px rgba(53, 75, 54, .055), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+#root #categories > .cards > a.card > img.category-thumb,
+#root #categories > .cards > a.card > div.category-thumb {
+  background: #fffefa !important;
+  background-color: #fffefa !important;
+  background-image: none !important;
+}
+
+#root #subpage #items > .store-product-card {
+  background: linear-gradient(145deg, #fff 0%, #fbfcf8 58%, #f0f5ed 100%) !important;
+  background-image: linear-gradient(145deg, #fff 0%, #fbfcf8 58%, #f0f5ed 100%) !important;
+}
+
+#root .ingredients-panel {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(255, 255, 255, .98), transparent 48%),
+    linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(241, 247, 238, .96)) !important;
+  background-image:
+    radial-gradient(ellipse at 8% 0%, rgba(255, 255, 255, .98), transparent 48%),
+    linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(241, 247, 238, .96)) !important;
+}
+
+/* Restore the original shallow ivory curved header divider from the earlier design. */
+#root .site-header {
+  position: relative !important;
+  border-bottom: 0 !important;
+}
+#root .site-header::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: -1px !important;
+  height: 12px !important;
+  border-bottom: 2px solid #d9d2b8 !important;
+  border-radius: 0 0 50% 50% / 0 0 100% 100% !important;
+  pointer-events: none !important;
+}
+
+/* Keep the logo lifted clear of the curved divider, as in the earlier version. */
+#root .site-header .logo .brand-logo-image {
+  transform: translateY(-6px) scale(1.28) !important;
+  transform-origin: center center !important;
+}
+@media (max-width: 760px) {
+  #root .site-header .logo .brand-logo-image {
+    transform: translateY(-5px) scale(1.34) !important;
+  }
+}
+
+/* Favorite and checkout authentication dialogs: explicit layout and stacking. */
+#root .favorite-auth-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(25, 39, 29, .54);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+#root .favorite-auth-dialog {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 1 460px;
+  width: min(100%, 460px);
+  max-width: 100%;
+  max-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 36px);
+  margin: auto;
+  padding: clamp(25px, 5vw, 36px) clamp(19px, 5vw, 30px) 25px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(255, 255, 255, .96);
+  border-radius: 25px;
+  color: #344b39;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.98), transparent 48%),
+    linear-gradient(145deg, #fff 0%, #fbfdf9 58%, #eef5eb 100%);
+  box-shadow: 0 24px 80px rgba(12, 25, 16, .30), inset 0 1px 0 rgba(255,255,255,.98);
+  font-family: Tajawal, "Noto Sans Arabic", sans-serif;
+  isolation: isolate;
+}
+
+#root .favorite-auth-close {
+  position: absolute;
+  top: 13px;
+  inset-inline-start: 13px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #e4ebe1;
+  border-radius: 13px;
+  color: #617663;
+  background: rgba(255,255,255,.92);
+  cursor: pointer;
+}
+
+#root .favorite-auth-mark {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  margin: 2px auto 15px;
+  border: 1px solid #e0eadc;
+  border-radius: 21px;
+  color: #668368;
+  background: linear-gradient(145deg, #fff, #eaf3e7);
+  box-shadow: 0 8px 22px rgba(69, 99, 72, .10);
+}
+
+#root .favorite-auth-kicker {
+  display: block;
+  margin-bottom: 8px;
+  color: #789078;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+#root .favorite-auth-dialog h2 {
+  margin: 0 0 12px;
+  color: #344d39;
+  font-size: clamp(21px, 5vw, 26px);
+  font-weight: 900;
+  line-height: 1.55;
+}
+
+#root .favorite-auth-dialog p {
+  margin: 0 auto 18px;
+  max-width: 38em;
+  color: #6e7d70;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.9;
+}
+
+#root .favorite-auth-benefits {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 21px;
+  padding: 14px;
+  border: 1px solid #e8eee5;
+  border-radius: 16px;
+  text-align: right;
+  background: rgba(247, 250, 244, .88);
+}
+
+#root .favorite-auth-benefits span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #526b55;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.7;
+}
+
+#root .favorite-auth-benefits svg {
+  flex: 0 0 19px;
+  color: #7b9b79;
+}
+
+#root .favorite-auth-primary,
+#root .favorite-auth-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 49px;
+  margin-top: 10px;
+  padding: 11px 15px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+#root .favorite-auth-primary {
+  border: 1px solid #789477;
+  color: #fff;
+  background: linear-gradient(135deg, #789477, #58775d);
+  box-shadow: 0 7px 18px rgba(75, 111, 79, .20);
+}
+
+#root .favorite-auth-secondary {
+  border: 1px solid #dce7d9;
+  color: #58715b;
+  background: rgba(255,255,255,.86);
+}
+
+#root .favorite-auth-dialog small {
+  display: block;
+  margin-top: 14px;
+  color: #8a9689;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+  #root .favorite-auth-backdrop {
+    align-items: center;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  #root .favorite-auth-dialog {
+    flex-basis: 100%;
+    width: 100%;
+    max-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+    padding: 25px 18px 20px;
+    border-radius: 22px;
+  }
+
+  #root .favorite-auth-dialog p {
+    font-size: 13px;
+  }
+
+  #root .favorite-auth-benefits {
+    gap: 8px;
+    padding: 12px;
+  }
+}
+
+
+
+/* Compact pearlescent search bar: ivory, soft olive and muted gold accents. */
+#root .home-search-section {
+  width: min(620px, calc(100% - 36px)) !important;
+  max-width: 620px !important;
+  margin: 12px auto 15px !important;
+  padding: 8px !important;
+  border: 1px solid rgba(194, 183, 145, .52) !important;
+  border-radius: 20px !important;
+  background: linear-gradient(128deg, rgba(250, 248, 237, .96), rgba(241, 245, 234, .96) 56%, rgba(250, 246, 235, .96)) !important;
+  box-shadow: 0 5px 16px rgba(74, 83, 55, .055), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+#root .home-search-section .search-field {
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  border: 1px solid rgba(215, 222, 204, .92) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 252, .94) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.98), 0 2px 7px rgba(58, 78, 57, .035) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#root .home-search-section .search-field:focus-within {
+  border-color: #aab99b !important;
+  box-shadow: 0 0 0 3px rgba(151, 174, 137, .14), inset 0 1px 0 #fff !important;
+}
+#root .home-search-section .search-field .glyph-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 19px !important;
+  width: 19px !important;
+  height: 19px !important;
+  color: #71866b !important;
+}
+#root .home-search-section .search-field .glyph-icon svg {
+  width: 19px !important;
+  height: 19px !important;
+  stroke: currentColor !important;
+  stroke-width: 1.9 !important;
+}
+#root .home-search-section .search-field input {
+  min-height: 44px !important;
+  padding: 7px 10px !important;
+  color: #465a45 !important;
+  font-size: 15px !important;
+}
+#root .home-search-section .search-field input::placeholder {
+  color: #899283 !important;
+  opacity: 1 !important;
+}
+@media (max-width: 760px) {
+  #root .home-search-section {
+    width: calc(100% - 40px) !important;
+    margin: 10px auto 13px !important;
+    padding: 7px !important;
+    border-radius: 18px !important;
+  }
+  #root .home-search-section .search-field {
+    min-height: 43px !important;
+    padding-inline: 12px !important;
+    border-radius: 13px !important;
+  }
+  #root .home-search-section .search-field input {
+    min-height: 41px !important;
+    font-size: 15px !important;
+  }
+}
+
+
+/* Contextual Lucide icon treatment inside smart-assistant replies. */
+#root .qwen-assistant-msg.bot {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 9px !important;
+  text-align: right;
+}
+#root .qwen-assistant-msg-icon {
+  display: inline-flex !important;
+  flex: 0 0 29px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 29px !important;
+  height: 29px !important;
+  margin-top: 1px !important;
+  border: 1px solid rgba(205, 218, 198, .9) !important;
+  border-radius: 10px !important;
+  color: #668267 !important;
+  background: linear-gradient(145deg, #fffefa, #edf4e9) !important;
+  box-shadow: 0 2px 7px rgba(65, 91, 66, .07) !important;
+}
+#root .qwen-assistant-msg-icon svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.9;
+}
+#root .qwen-assistant-msg-text {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -60,6 +60,7 @@ export default function CategorySection({ items, onChoose }: Props) {
                 height="1024"
                 loading="lazy"
                 decoding="async"
+                style={{ backgroundColor: "#fffefa" }}
               />
             ) : (
               <div

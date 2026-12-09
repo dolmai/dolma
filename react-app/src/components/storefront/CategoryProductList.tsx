@@ -6,6 +6,7 @@ type Props = {
   products: Product[];
   quantityFor: (id: string) => number;
   favorites: string[];
+  pendingFavorites?: string[];
   onSetQuantity: (id: string, quantity: number) => void;
   onToggleFavorite: (id: string) => void | Promise<void>;
 };
@@ -15,6 +16,7 @@ export default function CategoryProductList({
   products,
   quantityFor,
   favorites,
+  pendingFavorites = [],
   onSetQuantity,
   onToggleFavorite,
 }: Props) {
@@ -36,6 +38,7 @@ export default function CategoryProductList({
           product={product}
           qty={quantityFor(product.id)}
           favorite={favorites.includes(product.id)}
+          favoritePending={pendingFavorites.includes(product.id)}
           add={() => onSetQuantity(product.id, quantityFor(product.id) + 1)}
           change={quantity => onSetQuantity(product.id, quantity)}
           toggle={() => void onToggleFavorite(product.id)}
