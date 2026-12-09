@@ -36,7 +36,11 @@ type Props = {
   subtotal: number;
   isPreviewDeployment: boolean;
   whatsappUrl: string;
+  trackingToken: string;
+  customerLink: string;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
+  setTrackingToken: Dispatch<SetStateAction<string>>;
+  setCustomerLink: Dispatch<SetStateAction<string>>;
   onSend: () => void | Promise<void>;
 };
 
@@ -58,7 +62,11 @@ export default function OrderReviewModal({
   subtotal,
   isPreviewDeployment,
   whatsappUrl,
+  trackingToken,
+  customerLink,
   setWhatsappUrl,
+  setTrackingToken,
+  setCustomerLink,
   onSend,
 }: Props) {
   if (!open) return null;
@@ -70,6 +78,8 @@ export default function OrderReviewModal({
     setFinalConfirmation(false);
     setOrderDuplicate(false);
     setWhatsappUrl("");
+    setTrackingToken("");
+    setCustomerLink("");
   };
 
   return (
@@ -135,6 +145,14 @@ export default function OrderReviewModal({
                 <a className="checkout-v3__success-whatsapp" id="review-open-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                   <MessageCircle size={17} /> إرسال تفاصيل الطلب على واتساب
                 </a>
+              )}
+              {!isPreviewDeployment && !orderDuplicate && trackingToken && (
+                <section className="checkout-v3__tracking-proof" aria-label="رمز إثبات ملكية الطلب">
+                  <h3>احتفظ برمز إثبات ملكية طلبك</h3>
+                  <p>هذا الرمز سري، تحتاجه حتى تضيف الطلب لحسابك أو تربطه بتيليگرام. لا تشاركه مع أي شخص. صالح لمدة 30 يوماً.</p>
+                  <code dir="ltr" className="checkout-v3__tracking-token">{trackingToken}</code>
+                  {customerLink && <a className="checkout-v3__success-whatsapp" href={customerLink} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/> ربط الطلب بتيليگرام بأمان</a>}
+                </section>
               )}
               <button type="button" className="checkout-v3__primary checkout-v3__success-home" id="review-success-close" onClick={closeSuccess}>
                 <ArrowRight size={18} /> رجوع للموقع
