@@ -99,7 +99,13 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
     },
   };
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (_url, options) => {
+  globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith("/api/auth/me")) {
+      return new Response(JSON.stringify({ customer: { id: "b".repeat(32), name: "Test Customer" } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
     telegramBody = JSON.parse(options.body);
     return new Response(JSON.stringify({ ok: true, result: { message_id: 987 } }), {
       status: 200,
@@ -109,19 +115,20 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
   try {
     const request = new Request("https://orders.example/order", {
       method: "POST",
-      headers: { Origin: "https://dolma.cc", "Content-Type": "application/json" },
+      headers: { Origin: "https://dolma.cc", "Content-Type": "application/json", Authorization: "Bearer " + "a".repeat(64) },
       body: JSON.stringify({
         customer: { name: "Test Customer", phone: "07700000000", address: "Baghdad, test street" },
         items: [{ id: "dolma-0", qty: 1, price: 1 }],
         deliveryFee: 3000,
       }),
     });
-    const response = await worker.fetch(request, { DB: db, TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
+    const response = await worker.fetch(request, { DB: db, AUTH_API: "https://auth.example", TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.ok, true);
-    assert.equal(savedOrder[6], 5500);
-    assert.equal(savedOrder[8], 8500);
+    assert.equal(savedOrder[1], "b".repeat(32));
+    assert.equal(savedOrder[7], 5500);
+    assert.equal(savedOrder[9], 8500);
     assert.match(telegramBody.text, /5,500/);
     assert.match(telegramBody.text, /8,500/);
   } finally {
@@ -145,21 +152,24 @@ test("checkout rejects products that are not active in the shared catalog", asyn
     },
   };
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async () => {
+  globalThis.fetch = async (url) => {
+    if (String(url).endsWith("/api/auth/me")) {
+      return new Response(JSON.stringify({ customer: { id: "b".repeat(32), name: "Test Customer" } }), { status: 200 });
+    }
     telegramCalled = true;
     return new Response(JSON.stringify({ ok: true, result: { message_id: 987 } }), { status: 200 });
   };
   try {
     const request = new Request("https://orders.example/order", {
       method: "POST",
-      headers: { Origin: "https://dolma.cc", "Content-Type": "application/json" },
+      headers: { Origin: "https://dolma.cc", "Content-Type": "application/json", Authorization: "Bearer " + "a".repeat(64) },
       body: JSON.stringify({
         customer: { name: "Test Customer", phone: "07700000000", address: "Baghdad, test street" },
         items: [{ id: "disabled-product", qty: 1 }],
         deliveryFee: 3000,
       }),
     });
-    const response = await worker.fetch(request, { DB: db, TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
+    const response = await worker.fetch(request, { DB: db, AUTH_API: "https://auth.example", TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
     assert.equal(response.status, 400);
     assert.equal(telegramCalled, false);
   } finally {
@@ -183,4 +193,44 @@ test("OPTIONS preflight allows browser Authorization header for authenticated ch
   assert.match(response.headers.get("Access-Control-Allow-Methods") || "", /POST/);
   assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /authorization/i);
   assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /content-type/i);
+});
+
+
+test("checkout rejects missing account session before any Auth API or Telegram request", async () => {
+  const db = {
+    prepare() {
+      return { bind() { return {
+        first: async () => null,
+        all: async () => ({ results: [] }),
+        run: async () => ({ meta: { changes: 1 } }),
+      }; } };
+    },
+  };
+  const originalFetch = globalThis.fetch;
+  let fetchCalled = false;
+  globalThis.fetch = async () => {
+    fetchCalled = true;
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
+  try {
+    const request = new Request("https://orders.example/order", {
+      method: "POST",
+      headers: { Origin: "https://dolma.cc", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customer: { name: "Test Customer", phone: "07700000000", address: "Baghdad, test street" },
+        items: [{ id: "dolma-0", qty: 1 }],
+        deliveryFee: 3000,
+      }),
+    });
+    const response = await worker.fetch(request, {
+      DB: db,
+      AUTH_API: "https://auth.example",
+      TELEGRAM_BOT_TOKEN: "test-token",
+      TELEGRAM_CHAT_ID: "123",
+    });
+    assert.equal(response.status, 401);
+    assert.equal(fetchCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

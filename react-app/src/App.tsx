@@ -26,11 +26,12 @@ import { useCartActions } from "./hooks/useCartActions";
 type SavedAddress = { id:string; label:string; recipientName:string; phone:string; address:string; areaFee:number; isDefault:number };
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
+const readCustomerToken=()=>{try{return localStorage.getItem("dolma_customer_token")||sessionStorage.getItem("dolma_customer_token")||"";}catch{return "";}};
 
 export default function App(){
  const [active,setActive]=useState<string|null>(null),[currentHash,setCurrentHash]=useState(()=>location.hash.slice(1)||"home"),[homeSearch,setHomeSearch]=useState(""),[cart,setCart,cartPersistenceAvailable]=usePersistentState<CartItem[]>("dolmaCart",[],sanitizeCart),[customer,setCustomer]=usePersistentState<CustomerDetails>("dolmaCustomerDetails",blank),[favoriteAuthOpen,setFavoriteAuthOpen]=useState(false);
  const [storeCategories,setStoreCategories]=useState<Category[]>(categories);
- const [delivery,setDelivery]=useState(()=>{try{return Number(localStorage.getItem("dolmaDeliveryArea"))===5000?5000:3000;}catch{return 3000;}}),[cartOpen,setCartOpen]=useState(false),[review,setReview]=useState(false),[finalConfirmation,setFinalConfirmation]=useState(false),[search,setSearch]=useState(""),[notice,setNotice]=useState(""),[orderSending,setOrderSending]=useState(false),[orderSuccess,setOrderSuccess]=useState(false),[orderDuplicate,setOrderDuplicate]=useState(false),[whatsappUrl,setWhatsappUrl]=useState(""),[addresses,setAddresses]=useState<SavedAddress[]>([]),[selectedAddressId,setSelectedAddressId]=useState(""),[addressLabel,setAddressLabel]=useState("البيت"),[addressFeedback,setAddressFeedback]=useState(""),[noteTouched,setNoteTouched]=useState(false),[showBackToTop,setShowBackToTop]=useState(false);
+ const [delivery,setDelivery]=useState(()=>{try{return Number(localStorage.getItem("dolmaDeliveryArea"))===5000?5000:3000;}catch{return 3000;}}),[cartOpen,setCartOpen]=useState(false),[review,setReview]=useState(false),[finalConfirmation,setFinalConfirmation]=useState(false),[search,setSearch]=useState(""),[notice,setNotice]=useState(""),[orderSending,setOrderSending]=useState(false),[orderSuccess,setOrderSuccess]=useState(false),[orderDuplicate,setOrderDuplicate]=useState(false),[orderId,setOrderId]=useState(""),[customerLink,setCustomerLink]=useState(""),[whatsappUrl,setWhatsappUrl]=useState(""),[addresses,setAddresses]=useState<SavedAddress[]>([]),[selectedAddressId,setSelectedAddressId]=useState(""),[addressLabel,setAddressLabel]=useState("البيت"),[addressFeedback,setAddressFeedback]=useState(""),[noteTouched,setNoteTouched]=useState(false),[showBackToTop,setShowBackToTop]=useState(false);
  const {favorites,setFavorites,pendingFavorites,toggleFavorite}=useCustomerFavorites({onRequireAuth:()=>setFavoriteAuthOpen(true),onError:setNotice});
  const {quantityFor:qty,setQuantity:setQty,removeCartItem,undoRemoveCartItem,lastRemovedCartItem,setLastRemovedCartItem}=useCartActions(cart,setCart);
  const allProducts=useMemo(()=>storeCategories.flatMap(group=>group.products),[storeCategories]);
@@ -102,18 +103,23 @@ export default function App(){
  useEffect(()=>{try{localStorage.removeItem("dolmaFavorites");}catch{}},[]);
  useEffect(()=>{const sync=()=>{const h=location.hash.slice(1)||"home";if(h==="orders"){window.location.replace("/account/");return;}setCurrentHash(h);setActive(storeCategories.some(c=>c.id===h)?h:null)};sync();addEventListener("hashchange",sync);return()=>removeEventListener("hashchange",sync)},[storeCategories]);
  useEffect(()=>{const onScroll=()=>setShowBackToTop(window.scrollY>480);onScroll();window.addEventListener("scroll",onScroll,{passive:true});return()=>window.removeEventListener("scroll",onScroll);},[]);
- useEffect(()=>{let token="";try{token=localStorage.getItem("dolma_customer_token")||sessionStorage.getItem("dolma_customer_token")||"";}catch{}if(!token){setAddresses([]);setSelectedAddressId("");return;}fetch(AUTH_API+"/api/customer/account",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+token},body:"{}",cache:"no-store"}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر تحميل بيانات الحساب");const list=Array.isArray(data.addresses)?data.addresses as SavedAddress[]:[];setAddresses(list);if(Array.isArray(data.favorites)&&data.favorites.length)setFavorites(current=>[...new Set([...current,...data.favorites.map((x:{productId:string})=>x.productId)])]);const def=list.find(item=>Number(item.isDefault)===1)||list[0];if(def){setSelectedAddressId(def.id);setCustomer(current=>({...current,name:current.name||def.recipientName,phone:current.phone||def.phone,address:current.address||def.address}));if(!customer.address)setDelivery(def.areaFee===5000?5000:3000);}else setSelectedAddressId("");const pref=data.preferences||{};const noteParts=[pref.acidity&&pref.acidity!=="normal"?({light:"حموضة خفيفة",extra:"حموضة أعلى"} as Record<string,string>)[pref.acidity]||"": "",pref.spice&&pref.spice!=="normal"?({mild:"بهارات خفيفة",hot:"بهارات حارة"} as Record<string,string>)[pref.spice]||"": "",pref.avoidIngredients?"مكونات لا أفضلها: "+pref.avoidIngredients:"",pref.preparationNotes||""].filter(Boolean);if(noteParts.length&&!noteTouched)setCustomer(current=>current.note.trim()?current:{...current,note:noteParts.join(" | ")});}).catch(()=>{setAddresses([]);setSelectedAddressId("");});},[cartOpen,noteTouched]);
+ useEffect(()=>{let token="";try{token=localStorage.getItem("dolma_customer_token")||sessionStorage.getItem("dolma_customer_token")||"";}catch{}if(!token){setAddresses([]);setSelectedAddressId("");return;}fetch(AUTH_API+"/api/customer/account",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+token},body:"{}",cache:"no-store"}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر تحميل بيانات الحساب");const list=Array.isArray(data.addresses)?data.addresses as SavedAddress[]:[];setAddresses(list);if(Array.isArray(data.favorites)&&data.favorites.length)setFavorites(current=>[...new Set([...current,...data.favorites.map((x:{productId:string})=>x.productId)])]);const def=list.find(item=>Number(item.isDefault)===1)||list[0];if(def)setSelectedAddressId(def.id);else setSelectedAddressId("");const accountCustomer=data.customer||{};setCustomer(current=>({...current,name:current.name||accountCustomer.name||def?.recipientName||"",phone:current.phone||accountCustomer.phone||def?.phone||"",address:current.address||def?.address||""}));if(def&&!customer.address)setDelivery(def.areaFee===5000?5000:3000);const pref=data.preferences||{};const noteParts=[pref.acidity&&pref.acidity!=="normal"?({light:"حموضة خفيفة",extra:"حموضة أعلى"} as Record<string,string>)[pref.acidity]||"": "",pref.spice&&pref.spice!=="normal"?({mild:"بهارات خفيفة",hot:"بهارات حارة"} as Record<string,string>)[pref.spice]||"": "",pref.avoidIngredients?"مكونات لا أفضلها: "+pref.avoidIngredients:"",pref.preparationNotes||""].filter(Boolean);if(noteParts.length&&!noteTouched)setCustomer(current=>current.note.trim()?current:{...current,note:noteParts.join(" | ")});}).catch(()=>{setAddresses([]);setSelectedAddressId("");});},[cartOpen,noteTouched]);
  const home=()=>{setActive(null);setCurrentHash("home");setSearch("");location.hash="home"};
  const choose=(id:string)=>{setActive(id);setCurrentHash(id);setSearch("");location.hash=id;scrollTo({top:0,behavior:"smooth"})};
  const saveAddress=useSaveAddress({
   customer,delivery,addresses,addressLabel,
   setAddressFeedback,setAddresses,setSelectedAddressId,setCustomer,setDelivery,
  });
- const hasCustomerToken=(()=>{try{return !!(localStorage.getItem("dolma_customer_token")||sessionStorage.getItem("dolma_customer_token"));}catch{return false;}})();
+ const customerToken=readCustomerToken();
+ const hasCustomerToken=!!customerToken;
  const valid=customer.name.trim().length>=2&&/^07[0-9]{9}$/.test(normalizeIraqiPhone(customer.phone))&&customer.address.trim().length>=8;
  const updateCustomerField=(field:keyof CustomerDetails,value:string)=>{setCustomer(current=>({...current,[field]:value}));setNotice("");};
  const selectAddress=(id:string)=>{setSelectedAddressId(id);const address=addresses.find(item=>item.id===id);if(address){setCustomer(current=>({...current,name:address.recipientName,phone:address.phone,address:address.address}));setDelivery(address.areaFee===5000?5000:3000);}};
  const handleCartContinue=()=>{
+  if(!hasCustomerToken){
+   window.location.assign("/account/?mode=signup&returnTo=checkout");
+   return;
+  }
   if(!valid){
    const missing=!customer.name.trim()||customer.name.trim().length<2?"customer-name":
     !/^07[0-9]{9}$/.test(normalizeIraqiPhone(customer.phone))?"customer-phone":"customer-address";
@@ -141,9 +147,9 @@ export default function App(){
 
 
  const send=useOrderSubmission({
-  orderSending,cart,customer,delivery,subtotal,products:allProducts,
+  orderSending,cart,customer,delivery,subtotal,products:allProducts,customerToken,
   setOrderSending,setCart,setLastRemovedCartItem,setOrderDuplicate,setOrderSuccess,
-  setWhatsappUrl,setNotice,
+  setOrderId,setCustomerLink,setWhatsappUrl,setNotice,
  });
  return <div className={tw("app-shell")} dir="rtl">
  <StoreHeader onHome={home}/>
@@ -178,8 +184,8 @@ export default function App(){
   finalConfirmation={finalConfirmation} setFinalConfirmation={setFinalConfirmation}
   orderDuplicate={orderDuplicate} setOrderDuplicate={setOrderDuplicate}
   cart={cart} customer={customer} delivery={delivery} subtotal={subtotal}
-  isPreviewDeployment={isPreviewDeployment} whatsappUrl={whatsappUrl}
-  setWhatsappUrl={setWhatsappUrl} onSend={send}
+  isPreviewDeployment={isPreviewDeployment} whatsappUrl={whatsappUrl} orderId={orderId} customerLink={customerLink}
+  setOrderId={setOrderId} setCustomerLink={setCustomerLink} setWhatsappUrl={setWhatsappUrl} onSend={send}
 />
  <AuthDialogs favoritesOpen={favoriteAuthOpen} onCloseFavorites={()=>setFavoriteAuthOpen(false)} />{notice&&<div className={tw("notice")} role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
  <StoreFooter />

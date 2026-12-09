@@ -13,6 +13,7 @@ The existing Telegram order delivery, admin Telegram webhook, customer Telegram 
 ## Production bindings observed from Cloudflare
 
 - D1 binding `DB` → `dolma-orders` (`22eeaf29-a8b2-4d31-81ff-511c67278de0`)
+- Customer authentication API → `https://dolma-customer-auth-dev.bblaock.workers.dev` (non-secret `AUTH_API` variable)
 - Service binding `CUSTOMER_AI` → `dolma-customer-ai-dev`, environment `production`
 - Plain text binding `TELEGRAM_CUSTOMER_BOT_USERNAME` → `customersbdolmabot`
 - Existing scheduled trigger: `*/1 * * * *`
@@ -30,12 +31,12 @@ A release must preserve all existing secret bindings. Never print or copy their 
 
 ## Release prerequisites
 
-1. Review and apply the two catalog D1 drafts to the production `dolma-orders` database only after backup and explicit approval.
-2. Reconcile the product list against the owner's approved catalog; the seed draft excludes the obsolete duplicate `grape-5` / 55-piece row.
-3. Run `node --check worker.js` and `node --test test/catalog.test.mjs`.
-4. Confirm the React storefront's production build is still preview-gated for database catalog reads until this Worker is deployed and smoke-tested.
-5. Deploy this candidate only after confirming the binding manifest and preserving every existing secret.
-6. Smoke-test `GET /catalog`, valid and inactive product checkout, invalid product rejection, Telegram delivery, order persistence, and customer order lookup.
-7. Only then remove the storefront preview-only catalog gate and deploy the storefront.
+1. Back up the production `dolma-orders` database and review the catalog D1 drafts.
+2. Apply `production-migrations/catalog/0003_orders_customer_link.sql` only after explicit approval; it adds the `customer_id` column required by the account-linked orders flow.
+3. Reconcile the product list against the owner's approved catalog; the seed draft excludes the obsolete duplicate `grape-5` / 55-piece row.
+4. Set the non-secret `AUTH_API` variable and preserve every existing Telegram/AI secret binding unchanged.
+5. Run `node --check worker.js` and `node --test test/catalog.test.mjs`.
+6. Deploy only after explicit approval, then test authenticated checkout, Telegram admin delivery, D1 persistence with `customer_id`, account order history, and the existing Telegram code-based customer bot.
+7. Deploy the storefront only after successful Worker validation. The customer bot code flow and manual WhatsApp send remain unchanged.
 
 No production Worker code has been uploaded or deployed by creating these files.

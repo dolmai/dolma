@@ -23,6 +23,26 @@ const sha256 = async (value) => {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 };
+
+async function authenticateAccount(request, env, origin) {
+  const authorization = String(request.headers.get("Authorization") || "");
+  if (!/^Bearer [a-f0-9]{64}$/i.test(authorization)) return null;
+  const authApi = String(env.AUTH_API || "").replace(/\/+$/, "");
+  if (!/^https:\/\//i.test(authApi)) return null;
+  try {
+    const response = await fetch(authApi + "/api/auth/me", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: authorization, Origin: origin },
+      body: "{}"
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const id = String(data && data.customer && data.customer.id || "");
+    return /^[a-f0-9]{32}$/i.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
 const money = (value) => Number(value || 0).toLocaleString("en-US");
 
 async function applyRateLimit(db, key, limit) {
@@ -79,6 +99,8 @@ async function listPreviewCatalog(request, env, origin) {
 }
 async function createPreviewOrder(request, env, origin) {
   if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405, origin);
+  const customerId = await authenticateAccount(request, env, origin);
+  if (!customerId) return json({ ok: false, error: "سجّل دخولك بحسابك قبل تأكيد الطلب." }, 401, origin);
   const raw = await request.text();
   if (raw.length > 16384) return json({ ok: false, error: "Payload too large" }, 413, origin);
 
@@ -165,7 +187,7 @@ async function createPreviewOrder(request, env, origin) {
       "VALUES(?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)"
     ).bind(
       orderId,
-      null,
+      customerId,
       customer.name.trim(),
       normalizePhone(customer.phone),
       customer.address.trim(),
@@ -180,23 +202,30 @@ async function createPreviewOrder(request, env, origin) {
     throw error;
   }
 
-  return json({ ok: true, orderId, preview: true }, 200, origin);
+  return json({ ok: true, orderId, customerLink: null, preview: true }, 200, origin);
 }
 
 async function listPreviewOrders(request, env, origin, url) {
   if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405, origin);
-  const phone = normalizePhone(url.searchParams.get("phone"));
-  if (!/^07[0-9]{9}$/.test(phone)) {
-    return json({ ok: false, error: "Invalid Iraqi phone number" }, 400, origin);
+
+  const authorization = String(request.headers.get("Authorization") || "");
+  let sql;
+  let values;
+  if (authorization) {
+    const customerId = await authenticateAccount(request, env, origin);
+    if (!customerId) return json({ ok: false, error: "يلزم تسجيل الدخول لعرض طلبات الحساب." }, 401, origin);
+    sql = "SELECT id, status, lines_json, subtotal, delivery_fee, total, created_at FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 10";
+    values = [customerId];
+  } else {
+    // Keep the existing storefront assistant's phone lookup for compatibility.
+    const phone = normalizePhone(url.searchParams.get("phone"));
+    if (!/^07[0-9]{9}$/.test(phone)) return json({ ok: false, error: "Invalid Iraqi phone number" }, 400, origin);
+    const local = phone.slice(1);
+    values = [phone, local, "964" + local, "+964" + local];
+    sql = "SELECT id, status, lines_json, subtotal, delivery_fee, total, created_at FROM orders WHERE customer_phone IN (?, ?, ?, ?) ORDER BY created_at DESC LIMIT 10";
   }
 
-  const local = phone.slice(1);
-  const variants = [phone, local, "964" + local, "+964" + local];
-  const result = await env.DB.prepare(
-    "SELECT id, status, lines_json, subtotal, delivery_fee, total, created_at " +
-    "FROM orders WHERE customer_phone IN (?, ?, ?, ?) ORDER BY created_at DESC LIMIT 10"
-  ).bind(...variants).all();
-
+  const result = await env.DB.prepare(sql).bind(...values).all();
   const orders = (result.results || []).map((order) => {
     let items = [];
     try {
@@ -204,16 +233,11 @@ async function listPreviewOrders(request, env, origin, url) {
       if (Array.isArray(parsed)) items = parsed.filter((line) => typeof line === "string").slice(0, 25);
     } catch { items = []; }
     return {
-      id: String(order.id || ""),
-      status: String(order.status || "new"),
-      items,
-      subtotal: Number(order.subtotal || 0),
-      deliveryFee: Number(order.delivery_fee || 0),
-      total: Number(order.total || 0),
-      createdAt: String(order.created_at || "")
+      id: String(order.id || ""), status: String(order.status || "new"), items,
+      subtotal: Number(order.subtotal || 0), deliveryFee: Number(order.delivery_fee || 0),
+      total: Number(order.total || 0), createdAt: String(order.created_at || "")
     };
   });
-
   return json({ ok: true, orders, preview: true }, 200, origin);
 }
 
