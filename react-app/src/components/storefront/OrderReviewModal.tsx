@@ -10,6 +10,7 @@ import {
   PackageCheck,
   Phone,
   ShieldCheck,
+  Send,
   Sprout,
   Truck,
   UserRound,
@@ -36,6 +37,10 @@ type Props = {
   subtotal: number;
   isPreviewDeployment: boolean;
   whatsappUrl: string;
+  orderId: string;
+  customerLink: string;
+  setOrderId: Dispatch<SetStateAction<string>>;
+  setCustomerLink: Dispatch<SetStateAction<string>>;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
   onSend: () => void | Promise<void>;
 };
@@ -58,6 +63,10 @@ export default function OrderReviewModal({
   subtotal,
   isPreviewDeployment,
   whatsappUrl,
+  orderId,
+  customerLink,
+  setOrderId,
+  setCustomerLink,
   setWhatsappUrl,
   onSend,
 }: Props) {
@@ -69,6 +78,8 @@ export default function OrderReviewModal({
     setOrderSuccess(false);
     setFinalConfirmation(false);
     setOrderDuplicate(false);
+    setOrderId("");
+    setCustomerLink("");
     setWhatsappUrl("");
   };
 
@@ -123,13 +134,31 @@ export default function OrderReviewModal({
               <span className="checkout-v3__success-label">اكتمل إرسال الطلب</span>
               <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم استلام طلبك بنجاح"}</h2>
               <p>{orderDuplicate ? "ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة." : isPreviewDeployment ? "تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ." : "تم استلام طلبك. راح نتابعه ونباشر بتجهيزه حسب تفاصيل التوصيل."}</p>
+              {orderId && !orderDuplicate && (
+                <div className="checkout-v3__success-order">
+                  <span>رقم طلبك</span>
+                  <strong dir="ltr">{orderId}</strong>
+                  <small>{isPreviewDeployment ? "هذا رقم طلب تجريبي محفوظ بقاعدة المعاينة فقط." : "احتفظ بهذا الرمز؛ تحتاجه لمتابعة الطلب."}</small>
+                </div>
+              )}
+              {!isPreviewDeployment && !orderDuplicate && customerLink && (
+                <a className="checkout-v3__success-tracking" id="review-open-customer-bot" href={customerLink} target="_blank" rel="noopener noreferrer">
+                  <Send size={17} /> فتح بوت الزبائن برمز الطلب
+                </a>
+              )}
+              {!isPreviewDeployment && !orderDuplicate && !customerLink && orderId && (
+                <div className="checkout-v3__success-contact">افتح بوت الزبائن وأرسل له رمز الطلب الظاهر أعلاه.</div>
+              )}
               {!isPreviewDeployment && !orderDuplicate && (
-                <div className="checkout-v3__success-contact"><MessageCircle size={17} /> تحتاج مساعدة؟ تواصل ويانه على واتساب.</div>
+                <div className="checkout-v3__success-contact"><MessageCircle size={17} /> تگدر ترسل تفاصيل الطلب يدوياً عبر واتساب.</div>
               )}
               {whatsappUrl && !orderDuplicate && (
-                <a className="checkout-v3__success-whatsapp" id="review-open-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle size={17} /> إرسال تفاصيل الطلب على واتساب
-                </a>
+                <>
+                  <a className="checkout-v3__success-whatsapp" id="review-open-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                    <MessageCircle size={17} /> فتح واتساب برسالة الطلب
+                  </a>
+                  <small className="checkout-v3__success-manual-note">الرسالة جاهزة؛ لازم تضغط إرسال داخل واتساب بنفسك.</small>
+                </>
               )}
               <button type="button" className="checkout-v3__primary checkout-v3__success-home" id="review-success-close" onClick={closeSuccess}>
                 <ArrowRight size={18} /> رجوع للموقع
