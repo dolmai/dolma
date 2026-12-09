@@ -148,6 +148,7 @@ export default function Mailbox() {
   const [composeText, setComposeText] = useState("");
   const [replyFiles, setReplyFiles] = useState<File[]>([]);
   const [composeFiles, setComposeFiles] = useState<File[]>([]);
+  const [composeFeedback, setComposeFeedback] = useState("");
 
 
   const mailboxSummary = summary[mailbox] || { total: 0, unread: 0, archived: 0 };
@@ -312,7 +313,7 @@ export default function Mailbox() {
   };
 
   const sendReply = async () => {
-    if (!selectedId || !replyText.trim() || actionLoading) return;
+    if (!selectedId || (!replyText.trim() && !replyFiles.length) || actionLoading) return;
     setActionLoading(true); setNotice("");
     try {
       const payload = new FormData();
@@ -329,8 +330,8 @@ export default function Mailbox() {
   };
 
   const sendNewMail = async () => {
-    if (!composeTo.trim() || !composeSubject.trim() || !composeText.trim() || actionLoading) return;
-    setActionLoading(true); setNotice("");
+    if (!composeTo.trim() || !composeSubject.trim() || (!composeText.trim() && !composeFiles.length) || actionLoading) return;
+    setActionLoading(true); setComposeFeedback(""); setNotice("");
     try {
       const payload = new FormData();
       payload.set("mailbox",composeMailbox); payload.set("to",composeTo);
@@ -340,8 +341,8 @@ export default function Mailbox() {
       setComposeOpen(false); setComposeTo(""); setComposeSubject(""); setComposeText(""); setComposeFiles([]);
       setMailbox(composeMailbox); setFolder("all"); setSelectedId(null);
       await Promise.all([loadSummary(),loadThreads(false),loadStorage()]);
-      setNotice("تم الإرسال من " + result.fromEmail + " عبر Resend. رقم المحادثة: " + result.threadId);
-    } catch(e) { setNotice(e instanceof Error ? e.message : "تعذر إرسال الرسالة"); }
+      setComposeFeedback("نجح الإرسال من " + result.fromEmail + " عبر Resend. رقم المحادثة: " + result.threadId);
+    } catch(e) { setComposeFeedback(e instanceof Error ? e.message : "تعذر إرسال الرسالة"); }
     finally { setActionLoading(false); }
   };
 
@@ -367,7 +368,7 @@ export default function Mailbox() {
           <h2>البريد الوارد</h2>
           <p>إدارة الرسائل والمرفقات الخاصة بعناوين ست البيت من مكان واحد</p>
         </div>
-        <button className="mailbox-refresh" type="button" onClick={() => { setComposeMailbox(senderMailboxes.includes(mailbox) ? mailbox : "support@dolma.cc"); setComposeOpen(true); }} disabled={isProduction}><Send size={15}/> رسالة جديدة</button>
+        <button className="mailbox-refresh" type="button" onClick={() => { setComposeMailbox(senderMailboxes.includes(mailbox) ? mailbox : "support@dolma.cc"); setComposeFeedback(""); setComposeOpen(true); }}><Send size={15}/> رسالة جديدة</button>
         <button className="mailbox-refresh" type="button" onClick={() => void refresh()} disabled={loading}>
           <RefreshCw size={15} className={loading ? "mailbox-spin" : ""}/> تحديث
         </button>
@@ -518,7 +519,7 @@ export default function Mailbox() {
                     )}
                   </article>
                 ))}
-                {!isProduction && (
+                { (
                   <div className="mail-composer mail-composer-reply">
                     <div className="mail-composer-heading"><span className="mail-composer-icon"><Send size={17}/></span><div><b>اكتب ردك</b><small dir="ltr">{detail.sender_email}</small></div></div>
                     <textarea className="mail-composer-body" value={replyText} onChange={event => setReplyText(event.target.value)} rows={5} maxLength={100000} placeholder="اكتب ردك هنا…"/>
@@ -539,7 +540,8 @@ export default function Mailbox() {
       {composeOpen && (
         <div className="mailbox-delete-overlay mail-compose-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!actionLoading)setComposeOpen(false);}}>
           <section className="mail-compose-dialog" role="dialog" aria-modal="true" aria-labelledby="mailbox-compose-title">
-            <header className="mail-compose-header"><span className="mail-composer-icon"><Mail size={19}/></span><div><h3 id="mailbox-compose-title">رسالة جديدة</h3><p>إرسال تجريبي معزول عن صندوق الزبائن</p></div><button type="button" onClick={()=>setComposeOpen(false)} disabled={actionLoading} aria-label="إغلاق"><X size={18}/></button></header>
+            <header className="mail-compose-header"><span className="mail-composer-icon"><Mail size={19}/></span><div><h3 id="mailbox-compose-title">رسالة جديدة</h3><p>إرسال من عنوان ست البيت المحدد إلى المستلم</p></div><button type="button" onClick={()=>setComposeOpen(false)} disabled={actionLoading} aria-label="إغلاق"><X size={18}/></button></header>
+            {composeFeedback && <div role="status" aria-live="polite" className={composeFeedback.startsWith("نجح الإرسال") ? "mailbox-inline-notice" : "mailbox-inline-error"}>{composeFeedback}</div>}
             <div className="mail-compose-fields">
               <div className="mail-sender-picker" role="group" aria-label="اختيار عنوان المرسل">
                 <span className="mail-sender-picker-title">المرسل الفعلي للرسالة</span>
