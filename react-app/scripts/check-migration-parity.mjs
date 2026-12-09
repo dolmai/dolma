@@ -132,7 +132,13 @@ assert.ok(
 assert.ok(reactEntry.includes("./styles.css") && !reactEntry.includes("styles/shell.css") && !reactEntry.includes("refinement.css"), "React entry must load the unified Tailwind stylesheet only");
 assert.ok(reactShellStyles.includes('@import "tailwindcss"') && reactShellStyles.includes("@theme"), "Tailwind v4 and the shared theme tokens must be enabled");
 assert.ok(reactCatalogStyles.includes("const utilities: Record<string, string[]>") && reactCatalogStyles.includes("export function tw"), "Generated Tailwind utility mapping is missing");
-assert.ok(reactCheckoutStyles.includes('tw("cart-panel') && reactCheckoutStyles.includes('tw("cart-overlay'), "Cart and checkout components must use Tailwind utility mapping");
+assert.ok(
+  (reactCheckoutStyles.includes('tw("cart-panel') && reactCheckoutStyles.includes('tw("cart-overlay')) ||
+  (reactCheckoutStyles.includes('className="checkout-v3 checkout-v3--cart"') &&
+    reactCheckoutStyles.includes('checkout-v3__scroll') &&
+    reactCheckoutStyles.includes('from "lucide-react"')),
+  "Cart and checkout must use either the mapped legacy components or the new scoped Checkout V3 interface with library icons",
+);
 assert.ok(reactAssistantStyles.includes('tw("qwen-assistant') && reactAssistantStyles.includes("qwen-assistant-panel"), "Assistant component must use Tailwind utility mapping");
 assert.ok(!reactEntry.includes("./styles/shell.css") && !reactEntry.includes("./styles/catalog.css") && !reactEntry.includes("./styles/checkout.css") && !reactEntry.includes("./styles/assistant.css"), "Legacy split CSS imports must stay removed");
 
