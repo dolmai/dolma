@@ -48,6 +48,9 @@ export function useOrderSubmission({
     if (orderSending) return;
 
     setLastRemovedCartItem(null);
+    setTrackingToken("");
+    setCustomerLink("");
+    setOrderId("");
     setOrderSending(true);
 
     try {
