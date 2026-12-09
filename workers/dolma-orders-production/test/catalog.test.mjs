@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import worker from "../worker.js";
 
 const categoryRows = [{
@@ -194,6 +195,87 @@ test("OPTIONS preflight allows browser Authorization header for authenticated ch
   assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /content-type/i);
 });
 
+
+
+function customerWebhookEnv(order = null) {
+  const queries = [];
+  const telegramMessages = [];
+  const db = {
+    prepare(sql) {
+      queries.push(sql);
+      return {
+        bind(...values) {
+          return {
+            first: async () => {
+              if (sql.includes("INSERT INTO customer_rate")) return { count: 1 };
+              if (sql.includes("INSERT INTO conversations")) return { id: 7 };
+              if (sql.includes("SELECT human_mode")) return { human_mode: 0 };
+              if (sql.includes("tracking_token_hash") && order) {
+                return order.tracking_token_hash === values[1] && order.tracking_token_expires_at >= values[2] ? { ...order } : null;
+              }
+              if (sql.includes("AND customer_chat_id = ?") && order) return { ...order };
+              return null;
+            },
+            all: async () => ({ results: [] }),
+            run: async () => {
+              if (sql.includes("UPDATE orders SET customer_chat_id") && order) {
+                order.customer_chat_id = values[0];
+                return { meta: { changes: 1 } };
+              }
+              return { meta: { changes: 1 } };
+            },
+          };
+        },
+      };
+    },
+  };
+  return { env: { DB: db, TELEGRAM_CUSTOMER_WEBHOOK_SECRET: "test-webhook-secret", TELEGRAM_CUSTOMER_BOT_TOKEN: "test-customer-bot" }, queries, telegramMessages };
+}
+
+async function postCustomerBotUpdate(env, messageText) {
+  const originalFetch = globalThis.fetch;
+  const sent = [];
+  globalThis.fetch = async (_url, options) => {
+    const payload = JSON.parse(options.body);
+    sent.push(payload);
+    return new Response(JSON.stringify({ ok: true, result: { message_id: 456 } }), { status: 200 });
+  };
+  try {
+    const request = new Request("https://orders.example/telegram/customer-webhook", {
+      method: "POST",
+      headers: { "X-Telegram-Bot-Api-Secret-Token": "test-webhook-secret", "Content-Type": "application/json" },
+      body: JSON.stringify({ update_id: 9001, message: { message_id: 1, chat: { id: 77 }, from: { id: 77, first_name: "Test" }, text: messageText } }),
+    });
+    const response = await worker.fetch(request, env);
+    return { response, sent };
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
+test("Telegram bot refuses to link an order from its six-character code alone", async () => {
+  const { env, queries } = customerWebhookEnv();
+  const { response, sent } = await postCustomerBotUpdate(env, "A7K29M");
+  assert.equal(response.status, 200);
+  assert.equal(queries.some(sql => sql.includes("FROM orders WHERE id = ?")), false);
+  assert.match(sent[0].text, /رقم الطلب وحده ما يكفي/);
+});
+
+test("Telegram bot links only when the secure start payload contains the matching proof token", async () => {
+  const token = "A".repeat(43);
+  const order = {
+    id: "A7K29M", status: "new", total: 8000, delivery_fee: 3000, area: "Test",
+    created_at: "2026-12-10T00:00:00Z", customer_chat_id: null,
+    tracking_token_hash: createHash("sha256").update(token).digest("hex"),
+    tracking_token_expires_at: Math.floor(Date.now() / 1000) + 3600,
+  };
+  const { env } = customerWebhookEnv(order);
+  const { response, sent } = await postCustomerBotUpdate(env, "/start A7K29M" + token);
+  assert.equal(response.status, 200);
+  assert.equal(order.customer_chat_id, "77");
+  assert.equal(sent[0].text.includes(token), false);
+  assert.match(sent[0].text, /تم ربط الطلب بمحادثتك/);
+});
 
 test("GET /customer/orders no longer exposes orders by phone number", async () => {
   const request = new Request("https://orders.example/customer/orders?phone=07700000000", {
