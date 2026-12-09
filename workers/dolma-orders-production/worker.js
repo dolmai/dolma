@@ -1587,7 +1587,7 @@ async function handleCustomerStart(env, chatId, claim) {
     return;
   }
   if (!claim || typeof claim !== "object" || !claim.code || !claim.token) {
-    await replyCustomer(env, chatId, "أهلاً بك في دولمة ست البيت 👋\\n\\nلربط طلبك بتيليگرام، افتح رابط المتابعة الآمن الذي ظهر بعد إتمام الطلب. رقم الطلب وحده ما يكفي لإثبات الملكية.", customerWelcomeKeyboard());
+    await replyCustomer(env, chatId, "أهلاً بك في دولمة ست البيت 👋\n\nلربط طلبك بتيليگرام، افتح رابط المتابعة الآمن الذي ظهر بعد إتمام الطلب. رقم الطلب وحده ما يكفي لإثبات الملكية.", customerWelcomeKeyboard());
     return;
   }
   const now = Math.floor(Date.now() / 1000), tokenHash = await sha256Hex(claim.token);
@@ -1617,7 +1617,7 @@ async function handleCustomerStart(env, chatId, claim) {
     await replyCustomer(env, chatId, "⚠️ تعذر تأكيد ربط الطلب.");
     return;
   }
-  const sent = await replyCustomer(env, chatId, "✓ تم ربط الطلب بمحادثتك\\n\\n" + renderCustomerOrderCard(current), customerOrderKeyboard(current.id), "HTML");
+  const sent = await replyCustomer(env, chatId, "✓ تم ربط الطلب بمحادثتك\n\n" + renderCustomerOrderCard(current), customerOrderKeyboard(current.id), "HTML");
   if (sent?.ok && sent.data?.result?.message_id) {
     await env.DB.prepare("UPDATE orders SET notified_status=? WHERE id=? AND customer_chat_id=?")
       .bind(String(sent.data.result.message_id), current.id, String(chatId)).run();
