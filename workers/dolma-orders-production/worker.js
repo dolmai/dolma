@@ -43,6 +43,22 @@ const ORDER_KEYBOARD = {
   ]
 };
 
+async function verifyTurnstile(token, request, env) {
+  if (!env.TURNSTILE_SECRET || typeof token !== "string" || !token || token.length > 2048) return false;
+  const form = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) form.set("remoteip", ip);
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: form
+    });
+    if (!response.ok) return false;
+    const result = await response.json();
+    return result.success === true && result.action === "checkout" &&
+      (result.hostname === "dolma.cc" || result.hostname === "www.dolma.cc");
+  } catch { return false; }
+}
+
 function money(value) {
   return value.toLocaleString("en-US");
 }
@@ -908,6 +924,10 @@ async function handleOrder(request, env, origin, url) {
     body = JSON.parse(rawBody);
   } catch {
     return jsonResponse({ ok: false, error: "Invalid JSON" }, 400, origin);
+  }
+
+  if (!(await verifyTurnstile(body && body.turnstileToken, request, env))) {
+    return jsonResponse({ ok: false, error: "تعذر التحقق الأمني. حدّث الصفحة وحاول مرة ثانية." }, 403, origin);
   }
 
   const customer = body && body.customer;
