@@ -846,14 +846,15 @@ button {
   display: none !important;
 }
 
-/* Soft pearlescent halftone texture — limited to white storefront surfaces.
-   The site header is intentionally excluded. */
-#root #categories .cards > .card {
+/* Soft pearlescent halftone texture behind the category cards.
+   Individual category cards retain their own clean surface; the header is excluded. */
+#root #categories .cards {
   background-image:
     radial-gradient(circle, rgba(101, 132, 99, .17) .8px, transparent 1px),
     linear-gradient(145deg, rgba(255, 255, 255, .99) 0%, rgba(250, 252, 247, .98) 100%);
   background-size: 7px 7px, 100% 100%;
   background-position: 0 0, 0 0;
+  border-radius: 24px;
 }
 
 #root #subpage #items > .store-product-card {
