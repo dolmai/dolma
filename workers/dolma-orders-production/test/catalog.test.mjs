@@ -256,14 +256,7 @@ test("scheduled sync keeps the admin bot active and detaches the customer bot we
   const calls = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
-    const target = String(url);
-    calls.push(target);
-    if (target.includes("botcustomer-token/getWebhookInfo")) {
-      return new Response(JSON.stringify({
-        ok: true,
-        result: { url: "https://another-service.example/customer-webhook" },
-      }), { status: 200, headers: { "Content-Type": "application/json" } });
-    }
+    calls.push(String(url));
     return new Response(JSON.stringify({ ok: true, result: true }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
@@ -281,7 +274,8 @@ test("scheduled sync keeps the admin bot active and detaches the customer bot we
     });
     await scheduledWork;
     assert.ok(calls.some(url => url.includes("botadmin-token/setWebhook")));
-    assert.ok(calls.some(url => url.includes("botcustomer-token/deleteWebhook")));
+    assert.ok(calls.some(url => url.includes("botcustomer-token/deleteWebhook"))); 
+    assert.equal(calls.some(url => url.includes("botcustomer-token/getWebhookInfo")), false);
     assert.equal(calls.some(url => url.includes("botcustomer-token/setWebhook")), false);
   } finally {
     globalThis.fetch = originalFetch;
