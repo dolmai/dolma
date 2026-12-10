@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import { WhatsappLogo } from "@phosphor-icons/react";
 import {
   ArrowRight,
   AlertTriangle,
@@ -123,7 +124,7 @@ export default function OrderReviewModal({
               <span className="checkout-v3__success-label">اكتمل إرسال الطلب</span>
               <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم استلام طلبك بنجاح"}</h2>
               <p>{orderDuplicate ? "ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة." : isPreviewDeployment ? "تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ." : "تم استلام طلبك. راح نتابعه ونباشر بتجهيزه حسب تفاصيل التوصيل."}</p>
-              {isPreviewDeployment && !orderDuplicate && /^\d{6}$/.test(trackingCode) && (
+              {isPreviewDeployment && !orderDuplicate && /^\\d{6}$/.test(trackingCode) && (
                 <div className="checkout-v3__success-contact" role="status">
                   <PackageCheck size={18} />
                   <span>كود تتبع طلبك: <b dir="ltr">{trackingCode}</b>. احتفظ بيه واربطه بحسابك من صفحة «حسابي».</span>
@@ -215,7 +216,7 @@ export default function OrderReviewModal({
                 <div className="checkout-v3__footer-actions">
                   <button type="button" className="checkout-v3__secondary" onClick={() => setFinalConfirmation(false)}>رجوع للمراجعة</button>
                   <button type="button" className="checkout-v3__primary" id="final-confirmation-send" disabled={orderSending} onClick={onSend}>
-                    {orderSending ? <><LoaderCircle className="checkout-v3__spinner" size={18} /> جاري إرسال الطلب للإدارة</> : isPreviewDeployment ? <><CheckCircle2 size={18} /> حفظ الطلب التجريبي</> : <><MessageCircle size={18} /> فتح واتساب وإرسال الطلب</>}
+                    {orderSending ? <><LoaderCircle className="checkout-v3__spinner" size={18} /> جاري إرسال الطلب للإدارة</> : isPreviewDeployment ? <><CheckCircle2 size={18} /> حفظ الطلب التجريبي</> : <><WhatsappLogo size={20} weight="fill" aria-hidden="true" /> فتح وإرسال في واتساب</>}
                   </button>
                 </div>
               )}
