@@ -38,6 +38,14 @@ export function useOrderSubmission({
   return async function sendOrder(): Promise<void> {
     if (orderSending) return;
 
+    // Open a blank tab synchronously from the customer click so Safari does not block WhatsApp after the API call.
+    const whatsappWindow = isPreviewDeployment ? null : window.open("about:blank", "_blank");
+    if (!isPreviewDeployment && !whatsappWindow) {
+      setNotice("تعذر فتح واتساب. اسمح بفتح النوافذ المنبثقة ثم حاول مرة ثانية؛ لم يتم إرسال الطلب.");
+      return;
+    }
+    if (whatsappWindow) whatsappWindow.opener = null;
+
     setLastRemovedCartItem(null);
     setTrackingCode("");
     setOrderSending(true);
@@ -83,6 +91,7 @@ export function useOrderSubmission({
         setTrackingCode("");
         setOrderSuccess(true);
         setWhatsappUrl("");
+        whatsappWindow?.close();
         setNotice("هذا الطلب مستلم مسبقاً، ما يحتاج تعيد إرساله.");
         return;
       }
@@ -100,9 +109,9 @@ export function useOrderSubmission({
       if (isPreviewDeployment) {
         setWhatsappUrl("");
       } else {
-        setWhatsappUrl(
-          "https://api.whatsapp.com/send?phone=" + STORE_WHATSAPP_PHONE + "&text=" + encodeURIComponent(message),
-        );
+        const url = "https://api.whatsapp.com/send?phone=" + STORE_WHATSAPP_PHONE + "&text=" + encodeURIComponent(message);
+        setWhatsappUrl(url);
+        if (whatsappWindow) whatsappWindow.location.replace(url);
       }
 
       setOrderDuplicate(false);
@@ -111,6 +120,7 @@ export function useOrderSubmission({
       setLastRemovedCartItem(null);
       setOrderSuccess(true);
     } catch (error) {
+      whatsappWindow?.close();
       setNotice(
         error instanceof DOMException && error.name === "AbortError"
           ? "انتهت مهلة الاتصال. سلتك محفوظة، حاول مرة ثانية."
