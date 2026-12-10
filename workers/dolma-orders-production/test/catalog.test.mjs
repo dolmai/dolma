@@ -122,10 +122,18 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.ok, true);
+    assert.match(body.orderId, /^\\d{6}$/);
+    assert.equal(body.orderMessage, telegramBody.text);
+    assert.match(body.orderMessage, /📌 طلب جديد/);
+    assert.match(body.orderMessage, new RegExp("🔖 كود التتبع : " + body.orderId));
+    assert.match(body.orderMessage, /👤 معلومات العميل/);
+    assert.match(body.orderMessage, /📍 التوصيل/);
+    assert.match(body.orderMessage, /🧾 تفاصيل الطلب/);
+    assert.match(body.orderMessage, /5,500/);
+    assert.match(body.orderMessage, /8,500/);
+    assert.match(body.orderMessage, /\\*الإجمالي: 8,500 د\\.ع\\*/);
     assert.equal(savedOrder[6], 5500);
     assert.equal(savedOrder[8], 8500);
-    assert.match(telegramBody.text, /5,500/);
-    assert.match(telegramBody.text, /8,500/);
     assert.equal(body.customerLink, undefined);
   } finally {
     globalThis.fetch = originalFetch;
