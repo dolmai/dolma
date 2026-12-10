@@ -36,6 +36,7 @@ type Props = {
   subtotal: number;
   isPreviewDeployment: boolean;
   trackingCode: string;
+  whatsappUrl: string;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
   onSend: () => void | Promise<void>;
 };
@@ -58,6 +59,7 @@ export default function OrderReviewModal({
   subtotal,
   isPreviewDeployment,
   trackingCode,
+  whatsappUrl,
   setWhatsappUrl,
   onSend,
 }: Props) {
@@ -122,7 +124,7 @@ export default function OrderReviewModal({
               </div>
               <span className="checkout-v3__success-label">اكتمل إرسال الطلب</span>
               <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم استلام طلبك بنجاح"}</h2>
-              <p>{orderDuplicate ? "ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة." : isPreviewDeployment ? "تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ." : "تم استلام طلبك. راح نتابعه ونباشر بتجهيزه حسب تفاصيل التوصيل."}</p>
+              <p>{orderDuplicate ? "ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة." : isPreviewDeployment ? "تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ." : "تم حفظ طلبك. اضغط الزر أدناه حتى تفتح واتساب وترسل تفاصيل الطلب للإدارة."}</p>
               {isPreviewDeployment && !orderDuplicate && /^\d{6}$/.test(trackingCode) && (
                 <div className="checkout-v3__success-contact" role="status">
                   <PackageCheck size={18} />
@@ -130,7 +132,13 @@ export default function OrderReviewModal({
                 </div>
               )}
               {!isPreviewDeployment && !orderDuplicate && (
-                <div className="checkout-v3__success-contact"><MessageCircle size={17} /> تم إرسال الطلب للإدارة، وفتحنا واتساب حتى تكمل التواصل.</div>
+                <div className="checkout-v3__success-contact"><MessageCircle size={17} /> الطلب محفوظ. اضغط الرابط أدناه حتى توصل تفاصيله للإدارة.</div>
+              )}
+              {!orderDuplicate && whatsappUrl && (
+                <a className="checkout-v3__success-whatsapp" href={whatsappUrl}>
+                  <MessageCircle size={18} />
+                  {isPreviewDeployment ? "فتح رسالة اختبار في واتساب — لا ترسلها" : "فتح واتساب وإرسال الطلب"}
+                </a>
               )}
               <button type="button" className="checkout-v3__primary checkout-v3__success-home" id="review-success-close" onClick={closeSuccess}>
                 <ArrowRight size={18} /> رجوع للموقع
