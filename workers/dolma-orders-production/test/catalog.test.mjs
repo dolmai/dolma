@@ -122,11 +122,84 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.ok, true);
+    assert.match(body.orderId, /^\d{6}$/);
+    assert.equal(body.orderMessage, telegramBody.text);
+    assert.match(body.orderMessage, /📌 طلب جديد/);
+    assert.match(body.orderMessage, new RegExp("🔖 كود التتبع : " + body.orderId));
+    assert.match(body.orderMessage, /👤 معلومات العميل/);
+    assert.match(body.orderMessage, /📍 التوصيل/);
+    assert.match(body.orderMessage, /🧾 تفاصيل الطلب/);
+    assert.match(body.orderMessage, /5,500/);
+    assert.match(body.orderMessage, /8,500/);
+    assert.match(body.orderMessage, /\*الإجمالي: 8,500 د\.ع\*/);
     assert.equal(savedOrder[6], 5500);
     assert.equal(savedOrder[8], 8500);
-    assert.match(telegramBody.text, /5,500/);
-    assert.match(telegramBody.text, /8,500/);
     assert.equal(body.customerLink, undefined);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("preview checkout saves to preview D1 without contacting the admin Telegram bot", async () => {
+  let savedOrder = null;
+  let telegramCalled = false;
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            first: async () => ({ count: 1 }),
+            all: async () => sql.includes("FROM products p")
+              ? { results: [{ product_id: "dolma-0", name: "نفر دولمة", detail: "يكفي لشخص", price: 5000 }] }
+              : { results: [] },
+            run: async () => {
+              if (sql.includes("INSERT INTO orders")) savedOrder = values;
+              return { meta: { changes: 1 } };
+            },
+          };
+        },
+      };
+    },
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("/siteverify")) {
+      return new Response(JSON.stringify({
+        success: true, action: "checkout",
+        hostname: "maintenance-disable-customer.dolma-react-preview.pages.dev",
+      }), { status: 200 });
+    }
+    telegramCalled = true;
+    return new Response(JSON.stringify({ ok: true, result: { message_id: 987 } }), { status: 200 });
+  };
+  try {
+    const origin = "https://maintenance-disable-customer.dolma-react-preview.pages.dev";
+    const preflight = await worker.fetch(new Request("https://orders.example/order", {
+      method: "OPTIONS",
+      headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" },
+    }), { PREVIEW_ONLY: "true" });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), origin);
+
+    const request = new Request("https://orders.example/order", {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        turnstileToken: "preview-turnstile-token",
+        customer: { name: "Preview Customer", phone: "07700000000", address: "Test street" },
+        items: [{ id: "dolma-0", qty: 1 }],
+        deliveryFee: 3000,
+      }),
+    });
+    const response = await worker.fetch(request, { DB: db, TURNSTILE_SECRET: "test-secret", PREVIEW_ONLY: "true" });
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.ok, true);
+    assert.match(body.orderId, /^\d{6}$/);
+    assert.equal(telegramCalled, false);
+    assert.ok(savedOrder);
+    assert.equal(savedOrder[10], null);
+    assert.equal(savedOrder[11], null);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -191,7 +264,7 @@ test("OPTIONS preflight allows browser Authorization header for authenticated ch
 });
 
 
-test("customer tracking bot webhook is disabled by default", async () => {
+test("customer tracking bot webhook stays disabled even when the old enable flag is true", async () => {
   const request = new Request("https://orders.example/telegram/customer-webhook", {
     method: "POST",
     headers: { "X-Telegram-Bot-Api-Secret-Token": "customer-secret" },
@@ -200,22 +273,63 @@ test("customer tracking bot webhook is disabled by default", async () => {
   const response = await worker.fetch(request, {
     TELEGRAM_CUSTOMER_BOT_TOKEN: "customer-token",
     TELEGRAM_CUSTOMER_WEBHOOK_SECRET: "customer-secret",
+    CUSTOMER_BOT_ENABLED: "true",
   });
   assert.equal(response.status, 410);
 });
 
-test("scheduled sync keeps the admin bot active and removes only the customer webhook", async () => {
+test("customer Telegram messaging endpoints stay disabled even when the old enable flag is set", async () => {
+  const request = new Request("https://orders.example/admin-inbox/api/summary", {
+    method: "GET",
+    headers: { Origin: "https://dolma.cc" },
+  });
+  const response = await worker.fetch(request, {
+    CUSTOMER_BOT_ENABLED: "true",
+    TELEGRAM_BOT_TOKEN: "admin-token",
+    TELEGRAM_CUSTOMER_BOT_TOKEN: "customer-token",
+  });
+  assert.equal(response.status, 410);
+});
+
+test("admin bot replies do not relay messages through the disabled customer bot", async () => {
+  const originalFetch = globalThis.fetch;
+  let telegramCalled = false;
+  globalThis.fetch = async () => {
+    telegramCalled = true;
+    return new Response(JSON.stringify({ ok: true, result: true }), { status: 200 });
+  };
+  try {
+    const request = new Request("https://orders.example/telegram/webhook", {
+      method: "POST",
+      headers: { "X-Telegram-Bot-Api-Secret-Token": "admin-secret", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: {
+          chat: { id: 123 },
+          from: { id: 123 },
+          reply_to_message: { message_id: 456 },
+          text: "رد إداري"
+        }
+      }),
+    });
+    const response = await worker.fetch(request, {
+      TELEGRAM_WEBHOOK_SECRET: "admin-secret",
+      TELEGRAM_CHAT_ID: "123",
+      TELEGRAM_ADMIN_IDS: "123",
+      TELEGRAM_BOT_TOKEN: "admin-token",
+      TELEGRAM_CUSTOMER_BOT_TOKEN: "customer-token",
+    });
+    assert.equal(response.status, 200);
+    assert.equal(telegramCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("scheduled sync keeps the admin bot active and detaches the customer bot webhook", async () => {
   const calls = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
-    const target = String(url);
-    calls.push(target);
-    if (target.includes("botcustomer-token/getWebhookInfo")) {
-      return new Response(JSON.stringify({
-        ok: true,
-        result: { url: "https://dolma-orders.bblaock.workers.dev/telegram/customer-webhook" },
-      }), { status: 200, headers: { "Content-Type": "application/json" } });
-    }
+    calls.push(String(url));
     return new Response(JSON.stringify({ ok: true, result: true }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
@@ -234,6 +348,7 @@ test("scheduled sync keeps the admin bot active and removes only the customer we
     await scheduledWork;
     assert.ok(calls.some(url => url.includes("botadmin-token/setWebhook")));
     assert.ok(calls.some(url => url.includes("botcustomer-token/deleteWebhook")));
+    assert.equal(calls.some(url => url.includes("botcustomer-token/getWebhookInfo")), false);
     assert.equal(calls.some(url => url.includes("botcustomer-token/setWebhook")), false);
   } finally {
     globalThis.fetch = originalFetch;

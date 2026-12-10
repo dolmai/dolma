@@ -16,6 +16,7 @@ type Options = {
   setLastRemovedCartItem: Dispatch<SetStateAction<CartItem | null>>;
   setOrderDuplicate: Dispatch<SetStateAction<boolean>>;
   setOrderSuccess: Dispatch<SetStateAction<boolean>>;
+  setTrackingCode: Dispatch<SetStateAction<string>>;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
   setNotice: Dispatch<SetStateAction<string>>;
 };
@@ -30,13 +31,23 @@ export function useOrderSubmission({
   setLastRemovedCartItem,
   setOrderDuplicate,
   setOrderSuccess,
+  setTrackingCode,
   setWhatsappUrl,
   setNotice,
 }: Options) {
   return async function sendOrder(): Promise<void> {
     if (orderSending) return;
 
+    // Open a blank tab synchronously from the customer click so Safari does not block WhatsApp after the API call.
+    const whatsappWindow = isPreviewDeployment ? null : window.open("about:blank", "_blank");
+    if (!isPreviewDeployment && !whatsappWindow) {
+      setNotice("تعذر فتح واتساب. اسمح بفتح النوافذ المنبثقة ثم حاول مرة ثانية؛ لم يتم إرسال الطلب.");
+      return;
+    }
+    if (whatsappWindow) whatsappWindow.opener = null;
+
     setLastRemovedCartItem(null);
+    setTrackingCode("");
     setOrderSending(true);
 
     try {
@@ -77,8 +88,10 @@ export function useOrderSubmission({
         setCart([]);
         setLastRemovedCartItem(null);
         setOrderDuplicate(true);
+        setTrackingCode("");
         setOrderSuccess(true);
         setWhatsappUrl("");
+        whatsappWindow?.close();
         setNotice("هذا الطلب مستلم مسبقاً، ما يحتاج تعيد إرساله.");
         return;
       }
@@ -87,25 +100,25 @@ export function useOrderSubmission({
         throw new Error(result.error || "تعذر تأكيد إرسال الطلب. سلتك محفوظة، حاول مرة ثانية.");
       }
 
-      const message = [
-        "السلام عليكم، قدمت طلباً من موقع ست البيت.",
-        "وصلت نسخة الطلب الأصلية إلى نظام الإدارة.",
-        "أرجو التواصل معي لتأكيد الاستلام والتوصيل.",
-      ].join("\n");
-
       if (isPreviewDeployment) {
         setWhatsappUrl("");
       } else {
-        setWhatsappUrl(
-          "https://api.whatsapp.com/send?phone=" + STORE_WHATSAPP_PHONE + "&text=" + encodeURIComponent(message),
-        );
+        const message = typeof result.orderMessage === "string" ? result.orderMessage : "";
+        if (!message || !message.includes("كود التتبع : " + String(result.orderId))) {
+          throw new Error("الخادم ما رجّع تفاصيل الطلب وكود التتبع بصيغة صحيحة. لا تعيد إرسال الطلب قبل مراجعة الإدارة.");
+        }
+        const url = "https://api.whatsapp.com/send?phone=" + STORE_WHATSAPP_PHONE + "&text=" + encodeURIComponent(message);
+        setWhatsappUrl(url);
+        if (whatsappWindow) whatsappWindow.location.replace(url);
       }
 
       setOrderDuplicate(false);
+      setTrackingCode(isPreviewDeployment ? String(result.orderId) : "");
       setCart([]);
       setLastRemovedCartItem(null);
       setOrderSuccess(true);
     } catch (error) {
+      whatsappWindow?.close();
       setNotice(
         error instanceof DOMException && error.name === "AbortError"
           ? "انتهت مهلة الاتصال. سلتك محفوظة، حاول مرة ثانية."

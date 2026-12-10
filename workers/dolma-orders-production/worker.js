@@ -5,7 +5,17 @@ const ALLOWED_ORIGINS = new Set([
   "https://dolma.cc",
   "https://www.dolma.cc"
 ]);
-const isAllowedOrigin = (origin) => ALLOWED_ORIGINS.has(origin);
+const isAllowedOrigin = (origin) => {
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" &&
+      (parsed.hostname === "dolma-react-preview.pages.dev" ||
+       parsed.hostname.endsWith(".dolma-react-preview.pages.dev"));
+  } catch {
+    return false;
+  }
+};
 
 
 
@@ -54,8 +64,11 @@ async function verifyTurnstile(token, request, env) {
     });
     if (!response.ok) return false;
     const result = await response.json();
-    return result.success === true && result.action === "checkout" &&
-      (result.hostname === "dolma.cc" || result.hostname === "www.dolma.cc");
+    const previewOnly = env.PREVIEW_ONLY === true || env.PREVIEW_ONLY === "true";
+    const validHostname = result.hostname === "dolma.cc" || result.hostname === "www.dolma.cc" ||
+      (previewOnly && (result.hostname === "dolma-react-preview.pages.dev" ||
+        result.hostname.endsWith(".dolma-react-preview.pages.dev")));
+    return result.success === true && result.action === "checkout" && validHostname;
   } catch { return false; }
 }
 
@@ -81,15 +94,10 @@ function jsonResponse(data, status, origin) {
 
 function formatOrderMessage(order) {
   const lines = [
-    STATUS_LABELS.new,
-    ""
-  ];
-
-  if (order.code) {
-    lines.push(`🔖 #${order.code}`, "");
-  }
-
-  lines.push(
+    "📌 طلب جديد",
+    "",
+    `🔖 كود التتبع : ${order.code}`,
+    "",
     "👤 معلومات العميل",
     `الاسم: ${order.name}`,
     `الهاتف: ${order.phone}`,
@@ -97,9 +105,9 @@ function formatOrderMessage(order) {
     "📍 التوصيل",
     `العنوان: ${order.address}`,
     `المنطقة: ${order.area || "غير محددة"}`,
-    "",
+    "________________",
     "🧾 تفاصيل الطلب"
-  );
+  ];
 
   for (const line of order.lines) {
     lines.push(`• ${line}`);
@@ -109,10 +117,10 @@ function formatOrderMessage(order) {
     lines.push("", "📝 ملاحظة الزبون", order.note);
   }
 
-  lines.push("");
+  lines.push("________________");
   lines.push(`المجموع الفرعي: ${money(order.subtotal)} د.ع`);
   lines.push(`أجور التوصيل: ${money(order.deliveryFee)} د.ع`);
-  lines.push(`الإجمالي: ${money(order.total)} د.ع`);
+  lines.push(`*الإجمالي: ${money(order.total)} د.ع*`);
 
   return lines.join("\n");
 }
@@ -908,7 +916,8 @@ async function handleOrder(request, env, origin, url) {
     return jsonResponse({ ok: false, error: "Too many requests" }, 429, origin);
   }
 
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+  const previewOnly = env.PREVIEW_ONLY === true || env.PREVIEW_ONLY === "true";
+  if (!previewOnly && (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID)) {
     return jsonResponse({ ok: false, error: "Service not configured" }, 500, origin);
   }
 
@@ -1058,22 +1067,28 @@ async function handleOrder(request, env, origin, url) {
   });
 
   try {
-    const result = await telegram(env, "sendMessage", {
-      chat_id: env.TELEGRAM_CHAT_ID,
-      text,
-      disable_web_page_preview: true,
-      reply_markup: ORDER_KEYBOARD
-    });
+    let adminChatId = null;
+    let adminMessageId = null;
 
-    if (!result.ok) {
-      await clearRateKey(env, duplicateKey);
-      return jsonResponse({ ok: false, error: "Telegram delivery failed" }, 502, origin);
+    if (!previewOnly) {
+      const result = await telegram(env, "sendMessage", {
+        chat_id: env.TELEGRAM_CHAT_ID,
+        text,
+        disable_web_page_preview: true,
+        reply_markup: ORDER_KEYBOARD
+      });
+
+      if (!result.ok) {
+        await clearRateKey(env, duplicateKey);
+        return jsonResponse({ ok: false, error: "Telegram delivery failed" }, 502, origin);
+      }
+
+      adminChatId = env.TELEGRAM_CHAT_ID;
+      adminMessageId =
+        result.data && result.data.result && Number.isInteger(result.data.result.message_id)
+          ? result.data.result.message_id
+          : null;
     }
-
-    const adminMessageId =
-      result.data && result.data.result && Number.isInteger(result.data.result.message_id)
-        ? result.data.result.message_id
-        : null;
 
     const stored = await persistOrder(env, {
       id: orderCode,
@@ -1085,7 +1100,7 @@ async function handleOrder(request, env, origin, url) {
       subtotal,
       deliveryFee,
       total,
-      adminChatId: env.TELEGRAM_CHAT_ID,
+      adminChatId,
       adminMessageId
     });
 
@@ -1096,7 +1111,8 @@ async function handleOrder(request, env, origin, url) {
 
     return jsonResponse({
       ok: true,
-      orderId: orderCode
+      orderId: orderCode,
+      orderMessage: text
     }, 200, origin);
   } catch {
     await clearRateKey(env, duplicateKey);
@@ -1105,33 +1121,32 @@ async function handleOrder(request, env, origin, url) {
 }
 
 // ---------------------------------------------------------------------------
-// Customer bot — additive only. No admin code path is modified.
+// Customer bot — retained but hard-disabled; admin order management stays on the separate admin bot.
 // ---------------------------------------------------------------------------
 
-// Customer-facing Telegram bot is disabled by default. Set CUSTOMER_BOT_ENABLED=true to re-enable it.
-function customerBotEnabled(env) {
-  return Boolean(env && env.CUSTOMER_BOT_ENABLED === "true");
+// Customer-facing Telegram bot is intentionally disabled. The admin bot remains active.
+function customerBotEnabled() {
+  return false;
 }
 
 const CUSTOMER_WEBHOOK_PATH = "/telegram/customer-webhook";
 const CUSTOMER_WEBHOOK_TARGET = "https://dolma-orders.bblaock.workers.dev" + CUSTOMER_WEBHOOK_PATH;
 
-const ORDER_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const ORDER_CODE_LENGTH = 6;
 
 const CUSTOMER_RATE_LIMIT = 30;
 const CUSTOMER_RATE_WINDOW_MS = 60 * 60 * 1000;
 
 function newOrderCode() {
-  const bytes = new Uint8Array(ORDER_CODE_LENGTH);
-  crypto.getRandomValues(bytes);
-  let out = "";
+  const value = new Uint32Array(1);
+  const range = 0x100000000;
+  const limit = range - (range % 1000000);
 
-  for (let i = 0; i < ORDER_CODE_LENGTH; i += 1) {
-    out += ORDER_CODE_ALPHABET[bytes[i] % ORDER_CODE_ALPHABET.length];
-  }
+  do {
+    crypto.getRandomValues(value);
+  } while (value[0] >= limit);
 
-  return out;
+  return String(value[0] % 1000000).padStart(ORDER_CODE_LENGTH, "0");
 }
 
 function isoNow() {
@@ -2302,7 +2317,7 @@ async function syncCustomerOrderStatus(env, order) {
 }
 
 async function handleAdminMessage(env, message) {
-  if (!dbReady(env)) return;
+  if (!customerBotEnabled() || !dbReady(env)) return;
   const adminIds = String(env.TELEGRAM_ADMIN_IDS || "").split(",").map((value) => value.trim()).filter(Boolean);
   if (String(message.chat && message.chat.id) !== String(env.TELEGRAM_CHAT_ID) || !adminIds.includes(String(message.from && message.from.id))) return;
 
@@ -2448,14 +2463,7 @@ async function disableCustomerWebhook(env) {
   if (!token) return;
 
   try {
-    const info = await telegramGet(env, "getWebhookInfo", token);
-    const current = info && info.ok && info.result && typeof info.result.url === "string"
-      ? info.result.url
-      : "";
-
-    // Only remove the webhook this Worker previously installed; never alter an unknown endpoint.
-    if (current !== CUSTOMER_WEBHOOK_TARGET) return;
-
+    // Remove any webhook attached to the customer bot without deleting the bot or dropping queued updates.
     const deleted = await telegram(env, "deleteWebhook", {
       drop_pending_updates: false
     }, token);
@@ -2831,6 +2839,9 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith("/admin-inbox/api/")) {
+      if (!customerBotEnabled()) {
+        return new Response("Customer Telegram messaging disabled", { status: 410 });
+      }
       return handleAdminInboxApi(request, env, origin, url);
     }
 
@@ -2867,6 +2878,9 @@ export default {
     }
 
     if (url.pathname === "/admin/customer-webhook-info") {
+      if (!customerBotEnabled()) {
+        return new Response("Customer bot disabled", { status: 410 });
+      }
       return handleCustomerWebhookInfo(request, env);
     }
 
