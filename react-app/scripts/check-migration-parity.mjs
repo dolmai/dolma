@@ -163,10 +163,9 @@ assert.ok(apiConfig.includes("dolma-orders-react-preview.bblaock.workers.dev"), 
 assert.ok(apiConfig.includes('window.location.hostname.endsWith("." + PREVIEW_HOST)'), "Cloudflare preview subdomains must stay on isolated preview APIs");
 assert.ok(apiConfig.includes("dolma-orders.bblaock.workers.dev"), "Production React build must retain the production orders Worker");
 assert.match(orderSubmission, /fetch\(ORDERS_API\s*\+\s*"\/order"/, "Checkout does not use the environment-specific orders API");
-assert.ok(orderSubmission.includes("window.open(\"about:blank\", \"_blank\")"), "Production order submission must start from the WhatsApp-open click");
-assert.ok(/whatsappWindow\?\.location\.replace\(url\)/.test(orderSubmission), "Production WhatsApp must open only after the order API confirms delivery");
-assert.ok(orderSubmission.includes("window.location.assign(url)"), "Preview WhatsApp handoff must use same-tab navigation for iOS Safari");
-assert.ok(orderSubmission.indexOf("if (!response.ok || result.ok !== true || !result.orderId)") < orderSubmission.indexOf("window.location.assign(url)"), "Preview WhatsApp must not open before the order API confirms delivery");
+assert.ok(!orderSubmission.includes("window.open(") && !orderSubmission.includes("window.location.assign("), "WhatsApp must not rely on scripted navigation after an async request");
+assert.ok(orderSubmission.includes("setWhatsappUrl(url)") && orderSubmission.includes("setOrderSuccess(true)"), "Successful checkout must expose the WhatsApp URL on the success screen");
+assert.ok(orderSubmission.indexOf("if (!response.ok || result.ok !== true || !result.orderId)") < orderSubmission.indexOf("setWhatsappUrl(url)"), "WhatsApp handoff must be prepared only after the order API confirms delivery");
 assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
 assert.ok(reactAccount.includes('tw("account-menu-toggle")') && reactAccount.includes('tw("account-menu-drawer")'), "Customer account navigation must stay inside the Tailwind-styled hamburger menu");
 assert.match(accountUtils, /value\s*===\s*"overview"\)\s*return\s*"orders"/, "Customer account must open on order tracking by default");
@@ -178,6 +177,8 @@ assert.ok(previewOrdersWorker.includes("FROM orders WHERE customer_id = ?"), "Pr
 assert.ok(!previewOrdersWorker.includes('url.searchParams.get("phone")'), "Preview order history must not be searchable by phone number");
 assert.ok(previewOrdersWorker.includes('padStart(6, "0")'), "New preview order IDs must be six-digit tracking codes");
 const orderReviewModal = await read("../src/components/storefront/OrderReviewModal.tsx");
+assert.ok(orderReviewModal.includes("whatsappUrl: string") && orderReviewModal.includes('href={whatsappUrl}') && orderReviewModal.includes("checkout-v3__success-whatsapp"), "Success screen must expose WhatsApp through a user-tapped anchor");
+assert.ok(orderReviewModal.includes("فتح رسالة اختبار في واتساب") && orderReviewModal.includes("فتح واتساب وإرسال الطلب"), "Preview and production WhatsApp handoff actions must be clearly labelled");
 assert.ok(orderReviewModal.includes("trackingCode") && orderReviewModal.includes("كود تتبع طلبك"), "Preview checkout must display the six-digit tracking code");
 assert.ok(orderReviewModal.includes("إرسال واتساب") && orderReviewModal.includes("WhatsAppMark"), "Production checkout must clearly label the final WhatsApp send action with its icon");
 assert.ok(orderReviewModal.includes("تم إرسال الطلب للإدارة، وفتحنا واتساب"), "Success screen must confirm the admin handoff and WhatsApp launch");
