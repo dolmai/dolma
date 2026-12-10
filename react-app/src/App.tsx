@@ -141,7 +141,7 @@ export default function App(){
 
 
  const send=useOrderSubmission({
-  orderSending,cart,customer,delivery,subtotal,products:allProducts,
+  orderSending,cart,customer,delivery,
   setOrderSending,setCart,setLastRemovedCartItem,setOrderDuplicate,setOrderSuccess,
   setWhatsappUrl,setNotice,
  });
