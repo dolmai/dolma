@@ -1,9 +1,8 @@
 import type { Dispatch, SetStateAction } from "react";
 import { ORDERS_API, isPreviewDeployment } from "../config/endpoints";
-import { money } from "../data/catalog";
 import { normalizeIraqiPhone } from "../utils/phone";
 import { getTurnstileToken } from "../utils/turnstile";
-import type { CartItem, CustomerDetails, Product } from "../types";
+import type { CartItem, CustomerDetails } from "../types";
 
 const STORE_WHATSAPP_PHONE = "9647880029517";
 
@@ -12,8 +11,6 @@ type Options = {
   cart: CartItem[];
   customer: CustomerDetails;
   delivery: number;
-  subtotal: number;
-  products: Product[];
   setOrderSending: Dispatch<SetStateAction<boolean>>;
   setCart: Dispatch<SetStateAction<CartItem[]>>;
   setLastRemovedCartItem: Dispatch<SetStateAction<CartItem | null>>;
@@ -28,8 +25,6 @@ export function useOrderSubmission({
   cart,
   customer,
   delivery,
-  subtotal,
-  products,
   setOrderSending,
   setCart,
   setLastRemovedCartItem,
