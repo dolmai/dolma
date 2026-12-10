@@ -1096,8 +1096,7 @@ async function handleOrder(request, env, origin, url) {
 
     return jsonResponse({
       ok: true,
-      orderId: orderCode,
-      customerLink: customerOrderLink(env, orderCode)
+      orderId: orderCode
     }, 200, origin);
   } catch {
     await clearRateKey(env, duplicateKey);
@@ -1108,6 +1107,11 @@ async function handleOrder(request, env, origin, url) {
 // ---------------------------------------------------------------------------
 // Customer bot — additive only. No admin code path is modified.
 // ---------------------------------------------------------------------------
+
+// Customer-facing Telegram bot is disabled by default. Set CUSTOMER_BOT_ENABLED=true to re-enable it.
+function customerBotEnabled(env) {
+  return Boolean(env && env.CUSTOMER_BOT_ENABLED === "true");
+}
 
 const CUSTOMER_WEBHOOK_PATH = "/telegram/customer-webhook";
 const CUSTOMER_WEBHOOK_TARGET = "https://dolma-orders.bblaock.workers.dev" + CUSTOMER_WEBHOOK_PATH;
@@ -1936,6 +1940,10 @@ async function answerCustomerWithAI(env, conversationId, chatId, message) {
 }
 
 async function handleCustomerWebhook(request, env) {
+  if (!customerBotEnabled(env)) {
+    return new Response("Customer bot disabled", { status: 410 });
+  }
+
   const provided = request.headers.get("X-Telegram-Bot-Api-Secret-Token");
 
   if (!env.TELEGRAM_CUSTOMER_WEBHOOK_SECRET || !provided || provided !== env.TELEGRAM_CUSTOMER_WEBHOOK_SECRET) {
@@ -2274,7 +2282,7 @@ function adminOrderKeyboard(order) {
 }
 
 async function syncCustomerOrderStatus(env, order) {
-  if (!order || !order.customer_chat_id || !env.TELEGRAM_CUSTOMER_BOT_TOKEN) return false;
+  if (!customerBotEnabled(env) || !order || !order.customer_chat_id || !env.TELEGRAM_CUSTOMER_BOT_TOKEN) return false;
   const terminal = order.status === "delivered" || order.status === "rejected";
   const text = renderCustomerOrderCard(order);
   const markup = terminal ? {inline_keyboard:[]} : customerOrderKeyboard(order.id);
@@ -2354,12 +2362,15 @@ async function syncAdminWebhook(env) {
 async function scheduledSync(env) {
   await syncAdminWebhook(env);
 
-  let syncResult = null;
+  if (!customerBotEnabled(env)) {
+    await disableCustomerWebhook(env);
+    return;
+  }
 
   try {
-    syncResult = await syncCustomerWebhook(env);
-  } catch (error) {
-    syncResult = "threw";
+    await syncCustomerWebhook(env);
+  } catch {
+    // customer bot sync is isolated from admin order delivery
   }
 
   try {
@@ -2429,6 +2440,36 @@ async function syncCustomerWebhook(env) {
       errorName: (error && error.name) || "Error"
     }));
     return true;
+  }
+}
+
+async function disableCustomerWebhook(env) {
+  const token = env && env.TELEGRAM_CUSTOMER_BOT_TOKEN;
+  if (!token) return;
+
+  try {
+    const info = await telegramGet(env, "getWebhookInfo", token);
+    const current = info && info.ok && info.result && typeof info.result.url === "string"
+      ? info.result.url
+      : "";
+
+    // Only remove the webhook this Worker previously installed; never alter an unknown endpoint.
+    if (current !== CUSTOMER_WEBHOOK_TARGET) return;
+
+    const deleted = await telegram(env, "deleteWebhook", {
+      drop_pending_updates: false
+    }, token);
+
+    if (!deleted.ok) {
+      console.error("customer webhook disable failed", JSON.stringify({
+        status: deleted.status,
+        description: deleted.description
+      }));
+    }
+  } catch (error) {
+    console.error("customer webhook disable threw", JSON.stringify({
+      errorName: (error && error.name) || "Error"
+    }));
   }
 }
 
@@ -2782,7 +2823,7 @@ async function handleAdminInboxApi(request, env, origin, url) {
 
 export default {
   async fetch(request, env, ctx) {
-    if (ctx && typeof ctx.waitUntil === "function") {
+    if (customerBotEnabled(env) && ctx && typeof ctx.waitUntil === "function") {
       ctx.waitUntil(syncCustomerWebhook(env));
     }
 
@@ -2811,6 +2852,9 @@ export default {
     }
 
     if (url.pathname === "/telegram/customer-webhook") {
+      if (!customerBotEnabled(env)) {
+        return new Response("Customer bot disabled", { status: 410 });
+      }
       if (request.method !== "POST") {
         return new Response("Method not allowed", { status: 405 });
       }
