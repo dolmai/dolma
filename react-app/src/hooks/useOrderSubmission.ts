@@ -38,14 +38,7 @@ export function useOrderSubmission({
   return async function sendOrder(): Promise<void> {
     if (orderSending) return;
 
-    // iOS Safari can leave an asynchronously redirected blank popup stranded.
-    // Preview uses same-tab navigation after the test order is saved; production keeps its existing popup handoff.
-    const whatsappWindow = isPreviewDeployment ? null : window.open("about:blank", "_blank");
-    if (!isPreviewDeployment && !whatsappWindow) {
-      setNotice("تعذر فتح واتساب. اسمح بفتح النوافذ المنبثقة ثم حاول مرة ثانية؛ لم يتم إرسال الطلب.");
-      return;
-    }
-    if (whatsappWindow) whatsappWindow.opener = null;
+    // WhatsApp is opened later through a real user-tapped link on the success screen.
 
     setLastRemovedCartItem(null);
     setTrackingCode("");
@@ -92,7 +85,6 @@ export function useOrderSubmission({
         setTrackingCode("");
         setOrderSuccess(true);
         setWhatsappUrl("");
-        whatsappWindow?.close();
         setNotice("هذا الطلب مستلم مسبقاً، ما يحتاج تعيد إرساله.");
         return;
       }
@@ -113,20 +105,14 @@ export function useOrderSubmission({
       }
       const url = "https://wa.me/" + STORE_WHATSAPP_PHONE + "?text=" + encodeURIComponent(message);
       setWhatsappUrl(url);
-      if (isPreviewDeployment) {
-        // Navigate the current Safari tab so iOS can hand off directly to the WhatsApp app.
-        window.location.assign(url);
-        return;
-      }
-      whatsappWindow?.location.replace(url);
-
+      // Do not redirect with JavaScript after the async request: iOS Safari may not hand
+      // a universal link to WhatsApp unless the user taps a real anchor element.
       setOrderDuplicate(false);
       setTrackingCode(isPreviewDeployment ? String(result.orderId) : "");
       setCart([]);
       setLastRemovedCartItem(null);
       setOrderSuccess(true);
     } catch (error) {
-      whatsappWindow?.close();
       setNotice(
         error instanceof DOMException && error.name === "AbortError"
           ? "انتهت مهلة الاتصال. سلتك محفوظة، حاول مرة ثانية."
