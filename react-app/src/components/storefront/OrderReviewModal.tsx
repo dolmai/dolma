@@ -123,7 +123,7 @@ export default function OrderReviewModal({
               <span className="checkout-v3__success-label">اكتمل إرسال الطلب</span>
               <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم استلام طلبك بنجاح"}</h2>
               <p>{orderDuplicate ? "ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة." : isPreviewDeployment ? "تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ." : "تم استلام طلبك. راح نتابعه ونباشر بتجهيزه حسب تفاصيل التوصيل."}</p>
-              {isPreviewDeployment && !orderDuplicate && /^\\d{6}$/.test(trackingCode) && (
+              {isPreviewDeployment && !orderDuplicate && /^\d{6}$/.test(trackingCode) && (
                 <div className="checkout-v3__success-contact" role="status">
                   <PackageCheck size={18} />
                   <span>كود تتبع طلبك: <b dir="ltr">{trackingCode}</b>. احتفظ بيه واربطه بحسابك من صفحة «حسابي».</span>
