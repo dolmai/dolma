@@ -16,6 +16,7 @@ type Options = {
   setLastRemovedCartItem: Dispatch<SetStateAction<CartItem | null>>;
   setOrderDuplicate: Dispatch<SetStateAction<boolean>>;
   setOrderSuccess: Dispatch<SetStateAction<boolean>>;
+  setTrackingCode: Dispatch<SetStateAction<string>>;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
   setNotice: Dispatch<SetStateAction<string>>;
 };
@@ -30,6 +31,7 @@ export function useOrderSubmission({
   setLastRemovedCartItem,
   setOrderDuplicate,
   setOrderSuccess,
+  setTrackingCode,
   setWhatsappUrl,
   setNotice,
 }: Options) {
@@ -37,6 +39,7 @@ export function useOrderSubmission({
     if (orderSending) return;
 
     setLastRemovedCartItem(null);
+    setTrackingCode("");
     setOrderSending(true);
 
     try {
@@ -77,6 +80,7 @@ export function useOrderSubmission({
         setCart([]);
         setLastRemovedCartItem(null);
         setOrderDuplicate(true);
+        setTrackingCode("");
         setOrderSuccess(true);
         setWhatsappUrl("");
         setNotice("هذا الطلب مستلم مسبقاً، ما يحتاج تعيد إرساله.");
@@ -102,6 +106,7 @@ export function useOrderSubmission({
       }
 
       setOrderDuplicate(false);
+      setTrackingCode(isPreviewDeployment ? String(result.orderId) : "");
       setCart([]);
       setLastRemovedCartItem(null);
       setOrderSuccess(true);
