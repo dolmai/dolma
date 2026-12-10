@@ -5,7 +5,17 @@ const ALLOWED_ORIGINS = new Set([
   "https://dolma.cc",
   "https://www.dolma.cc"
 ]);
-const isAllowedOrigin = (origin) => ALLOWED_ORIGINS.has(origin);
+const isAllowedOrigin = (origin) => {
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" &&
+      (parsed.hostname === "dolma-react-preview.pages.dev" ||
+       parsed.hostname.endsWith(".dolma-react-preview.pages.dev"));
+  } catch {
+    return false;
+  }
+};
 
 
 
@@ -54,8 +64,11 @@ async function verifyTurnstile(token, request, env) {
     });
     if (!response.ok) return false;
     const result = await response.json();
-    return result.success === true && result.action === "checkout" &&
-      (result.hostname === "dolma.cc" || result.hostname === "www.dolma.cc");
+    const previewOnly = env.PREVIEW_ONLY === true || env.PREVIEW_ONLY === "true";
+    const validHostname = result.hostname === "dolma.cc" || result.hostname === "www.dolma.cc" ||
+      (previewOnly && (result.hostname === "dolma-react-preview.pages.dev" ||
+        result.hostname.endsWith(".dolma-react-preview.pages.dev")));
+    return result.success === true && result.action === "checkout" && validHostname;
   } catch { return false; }
 }
 
@@ -903,7 +916,8 @@ async function handleOrder(request, env, origin, url) {
     return jsonResponse({ ok: false, error: "Too many requests" }, 429, origin);
   }
 
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+  const previewOnly = env.PREVIEW_ONLY === true || env.PREVIEW_ONLY === "true";
+  if (!previewOnly && (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID)) {
     return jsonResponse({ ok: false, error: "Service not configured" }, 500, origin);
   }
 
@@ -1053,22 +1067,28 @@ async function handleOrder(request, env, origin, url) {
   });
 
   try {
-    const result = await telegram(env, "sendMessage", {
-      chat_id: env.TELEGRAM_CHAT_ID,
-      text,
-      disable_web_page_preview: true,
-      reply_markup: ORDER_KEYBOARD
-    });
+    let adminChatId = null;
+    let adminMessageId = null;
 
-    if (!result.ok) {
-      await clearRateKey(env, duplicateKey);
-      return jsonResponse({ ok: false, error: "Telegram delivery failed" }, 502, origin);
+    if (!previewOnly) {
+      const result = await telegram(env, "sendMessage", {
+        chat_id: env.TELEGRAM_CHAT_ID,
+        text,
+        disable_web_page_preview: true,
+        reply_markup: ORDER_KEYBOARD
+      });
+
+      if (!result.ok) {
+        await clearRateKey(env, duplicateKey);
+        return jsonResponse({ ok: false, error: "Telegram delivery failed" }, 502, origin);
+      }
+
+      adminChatId = env.TELEGRAM_CHAT_ID;
+      adminMessageId =
+        result.data && result.data.result && Number.isInteger(result.data.result.message_id)
+          ? result.data.result.message_id
+          : null;
     }
-
-    const adminMessageId =
-      result.data && result.data.result && Number.isInteger(result.data.result.message_id)
-        ? result.data.result.message_id
-        : null;
 
     const stored = await persistOrder(env, {
       id: orderCode,
@@ -1080,7 +1100,7 @@ async function handleOrder(request, env, origin, url) {
       subtotal,
       deliveryFee,
       total,
-      adminChatId: env.TELEGRAM_CHAT_ID,
+      adminChatId,
       adminMessageId
     });
 
