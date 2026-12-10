@@ -107,7 +107,7 @@ export function useOrderSubmission({
         if (!message || !message.includes("كود التتبع : " + String(result.orderId))) {
           throw new Error("الخادم ما رجّع تفاصيل الطلب وكود التتبع بصيغة صحيحة. لا تعيد إرسال الطلب قبل مراجعة الإدارة.");
         }
-        const url = "https://api.whatsapp.com/send?phone=" + STORE_WHATSAPP_PHONE + "&text=" + encodeURIComponent(message);
+        const url = "https://wa.me/" + STORE_WHATSAPP_PHONE + "?text=" + encodeURIComponent(message);
         setWhatsappUrl(url);
         if (whatsappWindow) whatsappWindow.location.replace(url);
       }
