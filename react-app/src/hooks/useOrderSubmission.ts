@@ -104,7 +104,7 @@ export function useOrderSubmission({
       let message: string;
       if (isPreviewDeployment) {
         // Preview opens only a clearly labelled test draft; it contains no customer data and is never sent automatically.
-        message = "🧪 اختبار معاينة لموقع ست البيت\\nهذا طلب تجريبي فقط، لا يتم اعتماده أو تجهيزه.\\nكود الاختبار: " + String(result.orderId);
+        message = "🧪 اختبار معاينة لموقع ست البيت\nهذا طلب تجريبي فقط، لا يتم اعتماده أو تجهيزه.\nكود الاختبار: " + String(result.orderId);
       } else {
         message = typeof result.orderMessage === "string" ? result.orderMessage : "";
         if (!message || !message.includes("كود التتبع : " + String(result.orderId))) {
