@@ -215,7 +215,7 @@ export default function OrderReviewModal({
                 <div className="checkout-v3__footer-actions">
                   <button type="button" className="checkout-v3__secondary" onClick={() => setFinalConfirmation(false)}>رجوع للمراجعة</button>
                   <button type="button" className="checkout-v3__primary" id="final-confirmation-send" disabled={orderSending} onClick={onSend}>
-                    {orderSending ? <><LoaderCircle className="checkout-v3__spinner" size={18} /> جاري إرسال الطلب للإدارة</> : isPreviewDeployment ? <><CheckCircle2 size={18} /> حفظ الطلب التجريبي</> : <><WhatsAppMark /> فتح وإرسال في واتساب</>}
+                    {orderSending ? <><LoaderCircle className="checkout-v3__spinner" size={18} /> {isPreviewDeployment ? "جاري حفظ الطلب التجريبي" : "جاري إرسال الطلب للإدارة"}</> : <><WhatsAppMark /> فتح وإرسال في واتساب</>}
                   </button>
                 </div>
               )}
