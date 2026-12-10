@@ -205,6 +205,53 @@ test("customer tracking bot webhook is disabled by default", async () => {
   assert.equal(response.status, 410);
 });
 
+test("customer Telegram messaging endpoints stay disabled even when the old enable flag is set", async () => {
+  const request = new Request("https://orders.example/admin-inbox/api/summary", {
+    method: "GET",
+    headers: { Origin: "https://dolma.cc" },
+  });
+  const response = await worker.fetch(request, {
+    CUSTOMER_BOT_ENABLED: "true",
+    TELEGRAM_BOT_TOKEN: "admin-token",
+    TELEGRAM_CUSTOMER_BOT_TOKEN: "customer-token",
+  });
+  assert.equal(response.status, 410);
+});
+
+test("admin bot replies do not relay messages through the disabled customer bot", async () => {
+  const originalFetch = globalThis.fetch;
+  let telegramCalled = false;
+  globalThis.fetch = async () => {
+    telegramCalled = true;
+    return new Response(JSON.stringify({ ok: true, result: true }), { status: 200 });
+  };
+  try {
+    const request = new Request("https://orders.example/telegram/webhook", {
+      method: "POST",
+      headers: { "X-Telegram-Bot-Api-Secret-Token": "admin-secret", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: {
+          chat: { id: 123 },
+          from: { id: 123 },
+          reply_to_message: { message_id: 456 },
+          text: "رد إداري"
+        }
+      }),
+    });
+    const response = await worker.fetch(request, {
+      TELEGRAM_WEBHOOK_SECRET: "admin-secret",
+      TELEGRAM_CHAT_ID: "123",
+      TELEGRAM_ADMIN_IDS: "123",
+      TELEGRAM_BOT_TOKEN: "admin-token",
+      TELEGRAM_CUSTOMER_BOT_TOKEN: "customer-token",
+    });
+    assert.equal(response.status, 200);
+    assert.equal(telegramCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("scheduled sync keeps the admin bot active and removes only the customer webhook", async () => {
   const calls = [];
   const originalFetch = globalThis.fetch;
