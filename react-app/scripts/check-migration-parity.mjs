@@ -164,7 +164,9 @@ assert.ok(apiConfig.includes('window.location.hostname.endsWith("." + PREVIEW_HO
 assert.ok(apiConfig.includes("dolma-orders.bblaock.workers.dev"), "Production React build must retain the production orders Worker");
 assert.match(orderSubmission, /fetch\(ORDERS_API\s*\+\s*"\/order"/, "Checkout does not use the environment-specific orders API");
 assert.ok(orderSubmission.includes("window.open(\"about:blank\", \"_blank\")"), "Production order submission must start from the WhatsApp-open click");
-assert.ok(orderSubmission.includes("whatsappWindow.location.replace(url)"), "WhatsApp must open only after the order API confirms delivery");
+assert.ok(/whatsappWindow\?\.location\.replace\(url\)/.test(orderSubmission), "Production WhatsApp must open only after the order API confirms delivery");
+assert.ok(orderSubmission.includes("window.location.assign(url)"), "Preview WhatsApp handoff must use same-tab navigation for iOS Safari");
+assert.ok(orderSubmission.indexOf("if (!response.ok || result.ok !== true || !result.orderId)") < orderSubmission.indexOf("window.location.assign(url)"), "Preview WhatsApp must not open before the order API confirms delivery");
 assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
 assert.ok(reactAccount.includes('tw("account-menu-toggle")') && reactAccount.includes('tw("account-menu-drawer")'), "Customer account navigation must stay inside the Tailwind-styled hamburger menu");
 assert.match(accountUtils, /value\s*===\s*"overview"\)\s*return\s*"orders"/, "Customer account must open on order tracking by default");
