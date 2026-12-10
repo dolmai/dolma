@@ -166,7 +166,15 @@ assert.match(orderSubmission, /fetch\(ORDERS_API\s*\+\s*"\/order"/, "Checkout do
 assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
 assert.ok(reactAccount.includes('tw("account-menu-toggle")') && reactAccount.includes('tw("account-menu-drawer")'), "Customer account navigation must stay inside the Tailwind-styled hamburger menu");
 assert.match(accountUtils, /value\s*===\s*"overview"\)\s*return\s*"orders"/, "Customer account must open on order tracking by default");
-assert.ok(reactAccount.includes('ORDERS_API+"/customer/orders?phone="'), "Customer account must query order history by phone");
+assert.ok(reactAccount.includes('ORDERS_API+"/customer/orders/claim"'), "Customer account must claim orders with the six-digit tracking code");
+assert.ok(reactAccount.includes('pattern="[0-9]{6}"'), "Customer account must validate a six-digit tracking code");
+assert.ok(!reactAccount.includes("ordersPhone") && !reactAccount.includes("AccountContactPhone") && !reactAccount.includes("savePhone"), "Customer account must not expose a profile phone number");
+assert.ok(previewOrdersWorker.includes("customer_id IS NULL"), "Preview order claim must atomically reject a second account");
+assert.ok(previewOrdersWorker.includes("FROM orders WHERE customer_id = ?"), "Preview order history must be scoped to the authenticated account");
+assert.ok(!previewOrdersWorker.includes('url.searchParams.get("phone")'), "Preview order history must not be searchable by phone number");
+assert.ok(previewOrdersWorker.includes('padStart(6, "0")'), "New preview order IDs must be six-digit tracking codes");
+const orderReviewModal = await read("../src/components/storefront/OrderReviewModal.tsx");
+assert.ok(orderReviewModal.includes("trackingCode") && orderReviewModal.includes("كود تتبع طلبك"), "Preview checkout must display the six-digit tracking code");
 assert.match(accountOrderCard, /orderStatusDetails\s*:\s*Record<string,\s*\{\s*label:\s*string;\s*icon:\s*ReactNode\s*\}>/, "Customer account is missing Phosphor order status labels and icons");
 assert.ok(!reactAccount.includes("فتح متابعة الطلبات في المتجر"), "Order tracking must be available directly in the customer account");
 assert.ok(reactInbox.includes("isPreviewDeployment"), "Admin inbox must switch to safe demo mode on React preview");
