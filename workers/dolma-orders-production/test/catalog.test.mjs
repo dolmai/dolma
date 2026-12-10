@@ -191,7 +191,7 @@ test("OPTIONS preflight allows browser Authorization header for authenticated ch
 });
 
 
-test("customer tracking bot webhook is disabled by default", async () => {
+test("customer tracking bot webhook stays disabled even when the old enable flag is true", async () => {
   const request = new Request("https://orders.example/telegram/customer-webhook", {
     method: "POST",
     headers: { "X-Telegram-Bot-Api-Secret-Token": "customer-secret" },
@@ -274,7 +274,7 @@ test("scheduled sync keeps the admin bot active and detaches the customer bot we
     });
     await scheduledWork;
     assert.ok(calls.some(url => url.includes("botadmin-token/setWebhook")));
-    assert.ok(calls.some(url => url.includes("botcustomer-token/deleteWebhook"))); 
+    assert.ok(calls.some(url => url.includes("botcustomer-token/deleteWebhook")));
     assert.equal(calls.some(url => url.includes("botcustomer-token/getWebhookInfo")), false);
     assert.equal(calls.some(url => url.includes("botcustomer-token/setWebhook")), false);
   } finally {
