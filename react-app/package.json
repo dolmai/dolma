@@ -12,7 +12,6 @@
     "check:stability": "node scripts/check-project-stability.mjs"
   },
   "dependencies": {
-    "@phosphor-icons/react": "^2.1.10",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "lucide-react": "^0.468.0"
