@@ -38,9 +38,9 @@ export function useOrderSubmission({
   return async function sendOrder(): Promise<void> {
     if (orderSending) return;
 
-    // Open a blank tab synchronously from the customer click so Safari does not block WhatsApp after the API call.
-    const whatsappWindow = isPreviewDeployment ? null : window.open("about:blank", "_blank");
-    if (!isPreviewDeployment && !whatsappWindow) {
+    // Reserve the WhatsApp window synchronously from the click; Safari may block a new window after the API call.
+    const whatsappWindow = window.open("about:blank", "_blank");
+    if (!whatsappWindow) {
       setNotice("تعذر فتح واتساب. اسمح بفتح النوافذ المنبثقة ثم حاول مرة ثانية؛ لم يتم إرسال الطلب.");
       return;
     }
@@ -100,17 +100,19 @@ export function useOrderSubmission({
         throw new Error(result.error || "تعذر تأكيد إرسال الطلب. سلتك محفوظة، حاول مرة ثانية.");
       }
 
+      let message: string;
       if (isPreviewDeployment) {
-        setWhatsappUrl("");
+        // Preview opens only a clearly labelled test draft; it contains no customer data and is never sent automatically.
+        message = "🧪 اختبار معاينة لموقع ست البيت\\nهذا طلب تجريبي فقط، لا يتم اعتماده أو تجهيزه.\\nكود الاختبار: " + String(result.orderId);
       } else {
-        const message = typeof result.orderMessage === "string" ? result.orderMessage : "";
+        message = typeof result.orderMessage === "string" ? result.orderMessage : "";
         if (!message || !message.includes("كود التتبع : " + String(result.orderId))) {
           throw new Error("الخادم ما رجّع تفاصيل الطلب وكود التتبع بصيغة صحيحة. لا تعيد إرسال الطلب قبل مراجعة الإدارة.");
         }
-        const url = "https://wa.me/" + STORE_WHATSAPP_PHONE + "?text=" + encodeURIComponent(message);
-        setWhatsappUrl(url);
-        if (whatsappWindow) whatsappWindow.location.replace(url);
       }
+      const url = "https://wa.me/" + STORE_WHATSAPP_PHONE + "?text=" + encodeURIComponent(message);
+      setWhatsappUrl(url);
+      whatsappWindow.location.replace(url);
 
       setOrderDuplicate(false);
       setTrackingCode(isPreviewDeployment ? String(result.orderId) : "");
