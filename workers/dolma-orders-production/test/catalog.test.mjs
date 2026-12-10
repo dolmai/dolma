@@ -126,6 +126,7 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
     assert.equal(savedOrder[8], 8500);
     assert.match(telegramBody.text, /5,500/);
     assert.match(telegramBody.text, /8,500/);
+    assert.equal(body.customerLink, undefined);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -187,4 +188,54 @@ test("OPTIONS preflight allows browser Authorization header for authenticated ch
   assert.match(response.headers.get("Access-Control-Allow-Methods") || "", /POST/);
   assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /authorization/i);
   assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /content-type/i);
+});
+
+
+test("customer tracking bot webhook is disabled by default", async () => {
+  const request = new Request("https://orders.example/telegram/customer-webhook", {
+    method: "POST",
+    headers: { "X-Telegram-Bot-Api-Secret-Token": "customer-secret" },
+    body: JSON.stringify({ update_id: 1, message: { chat: { id: 123 }, text: "/start" } }),
+  });
+  const response = await worker.fetch(request, {
+    TELEGRAM_CUSTOMER_BOT_TOKEN: "customer-token",
+    TELEGRAM_CUSTOMER_WEBHOOK_SECRET: "customer-secret",
+  });
+  assert.equal(response.status, 410);
+});
+
+test("scheduled sync keeps the admin bot active and removes only the customer webhook", async () => {
+  const calls = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const target = String(url);
+    calls.push(target);
+    if (target.includes("botcustomer-token/getWebhookInfo")) {
+      return new Response(JSON.stringify({
+        ok: true,
+        result: { url: "https://dolma-orders.bblaock.workers.dev/telegram/customer-webhook" },
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return new Response(JSON.stringify({ ok: true, result: true }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+  try {
+    let scheduledWork;
+    worker.scheduled({}, {
+      TELEGRAM_BOT_TOKEN: "admin-token",
+      TELEGRAM_CHAT_ID: "123",
+      TELEGRAM_WEBHOOK_SECRET: "admin-secret",
+      TELEGRAM_CUSTOMER_BOT_TOKEN: "customer-token",
+    }, {
+      waitUntil(promise) { scheduledWork = promise; },
+    });
+    await scheduledWork;
+    assert.ok(calls.some(url => url.includes("botadmin-token/setWebhook")));
+    assert.ok(calls.some(url => url.includes("botcustomer-token/deleteWebhook")));
+    assert.equal(calls.some(url => url.includes("botcustomer-token/setWebhook")), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
