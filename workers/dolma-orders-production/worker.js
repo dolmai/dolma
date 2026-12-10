@@ -2302,7 +2302,7 @@ async function syncCustomerOrderStatus(env, order) {
 }
 
 async function handleAdminMessage(env, message) {
-  if (!dbReady(env)) return;
+  if (!customerBotEnabled() || !dbReady(env)) return;
   const adminIds = String(env.TELEGRAM_ADMIN_IDS || "").split(",").map((value) => value.trim()).filter(Boolean);
   if (String(message.chat && message.chat.id) !== String(env.TELEGRAM_CHAT_ID) || !adminIds.includes(String(message.from && message.from.id))) return;
 
@@ -2824,6 +2824,9 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith("/admin-inbox/api/")) {
+      if (!customerBotEnabled()) {
+        return new Response("Customer Telegram messaging disabled", { status: 410 });
+      }
       return handleAdminInboxApi(request, env, origin, url);
     }
 
@@ -2860,6 +2863,9 @@ export default {
     }
 
     if (url.pathname === "/admin/customer-webhook-info") {
+      if (!customerBotEnabled()) {
+        return new Response("Customer bot disabled", { status: 410 });
+      }
       return handleCustomerWebhookInfo(request, env);
     }
 
