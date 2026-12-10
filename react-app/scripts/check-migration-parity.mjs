@@ -165,7 +165,6 @@ assert.ok(apiConfig.includes("dolma-orders.bblaock.workers.dev"), "Production Re
 assert.match(orderSubmission, /fetch\(ORDERS_API\s*\+\s*"\/order"/, "Checkout does not use the environment-specific orders API");
 assert.ok(orderSubmission.includes('isPreviewDeployment ? "" : await getTurnstileToken("checkout")'), "Preview checkout must not wait for a Turnstile token that its isolated Worker does not validate");
 assert.ok(orderSubmission.includes("response.text()") && orderSubmission.includes("20000"), "Checkout timeout must cover the complete API response body");
-assert.ok(orderReviewModal.includes("submissionError: string") && orderReviewModal.includes("role=\"alert\"") && reactStore.includes("submissionError={notice}"), "Checkout failures must be visible inside the active review dialog");
 assert.ok(!orderSubmission.includes("window.open(") && !orderSubmission.includes("window.location.assign("), "WhatsApp must not rely on scripted navigation after an async request");
 assert.ok(orderSubmission.includes("setWhatsappUrl(url)") && orderSubmission.includes("setOrderSuccess(true)"), "Successful checkout must expose the WhatsApp URL on the success screen");
 assert.ok(orderSubmission.indexOf("if (!response.ok || result.ok !== true || !result.orderId)") < orderSubmission.indexOf("setWhatsappUrl(url)"), "WhatsApp handoff must be prepared only after the order API confirms delivery");
@@ -180,6 +179,7 @@ assert.ok(previewOrdersWorker.includes("FROM orders WHERE customer_id = ?"), "Pr
 assert.ok(!previewOrdersWorker.includes('url.searchParams.get("phone")'), "Preview order history must not be searchable by phone number");
 assert.ok(previewOrdersWorker.includes('padStart(6, "0")'), "New preview order IDs must be six-digit tracking codes");
 const orderReviewModal = await read("../src/components/storefront/OrderReviewModal.tsx");
+assert.ok(orderReviewModal.includes("submissionError: string") && orderReviewModal.includes("role=\"alert\"") && reactStore.includes("submissionError={notice}"), "Checkout failures must be visible inside the active review dialog");
 assert.ok(orderReviewModal.includes("whatsappUrl: string") && orderReviewModal.includes('href={whatsappUrl}') && orderReviewModal.includes("checkout-v3__success-whatsapp"), "Success screen must expose WhatsApp through a user-tapped anchor");
 assert.ok(orderReviewModal.includes('whatsapp://send?phone=') && orderReviewModal.includes('&text=') && orderReviewModal.includes("toWhatsAppAppUrl(whatsappUrl)") && orderReviewModal.includes("فتح تطبيق واتساب") && orderReviewModal.includes('href={whatsappUrl}'), "Checkout must provide a correctly encoded native WhatsApp app link and browser fallback");
 assert.ok(orderReviewModal.includes("trackingCode") && orderReviewModal.includes("كود تتبع طلبك"), "Preview checkout must display the six-digit tracking code");
