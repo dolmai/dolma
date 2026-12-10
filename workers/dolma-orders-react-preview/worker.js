@@ -26,13 +26,12 @@ const sha256 = async (value) => {
 const money = (value) => Number(value || 0).toLocaleString("en-US");
 
 async function applyRateLimit(db, key, limit) {
-  const row = await db.prepare("SELECT count FROM customer_rate WHERE chat_id = ?").bind(key).first();
-  if (Number(row?.count || 0) >= limit) return false;
-  await db.prepare(
+  const row = await db.prepare(
     "INSERT INTO customer_rate(chat_id, window_start, count) VALUES(?, ?, 1) " +
-    "ON CONFLICT(chat_id) DO UPDATE SET count = customer_rate.count + 1, window_start = excluded.window_start"
-  ).bind(key, new Date().toISOString()).run();
-  return true;
+    "ON CONFLICT(chat_id) DO UPDATE SET count = customer_rate.count + 1, window_start = excluded.window_start " +
+    "WHERE customer_rate.count < ? RETURNING count"
+  ).bind(key, new Date().toISOString(), limit).first();
+  return Boolean(row);
 }
 
 async function listPreviewCatalog(request, env, origin) {
@@ -77,6 +76,39 @@ async function listPreviewCatalog(request, env, origin) {
   }));
   return json({ ok: true, categories, products, preview: true }, 200, origin);
 }
+async function allocatePreviewOrderCode(db) {
+  const value = new Uint32Array(1);
+  const limit = 0x100000000 - (0x100000000 % 1000000);
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    do { crypto.getRandomValues(value); } while (value[0] >= limit);
+    const code = String(value[0] % 1000000).padStart(6, "0");
+    const existing = await db.prepare("SELECT id FROM orders WHERE id = ?").bind(code).first();
+    if (!existing) return code;
+  }
+  throw new Error("Unable to allocate a unique six-digit preview order code");
+}
+
+async function authenticatePreviewCustomer(request, env) {
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!/^[a-f0-9]{64}$/i.test(token) || !env.AUTH_API) return null;
+  let authUrl;
+  try {
+    authUrl = new URL(env.AUTH_API);
+    if (authUrl.protocol !== "https:" || authUrl.hostname !== "dolma-customer-auth-preview.bblaock.workers.dev") return null;
+  } catch { return null; }
+  try {
+    const response = await fetch(authUrl.origin + "/api/auth/me", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "Origin": PREVIEW_ORIGIN },
+      body: "{}"
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const id = String(data?.customer?.id || "");
+    return /^[a-f0-9-]{16,64}$/i.test(id) ? id : null;
+  } catch { return null; }
+}
+
 async function createPreviewOrder(request, env, origin) {
   if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405, origin);
   const raw = await request.text();
@@ -158,7 +190,9 @@ async function createPreviewOrder(request, env, origin) {
     return json({ ok: false, error: "Duplicate order" }, 409, origin);
   }
 
-  const orderId = "PREVIEW-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+  let orderId;
+  try { orderId = await allocatePreviewOrderCode(env.DB); }
+  catch { return json({ ok: false, error: "تعذر إنشاء كود تتبع فريد. حاول مرة ثانية." }, 503, origin); }
   try {
     await env.DB.prepare(
       "INSERT INTO orders(id,status,customer_id,customer_name,customer_phone,customer_address,area,lines_json,subtotal,delivery_fee,total,admin_chat_id,admin_message_id) " +
@@ -183,20 +217,49 @@ async function createPreviewOrder(request, env, origin) {
   return json({ ok: true, orderId, preview: true }, 200, origin);
 }
 
-async function listPreviewOrders(request, env, origin, url) {
-  if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405, origin);
-  const phone = normalizePhone(url.searchParams.get("phone"));
-  if (!/^07[0-9]{9}$/.test(phone)) {
-    return json({ ok: false, error: "Invalid Iraqi phone number" }, 400, origin);
+async function claimPreviewOrder(request, env, origin) {
+  if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405, origin);
+  const customerId = await authenticatePreviewCustomer(request, env);
+  if (!customerId) return json({ ok: false, error: "سجّل دخولك أولاً حتى تربط الطلب بحسابك." }, 401, origin);
+  let body;
+  try { body = await request.json(); } catch { return json({ ok: false, error: "بيانات غير صالحة." }, 400, origin); }
+  const code = String(body?.code || "").replace(/\D/g, "");
+  if (!/^\d{6}$/.test(code)) return json({ ok: false, error: "كود التتبع لازم يتكوّن من 6 أرقام." }, 400, origin);
+  const date = new Date().toISOString().slice(0, 10);
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const ipKey = "preview-claim-ip:" + date + ":" + await sha256(ip);
+  const customerKey = "preview-claim-customer:" + date + ":" + customerId;
+  if (!(await applyRateLimit(env.DB, ipKey, 12)) || !(await applyRateLimit(env.DB, customerKey, 20))) {
+    return json({ ok: false, error: "محاولات كثيرة. حاول مرة ثانية باچر." }, 429, origin);
   }
+  const order = await env.DB.prepare("SELECT id, customer_id FROM orders WHERE id = ?").bind(code).first();
+  if (!order) return json({ ok: false, error: "كود التتبع غير صحيح أو الطلب غير موجود." }, 404, origin);
+  if (order.customer_id && String(order.customer_id) !== customerId) {
+    return json({ ok: false, error: "هذا الرقم مربوط بحساب ثاني ولا يمكن تتبعه من حسابك." }, 409, origin);
+  }
+  if (String(order.customer_id || "") === customerId) {
+    return json({ ok: true, linked: true, message: "هذا الطلب مربوط بحسابك من قبل." }, 200, origin);
+  }
+  const updated = await env.DB.prepare(
+    "UPDATE orders SET customer_id = ? WHERE id = ? AND customer_id IS NULL"
+  ).bind(customerId, code).run();
+  if (Number(updated.meta?.changes || 0) !== 1) {
+    const latest = await env.DB.prepare("SELECT customer_id FROM orders WHERE id = ?").bind(code).first();
+    if (String(latest?.customer_id || "") !== customerId) {
+      return json({ ok: false, error: "هذا الرقم مربوط بحساب ثاني ولا يمكن تتبعه من حسابك." }, 409, origin);
+    }
+  }
+  return json({ ok: true, linked: true, message: "تم ربط الطلب بحسابك بنجاح." }, 200, origin);
+}
 
-  const local = phone.slice(1);
-  const variants = [phone, local, "964" + local, "+964" + local];
+async function listPreviewOrders(request, env, origin) {
+  if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405, origin);
+  const customerId = await authenticatePreviewCustomer(request, env);
+  if (!customerId) return json({ ok: false, error: "سجّل دخولك حتى تشوف طلباتك." }, 401, origin);
   const result = await env.DB.prepare(
     "SELECT id, status, lines_json, subtotal, delivery_fee, total, created_at " +
-    "FROM orders WHERE customer_phone IN (?, ?, ?, ?) ORDER BY created_at DESC LIMIT 10"
-  ).bind(...variants).all();
-
+    "FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 50"
+  ).bind(customerId).all();
   const orders = (result.results || []).map((order) => {
     let items = [];
     try {
@@ -204,16 +267,11 @@ async function listPreviewOrders(request, env, origin, url) {
       if (Array.isArray(parsed)) items = parsed.filter((line) => typeof line === "string").slice(0, 25);
     } catch { items = []; }
     return {
-      id: String(order.id || ""),
-      status: String(order.status || "new"),
-      items,
-      subtotal: Number(order.subtotal || 0),
-      deliveryFee: Number(order.delivery_fee || 0),
-      total: Number(order.total || 0),
-      createdAt: String(order.created_at || "")
+      id: String(order.id || ""), status: String(order.status || "new"), items,
+      subtotal: Number(order.subtotal || 0), deliveryFee: Number(order.delivery_fee || 0),
+      total: Number(order.total || 0), createdAt: String(order.created_at || "")
     };
   });
-
   return json({ ok: true, orders, preview: true }, 200, origin);
 }
 
@@ -240,7 +298,8 @@ export default {
     if (!env.DB) return json({ ok: false, error: "Preview database unavailable" }, 503, origin);
     if (url.pathname === "/catalog") return listPreviewCatalog(request, env, origin);
     if (url.pathname === "/order") return createPreviewOrder(request, env, origin);
-    if (url.pathname === "/customer/orders") return listPreviewOrders(request, env, origin, url);
+    if (url.pathname === "/customer/orders/claim") return claimPreviewOrder(request, env, origin);
+    if (url.pathname === "/customer/orders") return listPreviewOrders(request, env, origin);
     return json({ ok: false, error: "Not found" }, 404, origin);
   }
 };
