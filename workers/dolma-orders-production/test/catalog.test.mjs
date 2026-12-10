@@ -252,7 +252,7 @@ test("admin bot replies do not relay messages through the disabled customer bot"
   }
 });
 
-test("scheduled sync keeps the admin bot active and removes only the customer webhook", async () => {
+test("scheduled sync keeps the admin bot active and detaches the customer bot webhook", async () => {
   const calls = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
