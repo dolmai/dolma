@@ -230,18 +230,20 @@ export default function OrderReviewModal({
                   <button type="button" className="checkout-v3__primary" id="review-confirm" onClick={() => setFinalConfirmation(true)}><Check size={18} /> متابعة للتأكيد</button>
                 </div>
               ) : (
-                {submissionError && !orderSending && (
-                <div className="checkout-v3__validation" role="alert" aria-live="assertive">
-                  <AlertTriangle size={17} aria-hidden="true" />
-                  <span>{submissionError}</span>
-                </div>
-              )}
-              <div className="checkout-v3__footer-actions">
+                <>
+                  {submissionError && !orderSending && (
+                    <div className="checkout-v3__validation" role="alert" aria-live="assertive">
+                      <AlertTriangle size={17} aria-hidden="true" />
+                      <span>{submissionError}</span>
+                    </div>
+                  )}
+                  <div className="checkout-v3__footer-actions">
                   <button type="button" className="checkout-v3__secondary" onClick={() => setFinalConfirmation(false)}>رجوع للمراجعة</button>
                   <button type="button" className="checkout-v3__primary" id="final-confirmation-send" disabled={orderSending} onClick={onSend}>
                     {orderSending ? <><LoaderCircle className="checkout-v3__spinner" size={18} /> {isPreviewDeployment ? "جاري حفظ الطلب التجريبي" : "جاري إرسال الطلب للإدارة"}</> : <><WhatsAppMark /> إرسال واتساب</>}
                   </button>
-                </div>
+                  </div>
+                </>
               )}
               <p className="checkout-v3__footer-note"><ShieldCheck size={14} /> {isPreviewDeployment ? "بيئة اختبار منفصلة — لن يصل الطلب إلى المطبخ." : "راجع بياناتك قبل التأكيد النهائي."}</p>
             </footer>
