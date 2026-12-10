@@ -37,6 +37,7 @@ type Props = {
   isPreviewDeployment: boolean;
   trackingCode: string;
   whatsappUrl: string;
+  submissionError: string;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
   onSend: () => void | Promise<void>;
 };
@@ -60,6 +61,7 @@ export default function OrderReviewModal({
   isPreviewDeployment,
   trackingCode,
   whatsappUrl,
+  submissionError,
   setWhatsappUrl,
   onSend,
 }: Props) {
@@ -228,7 +230,13 @@ export default function OrderReviewModal({
                   <button type="button" className="checkout-v3__primary" id="review-confirm" onClick={() => setFinalConfirmation(true)}><Check size={18} /> متابعة للتأكيد</button>
                 </div>
               ) : (
-                <div className="checkout-v3__footer-actions">
+                {submissionError && !orderSending && (
+                <div className="checkout-v3__validation" role="alert" aria-live="assertive">
+                  <AlertTriangle size={17} aria-hidden="true" />
+                  <span>{submissionError}</span>
+                </div>
+              )}
+              <div className="checkout-v3__footer-actions">
                   <button type="button" className="checkout-v3__secondary" onClick={() => setFinalConfirmation(false)}>رجوع للمراجعة</button>
                   <button type="button" className="checkout-v3__primary" id="final-confirmation-send" disabled={orderSending} onClick={onSend}>
                     {orderSending ? <><LoaderCircle className="checkout-v3__spinner" size={18} /> {isPreviewDeployment ? "جاري حفظ الطلب التجريبي" : "جاري إرسال الطلب للإدارة"}</> : <><WhatsAppMark /> إرسال واتساب</>}
