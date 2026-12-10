@@ -138,7 +138,7 @@ export default function OrderReviewModal({
                 <div className="checkout-v3__whatsapp-actions">
                   <a
                     className="checkout-v3__success-whatsapp"
-                    href={whatsappUrl.replace("https://wa.me/", "whatsapp://send?phone=")}
+                    href={toWhatsAppAppUrl(whatsappUrl)}
                   >
                     <MessageCircle size={18} />
                     {isPreviewDeployment ? "فتح تطبيق واتساب — رسالة اختبار" : "فتح تطبيق واتساب"}
@@ -254,4 +254,16 @@ function WhatsAppMark() {
 
 function StoreMark() {
   return <Sprout size={18} aria-hidden="true" />;
+}
+
+
+function toWhatsAppAppUrl(whatsappUrl: string): string {
+  try {
+    const source = new URL(whatsappUrl);
+    const phone = source.pathname.replace(/^\/+/, "");
+    const text = source.searchParams.get("text") || "";
+    return "whatsapp://send?phone=" + encodeURIComponent(phone) + "&text=" + encodeURIComponent(text);
+  } catch {
+    return "";
+  }
 }
