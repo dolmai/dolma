@@ -93,30 +93,9 @@ export function useOrderSubmission({
       }
 
       const message = [
-        "*طلب جديد إلى دولمة ست البيت*",
-        "━━━━━━━━━━━━━━━━━━━━",
-        "",
-        "*معلومات الزبون:*",
-        `الاسم: ${customer.name}`,
-        `رقم الهاتف: ${payload.customer.phone}`,
-        `العنوان: ${customer.address}`,
-        `منطقة التوصيل: ${payload.area}`,
-        ...(customer.note ? [`ملاحظة الزبون: ${customer.note}`] : []),
-        "━━━━━━━━━━━━━━━━━━━━",
-        "",
-        "*تفاصيل الطلب:*",
-        ...cart.map((item, index) => {
-          const product = products.find(candidate => candidate.id === item.productId);
-          if (!product) return `${index + 1}. صنف غير متاح × ${item.quantity}`;
-          return `${index + 1}. ${product.name} × ${item.quantity} = ${money(product.price * item.quantity)}`;
-        }),
-        "",
-        `*مجموع الأصناف: ${money(subtotal)}*`,
-        `أجور التوصيل: ${money(delivery)}`,
-        `*المجموع النهائي: ${money(subtotal + delivery)}*`,
-        "━━━━━━━━━━━━━━━━━━━━",
-        `رقم الطلب: ${result.orderId}`,
-        "يرجى تأكيد استلام الطلب.",
+        "السلام عليكم، قدمت طلباً من موقع ست البيت.",
+        "وصلت نسخة الطلب الأصلية إلى نظام الإدارة.",
+        "أرجو التواصل معي لتأكيد الاستلام والتوصيل.",
       ].join("\n");
 
       if (isPreviewDeployment) {
