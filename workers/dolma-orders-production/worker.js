@@ -81,15 +81,10 @@ function jsonResponse(data, status, origin) {
 
 function formatOrderMessage(order) {
   const lines = [
-    STATUS_LABELS.new,
-    ""
-  ];
-
-  if (order.code) {
-    lines.push(`🔖 #${order.code}`, "");
-  }
-
-  lines.push(
+    "📌 طلب جديد",
+    "",
+    `🔖 كود التتبع : ${order.code}`,
+    "",
     "👤 معلومات العميل",
     `الاسم: ${order.name}`,
     `الهاتف: ${order.phone}`,
@@ -97,9 +92,9 @@ function formatOrderMessage(order) {
     "📍 التوصيل",
     `العنوان: ${order.address}`,
     `المنطقة: ${order.area || "غير محددة"}`,
-    "",
+    "________________",
     "🧾 تفاصيل الطلب"
-  );
+  ];
 
   for (const line of order.lines) {
     lines.push(`• ${line}`);
@@ -109,10 +104,10 @@ function formatOrderMessage(order) {
     lines.push("", "📝 ملاحظة الزبون", order.note);
   }
 
-  lines.push("");
+  lines.push("________________");
   lines.push(`المجموع الفرعي: ${money(order.subtotal)} د.ع`);
   lines.push(`أجور التوصيل: ${money(order.deliveryFee)} د.ع`);
-  lines.push(`الإجمالي: ${money(order.total)} د.ع`);
+  lines.push(`*الإجمالي: ${money(order.total)} د.ع*`);
 
   return lines.join("\n");
 }
@@ -1096,7 +1091,8 @@ async function handleOrder(request, env, origin, url) {
 
     return jsonResponse({
       ok: true,
-      orderId: orderCode
+      orderId: orderCode,
+      orderMessage: text
     }, 200, origin);
   } catch {
     await clearRateKey(env, duplicateKey);
@@ -1116,22 +1112,21 @@ function customerBotEnabled() {
 const CUSTOMER_WEBHOOK_PATH = "/telegram/customer-webhook";
 const CUSTOMER_WEBHOOK_TARGET = "https://dolma-orders.bblaock.workers.dev" + CUSTOMER_WEBHOOK_PATH;
 
-const ORDER_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const ORDER_CODE_LENGTH = 6;
 
 const CUSTOMER_RATE_LIMIT = 30;
 const CUSTOMER_RATE_WINDOW_MS = 60 * 60 * 1000;
 
 function newOrderCode() {
-  const bytes = new Uint8Array(ORDER_CODE_LENGTH);
-  crypto.getRandomValues(bytes);
-  let out = "";
+  const value = new Uint32Array(1);
+  const range = 0x100000000;
+  const limit = range - (range % 1000000);
 
-  for (let i = 0; i < ORDER_CODE_LENGTH; i += 1) {
-    out += ORDER_CODE_ALPHABET[bytes[i] % ORDER_CODE_ALPHABET.length];
-  }
+  do {
+    crypto.getRandomValues(value);
+  } while (value[0] >= limit);
 
-  return out;
+  return String(value[0] % 1000000).padStart(ORDER_CODE_LENGTH, "0");
 }
 
 function isoNow() {
