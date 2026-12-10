@@ -38,9 +38,10 @@ export function useOrderSubmission({
   return async function sendOrder(): Promise<void> {
     if (orderSending) return;
 
-    // Reserve the WhatsApp window synchronously from the click; Safari may block a new window after the API call.
-    const whatsappWindow = window.open("about:blank", "_blank");
-    if (!whatsappWindow) {
+    // iOS Safari can leave an asynchronously redirected blank popup stranded.
+    // Preview uses same-tab navigation after the test order is saved; production keeps its existing popup handoff.
+    const whatsappWindow = isPreviewDeployment ? null : window.open("about:blank", "_blank");
+    if (!isPreviewDeployment && !whatsappWindow) {
       setNotice("تعذر فتح واتساب. اسمح بفتح النوافذ المنبثقة ثم حاول مرة ثانية؛ لم يتم إرسال الطلب.");
       return;
     }
@@ -112,7 +113,12 @@ export function useOrderSubmission({
       }
       const url = "https://wa.me/" + STORE_WHATSAPP_PHONE + "?text=" + encodeURIComponent(message);
       setWhatsappUrl(url);
-      whatsappWindow.location.replace(url);
+      if (isPreviewDeployment) {
+        // Navigate the current Safari tab so iOS can hand off directly to the WhatsApp app.
+        window.location.assign(url);
+        return;
+      }
+      whatsappWindow?.location.replace(url);
 
       setOrderDuplicate(false);
       setTrackingCode(isPreviewDeployment ? String(result.orderId) : "");
