@@ -100,15 +100,13 @@ export function useOrderSubmission({
         throw new Error(result.error || "تعذر تأكيد إرسال الطلب. سلتك محفوظة، حاول مرة ثانية.");
       }
 
-      const message = [
-        "السلام عليكم، قدمت طلباً من موقع ست البيت.",
-        "وصلت نسخة الطلب الأصلية إلى نظام الإدارة.",
-        "أرجو التواصل معي لتأكيد الاستلام والتوصيل.",
-      ].join("\n");
-
       if (isPreviewDeployment) {
         setWhatsappUrl("");
       } else {
+        const message = typeof result.orderMessage === "string" ? result.orderMessage : "";
+        if (!message || !message.includes("كود التتبع : " + String(result.orderId))) {
+          throw new Error("الخادم ما رجّع تفاصيل الطلب وكود التتبع بصيغة صحيحة. لا تعيد إرسال الطلب قبل مراجعة الإدارة.");
+        }
         const url = "https://api.whatsapp.com/send?phone=" + STORE_WHATSAPP_PHONE + "&text=" + encodeURIComponent(message);
         setWhatsappUrl(url);
         if (whatsappWindow) whatsappWindow.location.replace(url);
