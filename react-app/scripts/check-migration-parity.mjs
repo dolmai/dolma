@@ -177,7 +177,7 @@ assert.ok(!previewOrdersWorker.includes('url.searchParams.get("phone")'), "Previ
 assert.ok(previewOrdersWorker.includes('padStart(6, "0")'), "New preview order IDs must be six-digit tracking codes");
 const orderReviewModal = await read("../src/components/storefront/OrderReviewModal.tsx");
 assert.ok(orderReviewModal.includes("trackingCode") && orderReviewModal.includes("كود تتبع طلبك"), "Preview checkout must display the six-digit tracking code");
-assert.ok(orderReviewModal.includes("فتح واتساب وإرسال الطلب"), "Production checkout must clearly label the final WhatsApp send action");
+assert.ok(orderReviewModal.includes("فتح وإرسال في واتساب"), "Production checkout must clearly label the final WhatsApp send action");
 assert.ok(orderReviewModal.includes("تم إرسال الطلب للإدارة، وفتحنا واتساب"), "Success screen must confirm the admin handoff and WhatsApp launch");
 assert.match(accountOrderCard, /orderStatusDetails\s*:\s*Record<string,\s*\{\s*label:\s*string;\s*icon:\s*ReactNode\s*\}>/, "Customer account is missing Phosphor order status labels and icons");
 assert.ok(!reactAccount.includes("فتح متابعة الطلبات في المتجر"), "Order tracking must be available directly in the customer account");
