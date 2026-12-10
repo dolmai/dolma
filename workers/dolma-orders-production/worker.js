@@ -1108,9 +1108,9 @@ async function handleOrder(request, env, origin, url) {
 // Customer bot — additive only. No admin code path is modified.
 // ---------------------------------------------------------------------------
 
-// Customer-facing Telegram bot is disabled by default. Set CUSTOMER_BOT_ENABLED=true to re-enable it.
-function customerBotEnabled(env) {
-  return Boolean(env && env.CUSTOMER_BOT_ENABLED === "true");
+// Customer-facing Telegram bot is intentionally disabled. The admin bot remains active.
+function customerBotEnabled() {
+  return false;
 }
 
 const CUSTOMER_WEBHOOK_PATH = "/telegram/customer-webhook";
@@ -2448,14 +2448,7 @@ async function disableCustomerWebhook(env) {
   if (!token) return;
 
   try {
-    const info = await telegramGet(env, "getWebhookInfo", token);
-    const current = info && info.ok && info.result && typeof info.result.url === "string"
-      ? info.result.url
-      : "";
-
-    // Only remove the webhook this Worker previously installed; never alter an unknown endpoint.
-    if (current !== CUSTOMER_WEBHOOK_TARGET) return;
-
+    // Remove any webhook attached to the customer bot without deleting the bot or dropping queued updates.
     const deleted = await telegram(env, "deleteWebhook", {
       drop_pending_updates: false
     }, token);
