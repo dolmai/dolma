@@ -1105,7 +1105,7 @@ async function handleOrder(request, env, origin, url) {
 }
 
 // ---------------------------------------------------------------------------
-// Customer bot — additive only. No admin code path is modified.
+// Customer bot — retained but hard-disabled; admin order management stays on the separate admin bot.
 // ---------------------------------------------------------------------------
 
 // Customer-facing Telegram bot is intentionally disabled. The admin bot remains active.
