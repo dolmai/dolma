@@ -163,6 +163,9 @@ assert.ok(apiConfig.includes("dolma-orders-react-preview.bblaock.workers.dev"), 
 assert.ok(apiConfig.includes('window.location.hostname.endsWith("." + PREVIEW_HOST)'), "Cloudflare preview subdomains must stay on isolated preview APIs");
 assert.ok(apiConfig.includes("dolma-orders.bblaock.workers.dev"), "Production React build must retain the production orders Worker");
 assert.match(orderSubmission, /fetch\(ORDERS_API\s*\+\s*"\/order"/, "Checkout does not use the environment-specific orders API");
+assert.ok(orderSubmission.includes('isPreviewDeployment ? "" : await getTurnstileToken("checkout")'), "Preview checkout must not wait for a Turnstile token that its isolated Worker does not validate");
+assert.ok(orderSubmission.includes("response.text()") && orderSubmission.includes("20000"), "Checkout timeout must cover the complete API response body");
+assert.ok(orderReviewModal.includes("submissionError: string") && orderReviewModal.includes("role=\"alert\"") && reactStore.includes("submissionError={notice}"), "Checkout failures must be visible inside the active review dialog");
 assert.ok(!orderSubmission.includes("window.open(") && !orderSubmission.includes("window.location.assign("), "WhatsApp must not rely on scripted navigation after an async request");
 assert.ok(orderSubmission.includes("setWhatsappUrl(url)") && orderSubmission.includes("setOrderSuccess(true)"), "Successful checkout must expose the WhatsApp URL on the success screen");
 assert.ok(orderSubmission.indexOf("if (!response.ok || result.ok !== true || !result.orderId)") < orderSubmission.indexOf("setWhatsappUrl(url)"), "WhatsApp handoff must be prepared only after the order API confirms delivery");
