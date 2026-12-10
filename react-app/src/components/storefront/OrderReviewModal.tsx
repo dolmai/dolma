@@ -135,10 +135,18 @@ export default function OrderReviewModal({
                 <div className="checkout-v3__success-contact"><MessageCircle size={17} /> الطلب محفوظ. اضغط الرابط أدناه حتى توصل تفاصيله للإدارة.</div>
               )}
               {!orderDuplicate && whatsappUrl && (
-                <a className="checkout-v3__success-whatsapp" href={whatsappUrl}>
-                  <MessageCircle size={18} />
-                  {isPreviewDeployment ? "فتح رسالة اختبار في واتساب — لا ترسلها" : "فتح واتساب وإرسال الطلب"}
-                </a>
+                <div className="checkout-v3__whatsapp-actions">
+                  <a
+                    className="checkout-v3__success-whatsapp"
+                    href={whatsappUrl.replace("https://wa.me/", "whatsapp://send?phone=")}
+                  >
+                    <MessageCircle size={18} />
+                    {isPreviewDeployment ? "فتح تطبيق واتساب — رسالة اختبار" : "فتح تطبيق واتساب"}
+                  </a>
+                  <a className="checkout-v3__whatsapp-fallback" href={whatsappUrl}>
+                    إذا ما فتح التطبيق، افتح واتساب عبر المتصفح
+                  </a>
+                </div>
               )}
               <button type="button" className="checkout-v3__primary checkout-v3__success-home" id="review-success-close" onClick={closeSuccess}>
                 <ArrowRight size={18} /> رجوع للموقع
