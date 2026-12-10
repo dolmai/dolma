@@ -42,10 +42,14 @@ export function useOrderSubmission({
 
     setLastRemovedCartItem(null);
     setTrackingCode("");
+    setNotice("");
     setOrderSending(true);
 
     try {
-      const turnstileToken = await getTurnstileToken("checkout");
+      // The isolated preview Worker does not validate Turnstile; avoid making
+      // preview checkout depend on a browser challenge that it never consumes.
+      // Production continues to require a fresh Cloudflare Turnstile token.
+      const turnstileToken = isPreviewDeployment ? "" : await getTurnstileToken("checkout");
       const payload = {
         turnstileToken,
         customer: {
@@ -62,8 +66,11 @@ export function useOrderSubmission({
       };
 
       const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 15000);
+      // Keep the timeout active through response-body parsing, not only until
+      // the server sends its headers.
+      const timeout = window.setTimeout(() => controller.abort(), 20000);
       let response: Response;
+      let result: Record<string, unknown>;
       try {
         response = await fetch(ORDERS_API + "/order", {
           method: "POST",
@@ -73,11 +80,15 @@ export function useOrderSubmission({
           body: JSON.stringify(payload),
           signal: controller.signal,
         });
+        const responseText = await response.text();
+        try {
+          result = responseText ? JSON.parse(responseText) as Record<string, unknown> : {};
+        } catch {
+          throw new Error("خادم الطلبات رجّع استجابة غير مفهومة (HTTP " + response.status + ").");
+        }
       } finally {
         window.clearTimeout(timeout);
       }
-
-      const result = await response.json().catch(() => ({}));
       if (response.status === 409) {
         setCart([]);
         setLastRemovedCartItem(null);
@@ -90,7 +101,8 @@ export function useOrderSubmission({
       }
 
       if (!response.ok || result.ok !== true || !result.orderId) {
-        throw new Error(result.error || "تعذر تأكيد إرسال الطلب. سلتك محفوظة، حاول مرة ثانية.");
+        const serverMessage = typeof result.error === "string" ? result.error : "";
+        throw new Error(serverMessage || "تعذر تأكيد إرسال الطلب (HTTP " + response.status + "). سلتك محفوظة، حاول مرة ثانية.");
       }
 
       let message: string;
@@ -116,7 +128,9 @@ export function useOrderSubmission({
       setNotice(
         error instanceof DOMException && error.name === "AbortError"
           ? "انتهت مهلة الاتصال. سلتك محفوظة، حاول مرة ثانية."
-          : error instanceof Error ? error.message : "تعذر إرسال الطلب.",
+          : error instanceof TypeError
+            ? "تعذر الاتصال بخادم الطلبات. تحقق من الإنترنت وحاول مرة ثانية."
+            : error instanceof Error ? error.message : "تعذر إرسال الطلب.",
       );
     } finally {
       setOrderSending(false);
