@@ -200,6 +200,7 @@ test("customer tracking bot webhook is disabled by default", async () => {
   const response = await worker.fetch(request, {
     TELEGRAM_CUSTOMER_BOT_TOKEN: "customer-token",
     TELEGRAM_CUSTOMER_WEBHOOK_SECRET: "customer-secret",
+    CUSTOMER_BOT_ENABLED: "true",
   });
   assert.equal(response.status, 410);
 });
@@ -213,7 +214,7 @@ test("scheduled sync keeps the admin bot active and removes only the customer we
     if (target.includes("botcustomer-token/getWebhookInfo")) {
       return new Response(JSON.stringify({
         ok: true,
-        result: { url: "https://dolma-orders.bblaock.workers.dev/telegram/customer-webhook" },
+        result: { url: "https://another-service.example/customer-webhook" },
       }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
     return new Response(JSON.stringify({ ok: true, result: true }), {
