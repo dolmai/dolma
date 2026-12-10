@@ -163,6 +163,8 @@ assert.ok(apiConfig.includes("dolma-orders-react-preview.bblaock.workers.dev"), 
 assert.ok(apiConfig.includes('window.location.hostname.endsWith("." + PREVIEW_HOST)'), "Cloudflare preview subdomains must stay on isolated preview APIs");
 assert.ok(apiConfig.includes("dolma-orders.bblaock.workers.dev"), "Production React build must retain the production orders Worker");
 assert.match(orderSubmission, /fetch\(ORDERS_API\s*\+\s*"\/order"/, "Checkout does not use the environment-specific orders API");
+assert.ok(orderSubmission.includes("window.open(\"about:blank\", \"_blank\")"), "Production order submission must start from the WhatsApp-open click");
+assert.ok(orderSubmission.includes("whatsappWindow.location.replace(url)"), "WhatsApp must open only after the order API confirms delivery");
 assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
 assert.ok(reactAccount.includes('tw("account-menu-toggle")') && reactAccount.includes('tw("account-menu-drawer")'), "Customer account navigation must stay inside the Tailwind-styled hamburger menu");
 assert.match(accountUtils, /value\s*===\s*"overview"\)\s*return\s*"orders"/, "Customer account must open on order tracking by default");
@@ -175,6 +177,8 @@ assert.ok(!previewOrdersWorker.includes('url.searchParams.get("phone")'), "Previ
 assert.ok(previewOrdersWorker.includes('padStart(6, "0")'), "New preview order IDs must be six-digit tracking codes");
 const orderReviewModal = await read("../src/components/storefront/OrderReviewModal.tsx");
 assert.ok(orderReviewModal.includes("trackingCode") && orderReviewModal.includes("كود تتبع طلبك"), "Preview checkout must display the six-digit tracking code");
+assert.ok(orderReviewModal.includes("فتح واتساب وإرسال الطلب"), "Production checkout must clearly label the final WhatsApp send action");
+assert.ok(orderReviewModal.includes("تم إرسال الطلب للإدارة، وفتحنا واتساب"), "Success screen must confirm the admin handoff and WhatsApp launch");
 assert.match(accountOrderCard, /orderStatusDetails\s*:\s*Record<string,\s*\{\s*label:\s*string;\s*icon:\s*ReactNode\s*\}>/, "Customer account is missing Phosphor order status labels and icons");
 assert.ok(!reactAccount.includes("فتح متابعة الطلبات في المتجر"), "Order tracking must be available directly in the customer account");
 assert.ok(reactInbox.includes("isPreviewDeployment"), "Admin inbox must switch to safe demo mode on React preview");
