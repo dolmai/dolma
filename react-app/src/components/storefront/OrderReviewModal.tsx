@@ -36,7 +36,6 @@ type Props = {
   subtotal: number;
   isPreviewDeployment: boolean;
   trackingCode: string;
-  whatsappUrl: string;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
   onSend: () => void | Promise<void>;
 };
@@ -59,7 +58,6 @@ export default function OrderReviewModal({
   subtotal,
   isPreviewDeployment,
   trackingCode,
-  whatsappUrl,
   setWhatsappUrl,
   onSend,
 }: Props) {
@@ -132,12 +130,7 @@ export default function OrderReviewModal({
                 </div>
               )}
               {!isPreviewDeployment && !orderDuplicate && (
-                <div className="checkout-v3__success-contact"><MessageCircle size={17} /> تحتاج مساعدة؟ تواصل ويانه على واتساب.</div>
-              )}
-              {whatsappUrl && !orderDuplicate && (
-                <a className="checkout-v3__success-whatsapp" id="review-open-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle size={17} /> إرسال تفاصيل الطلب على واتساب
-                </a>
+                <div className="checkout-v3__success-contact"><MessageCircle size={17} /> تم إرسال الطلب للإدارة، وفتحنا واتساب حتى تكمل التواصل.</div>
               )}
               <button type="button" className="checkout-v3__primary checkout-v3__success-home" id="review-success-close" onClick={closeSuccess}>
                 <ArrowRight size={18} /> رجوع للموقع
@@ -222,7 +215,7 @@ export default function OrderReviewModal({
                 <div className="checkout-v3__footer-actions">
                   <button type="button" className="checkout-v3__secondary" onClick={() => setFinalConfirmation(false)}>رجوع للمراجعة</button>
                   <button type="button" className="checkout-v3__primary" id="final-confirmation-send" disabled={orderSending} onClick={onSend}>
-                    {orderSending ? <><LoaderCircle className="checkout-v3__spinner" size={18} /> جاري إرسال الطلب</> : <><CheckCircle2 size={18} /> تأكيد وإرسال الطلب</>}
+                    {orderSending ? <><LoaderCircle className="checkout-v3__spinner" size={18} /> جاري إرسال الطلب للإدارة</> : isPreviewDeployment ? <><CheckCircle2 size={18} /> حفظ الطلب التجريبي</> : <><MessageCircle size={18} /> فتح واتساب وإرسال الطلب</>}
                   </button>
                 </div>
               )}
