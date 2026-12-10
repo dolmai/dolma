@@ -119,11 +119,11 @@ export default function OrderReviewModal({
         {orderSuccess ? (
           <div className="checkout-v3__success-scroll">
             <div className="checkout-v3__success">
-              <div className="checkout-v3__success-mark" role="img" aria-label="تم استلام الطلب بنجاح">
+              <div className="checkout-v3__success-mark" role="img" aria-label="تم حفظ الطلب بنجاح">
                 <Check className="checkout-v3__success-check" size={46} strokeWidth={4} aria-hidden="true" />
               </div>
-              <span className="checkout-v3__success-label">اكتمل إرسال الطلب</span>
-              <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم استلام طلبك بنجاح"}</h2>
+              <span className="checkout-v3__success-label">تم حفظ الطلب</span>
+              <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم حفظ طلبك بنجاح"}</h2>
               <p>{orderDuplicate ? "ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة." : isPreviewDeployment ? "تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ." : "تم حفظ طلبك. اضغط الزر أدناه حتى تفتح واتساب وترسل تفاصيل الطلب للإدارة."}</p>
               {isPreviewDeployment && !orderDuplicate && /^\d{6}$/.test(trackingCode) && (
                 <div className="checkout-v3__success-contact" role="status">
