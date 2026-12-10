@@ -178,7 +178,7 @@ assert.ok(!previewOrdersWorker.includes('url.searchParams.get("phone")'), "Previ
 assert.ok(previewOrdersWorker.includes('padStart(6, "0")'), "New preview order IDs must be six-digit tracking codes");
 const orderReviewModal = await read("../src/components/storefront/OrderReviewModal.tsx");
 assert.ok(orderReviewModal.includes("whatsappUrl: string") && orderReviewModal.includes('href={whatsappUrl}') && orderReviewModal.includes("checkout-v3__success-whatsapp"), "Success screen must expose WhatsApp through a user-tapped anchor");
-assert.ok(orderReviewModal.includes('whatsapp://send?phone=') && orderReviewModal.includes("فتح تطبيق واتساب") && orderReviewModal.includes('href={whatsappUrl}'), "Checkout must provide a native WhatsApp app link and browser fallback");
+assert.ok(orderReviewModal.includes('whatsapp://send?phone=') && orderReviewModal.includes('&text=') && orderReviewModal.includes("toWhatsAppAppUrl(whatsappUrl)") && orderReviewModal.includes("فتح تطبيق واتساب") && orderReviewModal.includes('href={whatsappUrl}'), "Checkout must provide a correctly encoded native WhatsApp app link and browser fallback");
 assert.ok(orderReviewModal.includes("trackingCode") && orderReviewModal.includes("كود تتبع طلبك"), "Preview checkout must display the six-digit tracking code");
 assert.ok(orderReviewModal.includes("إرسال واتساب") && orderReviewModal.includes("WhatsAppMark"), "Production checkout must clearly label the final WhatsApp send action with its icon");
 assert.ok(orderReviewModal.includes("الطلب محفوظ. اضغط الرابط أدناه حتى توصل تفاصيله للإدارة."), "Success screen must clearly require the user to tap WhatsApp before the admin handoff");
