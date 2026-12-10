@@ -229,7 +229,12 @@ async function claimPreviewOrder(request, env, origin) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const ipKey = "preview-claim-ip:" + date + ":" + await sha256(ip);
   const customerKey = "preview-claim-customer:" + date + ":" + customerId;
-  if (!(await applyRateLimit(env.DB, ipKey, 12)) || !(await applyRateLimit(env.DB, customerKey, 20))) {
+  const globalKey = "preview-claim-global:" + date;
+  if (
+    !(await applyRateLimit(env.DB, ipKey, 5)) ||
+    !(await applyRateLimit(env.DB, customerKey, 10)) ||
+    !(await applyRateLimit(env.DB, globalKey, 100))
+  ) {
     return json({ ok: false, error: "محاولات كثيرة. حاول مرة ثانية باچر." }, 429, origin);
   }
   const order = await env.DB.prepare("SELECT id, customer_id FROM orders WHERE id = ?").bind(code).first();
