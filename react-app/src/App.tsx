@@ -179,7 +179,7 @@ export default function App(){
   orderDuplicate={orderDuplicate} setOrderDuplicate={setOrderDuplicate}
   cart={cart} customer={customer} delivery={delivery} subtotal={subtotal}
   isPreviewDeployment={isPreviewDeployment} trackingCode={trackingCode}
-  whatsappUrl={whatsappUrl} setWhatsappUrl={setWhatsappUrl} onSend={send}
+  whatsappUrl={whatsappUrl} submissionError={notice} setWhatsappUrl={setWhatsappUrl} onSend={send}
 />
  <AuthDialogs favoritesOpen={favoriteAuthOpen} onCloseFavorites={()=>setFavoriteAuthOpen(false)} />{notice&&<div className={tw("notice")} role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
  <StoreFooter />
