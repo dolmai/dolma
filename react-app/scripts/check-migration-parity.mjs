@@ -181,7 +181,8 @@ assert.ok(reactStore.includes('fetch(ORDERS_API+"/order"'), "Checkout does not u
 assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
 assert.ok(reactAccount.includes('className="account-menu-toggle"') && reactAccount.includes('className="account-menu-drawer"'), "Customer account navigation must stay inside the hamburger menu");
 assert.ok(reactAccount.includes('value==="overview")return "orders"'), "Customer account must open on order tracking by default");
-assert.ok(reactAccount.includes('ORDERS_API+"/customer/orders?phone="'), "Customer account must query order history by phone");
+assert.ok(reactAccount.includes('ORDERS_API+"/customer/orders"') && reactAccount.includes('ORDERS_API+"/customer/orders/claim"'), "Customer account must load session-owned orders and claim guest orders by tracking code");
+assert.ok(reactAccount.includes('/customer/orders/reorder/draft') && reactAccount.includes('/customer/orders/reorder/confirm') && reactAccount.includes('/customer/orders/reorder/cancel'), "Customer account is missing the safe reorder lifecycle");
 assert.ok(reactAccount.includes('orderStatusDetails:Record<string,{label:string;icon:ReactNode}>'), "Customer account is missing Phosphor order status labels and icons");
 assert.ok(!reactAccount.includes("فتح متابعة الطلبات في المتجر"), "Order tracking must be available directly in the customer account");
 assert.ok(reactInbox.includes("isPreviewDeployment"), "Admin inbox must switch to safe demo mode on React preview");

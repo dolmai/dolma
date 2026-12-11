@@ -1,0 +1,29 @@
+name: Account order and reorder validation
+
+on:
+  pull_request:
+    branches:
+      - migration/react-vite-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install React dependencies
+        working-directory: react-app
+        run: npm install --no-package-lock --ignore-scripts
+      - name: Typecheck and build React storefront
+        working-directory: react-app
+        run: npm run build
+      - name: Run migration parity and Worker regression tests
+        working-directory: react-app
+        run: npm run check:parity
