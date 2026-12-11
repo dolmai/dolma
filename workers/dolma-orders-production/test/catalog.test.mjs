@@ -354,3 +354,84 @@ test("scheduled sync keeps the admin bot active and detaches the customer bot we
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("guest tracking code can be claimed once by the authenticated account only", async () => {
+  const token = "a".repeat(64);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const tokenHash = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
+  let order = { id: "A1B2C3", customer_id: null };
+  const authDb = {
+    prepare(sql) {
+      return { bind(hash) { return { first: async () => {
+        assert.equal(hash, tokenHash);
+        return { id: "customer-one" };
+      } }; } };
+    },
+  };
+  const db = {
+    prepare(sql) {
+      return { bind(...values) {
+        return {
+          first: async () => {
+            if (sql.includes("RETURNING count")) return { count: 1 };
+            if (sql.startsWith("SELECT id, customer_id FROM orders")) return { ...order };
+            if (sql.startsWith("SELECT customer_id FROM orders")) return { customer_id: order.customer_id };
+            return null;
+          },
+          run: async () => {
+            if (sql.startsWith("UPDATE orders SET customer_id")) {
+              if (order.customer_id === null) {
+                order.customer_id = values[0];
+                return { meta: { changes: 1 } };
+              }
+              return { meta: { changes: 0 } };
+            }
+            return { meta: { changes: 1 } };
+          },
+        };
+      } };
+    },
+  };
+  const request = () => new Request("https://orders.example/customer/orders/claim", {
+    method: "POST",
+    headers: { Origin: "https://dolma.cc", Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ code: "A1B2C3" }),
+  });
+  const first = await worker.fetch(request(), { DB: db, AUTH_DB: authDb });
+  assert.equal(first.status, 200);
+  assert.equal(order.customer_id, "customer-one");
+
+  const otherAuthDb = {
+    prepare() { return { bind() { return { first: async () => ({ id: "customer-two" }) }; } }; },
+  };
+  const second = await worker.fetch(request(), { DB: db, AUTH_DB: otherAuthDb });
+  assert.equal(second.status, 409);
+  assert.equal(order.customer_id, "customer-one");
+});
+
+test("account order history is scoped to the authenticated customer id", async () => {
+  const token = "b".repeat(64);
+  let queriedCustomer = "";
+  const authDb = {
+    prepare() { return { bind() { return { first: async () => ({ id: "customer-owned" }) }; } }; },
+  };
+  const db = {
+    prepare(sql) {
+      return { bind(customerId) {
+        queriedCustomer = customerId;
+        return { all: async () => ({ results: [{ id: "A1B2C3", status: "delivered", lines_json: '["نفر دولمة × 1 = 5,000 د.ع"]', total: 8000, delivery_fee: 3000, created_at: "2026-12-11T00:00:00.000Z" }] }) };
+      } };
+    },
+  };
+  const request = new Request("https://orders.example/customer/orders", {
+    method: "GET",
+    headers: { Origin: "https://dolma.cc", Authorization: "Bearer " + token },
+  });
+  const response = await worker.fetch(request, { DB: db, AUTH_DB: authDb });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(queriedCustomer, "customer-owned");
+  assert.equal(body.orders[0].id, "A1B2C3");
+  assert.equal(body.orders[0].items.length, 1);
+});
