@@ -20,3 +20,5 @@ This source snapshot was retrieved read-only from the deployed `dolma-orders` Wo
 - No production D1 migration or data write was performed.
 - Preserve existing Cloudflare bindings and secrets when a future release is explicitly approved.
 - Test on the isolated preview Worker and preview D1 first.
+
+The isolated Pages preview branch is enabled for `feature/production-account-orders-safe`; this does not change the production branch or production deployment settings.
