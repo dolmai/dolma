@@ -1241,6 +1241,7 @@ function dbReady(env) {
 }
 
 function customerOrderLink(env, code) {
+  if (!customerBotEnabled()) return null;
   const raw = String((env && env.TELEGRAM_CUSTOMER_BOT_USERNAME) || "")
     .trim()
     .replace(/^@/, "");
