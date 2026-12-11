@@ -132,8 +132,9 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
     assert.match(body.orderMessage, /5,500/);
     assert.match(body.orderMessage, /8,500/);
     assert.match(body.orderMessage, /\*الإجمالي: 8,500 د\.ع\*/);
-    assert.equal(savedOrder[6], 5500);
-    assert.equal(savedOrder[8], 8500);
+    assert.equal(savedOrder[1], null, "guest checkout keeps customer_id empty");
+    assert.equal(savedOrder[7], 5500);
+    assert.equal(savedOrder[9], 8500);
     assert.equal(body.customerLink, undefined);
   } finally {
     globalThis.fetch = originalFetch;
@@ -198,8 +199,9 @@ test("preview checkout saves to preview D1 without contacting the admin Telegram
     assert.match(body.orderId, /^\d{6}$/);
     assert.equal(telegramCalled, false);
     assert.ok(savedOrder);
-    assert.equal(savedOrder[9], null);
+    assert.equal(savedOrder[1], null);
     assert.equal(savedOrder[10], null);
+    assert.equal(savedOrder[11], null);
   } finally {
     globalThis.fetch = originalFetch;
   }
