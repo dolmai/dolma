@@ -3629,3 +3629,144 @@ button {
     transform: none !important;
   }
 }
+
+
+/* Storefront motion pass — restrained pearl motion, transform/opacity only. */
+@keyframes dolmaPageEnter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes dolmaCardEnter {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes dolmaPearlSweep {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes dolmaHeartPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+@keyframes dolmaCartAdded {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+#root .page-enter,
+#root #subpage {
+  animation: dolmaPageEnter .46s cubic-bezier(.2,.75,.25,1) both;
+}
+#root #categories > .cards > a.card {
+  transition: transform .28s cubic-bezier(.2,.75,.25,1), box-shadow .28s ease, border-color .28s ease;
+  will-change: transform;
+}
+#root #categories > .cards > a.card:nth-child(1) { animation: dolmaCardEnter .48s .02s both; }
+#root #categories > .cards > a.card:nth-child(2) { animation: dolmaCardEnter .48s .07s both; }
+#root #categories > .cards > a.card:nth-child(3) { animation: dolmaCardEnter .48s .12s both; }
+#root #categories > .cards > a.card:nth-child(4) { animation: dolmaCardEnter .48s .17s both; }
+#root #categories > .cards > a.card:nth-child(5) { animation: dolmaCardEnter .48s .22s both; }
+#root #categories > .cards > a.card:nth-child(6) { animation: dolmaCardEnter .48s .27s both; }
+#root #categories > .cards > a.card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(145,174,149,.58) !important;
+  box-shadow: 0 16px 32px rgba(61,85,63,.12), inset 0 1px 0 #fff !important;
+}
+#root #subpage #items > .store-product-card {
+  transition: transform .26s ease, box-shadow .26s ease, border-color .26s ease;
+  animation: dolmaCardEnter .48s cubic-bezier(.2,.75,.25,1) both;
+}
+#root #subpage #items > .store-product-card:nth-of-type(2) { animation-delay: .04s; }
+#root #subpage #items > .store-product-card:nth-of-type(3) { animation-delay: .09s; }
+#root #subpage #items > .store-product-card:nth-of-type(4) { animation-delay: .14s; }
+#root #subpage #items > .store-product-card:nth-of-type(5) { animation-delay: .19s; }
+#root #subpage #items > .store-product-card:nth-of-type(6) { animation-delay: .24s; }
+#root #subpage #items > .store-product-card:nth-of-type(7) { animation-delay: .29s; }
+#root #subpage #items > .store-product-card:nth-of-type(8) { animation-delay: .34s; }
+#root #subpage #items .store-product-card__image {
+  transition: transform .42s cubic-bezier(.2,.75,.25,1), filter .42s ease;
+}
+#root #subpage #items > .store-product-card:hover .store-product-card__image {
+  transform: translateY(-3px) scale(1.035);
+  filter: drop-shadow(0 9px 9px rgba(64,83,60,.10));
+}
+#root #subpage #items .store-product-card__favorite,
+#root #subpage #items .store-product-card__add,
+#root #subpage #items .store-product-card__quantity-control button {
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+#root #subpage #items .store-product-card__favorite:active,
+#root #subpage #items .store-product-card__add:active,
+#root #subpage #items .store-product-card__quantity-control button:active {
+  transform: scale(.96);
+}
+#root #subpage #items .store-product-card__favorite.is-favorite > span:first-child {
+  animation: dolmaHeartPop .34s ease both;
+}
+#root #subpage #items .store-product-card__add:hover {
+  border-color: rgba(164,190,153,.72);
+  box-shadow: 0 9px 20px rgba(70,94,66,.13), inset 0 1px 0 #fff;
+}
+#root .app-bottom-nav #open-cart.cart-nav-button:active {
+  animation: dolmaCartAdded .34s ease;
+}
+#root .app-bottom-nav .cart-nav-count:not([hidden]) {
+  transition: transform .2s ease, background .2s ease;
+}
+#root .site-header::after {
+  transition: opacity .35s ease, transform .35s ease;
+}
+@media (hover: none) {
+  #root #categories > .cards > a.card:hover,
+  #root #subpage #items > .store-product-card:hover .store-product-card__image {
+    transform: none;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .page-enter,
+  #root #subpage,
+  #root #categories > .cards > a.card,
+  #root #subpage #items > .store-product-card {
+    animation: none !important;
+  }
+  #root #categories > .cards > a.card,
+  #root #subpage #items > .store-product-card,
+  #root #subpage #items .store-product-card__image,
+  #root #subpage #items .store-product-card__favorite,
+  #root #subpage #items .store-product-card__add {
+    transition: none !important;
+  }
+}
+
+
+
+/* Product card refinement: centered price, stable counter with no shifting label. */
+#root #subpage #items .store-product-card__price {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 58px !important;
+  padding: 12px 10px !important;
+  text-align: center !important;
+  font-size: clamp(20px, 2.15vw, 25px) !important;
+  font-weight: 950 !important;
+  letter-spacing: .01em;
+}
+#root #subpage #items .store-product-card__quantity-label {
+  display: none !important;
+}
+#root #subpage #items .store-product-card__quantity-control {
+  direction: ltr !important;
+  grid-template-columns: 36px minmax(0, 1fr) 36px !important;
+}
+
+
+/* Make only the quantity numeral more legible; keep +/- controls unchanged. */
+#root #subpage #items .store-product-card__quantity-number {
+  font-size: 22px !important;
+  font-weight: 950 !important;
+  line-height: 1.15 !important;
+}
