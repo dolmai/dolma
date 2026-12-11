@@ -1,0 +1,12 @@
+{
+  "name": "dolma-orders-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check worker.js && node --test test/*.test.mjs",
+    "preview:dry-run": "wrangler deploy --dry-run --outdir .wrangler-dry-run"
+  },
+  "devDependencies": {
+    "wrangler": "4.135.0"
+  }
+}
