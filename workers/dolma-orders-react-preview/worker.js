@@ -180,7 +180,64 @@ async function createPreviewOrder(request, env, origin) {
     throw error;
   }
 
-  return json({ ok: true, orderId, preview: true }, 200, origin);
+  const phone = normalizePhone(customer.phone);
+  const message = buildOrderMessage({
+    orderId,
+    customer,
+    phone,
+    address: customer.address,
+    area,
+    note,
+    orderLines,
+    subtotal,
+    deliveryFee
+  });
+  const telegramStatus = await notifyTelegram(message, env);
+
+  return json({ ok: true, orderId, message, telegramStatus, preview: true }, 200, origin);
+}
+
+function buildOrderMessage({ orderId, customer, phone, address, area, note, orderLines, subtotal, deliveryFee }) {
+  return [
+    "*طلب جديد إلى دولمة ست البيت*",
+    "━━━━━━━━━━━━━━━━━━━━",
+    "",
+    "*معلومات الزبون:*",
+    "الاسم: " + customer.name.trim(),
+    "رقم الهاتف: " + phone,
+    "العنوان: " + address.trim(),
+    "منطقة التوصيل: " + area,
+    ...(note ? ["ملاحظة الزبون: " + note] : []),
+    "━━━━━━━━━━━━━━━━━━━━",
+    "",
+    "*تفاصيل الطلب:*",
+    ...orderLines,
+    "",
+    "*مجموع الأصناف: " + money(subtotal) + " د.ع*",
+    "أجور التوصيل: " + money(deliveryFee) + " د.ع",
+    "*المجموع النهائي: " + money(subtotal + deliveryFee) + " د.ع*",
+    "━━━━━━━━━━━━━━━━━━━━",
+    "رقم الطلب: " + orderId,
+    "يرجى تأكيد استلام الطلب."
+  ].join("\n");
+}
+
+async function notifyTelegram(message, env) {
+  if (env.TELEGRAM_PREVIEW_ENABLED !== "true") return "disabled";
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return "not_configured";
+  try {
+    const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: message, disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) return "failed";
+    const result = await response.json().catch(() => ({}));
+    return result.ok === true ? "sent" : "failed";
+  } catch {
+    return "failed";
+  }
 }
 
 async function listPreviewOrders(request, env, origin, url) {
