@@ -3759,6 +3759,6 @@ button {
   display: none !important;
 }
 #root #subpage #items .store-product-card__quantity-control {
-  direction: rtl !important;
+  direction: ltr !important;
   grid-template-columns: 36px minmax(0, 1fr) 36px !important;
 }
