@@ -949,9 +949,9 @@ async function handleReorderDraft(request, env, origin) {
     const total = subtotal + fee, orderCode = await allocateOrderCode(env);
     const storedLines = JSON.stringify({ version: 1, lines, items, sourceOrderId });
     await env.DB.prepare(
-      "INSERT INTO orders (id, status, customer_id, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, admin_chat_id, admin_message_id) VALUES (?, 'pending_whatsapp', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)"
-    ).bind(orderCode, identity.customerId, String(source.customer_name || ""), String(source.customer_phone || ""),
-      String(source.customer_address || ""), String(source.area || ""), storedLines, subtotal, fee, total).run();
+      "INSERT INTO order_reorder_drafts (id, customer_id, source_order_id, customer_name, customer_phone, customer_address, area, draft_json, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)"
+    ).bind(orderCode, identity.customerId, sourceOrderId, String(source.customer_name || ""), String(source.customer_phone || ""),
+      String(source.customer_address || ""), String(source.area || ""), storedLines, isoNow()).run();
     const message = formatOrderMessage({
       code: orderCode, name: String(source.customer_name || ""), phone: String(source.customer_phone || ""),
       address: String(source.customer_address || ""), area: String(source.area || ""), lines, subtotal,
@@ -976,35 +976,42 @@ async function handleReorderConfirm(request, env, origin) {
   const orderId = String(body?.orderId || "").trim().toUpperCase();
   if (!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(orderId)) return jsonResponse({ ok: false, error: "رقم الطلب غير صالح." }, 400, origin);
   try {
-    const order = await env.DB.prepare(
-      "SELECT id, status, customer_id, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, created_at FROM orders WHERE id = ? AND customer_id = ?"
+    const draft = await env.DB.prepare(
+      "SELECT id, customer_id, source_order_id, customer_name, customer_phone, customer_address, area, draft_json, status, created_at FROM order_reorder_drafts WHERE id = ? AND customer_id = ?"
     ).bind(orderId, identity.customerId).first();
-    if (!order) return jsonResponse({ ok: false, error: "طلب إعادة الطلب غير موجود." }, 404, origin);
-    if (order.status !== "pending_whatsapp") {
-      if (["new", "accepted", "preparing", "ready", "delivered", "rejected"].includes(order.status)) return jsonResponse({ ok: true, alreadyConfirmed: true, message: "الطلب مؤكد ومسجل مسبقاً." }, 200, origin);
-      return jsonResponse({ ok: false, error: "هذا الطلب لم يعد بانتظار التأكيد." }, 409, origin);
-    }
-    const createdAt = Date.parse(order.created_at || "");
+    if (!draft) return jsonResponse({ ok: false, error: "مسودة إعادة الطلب غير موجودة." }, 404, origin);
+    if (draft.status === "confirmed") return jsonResponse({ ok: true, alreadyConfirmed: true, message: "الطلب مؤكد ومسجل مسبقاً." }, 200, origin);
+    if (draft.status === "notification_uncertain") return jsonResponse({ ok: true, deliveryUncertain: true, message: "الطلب مسجل، لكن وصول إشعار الإدارة غير مؤكد. لا تعيد التأكيد؛ تواصل ويانه." }, 200, origin);
+    if (draft.status !== "pending") return jsonResponse({ ok: false, error: "هذه المسودة لم تعد بانتظار التأكيد." }, 409, origin);
+    const createdAt = Date.parse(draft.created_at || "");
     if (!Number.isFinite(createdAt) || Date.now() - createdAt > 15 * 60 * 1000) {
-      await env.DB.prepare("DELETE FROM orders WHERE id = ? AND customer_id = ? AND status = 'pending_whatsapp'").bind(orderId, identity.customerId).run();
+      await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'expired', updated_at = ? WHERE id = ? AND customer_id = ? AND status = 'pending'")
+        .bind(isoNow(), orderId, identity.customerId).run();
       return jsonResponse({ ok: false, error: "انتهت مهلة تأكيد الطلب. أعد المحاولة من سجل الطلبات." }, 410, origin);
     }
     let stored;
-    try { stored = JSON.parse(order.lines_json || "{}"); } catch { stored = null; }
+    try { stored = JSON.parse(draft.draft_json || "{}"); } catch { stored = null; }
     if (!stored || stored.version !== 1 || !Array.isArray(stored.lines) || !stored.sourceOrderId) return jsonResponse({ ok: false, error: "تفاصيل إعادة الطلب غير مكتملة." }, 409, origin);
     const claim = await env.DB.prepare(
-      "UPDATE orders SET status = 'new', admin_chat_id = ?, updated_at = ? WHERE id = ? AND customer_id = ? AND status = 'pending_whatsapp'"
-    ).bind(String(env.TELEGRAM_CHAT_ID), isoNow(), orderId, identity.customerId).run();
-    if (Number(claim?.meta?.changes || 0) !== 1) {
-      const latest = await env.DB.prepare("SELECT status FROM orders WHERE id = ? AND customer_id = ?").bind(orderId, identity.customerId).first();
-      if (latest && latest.status !== "pending_whatsapp") return jsonResponse({ ok: true, alreadyConfirmed: true, message: "الطلب مؤكد ومسجل مسبقاً." }, 200, origin);
-      return jsonResponse({ ok: false, error: "الطلب قيد التأكيد بالفعل. حدّث سجل الطلبات." }, 409, origin);
+      "UPDATE order_reorder_drafts SET status = 'confirming', updated_at = ? WHERE id = ? AND customer_id = ? AND status = 'pending'"
+    ).bind(isoNow(), orderId, identity.customerId).run();
+    if (Number(claim?.meta?.changes || 0) !== 1) return jsonResponse({ ok: false, error: "الطلب قيد التأكيد بالفعل. حدّث سجل الطلبات." }, 409, origin);
+    try {
+      await env.DB.prepare(
+        "INSERT INTO orders (id, status, customer_id, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, admin_chat_id, admin_message_id) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)"
+      ).bind(orderId, identity.customerId, String(draft.customer_name || ""), String(draft.customer_phone || ""),
+        String(draft.customer_address || ""), String(draft.area || ""), JSON.stringify(stored.lines),
+        Number(stored.subtotal), Number(stored.deliveryFee), Number(stored.total)).run();
+    } catch (error) {
+      await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'pending', updated_at = ? WHERE id = ? AND status = 'confirming'")
+        .bind(isoNow(), orderId).run();
+      throw error;
     }
     const message = formatOrderMessage({
-      code: orderId, name: String(order.customer_name || ""), phone: String(order.customer_phone || ""),
-      address: String(order.customer_address || ""), area: String(order.area || ""), lines: stored.lines,
-      subtotal: Number(order.subtotal || 0), deliveryFee: Number(order.delivery_fee || 0),
-      total: Number(order.total || 0), reorderFrom: String(stored.sourceOrderId)
+      code: orderId, name: String(draft.customer_name || ""), phone: String(draft.customer_phone || ""),
+      address: String(draft.customer_address || ""), area: String(draft.area || ""), lines: stored.lines,
+      subtotal: Number(stored.subtotal), deliveryFee: Number(stored.deliveryFee),
+      total: Number(stored.total), reorderFrom: String(stored.sourceOrderId)
     });
     let sent;
     try {
@@ -1013,17 +1020,23 @@ async function handleReorderConfirm(request, env, origin) {
       });
     } catch (error) {
       console.error("reorder Telegram delivery ambiguous", JSON.stringify({ errorName: (error && error.name) || "Error", orderId }));
-      return jsonResponse({ ok: true, deliveryUncertain: true, message: "تم تسجيل الطلب، لكن تعذر تأكيد وصول إشعار الإدارة. لا تعيد الطلب؛ تواصل ويانه إذا ما وصلك تأكيد." }, 200, origin);
+      await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'notification_uncertain', updated_at = ? WHERE id = ? AND status = 'confirming'")
+        .bind(isoNow(), orderId).run();
+      return jsonResponse({ ok: true, deliveryUncertain: true, message: "تم تسجيل الطلب، لكن تعذر تأكيد وصول إشعار الإدارة. لا تعيد التأكيد؛ تواصل ويانه." }, 200, origin);
     }
     if (!sent.ok) {
-      await env.DB.prepare("UPDATE orders SET status = 'pending_whatsapp', admin_chat_id = NULL, updated_at = ? WHERE id = ? AND customer_id = ? AND status = 'new' AND admin_message_id IS NULL")
-        .bind(isoNow(), orderId, identity.customerId).run();
+      await env.DB.prepare("DELETE FROM orders WHERE id = ? AND customer_id = ? AND status = 'new' AND admin_message_id IS NULL")
+        .bind(orderId, identity.customerId).run();
+      await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'pending', updated_at = ? WHERE id = ? AND status = 'confirming'")
+        .bind(isoNow(), orderId).run();
       return jsonResponse({ ok: false, error: "تعذر إرسال الطلب إلى الإدارة. تگدر تحاول التأكيد مرة ثانية." }, 502, origin);
     }
     const messageId = sent.data?.result?.message_id;
     if (Number.isInteger(messageId)) await env.DB.prepare(
-      "UPDATE orders SET admin_message_id = ? WHERE id = ? AND customer_id = ? AND admin_chat_id = ?"
-    ).bind(messageId, orderId, identity.customerId, String(env.TELEGRAM_CHAT_ID)).run();
+      "UPDATE orders SET admin_chat_id = ?, admin_message_id = ?, updated_at = ? WHERE id = ? AND customer_id = ?"
+    ).bind(String(env.TELEGRAM_CHAT_ID), messageId, isoNow(), orderId, identity.customerId).run();
+    await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'confirmed', updated_at = ? WHERE id = ? AND status = 'confirming'")
+      .bind(isoNow(), orderId).run();
     return jsonResponse({ ok: true, message: "تم تأكيد طلبك وإرساله للإدارة." }, 200, origin);
   } catch (error) {
     console.error("reorder confirmation failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
@@ -1043,11 +1056,13 @@ async function handleReorderCancel(request, env, origin) {
   const orderId = String(body?.orderId || "").trim().toUpperCase();
   if (!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(orderId)) return jsonResponse({ ok: false, error: "رقم الطلب غير صالح." }, 400, origin);
   try {
-    const deleted = await env.DB.prepare("DELETE FROM orders WHERE id = ? AND customer_id = ? AND status = 'pending_whatsapp'").bind(orderId, identity.customerId).run();
-    if (Number(deleted?.meta?.changes || 0) === 1) return jsonResponse({ ok: true, message: "تم إلغاء طلب الإعادة." }, 200, origin);
-    const order = await env.DB.prepare("SELECT status FROM orders WHERE id = ? AND customer_id = ?").bind(orderId, identity.customerId).first();
-    if (!order) return jsonResponse({ ok: true, message: "تم إلغاء طلب الإعادة." }, 200, origin);
-    return jsonResponse({ ok: false, error: "تم تأكيد الطلب مسبقاً، ما نكدر نلغيه من هنا." }, 409, origin);
+    const result = await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'cancelled', updated_at = ? WHERE id = ? AND customer_id = ? AND status = 'pending'")
+      .bind(isoNow(), orderId, identity.customerId).run();
+    if (Number(result?.meta?.changes || 0) === 1) return jsonResponse({ ok: true, message: "تم إلغاء طلب الإعادة." }, 200, origin);
+    const draft = await env.DB.prepare("SELECT status FROM order_reorder_drafts WHERE id = ? AND customer_id = ?")
+      .bind(orderId, identity.customerId).first();
+    if (!draft || draft.status === "cancelled") return jsonResponse({ ok: true, message: "تم إلغاء طلب الإعادة." }, 200, origin);
+    return jsonResponse({ ok: false, error: "تم تأكيد الطلب مسبقاً أو بدأ إرساله، ما نكدر نلغيه من هنا." }, 409, origin);
   } catch (error) {
     console.error("reorder cancellation failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
     return jsonResponse({ ok: false, error: "تعذر إلغاء طلب الإعادة حالياً." }, 503, origin);
