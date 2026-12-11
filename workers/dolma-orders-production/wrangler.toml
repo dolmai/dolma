@@ -1,0 +1,26 @@
+name = "dolma-orders"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dolma-orders"
+database_id = "22eeaf29-a8b2-4d31-81ff-511c67278de0"
+migrations_dir = "migrations"
+
+[[d1_databases]]
+binding = "AUTH_DB"
+database_name = "AUTH_DB"
+database_id = "87cd609c-e3bd-4469-9be7-10550b90e2e0"
+
+[[services]]
+binding = "CUSTOMER_AI"
+service = "dolma-customer-ai-dev"
+environment = "production"
+
+[vars]
+TELEGRAM_CUSTOMER_BOT_USERNAME = "customersbdolmabot"
+
+[triggers]
+crons = ["*/1 * * * *"]
