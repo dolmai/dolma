@@ -63,12 +63,10 @@ export default function AccountAuthScreen({
                 {mode === "signup" && <label>الاسم الكامل<input required minLength={2} value={name} onChange={event => setName(event.target.value)} /></label>}
                 <label>البريد الإلكتروني<input required type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} dir="ltr" value={email} onChange={event => setEmail(event.target.value)} /></label>
                 <button className={tw("account-primary")} disabled={busy}>{busy ? "جارٍ الإرسال..." : mode === "signup" ? "إنشاء الحساب والمتابعة" : "المتابعة بالبريد الإلكتروني"}</button>
+                <p style={{margin:"8px 0 0",textAlign:"center",color:"#788278",fontSize:13}}>الدخول يتم برمز تحقق مؤقت، بدون كلمة مرور.</p>
               </form>
               <div style={{display:"flex",alignItems:"center",justifyContent:"center",margin:"20px 0 14px",paddingTop:14,borderTop:"1px solid #e5e9e3",color:"#788278",fontSize:13}}>
                 أو سجّل بواسطة Google
-              </div>
-              <div style={{display:"flex",alignItems:"center",justifyContent:"center",margin:"0 0 12px",color:"#788278",fontSize:13}}>
-                الدخول يتم برمز تحقق مؤقت، بدون كلمة مرور.
               </div>
               <GoogleSignInButton disabled={busy} onCredential={onGoogleSignIn} />
             </>
@@ -84,7 +82,6 @@ export default function AccountAuthScreen({
             </form>
           )}
           {message && <p className={tw(success ? "account-feedback success" : "account-feedback")}>{message}</p>}
-          <p className={tw("auth-terms")}>الدخول يتم برمز تحقق مؤقت، بدون كلمة مرور.</p>
         </div>
       </section>
     </main>
