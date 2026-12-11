@@ -118,6 +118,10 @@ async function createPreviewOrder(request, env, origin) {
   try { body = JSON.parse(raw); }
   catch { return json({ ok: false, error: "Invalid JSON" }, 400, origin); }
 
+  const hasSession = Boolean(request.headers.get("Authorization"));
+  const customerId = hasSession ? await authenticatePreviewCustomer(request, env) : null;
+  if (hasSession && !customerId) return json({ ok: false, error: "جلسة الحساب غير صالحة. سجّل دخولك من جديد." }, 401, origin);
+
   const customer = body && body.customer;
   const items = body && body.items;
   const deliveryFee = body && body.deliveryFee;
@@ -199,7 +203,7 @@ async function createPreviewOrder(request, env, origin) {
       "VALUES(?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)"
     ).bind(
       orderId,
-      null,
+      customerId,
       customer.name.trim(),
       normalizePhone(customer.phone),
       customer.address.trim(),
