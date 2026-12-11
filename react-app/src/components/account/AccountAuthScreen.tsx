@@ -67,6 +67,9 @@ export default function AccountAuthScreen({
               <div style={{display:"flex",alignItems:"center",justifyContent:"center",margin:"20px 0 14px",paddingTop:14,borderTop:"1px solid #e5e9e3",color:"#788278",fontSize:13}}>
                 أو سجّل بواسطة Google
               </div>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"center",margin:"0 0 12px",color:"#788278",fontSize:13}}>
+                الدخول يتم برمز تحقق مؤقت، بدون كلمة مرور.
+              </div>
               <GoogleSignInButton disabled={busy} onCredential={onGoogleSignIn} />
             </>
           ) : (
