@@ -174,7 +174,7 @@ test("POST /order automatically links an authenticated customer's preview order"
   const db = createDatabase();
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
-    assert.match(String(url), /dolma-customer-auth-preview\\.bblaock\\.workers\\.dev\\/api\\/auth\\/me$/);
+    assert.match(String(url), /dolma-customer-auth-preview\.bblaock\.workers\.dev\/api\/auth\/me$/);
     return new Response(JSON.stringify({ customer: { id: "e".repeat(32) } }), { status: 200 });
   };
   try {
