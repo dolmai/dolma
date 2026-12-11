@@ -10,7 +10,7 @@ declare global {
   }
 }
 type Props={disabled:boolean;onCredential:(payload:{credential:string;nonceId:string;nonce:string})=>void|Promise<void>};
-const CLIENT_ID=import.meta.env.VITE_GOOGLE_CLIENT_ID as string|undefined;
+const CLIENT_ID=(import.meta as ImportMeta & {env?:{VITE_GOOGLE_CLIENT_ID?:string}}).env?.VITE_GOOGLE_CLIENT_ID;
 let scriptPromise:Promise<void>|null=null;
 function loadGoogleScript(){
   if(window.google?.accounts?.id)return Promise.resolve();
