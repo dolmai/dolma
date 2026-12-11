@@ -25,7 +25,8 @@ function loadGoogleScript(){
   return scriptPromise;
 }
 export default function GoogleSignInButton({disabled,onCredential}:Props){
-  const mountRef=useRef<HTMLDivElement>(null);const [ready,setReady]=useState(false);const [error,setError]=useState("");
+  const mountRef=useRef<HTMLDivElement>(null);const credentialHandler=useRef(onCredential);const [ready,setReady]=useState(false);const [error,setError]=useState("");
+  credentialHandler.current=onCredential;
   useEffect(()=>{
     let active=true;
     if(!CLIENT_ID){setError("تسجيل Google يحتاج إعداد معرّف التطبيق أولاً.");return;}
@@ -36,7 +37,7 @@ export default function GoogleSignInButton({disabled,onCredential}:Props){
         await loadGoogleScript();
         if(!active||!mountRef.current||!window.google?.accounts?.id)return;
         window.google.accounts.id.initialize({client_id:CLIENT_ID,nonce:challenge.nonce,callback:(response)=>{
-          if(response.credential)void onCredential({credential:response.credential,nonceId:challenge.nonceId,nonce:challenge.nonce});
+          if(response.credential)void credentialHandler.current({credential:response.credential,nonceId:challenge.nonceId,nonce:challenge.nonce});
           else setError("Google ما رجّع بيانات تحقق صالحة.");
         }});
         window.google.accounts.id.renderButton(mountRef.current,{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"rectangular",width:300,locale:"ar"});
@@ -44,7 +45,7 @@ export default function GoogleSignInButton({disabled,onCredential}:Props){
       }catch(reason){if(!active)return;setError(reason instanceof Error?reason.message:"تعذر تهيئة تسجيل Google.");}
     })();
     return()=>{active=false;};
-  },[onCredential]);
+  },[]);
   return <div className="google-signin-wrap" aria-label="تسجيل الدخول بواسطة Google">
     <div ref={mountRef} aria-disabled={disabled||!ready} style={{opacity:disabled?0.55:1,pointerEvents:disabled?"none":"auto",minHeight:40}}/>
     {error&&<p className="account-feedback">{error}</p>}
