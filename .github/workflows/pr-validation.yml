@@ -1,0 +1,32 @@
+name: PR validation
+
+on:
+  pull_request:
+    branches:
+      - main
+      - admin/owner-control-center-live
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  react-and-worker-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install React dependencies
+        working-directory: react-app
+        run: npm install --no-package-lock --ignore-scripts
+      - name: Build React app
+        working-directory: react-app
+        run: npm run build
+      - name: Run migration parity and Worker tests
+        working-directory: react-app
+        run: npm run check:parity

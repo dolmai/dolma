@@ -50,6 +50,10 @@ export function useOrderSubmission({
       // preview checkout depend on a browser challenge that it never consumes.
       // Production continues to require a fresh Cloudflare Turnstile token.
       const turnstileToken = isPreviewDeployment ? "" : await getTurnstileToken("checkout");
+      let customerToken = "";
+      try {
+        customerToken = localStorage.getItem("dolma_customer_token") || sessionStorage.getItem("dolma_customer_token") || "";
+      } catch {}
       const payload = {
         turnstileToken,
         customer: {
@@ -76,6 +80,7 @@ export function useOrderSubmission({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            ...(customerToken ? { Authorization: "Bearer " + customerToken } : {}),
           },
           body: JSON.stringify(payload),
           signal: controller.signal,

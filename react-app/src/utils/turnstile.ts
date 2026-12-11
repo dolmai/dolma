@@ -1,5 +1,7 @@
-const SITEKEY = "0x4AAAAAAGoCUKFmUtVJe03u";
+import { isPreviewDeployment } from "../config/endpoints";
 
+// Cloudflare's public always-pass test key is restricted to the isolated Pages preview.
+const SITEKEY = isPreviewDeployment ? "1x00000000000000000000AA" : "0x4AAAAAAGoCUKFmUtVJe03u";
 type TurnstileApi = {
   render: (container: HTMLElement, options: {
     sitekey: string;

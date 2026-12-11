@@ -94,7 +94,7 @@ function jsonResponse(data, status, origin) {
 
 function formatOrderMessage(order) {
   const lines = [
-    "📌 طلب جديد",
+    order.reorderFrom ? "🔁 إعادة طلب من الطلب #" + order.reorderFrom : "📌 طلب جديد",
     "",
     `🔖 كود التتبع : ${order.code}`,
     "",
@@ -810,40 +810,262 @@ async function clearRateKey(env, key) {
   }
 }
 
-async function handleCustomerOrdersLookup(request, env, origin, url) {
+async function resolveOrderCustomer(request, env) {
+  const authorization = request.headers.get("Authorization") || "";
+  if (!authorization) return { customerId: null, authenticated: false };
+  const token = authorization.replace(/^Bearer\s+/i, "");
+  if (!/^[a-f0-9]{64}$/i.test(token)) return { error: "جلسة الحساب غير صالحة. سجّل دخولك من جديد.", status: 401 };
+  if (!env.AUTH_DB) return { error: "خدمة ربط الحساب غير متاحة حالياً.", status: 503 };
+  try {
+    const tokenHash = await sha256Hex(token);
+    const customer = await env.AUTH_DB.prepare(
+      "SELECT c.id FROM customer_sessions s JOIN customers c ON c.id=s.customer_id " +
+      "LEFT JOIN customer_access_controls ac ON ac.customer_id=c.id " +
+      "WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? " +
+      "AND COALESCE(ac.status,'active')<>'banned'"
+    ).bind(tokenHash, Math.floor(Date.now() / 1000)).first();
+    if (!customer || !customer.id) return { error: "انتهت جلسة حسابك. سجّل دخولك مرة ثانية.", status: 401 };
+    return { customerId: String(customer.id), authenticated: true };
+  } catch (error) {
+    console.error("order customer authentication failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+    return { error: "تعذر التحقق من جلسة الحساب حالياً.", status: 503 };
+  }
+}
+
+async function handleCustomerOrdersLookup(request, env, origin) {
   if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
   if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
   if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
-  const rawPhone = String(url.searchParams.get("phone") || "").replace(/[^0-9]/g, "");
-  let phone = rawPhone;
-  if (phone.startsWith("964")) phone = "0" + phone.slice(3);
-  if (/^7[0-9]{9}$/.test(phone)) phone = "0" + phone;
-  if (!/^07[0-9]{9}$/.test(phone)) return jsonResponse({ ok: false, error: "Invalid Iraqi phone number" }, 400, origin);
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const ipHash = await sha256Hex("customer-orders-lookup:" + ip);
-  const attempts = await bumpRateKey(env, "orders-lookup:" + ipHash, 60 * 60 * 1000);
-  if (attempts > 20) return jsonResponse({ ok: false, error: "Too many attempts. Try again later." }, 429, origin);
-  const local = phone.slice(1);
-  const variants = [phone, local, "964" + local, "+964" + local];
+  const identity = await resolveOrderCustomer(request, env);
+  if (identity.error) return jsonResponse({ ok: false, error: identity.error }, identity.status, origin);
+  if (!identity.customerId) return jsonResponse({ ok: false, error: "سجّل دخولك حتى تشوف طلباتك." }, 401, origin);
   try {
     const result = await env.DB.prepare(
-      "SELECT id, status, lines_json, total, delivery_fee, created_at FROM orders WHERE customer_phone IN (?, ?, ?, ?) ORDER BY created_at DESC LIMIT 10"
-    ).bind(...variants).all();
-    const orders = (result && result.results ? result.results : []).map((order) => {
+      "SELECT id, status, lines_json, total, delivery_fee, created_at FROM orders WHERE customer_id = ? AND status <> 'pending_whatsapp' ORDER BY created_at DESC LIMIT 50"
+    ).bind(identity.customerId).all();
+    const orders = (result?.results || []).map((order) => {
       let items = [];
       try {
         const parsed = JSON.parse(order.lines_json || "[]");
         if (Array.isArray(parsed)) items = parsed.filter((line) => typeof line === "string").slice(0, 25);
+        else if (parsed && Array.isArray(parsed.lines)) items = parsed.lines.filter((line) => typeof line === "string").slice(0, 25);
       } catch { items = []; }
-      return { id: String(order.id || ""), status: String(order.status || "new"), items,
+      return {
+        id: String(order.id || ""), status: String(order.status || "new"), items,
         subtotal: Math.max(0, Number(order.total || 0) - Number(order.delivery_fee || 0)),
         deliveryFee: Number(order.delivery_fee || 0), total: Number(order.total || 0),
-        createdAt: String(order.created_at || "") };
+        createdAt: String(order.created_at || "")
+      };
     });
     return jsonResponse({ ok: true, orders }, 200, origin);
   } catch (error) {
     console.error("customer orders lookup failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
     return jsonResponse({ ok: false, error: "Lookup unavailable" }, 500, origin);
+  }
+}
+
+async function handleCustomerOrderClaim(request, env, origin) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
+  if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
+  if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
+  const identity = await resolveOrderCustomer(request, env);
+  if (identity.error) return jsonResponse({ ok: false, error: identity.error }, identity.status, origin);
+  if (!identity.customerId) return jsonResponse({ ok: false, error: "سجّل دخولك أولاً حتى تربط الطلب بحسابك." }, 401, origin);
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "بيانات غير صالحة." }, 400, origin); }
+  const code = String(body?.code || "").trim().toUpperCase();
+  if (!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(code)) return jsonResponse({ ok: false, error: "كود التتبع لازم يتكوّن من 6 أحرف أو أرقام." }, 400, origin);
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const ipHash = await sha256Hex("customer-order-claim:" + ip);
+  if (await bumpRateKey(env, "order-claim-ip:" + ipHash, 60 * 60 * 1000) > 10) return jsonResponse({ ok: false, error: "محاولات كثيرة. حاول مرة ثانية بعدين." }, 429, origin);
+  const customerKey = await sha256Hex(identity.customerId);
+  if (await bumpRateKey(env, "order-claim-customer:" + customerKey, 60 * 60 * 1000) > 10) return jsonResponse({ ok: false, error: "وصلت للحد المسموح لمحاولات الربط. حاول بعدين." }, 429, origin);
+  try {
+    const order = await env.DB.prepare("SELECT id, customer_id FROM orders WHERE id = ?").bind(code).first();
+    if (!order) return jsonResponse({ ok: false, error: "كود التتبع غير صحيح أو الطلب غير موجود." }, 404, origin);
+    if (order.customer_id && String(order.customer_id) !== identity.customerId) return jsonResponse({ ok: false, error: "هذا الطلب مربوط بحساب ثاني ولا يمكن ربطه بحسابك." }, 409, origin);
+    if (String(order.customer_id || "") === identity.customerId) return jsonResponse({ ok: true, linked: true, message: "هذا الطلب مربوط بحسابك من قبل." }, 200, origin);
+    const updated = await env.DB.prepare("UPDATE orders SET customer_id = ? WHERE id = ? AND customer_id IS NULL").bind(identity.customerId, code).run();
+    if (Number(updated.meta?.changes || 0) !== 1) {
+      const latest = await env.DB.prepare("SELECT customer_id FROM orders WHERE id = ?").bind(code).first();
+      if (String(latest?.customer_id || "") !== identity.customerId) return jsonResponse({ ok: false, error: "هذا الطلب مربوط بحساب ثاني ولا يمكن ربطه بحسابك." }, 409, origin);
+    }
+    return jsonResponse({ ok: true, linked: true, message: "تم ربط الطلب بحسابك بنجاح." }, 200, origin);
+  } catch (error) {
+    console.error("customer order claim failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+    return jsonResponse({ ok: false, error: "تعذر ربط الطلب حالياً." }, 503, origin);
+  }
+}
+
+async function handleReorderDraft(request, env, origin) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
+  if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
+  if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
+  const identity = await resolveOrderCustomer(request, env);
+  if (identity.error) return jsonResponse({ ok: false, error: identity.error }, identity.status, origin);
+  if (!identity.customerId) return jsonResponse({ ok: false, error: "سجّل دخولك حتى تعيد الطلب." }, 401, origin);
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "بيانات غير صالحة." }, 400, origin); }
+  const sourceOrderId = String(body?.sourceOrderId || "").trim().toUpperCase();
+  if (!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(sourceOrderId)) return jsonResponse({ ok: false, error: "رقم الطلب الأصلي غير صالح." }, 400, origin);
+  try {
+    const rateKey = "reorder-draft:" + await sha256Hex(identity.customerId);
+    if (await bumpRateKey(env, rateKey, 60 * 60 * 1000) > 5) return jsonResponse({ ok: false, error: "وصلت للحد المسموح لإعادة الطلب. حاول بعد ساعة." }, 429, origin);
+    const source = await env.DB.prepare(
+      "SELECT id, status, customer_name, customer_phone, customer_address, area, lines_json, delivery_fee FROM orders WHERE id = ? AND customer_id = ?"
+    ).bind(sourceOrderId, identity.customerId).first();
+    if (!source) return jsonResponse({ ok: false, error: "الطلب الأصلي غير موجود بحسابك." }, 404, origin);
+    if (!["delivered", "rejected"].includes(String(source.status))) return jsonResponse({ ok: false, error: "إعادة الطلب متاحة للطلبات المستلمة أو المرفوضة فقط." }, 409, origin);
+    let oldLines;
+    try { oldLines = JSON.parse(source.lines_json || "[]"); } catch { oldLines = null; }
+    if (!Array.isArray(oldLines) || !oldLines.length || oldLines.length > 25 || oldLines.some(line => typeof line !== "string")) {
+      return jsonResponse({ ok: false, error: "تفاصيل الطلب القديم غير مكتملة، ما نكدر نعيده تلقائياً." }, 409, origin);
+    }
+    const fee = Number(source.delivery_fee);
+    if (![3000, 5000].includes(fee)) return jsonResponse({ ok: false, error: "أجور توصيل الطلب القديم غير صالحة. تواصل ويانه لإعادة الطلب." }, 409, origin);
+    const catalog = await env.DB.prepare(
+      "SELECT p.product_id, p.name, p.detail, p.price FROM products p INNER JOIN categories c ON c.id = p.category WHERE p.active = 1 AND c.active = 1"
+    ).all();
+    const products = catalog?.results || [];
+    const items = [], lines = [];
+    let subtotal = 0;
+    for (const oldLine of oldLines) {
+      const splitAt = oldLine.lastIndexOf(" × ");
+      if (splitAt < 1) return jsonResponse({ ok: false, error: "تعذر قراءة أحد أصناف الطلب القديم." }, 409, origin);
+      const productLabel = oldLine.slice(0, splitAt);
+      const quantityMatch = oldLine.slice(splitAt + 3).match(/^([1-9]\d?)\s*=/);
+      if (!quantityMatch) return jsonResponse({ ok: false, error: "كمية أحد الأصناف بالطلب القديم غير واضحة." }, 409, origin);
+      const quantity = Number(quantityMatch[1]);
+      const product = products.find(row => String(row.name || "") + (row.detail ? " (" + String(row.detail) + ")" : "") === productLabel);
+      if (!product) return jsonResponse({ ok: false, error: "أحد أصناف الطلب القديم لم يعد متاحاً: " + productLabel + ". ما أنشأنا طلباً جديداً." }, 409, origin);
+      const unitPrice = Number(product.price), amount = unitPrice * quantity;
+      if (!Number.isSafeInteger(unitPrice) || unitPrice < 100 || unitPrice > 10000000 || !Number.isSafeInteger(amount) || !Number.isSafeInteger(subtotal + amount)) {
+        return jsonResponse({ ok: false, error: "سعر أحد الأصناف الحالي غير صالح." }, 409, origin);
+      }
+      subtotal += amount;
+      items.push({ id: String(product.product_id), qty: quantity });
+      lines.push(String(product.name) + (product.detail ? " (" + String(product.detail) + ")" : "") + " × " + quantity + " = " + money(amount) + " د.ع");
+    }
+    const total = subtotal + fee, orderCode = await allocateOrderCode(env);
+    const storedLines = JSON.stringify({ version: 1, lines, items, sourceOrderId, subtotal, deliveryFee: fee, total });
+    await env.DB.prepare(
+      "INSERT INTO order_reorder_drafts (id, customer_id, source_order_id, customer_name, customer_phone, customer_address, area, draft_json, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)"
+    ).bind(orderCode, identity.customerId, sourceOrderId, String(source.customer_name || ""), String(source.customer_phone || ""),
+      String(source.customer_address || ""), String(source.area || ""), storedLines, isoNow()).run();
+    const message = formatOrderMessage({
+      code: orderCode, name: String(source.customer_name || ""), phone: String(source.customer_phone || ""),
+      address: String(source.customer_address || ""), area: String(source.area || ""), lines, subtotal,
+      deliveryFee: fee, total, reorderFrom: sourceOrderId
+    });
+    return jsonResponse({ ok: true, orderId: orderCode, orderMessage: message }, 200, origin);
+  } catch (error) {
+    console.error("reorder draft failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+    return jsonResponse({ ok: false, error: "تعذر تجهيز إعادة الطلب حالياً. حاول مرة ثانية." }, 503, origin);
+  }
+}
+
+async function handleReorderConfirm(request, env, origin) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
+  if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
+  if (!dbReady(env) || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return jsonResponse({ ok: false, error: "خدمة تأكيد الطلب غير متاحة حالياً." }, 503, origin);
+  const identity = await resolveOrderCustomer(request, env);
+  if (identity.error) return jsonResponse({ ok: false, error: identity.error }, identity.status, origin);
+  if (!identity.customerId) return jsonResponse({ ok: false, error: "سجّل دخولك أولاً." }, 401, origin);
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "بيانات غير صالحة." }, 400, origin); }
+  const orderId = String(body?.orderId || "").trim().toUpperCase();
+  if (!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(orderId)) return jsonResponse({ ok: false, error: "رقم الطلب غير صالح." }, 400, origin);
+  try {
+    const draft = await env.DB.prepare(
+      "SELECT id, customer_id, source_order_id, customer_name, customer_phone, customer_address, area, draft_json, status, created_at FROM order_reorder_drafts WHERE id = ? AND customer_id = ?"
+    ).bind(orderId, identity.customerId).first();
+    if (!draft) return jsonResponse({ ok: false, error: "مسودة إعادة الطلب غير موجودة." }, 404, origin);
+    if (draft.status === "confirmed") return jsonResponse({ ok: true, alreadyConfirmed: true, message: "الطلب مؤكد ومسجل مسبقاً." }, 200, origin);
+    if (draft.status === "notification_uncertain") return jsonResponse({ ok: true, deliveryUncertain: true, message: "الطلب مسجل، لكن وصول إشعار الإدارة غير مؤكد. لا تعيد التأكيد؛ تواصل ويانه." }, 200, origin);
+    if (draft.status !== "pending") return jsonResponse({ ok: false, error: "هذه المسودة لم تعد بانتظار التأكيد." }, 409, origin);
+    const createdAt = Date.parse(draft.created_at || "");
+    if (!Number.isFinite(createdAt) || Date.now() - createdAt > 15 * 60 * 1000) {
+      await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'expired', updated_at = ? WHERE id = ? AND customer_id = ? AND status = 'pending'")
+        .bind(isoNow(), orderId, identity.customerId).run();
+      return jsonResponse({ ok: false, error: "انتهت مهلة تأكيد الطلب. أعد المحاولة من سجل الطلبات." }, 410, origin);
+    }
+    let stored;
+    try { stored = JSON.parse(draft.draft_json || "{}"); } catch { stored = null; }
+    if (!stored || stored.version !== 1 || !Array.isArray(stored.lines) || !stored.sourceOrderId) return jsonResponse({ ok: false, error: "تفاصيل إعادة الطلب غير مكتملة." }, 409, origin);
+    const claim = await env.DB.prepare(
+      "UPDATE order_reorder_drafts SET status = 'confirming', updated_at = ? WHERE id = ? AND customer_id = ? AND status = 'pending'"
+    ).bind(isoNow(), orderId, identity.customerId).run();
+    if (Number(claim?.meta?.changes || 0) !== 1) return jsonResponse({ ok: false, error: "الطلب قيد التأكيد بالفعل. حدّث سجل الطلبات." }, 409, origin);
+    try {
+      await env.DB.prepare(
+        "INSERT INTO orders (id, status, customer_id, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, admin_chat_id, admin_message_id) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)"
+      ).bind(orderId, identity.customerId, String(draft.customer_name || ""), String(draft.customer_phone || ""),
+        String(draft.customer_address || ""), String(draft.area || ""), JSON.stringify(stored.lines),
+        Number(stored.subtotal), Number(stored.deliveryFee), Number(stored.total)).run();
+    } catch (error) {
+      await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'pending', updated_at = ? WHERE id = ? AND status = 'confirming'")
+        .bind(isoNow(), orderId).run();
+      throw error;
+    }
+    const message = formatOrderMessage({
+      code: orderId, name: String(draft.customer_name || ""), phone: String(draft.customer_phone || ""),
+      address: String(draft.customer_address || ""), area: String(draft.area || ""), lines: stored.lines,
+      subtotal: Number(stored.subtotal), deliveryFee: Number(stored.deliveryFee),
+      total: Number(stored.total), reorderFrom: String(stored.sourceOrderId)
+    });
+    let sent;
+    try {
+      sent = await telegram(env, "sendMessage", {
+        chat_id: env.TELEGRAM_CHAT_ID, text: message, disable_web_page_preview: true, reply_markup: ORDER_KEYBOARD
+      });
+    } catch (error) {
+      console.error("reorder Telegram delivery ambiguous", JSON.stringify({ errorName: (error && error.name) || "Error", orderId }));
+      await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'notification_uncertain', updated_at = ? WHERE id = ? AND status = 'confirming'")
+        .bind(isoNow(), orderId).run();
+      return jsonResponse({ ok: true, deliveryUncertain: true, message: "تم تسجيل الطلب، لكن تعذر تأكيد وصول إشعار الإدارة. لا تعيد التأكيد؛ تواصل ويانه." }, 200, origin);
+    }
+    if (!sent.ok) {
+      await env.DB.prepare("DELETE FROM orders WHERE id = ? AND customer_id = ? AND status = 'new' AND admin_message_id IS NULL")
+        .bind(orderId, identity.customerId).run();
+      await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'pending', updated_at = ? WHERE id = ? AND status = 'confirming'")
+        .bind(isoNow(), orderId).run();
+      return jsonResponse({ ok: false, error: "تعذر إرسال الطلب إلى الإدارة. تگدر تحاول التأكيد مرة ثانية." }, 502, origin);
+    }
+    const messageId = sent.data?.result?.message_id;
+    if (Number.isInteger(messageId)) await env.DB.prepare(
+      "UPDATE orders SET admin_chat_id = ?, admin_message_id = ?, updated_at = ? WHERE id = ? AND customer_id = ?"
+    ).bind(String(env.TELEGRAM_CHAT_ID), messageId, isoNow(), orderId, identity.customerId).run();
+    await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'confirmed', updated_at = ? WHERE id = ? AND status = 'confirming'")
+      .bind(isoNow(), orderId).run();
+    return jsonResponse({ ok: true, message: "تم تأكيد طلبك وإرساله للإدارة." }, 200, origin);
+  } catch (error) {
+    console.error("reorder confirmation failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+    return jsonResponse({ ok: false, error: "تعذر تأكيد الطلب حالياً. حدّث سجل الطلبات قبل إعادة المحاولة." }, 503, origin);
+  }
+}
+
+async function handleReorderCancel(request, env, origin) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
+  if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
+  if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
+  const identity = await resolveOrderCustomer(request, env);
+  if (identity.error) return jsonResponse({ ok: false, error: identity.error }, identity.status, origin);
+  if (!identity.customerId) return jsonResponse({ ok: false, error: "سجّل دخولك أولاً." }, 401, origin);
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse({ ok: false, error: "بيانات غير صالحة." }, 400, origin); }
+  const orderId = String(body?.orderId || "").trim().toUpperCase();
+  if (!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(orderId)) return jsonResponse({ ok: false, error: "رقم الطلب غير صالح." }, 400, origin);
+  try {
+    const result = await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'cancelled', updated_at = ? WHERE id = ? AND customer_id = ? AND status = 'pending'")
+      .bind(isoNow(), orderId, identity.customerId).run();
+    if (Number(result?.meta?.changes || 0) === 1) return jsonResponse({ ok: true, message: "تم إلغاء طلب الإعادة." }, 200, origin);
+    const draft = await env.DB.prepare("SELECT status FROM order_reorder_drafts WHERE id = ? AND customer_id = ?")
+      .bind(orderId, identity.customerId).first();
+    if (!draft || draft.status === "cancelled") return jsonResponse({ ok: true, message: "تم إلغاء طلب الإعادة." }, 200, origin);
+    return jsonResponse({ ok: false, error: "تم تأكيد الطلب مسبقاً أو بدأ إرساله، ما نكدر نلغيه من هنا." }, 409, origin);
+  } catch (error) {
+    console.error("reorder cancellation failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+    return jsonResponse({ ok: false, error: "تعذر إلغاء طلب الإعادة حالياً." }, 503, origin);
   }
 }
 
@@ -938,6 +1160,9 @@ async function handleOrder(request, env, origin, url) {
   if (!(await verifyTurnstile(body && body.turnstileToken, request, env))) {
     return jsonResponse({ ok: false, error: "تعذر التحقق الأمني. حدّث الصفحة وحاول مرة ثانية." }, 403, origin);
   }
+
+  const identity = await resolveOrderCustomer(request, env);
+  if (identity.error) return jsonResponse({ ok: false, error: identity.error }, identity.status, origin);
 
   const customer = body && body.customer;
   const items = body && body.items;
@@ -1092,6 +1317,7 @@ async function handleOrder(request, env, origin, url) {
 
     const stored = await persistOrder(env, {
       id: orderCode,
+      customerId: identity.customerId,
       name: customer.name.trim(),
       phone: customer.phone.trim(),
       address: customer.address.trim(),
@@ -1197,9 +1423,10 @@ async function persistOrder(env, order) {
 
   try {
     await env.DB.prepare(
-      "INSERT INTO orders (id, status, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, admin_chat_id, admin_message_id) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      "INSERT INTO orders (id, status, customer_id, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, admin_chat_id, admin_message_id) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     ).bind(
       order.id,
+      order.customerId || null,
       order.name,
       order.phone,
       order.address,
@@ -2253,10 +2480,19 @@ async function getAdminOrder(env, chatId, orderId) {
 
 function renderAdminOrder(order) {
   let items = [];
-  try { items = JSON.parse(order.lines_json || "[]"); } catch { items = []; }
+  let reorderFrom = "";
+  try {
+    const parsed = JSON.parse(order.lines_json || "[]");
+    if (Array.isArray(parsed)) items = parsed;
+    else if (parsed && Array.isArray(parsed.lines)) {
+      items = parsed.lines;
+      reorderFrom = String(parsed.sourceOrderId || "");
+    }
+  } catch { items = []; }
   const lines = [
     "تفاصيل الطلب","━━━━━━━━━━━━━━━━",
     "رمز الطلب: " + order.id,
+    ...(reorderFrom ? ["نوع الطلب: إعادة طلب من #" + reorderFrom] : []),
     "الحالة: " + (ADMIN_STATUS_LABELS[order.status] || order.status),
     "","معلومات الزبون",
     "الاسم: " + (order.customer_name || "—"),
@@ -2374,7 +2610,19 @@ async function syncAdminWebhook(env) {
   }
 }
 
+async function cleanupExpiredReorderDrafts(env) {
+  if (!dbReady(env)) return;
+  try {
+    await env.DB.prepare(
+      "DELETE FROM orders WHERE status = 'pending_whatsapp' AND datetime(created_at) <= datetime('now', '-15 minutes')"
+    ).run();
+  } catch (error) {
+    console.error("expired reorder cleanup failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+  }
+}
+
 async function scheduledSync(env) {
+  await cleanupExpiredReorderDrafts(env);
   await syncAdminWebhook(env);
 
   if (!customerBotEnabled(env)) {
@@ -2851,7 +3099,23 @@ export default {
     }
 
     if (url.pathname === "/customer/orders" && request.method !== "OPTIONS") {
-      return handleCustomerOrdersLookup(request, env, origin, url);
+      return handleCustomerOrdersLookup(request, env, origin);
+    }
+
+    if (url.pathname === "/customer/orders/claim" && request.method !== "OPTIONS") {
+      return handleCustomerOrderClaim(request, env, origin);
+    }
+
+    if (url.pathname === "/customer/orders/reorder/draft" && request.method !== "OPTIONS") {
+      return handleReorderDraft(request, env, origin);
+    }
+
+    if (url.pathname === "/customer/orders/reorder/confirm" && request.method !== "OPTIONS") {
+      return handleReorderConfirm(request, env, origin);
+    }
+
+    if (url.pathname === "/customer/orders/reorder/cancel" && request.method !== "OPTIONS") {
+      return handleReorderCancel(request, env, origin);
     }
 
     if (url.pathname === "/telegram/webhook") {
