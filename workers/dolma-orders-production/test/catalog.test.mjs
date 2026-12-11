@@ -198,8 +198,8 @@ test("preview checkout saves to preview D1 without contacting the admin Telegram
     assert.match(body.orderId, /^\d{6}$/);
     assert.equal(telegramCalled, false);
     assert.ok(savedOrder);
+    assert.equal(savedOrder[9], null);
     assert.equal(savedOrder[10], null);
-    assert.equal(savedOrder[11], null);
   } finally {
     globalThis.fetch = originalFetch;
   }

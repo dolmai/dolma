@@ -3394,6 +3394,32 @@ button {
   text-decoration: none !important;
 }
 
+#root .checkout-v3__whatsapp-actions {
+  display: grid !important;
+  justify-items: center !important;
+  width: min(100%, 320px) !important;
+  gap: 8px !important;
+  margin-bottom: 8px !important;
+}
+
+#root .checkout-v3__success-whatsapp {
+  width: 100% !important;
+  margin-bottom: 0 !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#root .checkout-v3__whatsapp-fallback {
+  display: inline-block !important;
+  padding: 8px 12px !important;
+  color: #647568 !important;
+  font-size: 12px !important;
+  text-decoration: underline !important;
+  cursor: pointer !important;
+  touch-action: manipulation;
+}
+
 #root .checkout-v3__success-home {
   width: min(100%, 280px) !important;
   margin-top: 6px !important;

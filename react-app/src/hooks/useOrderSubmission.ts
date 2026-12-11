@@ -38,20 +38,18 @@ export function useOrderSubmission({
   return async function sendOrder(): Promise<void> {
     if (orderSending) return;
 
-    // Open a blank tab synchronously from the customer click so Safari does not block WhatsApp after the API call.
-    const whatsappWindow = isPreviewDeployment ? null : window.open("about:blank", "_blank");
-    if (!isPreviewDeployment && !whatsappWindow) {
-      setNotice("تعذر فتح واتساب. اسمح بفتح النوافذ المنبثقة ثم حاول مرة ثانية؛ لم يتم إرسال الطلب.");
-      return;
-    }
-    if (whatsappWindow) whatsappWindow.opener = null;
+    // WhatsApp is opened later through a real user-tapped link on the success screen.
 
     setLastRemovedCartItem(null);
     setTrackingCode("");
+    setNotice("");
     setOrderSending(true);
 
     try {
-      const turnstileToken = await getTurnstileToken("checkout");
+      // The isolated preview Worker does not validate Turnstile; avoid making
+      // preview checkout depend on a browser challenge that it never consumes.
+      // Production continues to require a fresh Cloudflare Turnstile token.
+      const turnstileToken = isPreviewDeployment ? "" : await getTurnstileToken("checkout");
       const payload = {
         turnstileToken,
         customer: {
@@ -68,8 +66,11 @@ export function useOrderSubmission({
       };
 
       const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 15000);
+      // Keep the timeout active through response-body parsing, not only until
+      // the server sends its headers.
+      const timeout = window.setTimeout(() => controller.abort(), 20000);
       let response: Response;
+      let result: Record<string, unknown>;
       try {
         response = await fetch(ORDERS_API + "/order", {
           method: "POST",
@@ -79,11 +80,15 @@ export function useOrderSubmission({
           body: JSON.stringify(payload),
           signal: controller.signal,
         });
+        const responseText = await response.text();
+        try {
+          result = responseText ? JSON.parse(responseText) as Record<string, unknown> : {};
+        } catch {
+          throw new Error("خادم الطلبات رجّع استجابة غير مفهومة (HTTP " + response.status + ").");
+        }
       } finally {
         window.clearTimeout(timeout);
       }
-
-      const result = await response.json().catch(() => ({}));
       if (response.status === 409) {
         setCart([]);
         setLastRemovedCartItem(null);
@@ -91,38 +96,41 @@ export function useOrderSubmission({
         setTrackingCode("");
         setOrderSuccess(true);
         setWhatsappUrl("");
-        whatsappWindow?.close();
         setNotice("هذا الطلب مستلم مسبقاً، ما يحتاج تعيد إرساله.");
         return;
       }
 
       if (!response.ok || result.ok !== true || !result.orderId) {
-        throw new Error(result.error || "تعذر تأكيد إرسال الطلب. سلتك محفوظة، حاول مرة ثانية.");
+        const serverMessage = typeof result.error === "string" ? result.error : "";
+        throw new Error(serverMessage || "تعذر تأكيد إرسال الطلب (HTTP " + response.status + "). سلتك محفوظة، حاول مرة ثانية.");
       }
 
+      let message: string;
       if (isPreviewDeployment) {
-        setWhatsappUrl("");
+        // Preview prepares a clearly labelled test draft; it contains no customer data and is never sent automatically.
+        message = "🧪 اختبار معاينة لموقع ست البيت\nهذا طلب تجريبي فقط، لا يتم اعتماده أو تجهيزه.\nكود الاختبار: " + String(result.orderId);
       } else {
-        const message = typeof result.orderMessage === "string" ? result.orderMessage : "";
+        message = typeof result.orderMessage === "string" ? result.orderMessage : "";
         if (!message || !message.includes("كود التتبع : " + String(result.orderId))) {
           throw new Error("الخادم ما رجّع تفاصيل الطلب وكود التتبع بصيغة صحيحة. لا تعيد إرسال الطلب قبل مراجعة الإدارة.");
         }
-        const url = "https://api.whatsapp.com/send?phone=" + STORE_WHATSAPP_PHONE + "&text=" + encodeURIComponent(message);
-        setWhatsappUrl(url);
-        if (whatsappWindow) whatsappWindow.location.replace(url);
       }
-
+      const url = "https://wa.me/" + STORE_WHATSAPP_PHONE + "?text=" + encodeURIComponent(message);
+      setWhatsappUrl(url);
+      // Do not redirect with JavaScript after the async request: iOS Safari may not hand
+      // a universal link to WhatsApp unless the user taps a real anchor element.
       setOrderDuplicate(false);
       setTrackingCode(isPreviewDeployment ? String(result.orderId) : "");
       setCart([]);
       setLastRemovedCartItem(null);
       setOrderSuccess(true);
     } catch (error) {
-      whatsappWindow?.close();
       setNotice(
         error instanceof DOMException && error.name === "AbortError"
           ? "انتهت مهلة الاتصال. سلتك محفوظة، حاول مرة ثانية."
-          : error instanceof Error ? error.message : "تعذر إرسال الطلب.",
+          : error instanceof TypeError
+            ? "تعذر الاتصال بخادم الطلبات. تحقق من الإنترنت وحاول مرة ثانية."
+            : error instanceof Error ? error.message : "تعذر إرسال الطلب.",
       );
     } finally {
       setOrderSending(false);
