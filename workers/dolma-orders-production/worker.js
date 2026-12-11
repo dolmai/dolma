@@ -896,54 +896,6 @@ async function handleCustomerOrderClaim(request, env, origin) {
   }
 }
 
-async function handleCustomerOrderClaim(request, env, origin) {
-
-  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
-  if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
-  if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
-
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const attempts = await bumpRateKey(env, "order-claim:" + ip, 60 * 60 * 1000);
-  if (attempts > 12) return jsonResponse({ ok: false, error: "محاولات كثيرة. حاول لاحقاً." }, 429, origin);
-
-  const customerId = await resolveAccountCustomer(request, env);
-  if (!customerId) return jsonResponse({ ok: false, error: "انتهت الجلسة أو يلزم تسجيل الدخول من جديد." }, 401, origin);
-
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ ok: false, error: "بيانات غير صالحة." }, 400, origin);
-  }
-  const code = String(body && body.code || "").trim().toUpperCase();
-  if (!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(code)) {
-    return jsonResponse({ ok: false, error: "كود التتبع غير صالح." }, 400, origin);
-  }
-
-  try {
-    const order = await env.DB.prepare("SELECT id, customer_id FROM orders WHERE id = ?").bind(code).first();
-    if (!order) return jsonResponse({ ok: false, error: "Not found" }, 404, origin);
-    if (order.customer_id && String(order.customer_id) !== customerId) {
-      return jsonResponse({ ok: false, error: "هذا الطلب مرتبط بحساب آخر." }, 409, origin);
-    }
-    if (!order.customer_id) {
-      const saved = await env.DB.prepare(
-        "UPDATE orders SET customer_id = ?, updated_at = ? WHERE id = ? AND customer_id IS NULL"
-      ).bind(customerId, isoNow(), code).run();
-      if (!saved.meta || saved.meta.changes !== 1) {
-        const current = await env.DB.prepare("SELECT customer_id FROM orders WHERE id = ?").bind(code).first();
-        if (!current || String(current.customer_id || "") !== customerId) {
-          return jsonResponse({ ok: false, error: "تعذر ربط الطلب. حدّث الصفحة وحاول مرة ثانية." }, 409, origin);
-        }
-      }
-    }
-    return jsonResponse({ ok: true, message: "تم ربط الطلب بحسابك بنجاح." }, 200, origin);
-  } catch (error) {
-    console.error("customer order claim failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
-    return jsonResponse({ ok: false, error: "تعذر ربط الطلب حالياً." }, 503, origin);
-  }
-}
-
 async function handleCustomerOrdersLookup(request, env, origin, url) {
   if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
   if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
