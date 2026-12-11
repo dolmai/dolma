@@ -410,6 +410,70 @@ test("guest tracking code can be claimed once by the authenticated account only"
   assert.equal(order.customer_id, "customer-one");
 });
 
+test("authenticated checkout stores the customer resolved from the verified session", async () => {
+  const token = "d".repeat(64);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const tokenHash = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
+  let savedOrder = null;
+  const orderProduct = { product_id: "dolma-0", name: "نفر دولمة", detail: "يكفي لشخص", price: 5500 };
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            first: async () => sql.includes("RETURNING count") ? { count: 1 } : null,
+            all: async () => sql.includes("FROM products p") ? { results: [orderProduct] } : { results: [] },
+            run: async () => {
+              if (sql.includes("INSERT INTO orders")) savedOrder = { sql, values };
+              return { meta: { changes: 1 } };
+            },
+          };
+        },
+      };
+    },
+  };
+  const authDb = {
+    prepare(sql) {
+      assert.match(sql, /customer_sessions/);
+      return {
+        bind(hash) {
+          assert.equal(hash, tokenHash);
+          return { first: async () => ({ id: "customer-authenticated" }) };
+        },
+      };
+    },
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    if (String(url).includes("/siteverify")) return new Response(JSON.stringify({ success: true, action: "checkout", hostname: "dolma.cc" }), { status: 200 });
+    return new Response(JSON.stringify({ ok: true, result: { message_id: 988 } }), { status: 200 });
+  };
+  try {
+    const request = new Request("https://orders.example/order", {
+      method: "POST",
+      headers: { Origin: "https://dolma.cc", Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        turnstileToken: "test-turnstile-token",
+        customer: { name: "Signed In Customer", phone: "07700000000", address: "Test street" },
+        items: [{ id: "dolma-0", qty: 1 }],
+        deliveryFee: 3000,
+      }),
+    });
+    const response = await worker.fetch(request, {
+      DB: db, AUTH_DB: authDb, TURNSTILE_SECRET: "test-secret",
+      TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123",
+    });
+    const body = await response.json();
+    assert.equal(response.status, 200, JSON.stringify(body));
+    assert.equal(body.ok, true);
+    assert.ok(savedOrder);
+    assert.match(savedOrder.sql, /customer_id/);
+    assert.equal(savedOrder.values[1], "customer-authenticated");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("account order history is scoped to the authenticated customer id", async () => {
   const token = "b".repeat(64);
   let queriedCustomer = "";
