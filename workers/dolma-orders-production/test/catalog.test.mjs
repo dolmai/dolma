@@ -435,3 +435,56 @@ test("account order history is scoped to the authenticated customer id", async (
   assert.equal(body.orders[0].id, "A1B2C3");
   assert.equal(body.orders[0].items.length, 1);
 });
+
+
+test("preview reorder confirmation stores the order without sending Telegram", async () => {
+  const token = "c".repeat(64);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const tokenHash = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
+  let telegramCalled = false;
+  const draft = {
+    id: "A1B2C3",
+    customer_id: "preview-customer",
+    source_order_id: "D4E5F6",
+    customer_name: "Preview Customer",
+    customer_phone: "07700000000",
+    customer_address: "Test street",
+    area: "الجامعة",
+    draft_json: JSON.stringify({ version: 1, sourceOrderId: "D4E5F6", lines: ["نفر دولمة × 1 = 5,000 د.ع"], items: [{ id: "dolma-0", qty: 1 }], subtotal: 5000, deliveryFee: 3000, total: 8000 }),
+    status: "pending",
+    created_at: new Date().toISOString(),
+  };
+  const authDb = {
+    prepare() { return { bind(hash) { return { first: async () => { assert.equal(hash, tokenHash); return { id: "preview-customer" }; } }; } }; },
+  };
+  const statements = [];
+  const db = {
+    prepare(sql) {
+      return { bind(...values) {
+        return {
+          first: async () => sql.includes("FROM order_reorder_drafts") ? draft : null,
+          run: async () => { statements.push({ sql, values }); return { meta: { changes: 1 } }; },
+        };
+      } };
+    },
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { telegramCalled = true; throw new Error("Preview must not call Telegram"); };
+  try {
+    const request = new Request("https://orders.example/customer/orders/reorder/confirm", {
+      method: "POST",
+      headers: { Origin: "https://dolma.cc", Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId: "A1B2C3" }),
+    });
+    const response = await worker.fetch(request, { DB: db, AUTH_DB: authDb, PREVIEW_ONLY: "true" });
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.ok, true);
+    assert.equal(body.previewOnly, true);
+    assert.equal(telegramCalled, false);
+    assert.ok(statements.some(entry => entry.sql.includes("INSERT INTO orders")));
+    assert.ok(statements.some(entry => entry.sql.includes("status = 'confirmed'")));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
