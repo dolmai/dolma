@@ -3740,3 +3740,88 @@ button {
     transition: none !important;
   }
 }
+
+
+/* Storefront motion v2: explicit, mobile-visible entrance and touch feedback. */
+@keyframes dolmaScreenArriveV2 {
+  0% { opacity: 0; transform: translate3d(0, 28px, 0) scale(.992); }
+  65% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.002); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes dolmaTileArriveV2 {
+  0% { opacity: 0; transform: translate3d(0, 34px, 0) scale(.965); }
+  70% { opacity: 1; transform: translate3d(0, -4px, 0) scale(1.008); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes dolmaPearlGlowV2 {
+  0% { box-shadow: 0 5px 16px rgba(53,75,54,.05), inset 0 1px 0 #fff; }
+  45% { box-shadow: 0 14px 32px rgba(91,125,91,.16), 0 0 0 3px rgba(221,239,218,.42), inset 0 1px 0 #fff; }
+  100% { box-shadow: 0 7px 22px rgba(53,75,54,.055), inset 0 1px 0 #fff; }
+}
+@keyframes dolmaTapV2 {
+  0% { transform: scale(1); }
+  45% { transform: scale(.965); }
+  100% { transform: scale(1); }
+}
+
+/* Main screen and category navigation: these selectors match the rendered React tree. */
+#root main > .home.page-enter,
+#root main > #subpage {
+  animation: dolmaScreenArriveV2 .72s cubic-bezier(.18,.82,.22,1) both !important;
+}
+#root #categories .cards > a.card {
+  animation: dolmaTileArriveV2 .68s cubic-bezier(.18,.82,.22,1) both !important;
+  transition: transform .28s cubic-bezier(.18,.82,.22,1), box-shadow .28s ease !important;
+}
+#root #categories .cards > a.card:nth-child(1) { animation-delay: .04s !important; }
+#root #categories .cards > a.card:nth-child(2) { animation-delay: .12s !important; }
+#root #categories .cards > a.card:nth-child(3) { animation-delay: .20s !important; }
+#root #categories .cards > a.card:nth-child(4) { animation-delay: .28s !important; }
+#root #categories .cards > a.card:nth-child(5) { animation-delay: .36s !important; }
+#root #categories .cards > a.card:nth-child(6) { animation-delay: .44s !important; }
+#root #categories .cards > a.card:active {
+  animation: dolmaTapV2 .24s ease both !important;
+}
+
+/* Product list: cards enter in sequence whenever a category page mounts. */
+#root #subpage #items > article.store-product-card {
+  animation: dolmaTileArriveV2 .68s cubic-bezier(.18,.82,.22,1) both !important;
+}
+#root #subpage #items > article.store-product-card:nth-child(1) { animation-delay: .04s !important; }
+#root #subpage #items > article.store-product-card:nth-child(2) { animation-delay: .12s !important; }
+#root #subpage #items > article.store-product-card:nth-child(3) { animation-delay: .20s !important; }
+#root #subpage #items > article.store-product-card:nth-child(4) { animation-delay: .28s !important; }
+#root #subpage #items > article.store-product-card:nth-child(5) { animation-delay: .36s !important; }
+#root #subpage #items > article.store-product-card:nth-child(6) { animation-delay: .44s !important; }
+#root #subpage #items > article.store-product-card:nth-child(7) { animation-delay: .52s !important; }
+#root #subpage #items > article.store-product-card:nth-child(8) { animation-delay: .60s !important; }
+#root #subpage #items > article.store-product-card:active {
+  animation: dolmaTapV2 .24s ease both !important;
+}
+#root #subpage #items .store-product-card__image {
+  transition: transform .48s cubic-bezier(.18,.82,.22,1), filter .48s ease !important;
+}
+#root #subpage #items .store-product-card__favorite.is-favorite > span:first-child {
+  animation: dolmaHeartPop .42s cubic-bezier(.18,.82,.22,1) both !important;
+}
+#root #subpage #items .store-product-card__add:active,
+#root #subpage #items .store-product-card__favorite:active,
+#root #subpage #items .store-product-card__quantity-control button:active,
+#root .app-bottom-nav #open-cart:active {
+  animation: dolmaTapV2 .24s ease both !important;
+}
+
+/* Keep the explicit accessibility preference authoritative. */
+@media (prefers-reduced-motion: reduce) {
+  #root main > .home.page-enter,
+  #root main > #subpage,
+  #root #categories .cards > a.card,
+  #root #subpage #items > article.store-product-card,
+  #root #subpage #items .store-product-card__favorite.is-favorite > span:first-child {
+    animation: none !important;
+  }
+  #root #categories .cards > a.card,
+  #root #subpage #items .store-product-card__image {
+    transition: none !important;
+  }
+}
