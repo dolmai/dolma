@@ -2998,7 +2998,8 @@ async function handleReorderDraft(request, env, origin) {
 async function handleReorderConfirm(request, env, origin) {
   if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
   if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
-  if (!dbReady(env) || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return jsonResponse({ ok: false, error: "خدمة تأكيد الطلب غير متاحة حالياً." }, 503, origin);
+  const previewOnly = env.PREVIEW_ONLY === true || env.PREVIEW_ONLY === "true";
+  if (!dbReady(env) || (!previewOnly && (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID))) return jsonResponse({ ok: false, error: "خدمة تأكيد الطلب غير متاحة حالياً." }, 503, origin);
   const identity = await resolveOrderCustomer(request, env);
   if (identity.error) return jsonResponse({ ok: false, error: identity.error }, identity.status, origin);
   if (!identity.customerId) return jsonResponse({ ok: false, error: "سجّل دخولك أولاً." }, 401, origin);
@@ -3037,6 +3038,11 @@ async function handleReorderConfirm(request, env, origin) {
       await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'pending', updated_at = ? WHERE id = ? AND status = 'confirming'")
         .bind(isoNow(), orderId).run();
       throw error;
+    }
+    if (previewOnly) {
+      await env.DB.prepare("UPDATE order_reorder_drafts SET status = 'confirmed', updated_at = ? WHERE id = ? AND status = 'confirming'")
+        .bind(isoNow(), orderId).run();
+      return jsonResponse({ ok: true, previewOnly: true, message: "تم اختبار التأكيد داخل المعاينة فقط. لم يُرسل أي إشعار للإدارة." }, 200, origin);
     }
     const message = formatOrderMessage({
       code: orderId, name: String(draft.customer_name || ""), phone: String(draft.customer_phone || ""),
