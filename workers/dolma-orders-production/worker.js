@@ -1197,6 +1197,7 @@ async function handleOrder(request, env, origin, url) {
       orderMessage: text,
       customerLink: customerOrderLink(env, orderCode)
     }, 200, origin);
+  } catch {
     await clearRateKey(env, duplicateKey);
     return jsonResponse({ ok: false, error: "Delivery service unavailable" }, 502, origin);
   }
