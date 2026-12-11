@@ -122,7 +122,7 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.ok, true);
-    assert.match(body.orderId, /^\d{6}$/);
+    assert.match(body.orderId, /^[0-9A-HJKMNP-TV-Z]{6}$/);
     assert.equal(body.orderMessage, telegramBody.text);
     assert.match(body.orderMessage, /📌 طلب جديد/);
     assert.match(body.orderMessage, new RegExp("🔖 كود التتبع : " + body.orderId));
@@ -195,7 +195,7 @@ test("preview checkout saves to preview D1 without contacting the admin Telegram
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.ok, true);
-    assert.match(body.orderId, /^\d{6}$/);
+    assert.match(body.orderId, /^[0-9A-HJKMNP-TV-Z]{6}$/);
     assert.equal(telegramCalled, false);
     assert.ok(savedOrder);
     assert.equal(savedOrder[10], null);
