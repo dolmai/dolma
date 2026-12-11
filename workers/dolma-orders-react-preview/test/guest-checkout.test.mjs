@@ -168,3 +168,30 @@ test("customer order list requires a valid account session and ignores phone loo
     AUTH_API: "https://dolma-customer-auth-preview.bblaock.workers.dev", DB: db });
   assert.equal(response.status, 401);
 });
+
+
+test("POST /order automatically links an authenticated customer's preview order", async () => {
+  const db = createDatabase();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    assert.match(String(url), /dolma-customer-auth-preview\\.bblaock\\.workers\\.dev\\/api\\/auth\\/me$/);
+    return new Response(JSON.stringify({ customer: { id: "e".repeat(32) } }), { status: 200 });
+  };
+  try {
+    const request = new Request("https://orders.example/order", {
+      method: "POST",
+      headers: { Origin: previewOrigin, Authorization: "Bearer " + "f".repeat(64), "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customer: { name: "Signed Customer", phone: "07700000000", address: "حي الجامعة، شارع الاختبار، قرب المدرسة" },
+        deliveryFee: 3000, area: "مركز الديوانية", note: "", items: [{ id: "dolma-0", qty: 1 }]
+      })
+    });
+    const response = await worker.fetch(request, {
+      PREVIEW_ONLY: "true", AUTH_API: "https://dolma-customer-auth-preview.bblaock.workers.dev", DB: db
+    });
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(result.ok, true);
+    assert.equal(db.savedOrders[0][1], "e".repeat(32));
+  } finally { globalThis.fetch = originalFetch; }
+});
