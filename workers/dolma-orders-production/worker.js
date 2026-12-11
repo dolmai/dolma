@@ -947,7 +947,7 @@ async function handleReorderDraft(request, env, origin) {
       lines.push(String(product.name) + (product.detail ? " (" + String(product.detail) + ")" : "") + " × " + quantity + " = " + money(amount) + " د.ع");
     }
     const total = subtotal + fee, orderCode = await allocateOrderCode(env);
-    const storedLines = JSON.stringify({ version: 1, lines, items, sourceOrderId });
+    const storedLines = JSON.stringify({ version: 1, lines, items, sourceOrderId, subtotal, deliveryFee: fee, total });
     await env.DB.prepare(
       "INSERT INTO order_reorder_drafts (id, customer_id, source_order_id, customer_name, customer_phone, customer_address, area, draft_json, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)"
     ).bind(orderCode, identity.customerId, sourceOrderId, String(source.customer_name || ""), String(source.customer_phone || ""),
