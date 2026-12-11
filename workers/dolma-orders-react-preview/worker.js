@@ -388,7 +388,10 @@ export default {
     if (!env.DB) return json({ ok: false, error: "Preview database unavailable" }, 503, origin);
     if (url.pathname === "/catalog") return listPreviewCatalog(request, env, origin);
     if (url.pathname === "/order") return createPreviewOrder(request, env, origin);
-    if (url.pathname === "/customer/orders/claim") return claimPreviewOrder(request, env, origin);\n    if (url.pathname === "/customer/orders/reorder/draft") return createPreviewReorderDraft(request, env, origin);\n    if (url.pathname === "/customer/orders/reorder/confirm") return confirmPreviewReorder(request, env, origin);\n    if (url.pathname === "/customer/orders/reorder/cancel") return cancelPreviewReorder(request, env, origin);
+    if (url.pathname === "/customer/orders/claim") return claimPreviewOrder(request, env, origin);
+    if (url.pathname === "/customer/orders/reorder/draft") return createPreviewReorderDraft(request, env, origin);
+    if (url.pathname === "/customer/orders/reorder/confirm") return confirmPreviewReorder(request, env, origin);
+    if (url.pathname === "/customer/orders/reorder/cancel") return cancelPreviewReorder(request, env, origin);
     if (url.pathname === "/customer/orders") return listPreviewOrders(request, env, origin);
     return json({ ok: false, error: "Not found" }, 404, origin);
   }
