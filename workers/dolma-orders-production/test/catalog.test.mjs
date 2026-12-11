@@ -487,7 +487,7 @@ test("reorder draft waits for WhatsApp confirmation, then sends exactly one admi
     telegramCalls += 1;
     const payload = JSON.parse(options.body);
     assert.match(payload.text, /إعادة طلب من الطلب #123456/);
-    assert.match(payload.text, /6,000/);
+    assert.match(payload.text, /12,000/);
     return new Response(JSON.stringify({ ok: true, result: { message_id: 456 } }), { status: 200 });
   };
   const headers = { Origin: "https://dolma.cc", Authorization: "Bearer " + token, "Content-Type": "application/json" };
