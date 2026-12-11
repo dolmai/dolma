@@ -1,6 +1,5 @@
 name = "dolma-orders"
 main = "worker.js"
-migrations_dir = "migrations"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
@@ -8,6 +7,7 @@ workers_dev = true
 binding = "DB"
 database_name = "dolma-orders"
 database_id = "22eeaf29-a8b2-4d31-81ff-511c67278de0"
+migrations_dir = "migrations"
 
 [[d1_databases]]
 binding = "AUTH_DB"
