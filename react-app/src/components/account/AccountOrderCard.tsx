@@ -19,7 +19,7 @@ const orderStatusDetails: Record<string, { label: string; icon: ReactNode }> = {
   delivered: { label: "تم التوصيل", icon: <Truck size={19} /> },
 };
 
-export default function AccountOrderCard({ order }: { order: CustomerOrder }) {
+export default function AccountOrderCard({ order, onReorder, reorderDisabled=false }: { order: CustomerOrder; onReorder?:(order:CustomerOrder)=>void; reorderDisabled?:boolean }) {
   const status = orderStatusDetails[order.status] || {
     label: "قيد المتابعة",
     icon: <Clock size={19} />,
@@ -46,6 +46,9 @@ export default function AccountOrderCard({ order }: { order: CustomerOrder }) {
       </div>
       {order.createdAt && (
         <small className={tw("account-order-date")}>تاريخ الطلب: {order.createdAt.slice(0, 10)}</small>
+      )}
+      {onReorder && ["delivered","rejected"].includes(order.status) && (
+        <button type="button" className={tw("account-secondary")} disabled={reorderDisabled} onClick={()=>onReorder(order)}>↻ إعادة الطلب</button>
       )}
     </article>
   );
