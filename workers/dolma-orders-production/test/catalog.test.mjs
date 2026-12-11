@@ -356,3 +356,69 @@ test("scheduled sync keeps the admin bot active and detaches the customer bot we
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("authenticated checkout persists the verified customer ID; it never trusts a client-supplied ID", async () => {
+  let savedOrder = null;
+  const customerId = "customer-verified-id";
+  const token = "a".repeat(64);
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            first: async () => sql.includes("RETURNING count") ? { count: 1 } : null,
+            all: async () => sql.includes("FROM products p")
+              ? { results: [{ product_id: "dolma-0", name: "نفر دولمة", detail: "يكفي لشخص", price: 5000 }] }
+              : { results: [] },
+            run: async () => {
+              if (sql.includes("INSERT INTO orders")) savedOrder = values;
+              return { meta: { changes: 1 } };
+            },
+          };
+        },
+      };
+    },
+  };
+  const authDb = {
+    prepare(sql) {
+      assert.match(sql, /customer_sessions/);
+      assert.match(sql, /customer_access_controls/);
+      return { bind(hash) {
+        return { first: async () => {
+          const expected = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)))]
+            .map(value => value.toString(16).padStart(2, "0")).join("");
+          assert.equal(hash, expected);
+          return { id: customerId };
+        }};
+      }};
+    },
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    if (String(url).includes("/siteverify")) return new Response(JSON.stringify({ success: true, action: "checkout", hostname: "dolma.cc" }), { status: 200 });
+    return new Response(JSON.stringify({ ok: true, result: { message_id: 988 } }), { status: 200 });
+  };
+  try {
+    const request = new Request("https://orders.example/order", {
+      method: "POST",
+      headers: { Origin: "https://dolma.cc", Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        turnstileToken: "test-turnstile-token",
+        customer: { name: "Signed Customer", phone: "07700000000", address: "Baghdad, test street" },
+        customerId: "attacker-controlled-id",
+        items: [{ id: "dolma-0", qty: 1 }],
+        deliveryFee: 3000,
+      }),
+    });
+    const response = await worker.fetch(request, {
+      DB: db, AUTH_DB: authDb, TURNSTILE_SECRET: "test-secret",
+      TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123",
+    });
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.ok, true);
+    assert.equal(savedOrder[1], customerId);
+    assert.notEqual(savedOrder[1], "attacker-controlled-id");
+  } finally { globalThis.fetch = originalFetch; }
+});
