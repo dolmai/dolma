@@ -1,8 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../worker.js";
+import { createHash } from "node:crypto";
 
 const previewOrigin = "https://feature-guest-checkout-preview.dollma.pages.dev";
+
+
+function createAuthDatabase(token, customerId) {
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  return { prepare(sql) { return { bind(...values) { return { first: async () => {
+    assert.match(sql, /customer_sessions/);
+    assert.equal(values[0], tokenHash, "Worker must hash the bearer token before lookup");
+    return { id: customerId };
+  } }; } }; } };
+}
 
 function createDatabase() {
   const savedOrders = [];
@@ -120,43 +131,32 @@ test("six-digit tracking code links an order to one authenticated account only",
   const db = createDatabase();
   db.orderRows.push({ id: "123456", customer_id: null, status: "new", lines_json: '["نفر دولمة × 1"]',
     subtotal: 5000, delivery_fee: 3000, total: 8000, created_at: new Date().toISOString() });
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (url) => {
-    assert.match(String(url), /dolma-customer-auth-preview\.bblaock\.workers\.dev\/api\/auth\/me$/);
-    return new Response(JSON.stringify({ customer: { id: "a".repeat(32) } }), { status: 200 });
-  };
-  try {
-    const request = new Request("https://orders.example/customer/orders/claim", {
-      method: "POST", headers: { Origin: previewOrigin, Authorization: "Bearer " + "b".repeat(64), "Content-Type": "application/json" },
-      body: JSON.stringify({ code: "123456" })
-    });
-    const response = await worker.fetch(request, { PREVIEW_ONLY: "true",
-      AUTH_API: "https://dolma-customer-auth-preview.bblaock.workers.dev", DB: db });
-    const body = await response.json();
-    assert.equal(response.status, 200);
-    assert.equal(body.linked, true);
-    assert.equal(db.orderRows[0].customer_id, "a".repeat(32));
-  } finally { globalThis.fetch = originalFetch; }
+  const request = new Request("https://orders.example/customer/orders/claim", {
+    method: "POST", headers: { Origin: previewOrigin, Authorization: "Bearer " + "b".repeat(64), "Content-Type": "application/json" },
+    body: JSON.stringify({ code: "123456" })
+  });
+  const response = await worker.fetch(request, { PREVIEW_ONLY: "true",
+    AUTH_DB: createAuthDatabase("b".repeat(64), "a".repeat(32)), DB: db });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.linked, true);
+  assert.equal(db.orderRows[0].customer_id, "a".repeat(32));
 });
 
 test("a second customer cannot claim an order already linked to another account", async () => {
   const db = createDatabase();
   db.orderRows.push({ id: "123456", customer_id: "a".repeat(32), status: "new", lines_json: "[]",
     subtotal: 5000, delivery_fee: 3000, total: 8000, created_at: new Date().toISOString() });
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async () => new Response(JSON.stringify({ customer: { id: "c".repeat(32) } }), { status: 200 });
-  try {
-    const request = new Request("https://orders.example/customer/orders/claim", {
-      method: "POST", headers: { Origin: previewOrigin, Authorization: "Bearer " + "d".repeat(64), "Content-Type": "application/json" },
-      body: JSON.stringify({ code: "123456" })
-    });
-    const response = await worker.fetch(request, { PREVIEW_ONLY: "true",
-      AUTH_API: "https://dolma-customer-auth-preview.bblaock.workers.dev", DB: db });
-    const body = await response.json();
-    assert.equal(response.status, 409);
-    assert.match(body.error, /مربوط بحساب ثاني/);
-    assert.equal(db.orderRows[0].customer_id, "a".repeat(32));
-  } finally { globalThis.fetch = originalFetch; }
+  const request = new Request("https://orders.example/customer/orders/claim", {
+    method: "POST", headers: { Origin: previewOrigin, Authorization: "Bearer " + "d".repeat(64), "Content-Type": "application/json" },
+    body: JSON.stringify({ code: "123456" })
+  });
+  const response = await worker.fetch(request, { PREVIEW_ONLY: "true",
+    AUTH_DB: createAuthDatabase("d".repeat(64), "c".repeat(32)), DB: db });
+  const body = await response.json();
+  assert.equal(response.status, 409);
+  assert.match(body.error, /مربوط بحساب ثاني/);
+  assert.equal(db.orderRows[0].customer_id, "a".repeat(32));
 });
 
 test("customer order list requires a valid account session and ignores phone lookup", async () => {
@@ -164,34 +164,26 @@ test("customer order list requires a valid account session and ignores phone loo
   const request = new Request("https://orders.example/customer/orders?phone=07700000000", {
     method: "GET", headers: { Origin: previewOrigin }
   });
-  const response = await worker.fetch(request, { PREVIEW_ONLY: "true",
-    AUTH_API: "https://dolma-customer-auth-preview.bblaock.workers.dev", DB: db });
+  const response = await worker.fetch(request, { PREVIEW_ONLY: "true", DB: db });
   assert.equal(response.status, 401);
 });
 
-
 test("POST /order automatically links an authenticated customer's preview order", async () => {
   const db = createDatabase();
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (url) => {
-    assert.match(String(url), /dolma-customer-auth-preview\.bblaock\.workers\.dev\/api\/auth\/me$/);
-    return new Response(JSON.stringify({ customer: { id: "e".repeat(32) } }), { status: 200 });
-  };
-  try {
-    const request = new Request("https://orders.example/order", {
-      method: "POST",
-      headers: { Origin: previewOrigin, Authorization: "Bearer " + "f".repeat(64), "Content-Type": "application/json" },
-      body: JSON.stringify({
-        customer: { name: "Signed Customer", phone: "07700000000", address: "حي الجامعة، شارع الاختبار، قرب المدرسة" },
-        deliveryFee: 3000, area: "مركز الديوانية", note: "", items: [{ id: "dolma-0", qty: 1 }]
-      })
-    });
-    const response = await worker.fetch(request, {
-      PREVIEW_ONLY: "true", AUTH_API: "https://dolma-customer-auth-preview.bblaock.workers.dev", DB: db
-    });
-    const result = await response.json();
-    assert.equal(response.status, 200);
-    assert.equal(result.ok, true);
-    assert.equal(db.savedOrders[0][1], "e".repeat(32));
-  } finally { globalThis.fetch = originalFetch; }
+  const request = new Request("https://orders.example/order", {
+    method: "POST",
+    headers: { Origin: previewOrigin, Authorization: "Bearer " + "f".repeat(64), "Content-Type": "application/json" },
+    body: JSON.stringify({
+      customer: { name: "Signed Customer", phone: "07700000000", address: "حي الجامعة، شارع الاختبار، قرب المدرسة" },
+      deliveryFee: 3000, area: "مركز الديوانية", note: "", items: [{ id: "dolma-0", qty: 1 }]
+    })
+  });
+  const response = await worker.fetch(request, {
+    PREVIEW_ONLY: "true", AUTH_DB: createAuthDatabase("f".repeat(64), "e".repeat(32)), DB: db
+  });
+  const result = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(result.ok, true);
+  assert.equal(db.savedOrders[0][1], "e".repeat(32));
 });
+
