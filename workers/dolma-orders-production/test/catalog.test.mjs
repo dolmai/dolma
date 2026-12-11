@@ -120,7 +120,7 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
     });
     const response = await worker.fetch(request, { DB: db, TURNSTILE_SECRET: "test-secret", TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
     const body = await response.json();
-    assert.equal(response.status, 200);
+    assert.equal(response.status, 200, JSON.stringify(body));
     assert.equal(body.ok, true);
     assert.match(body.orderId, /^[0-9A-HJKMNP-TV-Z]{6}$/);
     assert.equal(body.orderMessage, telegramBody.text);
