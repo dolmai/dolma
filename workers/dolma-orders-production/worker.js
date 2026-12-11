@@ -1201,6 +1201,10 @@ async function handleOrder(request, env, origin, url) {
 // Customer bot — additive only. No admin code path is modified.
 // ---------------------------------------------------------------------------
 
+function customerBotEnabled() {
+  return false;
+}
+
 const CUSTOMER_WEBHOOK_PATH = "/telegram/customer-webhook";
 const CUSTOMER_WEBHOOK_TARGET = "https://dolma-orders.bblaock.workers.dev" + CUSTOMER_WEBHOOK_PATH;
 
