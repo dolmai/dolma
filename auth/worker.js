@@ -38,6 +38,42 @@ const rateLimit = async (db, key, max, windowSeconds) => {
   return (row?.request_count || 0) <= max;
 };
 
+
+let googleJwksCache = null;
+let googleJwksFetchedAt = 0;
+const getGoogleJwks = async () => {
+  const now = Date.now();
+  if (googleJwksCache && now - googleJwksFetchedAt < 3600000) return googleJwksCache;
+  const response = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+  if (!response.ok) throw new Error("Google signing keys unavailable");
+  const data = await response.json();
+  if (!Array.isArray(data.keys)) throw new Error("Invalid Google signing keys");
+  googleJwksCache = data.keys; googleJwksFetchedAt = now; return googleJwksCache;
+};
+const decodeJwtPart = value => {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=")), c => c.charCodeAt(0))));
+};
+const verifyGoogleCredential = async (credential, clientId) => {
+  if (typeof credential !== "string" || credential.length > 10000) throw new Error("Invalid Google credential");
+  const parts = credential.split(".");
+  if (parts.length !== 3) throw new Error("Invalid Google credential");
+  const header = decodeJwtPart(parts[0]), claims = decodeJwtPart(parts[1]);
+  if (header.alg !== "RS256" || typeof header.kid !== "string") throw new Error("Invalid Google signature algorithm");
+  const key = (await getGoogleJwks()).find(item => item.kid === header.kid && item.kty === "RSA" && item.use === "sig");
+  if (!key) { googleJwksFetchedAt = 0; throw new Error("Google signing key not found"); }
+  const publicKey = await crypto.subtle.importKey("jwk", key, {name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"}, false, ["verify"]);
+  const signature = parts[2].replace(/-/g,"+").replace(/_/g,"/");
+  const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5",publicKey,Uint8Array.from(atob(signature.padEnd(Math.ceil(signature.length/4)*4,"=")),c=>c.charCodeAt(0)),new TextEncoder().encode(parts[0]+"."+parts[1]));
+  const now = Math.floor(Date.now()/1000), audience = Array.isArray(claims.aud)?claims.aud:[claims.aud];
+  if (!valid || !["https://accounts.google.com","accounts.google.com"].includes(claims.iss) ||
+      !audience.includes(clientId) || !Number.isFinite(claims.exp) || claims.exp < now ||
+      !Number.isFinite(claims.iat) || claims.iat > now+60 || now-claims.iat > 3600 ||
+      claims.email_verified !== true || typeof claims.sub !== "string" || claims.sub.length > 255 ||
+      !validEmail(normalizeEmail(claims.email))) throw new Error("Google credential validation failed");
+  return {sub:claims.sub,email:normalizeEmail(claims.email),name:String(claims.name||"").trim().slice(0,70)||"زبون دولمة"};
+};
+
 const getCustomer = async (request, env) => {
   const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if (!/^[a-f0-9]{64}$/i.test(token)) return null;
@@ -64,6 +100,48 @@ export default {
   const sendsEmail = ["/api/auth/request-code","/api/customer/email-change/request","/api/customer/delete-code"].includes(path);
   if ((needsPepper && !env.AUTH_PEPPER) || (sendsEmail && !env.RESEND_API_KEY)) return json({error:"خدمة التحقق بالبريد غير مهيأة بعد."},503,allowedOrigin,env);
   try {
+
+   if (path === "/api/auth/google/nonce") {
+    if (!env.GOOGLE_CLIENT_ID) return json({error:"تسجيل Google غير مهيأ حالياً."},503,allowedOrigin,env);
+    if (!(await rateLimit(env.DB,"google-nonce-ip:"+((request.headers.get("CF-Connecting-IP")||"unknown")),20,3600))) return json({error:"محاولات كثيرة. حاول لاحقاً."},429,allowedOrigin,env);
+    const nonce=hex(bytes(32)),id=hex(bytes(16)),now=Math.floor(Date.now()/1000);
+    await env.DB.prepare("INSERT INTO customer_google_nonce_challenges(id,nonce_hash,expires_at,created_at) VALUES(?,?,?,?)").bind(id,await hash(nonce),now+300,now).run();
+    return json({nonceId:id,nonce},200,allowedOrigin,env);
+   }
+   if (path === "/api/auth/google/verify") {
+    if (!env.GOOGLE_CLIENT_ID) return json({error:"تسجيل Google غير مهيأ حالياً."},503,allowedOrigin,env);
+    if (!(await rateLimit(env.DB,"google-verify-ip:"+((request.headers.get("CF-Connecting-IP")||"unknown")),20,3600))) return json({error:"محاولات كثيرة. حاول لاحقاً."},429,allowedOrigin,env);
+    let identity; try { identity=await verifyGoogleCredential(body.credential,env.GOOGLE_CLIENT_ID); }
+    catch { return json({error:"تعذر التحقق من حساب Google. حاول مرة ثانية."},401,allowedOrigin,env); }
+    const nonceId=String(body.nonceId||"");
+    if (!/^[a-f0-9]{32}$/.test(nonceId)||typeof body.nonce!=="string"||body.nonce.length>200) return json({error:"جلسة التحقق غير صالحة. أعد المحاولة."},400,allowedOrigin,env);
+    const now=Math.floor(Date.now()/1000);
+    const consumed=await env.DB.prepare("UPDATE customer_google_nonce_challenges SET consumed_at=? WHERE id=? AND nonce_hash=? AND consumed_at IS NULL AND expires_at>=?")
+      .bind(now,nonceId,await hash(body.nonce),now).run();
+    if ((consumed.meta?.changes??0)!==1) return json({error:"انتهت جلسة Google أو استُخدمت مسبقاً. أعد المحاولة."},401,allowedOrigin,env);
+    let customer=await env.DB.prepare("SELECT c.id,c.email,c.full_name FROM customer_google_identities g JOIN customers c ON c.id=g.customer_id WHERE g.google_sub=?").bind(identity.sub).first();
+    if (!customer) {
+      const existing=await env.DB.prepare("SELECT id,email,full_name,email_verified_at FROM customers WHERE email=?").bind(identity.email).first();
+      if (existing&&!existing.email_verified_at) return json({error:"هذا البريد مسجل بحساب قديم لكنه غير مؤكَّد. سجّل الدخول برمز البريد أولاً، وبعدها استخدم Google."},409,allowedOrigin,env);
+      if (existing) customer=existing;
+      else {
+        const id=hex(bytes(16)),verifiedAt=new Date().toISOString();
+        await env.DB.prepare("INSERT INTO customers(id,email,full_name,email_verified_at) VALUES(?,?,?,?)").bind(id,identity.email,identity.name,verifiedAt).run();
+        customer={id,email:identity.email,full_name:identity.name};
+      }
+      await env.DB.prepare("INSERT OR IGNORE INTO customer_google_identities(google_sub,customer_id,email_at_link,created_at) VALUES(?,?,?,?)").bind(identity.sub,customer.id,identity.email,now).run();
+      const linked=await env.DB.prepare("SELECT customer_id FROM customer_google_identities WHERE google_sub=?").bind(identity.sub).first();
+      if (!linked||linked.customer_id!==customer.id) return json({error:"تعذر ربط Google بهذا الحساب بسبب تعارض. تواصل مع الدعم."},409,allowedOrigin,env);
+      const other=await env.DB.prepare("SELECT google_sub FROM customer_google_identities WHERE customer_id=?").bind(customer.id).first();
+      if (other&&other.google_sub!==identity.sub) return json({error:"هذا الحساب مرتبط بهوية Google أخرى. سجّل بالطريقة السابقة."},409,allowedOrigin,env);
+    }
+    const access=await env.DB.prepare("SELECT status FROM customer_access_controls WHERE customer_id=?").bind(customer.id).first();
+    if (access?.status==="banned") return json({error:"هذا الحساب موقوف. تواصل مع خدمة الزبائن."},403,allowedOrigin,env);
+    const token=hex(bytes(32)),tokenHash=await hash(token),sessionId=hex(bytes(16));
+    await env.DB.prepare("INSERT INTO customer_sessions(id,customer_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(sessionId,customer.id,tokenHash,now+2592000,now).run();
+    return json({message:"تم تسجيل الدخول بواسطة Google.",token,expiresIn:2592000,customer:{id:customer.id,email:customer.email,name:customer.full_name}},200,allowedOrigin,env);
+   }
+
    if (path === "/api/auth/request-code") {
     const email = normalizeEmail(body.email), purpose = body.purpose === "signup" ? "signup" : "login";
     const name = String(body.name || "").trim().slice(0,70);
