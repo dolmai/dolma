@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import { ORDERS_API, isPreviewDeployment } from "../config/endpoints";
+import { ORDERS_API } from "../config/endpoints";
 import { money } from "../data/catalog";
 import { normalizeIraqiPhone } from "../utils/phone";
 import type { CartItem, CustomerDetails, Product } from "../types";
