@@ -40,14 +40,16 @@ export default function GoogleSignInButton({disabled,onCredential}:Props){
           if(response.credential)void credentialHandler.current({credential:response.credential,nonceId:challenge.nonceId,nonce:challenge.nonce});
           else setError("Google ما رجّع بيانات تحقق صالحة.");
         }});
-        window.google.accounts.id.renderButton(mountRef.current,{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"rectangular",width:300,locale:"ar"});
+        const availableWidth = Math.floor(mountRef.current.clientWidth || 400);
+        const buttonWidth = Math.min(400, Math.max(240, availableWidth));
+        window.google.accounts.id.renderButton(mountRef.current,{type:"standard",theme:"outline",size:"large",text:"signin_with",shape:"pill",logo_alignment:"left",width:buttonWidth,locale:"ar"});
         setReady(true);
       }catch(reason){if(!active)return;setError(reason instanceof Error?reason.message:"تعذر تهيئة تسجيل Google.");}
     })();
     return()=>{active=false;};
   },[]);
-  return <div className="google-signin-wrap" aria-label="تسجيل الدخول بواسطة Google">
-    <div ref={mountRef} aria-disabled={disabled||!ready} style={{opacity:disabled?0.55:1,pointerEvents:disabled?"none":"auto",minHeight:40}}/>
+  return <div className="google-signin-wrap" aria-label="تسجيل الدخول بواسطة Google" style={{display:"flex",justifyContent:"center",width:"100%",marginInline:"auto"}}>
+    <div ref={mountRef} aria-disabled={disabled||!ready} style={{display:"flex",justifyContent:"center",width:"100%",maxWidth:400,minHeight:48,marginInline:"auto",opacity:disabled?0.55:1,pointerEvents:disabled?"none":"auto"}}/>
     {error&&<p className="account-feedback">{error}</p>}
   </div>;
 }
