@@ -1,6 +1,7 @@
 import { tw } from "../../tailwind";
 import type { ReactNode } from "react";
 import {
+  RotateCcw,
   CheckCircle,
   Clock,
   CookingPot,
@@ -19,7 +20,7 @@ const orderStatusDetails: Record<string, { label: string; icon: ReactNode }> = {
   delivered: { label: "تم التوصيل", icon: <Truck size={19} /> },
 };
 
-export default function AccountOrderCard({ order }: { order: CustomerOrder }) {
+export default function AccountOrderCard({ order, onReorder, reordering = false }: { order: CustomerOrder; onReorder?: () => void; reordering?: boolean }) {
   const status = orderStatusDetails[order.status] || {
     label: "قيد المتابعة",
     icon: <Clock size={19} />,
@@ -46,6 +47,11 @@ export default function AccountOrderCard({ order }: { order: CustomerOrder }) {
       </div>
       {order.createdAt && (
         <small className={tw("account-order-date")}>تاريخ الطلب: {order.createdAt.slice(0, 10)}</small>
+      )}
+      {onReorder && (order.status === "delivered" || order.status === "rejected") && (
+        <button type="button" className={tw("account-secondary")} disabled={reordering} onClick={onReorder}>
+          <RotateCcw size={16} aria-hidden="true" /> {reordering ? "جارٍ تجهيز الطلب..." : "إعادة الطلب"}
+        </button>
       )}
     </article>
   );
