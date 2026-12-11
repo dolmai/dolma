@@ -12,8 +12,8 @@ export function useCartActions(
 
   const setQuantity = (id: string, requestedQuantity: number): void => {
     const quantity = Math.min(99, Math.max(0, requestedQuantity));
-    setCart([
-      ...cart.filter(item => item.productId !== id),
+    setCart(current => [
+      ...current.filter(item => item.productId !== id),
       ...(quantity > 0 ? [{ productId: id, quantity }] : []),
     ]);
   };
