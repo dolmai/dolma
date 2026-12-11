@@ -89,24 +89,21 @@ async function allocatePreviewOrderCode(db) {
 }
 
 async function authenticatePreviewCustomer(request, env) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!/^[a-f0-9]{64}$/i.test(token) || !env.AUTH_API) return null;
-  let authUrl;
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  if (!/^[a-f0-9]{64}$/i.test(token) || !env.AUTH_DB) return null;
   try {
-    authUrl = new URL(env.AUTH_API);
-    if (authUrl.protocol !== "https:" || authUrl.hostname !== "dolma-customer-auth-preview.bblaock.workers.dev") return null;
-  } catch { return null; }
-  try {
-    const response = await fetch(authUrl.origin + "/api/auth/me", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "Origin": PREVIEW_ORIGIN },
-      body: "{}"
-    });
-    if (!response.ok) return null;
-    const data = await response.json();
-    const id = String(data?.customer?.id || "");
-    return /^[a-f0-9-]{16,64}$/i.test(id) ? id : null;
-  } catch { return null; }
+    const tokenHash = await sha256(token);
+    const customer = await env.AUTH_DB.prepare(
+      "SELECT c.id FROM customer_sessions s JOIN customers c ON c.id=s.customer_id " +
+      "LEFT JOIN customer_access_controls ac ON ac.customer_id=c.id " +
+      "WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? " +
+      "AND COALESCE(ac.status,'active')<>'banned'"
+    ).bind(tokenHash, Math.floor(Date.now() / 1000)).first();
+    return customer?.id ? String(customer.id) : null;
+  } catch (error) {
+    console.error("preview customer authentication failed", JSON.stringify({ errorName: error?.name || "Error" }));
+    return null;
+  }
 }
 
 async function createPreviewOrder(request, env, origin) {
