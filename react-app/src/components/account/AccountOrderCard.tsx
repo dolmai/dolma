@@ -1,7 +1,8 @@
 import { tw } from "../../tailwind";
 import type { ReactNode } from "react";
 import {
-  RotateCcw,
+  Repeat2,
+  LoaderCircle,
   CheckCircle,
   Clock,
   CookingPot,
@@ -49,8 +50,44 @@ export default function AccountOrderCard({ order, onReorder, reordering = false 
         <small className={tw("account-order-date")}>تاريخ الطلب: {order.createdAt.slice(0, 10)}</small>
       )}
       {onReorder && (order.status === "delivered" || order.status === "rejected") && (
-        <button type="button" className={tw("account-secondary")} disabled={reordering} onClick={onReorder}>
-          <RotateCcw size={16} aria-hidden="true" /> {reordering ? "جارٍ تجهيز الطلب..." : "إعادة الطلب"}
+        <button
+          type="button"
+          className={tw("account-secondary")}
+          disabled={reordering}
+          onClick={onReorder}
+          aria-label={reordering ? "جارٍ تجهيز طلب جديد" : "إعادة الطلب"}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 10,
+            minHeight: 54,
+            padding: "9px 15px 9px 11px",
+            border: "1px solid #dce7d9",
+            borderRadius: 17,
+            background: "linear-gradient(145deg, #ffffff 0%, #f3f7f0 100%)",
+            color: "#405d46",
+            boxShadow: "0 5px 16px rgba(54, 82, 59, .07), inset 0 1px 0 #fff",
+            fontWeight: 850,
+            transition: "transform .18s ease, box-shadow .18s ease, opacity .18s ease",
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              display: "grid",
+              placeItems: "center",
+              width: 34,
+              height: 34,
+              flex: "0 0 34px",
+              borderRadius: 12,
+              background: "linear-gradient(145deg, #e8f1e5, #dce9d9)",
+              color: "#49694e",
+              boxShadow: "inset 0 1px 0 rgba(255,255,255,.9), 0 2px 5px rgba(55,83,62,.08)",
+            }}
+          >
+            {reordering ? <LoaderCircle size={19} strokeWidth={2.2} /> : <Repeat2 size={19} strokeWidth={2.2} />}
+          </span>
+          <span>{reordering ? "جارٍ تجهيز الطلب..." : "إعادة الطلب"}</span>
         </button>
       )}
     </article>
