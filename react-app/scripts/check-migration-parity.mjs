@@ -172,7 +172,7 @@ assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order l
 assert.ok(reactAccount.includes('tw("account-menu-toggle")') && reactAccount.includes('tw("account-menu-drawer")'), "Customer account navigation must stay inside the Tailwind-styled hamburger menu");
 assert.match(accountUtils, /value\s*===\s*"overview"\)\s*return\s*"orders"/, "Customer account must open on order tracking by default");
 assert.ok(reactAccount.includes('ORDERS_API+"/customer/orders/claim"'), "Customer account must claim orders with the six-digit tracking code");
-assert.ok(reactAccount.includes('pattern="[0-9]{6}"'), "Customer account must validate a six-digit tracking code");
+assert.ok(reactAccount.includes('pattern="[0-9A-HJKMNP-TV-Z]{6}"') && reactAccount.includes('inputMode="text"'), "Customer account must accept the six-character alphanumeric tracking code");
 assert.ok(!reactAccount.includes("ordersPhone") && !reactAccount.includes("AccountContactPhone") && !reactAccount.includes("savePhone"), "Customer account must not expose a profile phone number");
 assert.ok(previewOrdersWorker.includes("customer_id IS NULL"), "Preview order claim must atomically reject a second account");
 assert.ok(previewOrdersWorker.includes("FROM orders WHERE customer_id = ?"), "Preview order history must be scoped to the authenticated account");
