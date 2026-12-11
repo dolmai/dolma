@@ -36,6 +36,8 @@ type Props = {
   subtotal: number;
   isPreviewDeployment: boolean;
   trackingCode: string;
+  whatsappUrl: string;
+  submissionError: string;
   setWhatsappUrl: Dispatch<SetStateAction<string>>;
   onSend: () => void | Promise<void>;
 };
@@ -58,6 +60,8 @@ export default function OrderReviewModal({
   subtotal,
   isPreviewDeployment,
   trackingCode,
+  whatsappUrl,
+  submissionError,
   setWhatsappUrl,
   onSend,
 }: Props) {
@@ -117,12 +121,12 @@ export default function OrderReviewModal({
         {orderSuccess ? (
           <div className="checkout-v3__success-scroll">
             <div className="checkout-v3__success">
-              <div className="checkout-v3__success-mark" role="img" aria-label="تم استلام الطلب بنجاح">
+              <div className="checkout-v3__success-mark" role="img" aria-label="تم حفظ الطلب بنجاح">
                 <Check className="checkout-v3__success-check" size={46} strokeWidth={4} aria-hidden="true" />
               </div>
-              <span className="checkout-v3__success-label">اكتمل إرسال الطلب</span>
-              <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم استلام طلبك بنجاح"}</h2>
-              <p>{orderDuplicate ? "ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة." : isPreviewDeployment ? "تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ." : "تم استلام طلبك. راح نتابعه ونباشر بتجهيزه حسب تفاصيل التوصيل."}</p>
+              <span className="checkout-v3__success-label">تم حفظ الطلب</span>
+              <h2>{orderDuplicate ? "هذا الطلب مسجّل من قبل" : "تم حفظ طلبك بنجاح"}</h2>
+              <p>{orderDuplicate ? "ما يحتاج تعيد إرساله؛ الطلب السابق قيد المعالجة." : isPreviewDeployment ? "تم حفظ الطلب التجريبي في قاعدة الاختبار المنفصلة، وما انرسل للمطبخ." : "تم حفظ طلبك. اضغط الزر أدناه حتى تفتح واتساب وترسل تفاصيل الطلب للإدارة."}</p>
               {isPreviewDeployment && !orderDuplicate && /^\d{6}$/.test(trackingCode) && (
                 <div className="checkout-v3__success-contact" role="status">
                   <PackageCheck size={18} />
@@ -130,7 +134,21 @@ export default function OrderReviewModal({
                 </div>
               )}
               {!isPreviewDeployment && !orderDuplicate && (
-                <div className="checkout-v3__success-contact"><MessageCircle size={17} /> تم إرسال الطلب للإدارة، وفتحنا واتساب حتى تكمل التواصل.</div>
+                <div className="checkout-v3__success-contact"><MessageCircle size={17} /> الطلب محفوظ. اضغط الرابط أدناه حتى توصل تفاصيله للإدارة.</div>
+              )}
+              {!orderDuplicate && whatsappUrl && (
+                <div className="checkout-v3__whatsapp-actions">
+                  <a
+                    className="checkout-v3__success-whatsapp"
+                    href={toWhatsAppAppUrl(whatsappUrl)}
+                  >
+                    <MessageCircle size={18} />
+                    {isPreviewDeployment ? "فتح تطبيق واتساب — رسالة اختبار" : "فتح تطبيق واتساب"}
+                  </a>
+                  <a className="checkout-v3__whatsapp-fallback" href={whatsappUrl}>
+                    إذا ما فتح التطبيق، افتح واتساب عبر المتصفح
+                  </a>
+                </div>
               )}
               <button type="button" className="checkout-v3__primary checkout-v3__success-home" id="review-success-close" onClick={closeSuccess}>
                 <ArrowRight size={18} /> رجوع للموقع
@@ -212,12 +230,20 @@ export default function OrderReviewModal({
                   <button type="button" className="checkout-v3__primary" id="review-confirm" onClick={() => setFinalConfirmation(true)}><Check size={18} /> متابعة للتأكيد</button>
                 </div>
               ) : (
-                <div className="checkout-v3__footer-actions">
+                <>
+                  {submissionError && !orderSending && (
+                    <div className="checkout-v3__validation" role="alert" aria-live="assertive">
+                      <AlertTriangle size={17} aria-hidden="true" />
+                      <span>{submissionError}</span>
+                    </div>
+                  )}
+                  <div className="checkout-v3__footer-actions">
                   <button type="button" className="checkout-v3__secondary" onClick={() => setFinalConfirmation(false)}>رجوع للمراجعة</button>
                   <button type="button" className="checkout-v3__primary" id="final-confirmation-send" disabled={orderSending} onClick={onSend}>
                     {orderSending ? <><LoaderCircle className="checkout-v3__spinner" size={18} /> {isPreviewDeployment ? "جاري حفظ الطلب التجريبي" : "جاري إرسال الطلب للإدارة"}</> : <><WhatsAppMark /> إرسال واتساب</>}
                   </button>
-                </div>
+                  </div>
+                </>
               )}
               <p className="checkout-v3__footer-note"><ShieldCheck size={14} /> {isPreviewDeployment ? "بيئة اختبار منفصلة — لن يصل الطلب إلى المطبخ." : "راجع بياناتك قبل التأكيد النهائي."}</p>
             </footer>
@@ -238,4 +264,16 @@ function WhatsAppMark() {
 
 function StoreMark() {
   return <Sprout size={18} aria-hidden="true" />;
+}
+
+
+function toWhatsAppAppUrl(whatsappUrl: string): string {
+  try {
+    const source = new URL(whatsappUrl);
+    const phone = source.pathname.replace(/^\/+/, "");
+    const text = source.searchParams.get("text") || "";
+    return "whatsapp://send?phone=" + encodeURIComponent(phone) + "&text=" + encodeURIComponent(text);
+  } catch {
+    return "";
+  }
 }
