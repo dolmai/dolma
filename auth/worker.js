@@ -54,7 +54,7 @@ const decodeJwtPart = value => {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=")), c => c.charCodeAt(0))));
 };
-const verifyGoogleCredential = async (credential, clientId) => {
+const verifyGoogleCredential = async (credential, clientId, expectedNonce) => {
   if (typeof credential !== "string" || credential.length > 10000) throw new Error("Invalid Google credential");
   const parts = credential.split(".");
   if (parts.length !== 3) throw new Error("Invalid Google credential");
@@ -69,7 +69,7 @@ const verifyGoogleCredential = async (credential, clientId) => {
   if (!valid || !["https://accounts.google.com","accounts.google.com"].includes(claims.iss) ||
       !audience.includes(clientId) || !Number.isFinite(claims.exp) || claims.exp < now ||
       !Number.isFinite(claims.iat) || claims.iat > now+60 || now-claims.iat > 3600 ||
-      claims.email_verified !== true || typeof claims.sub !== "string" || claims.sub.length > 255 ||
+      claims.email_verified !== true || claims.nonce !== expectedNonce || typeof claims.sub !== "string" || claims.sub.length > 255 ||
       !validEmail(normalizeEmail(claims.email))) throw new Error("Google credential validation failed");
   return {sub:claims.sub,email:normalizeEmail(claims.email),name:String(claims.name||"").trim().slice(0,70)||"زبون دولمة"};
 };
@@ -111,10 +111,10 @@ export default {
    if (path === "/api/auth/google/verify") {
     if (!env.GOOGLE_CLIENT_ID) return json({error:"تسجيل Google غير مهيأ حالياً."},503,allowedOrigin,env);
     if (!(await rateLimit(env.DB,"google-verify-ip:"+((request.headers.get("CF-Connecting-IP")||"unknown")),20,3600))) return json({error:"محاولات كثيرة. حاول لاحقاً."},429,allowedOrigin,env);
-    let identity; try { identity=await verifyGoogleCredential(body.credential,env.GOOGLE_CLIENT_ID); }
-    catch { return json({error:"تعذر التحقق من حساب Google. حاول مرة ثانية."},401,allowedOrigin,env); }
     const nonceId=String(body.nonceId||"");
-    if (!/^[a-f0-9]{32}$/.test(nonceId)||typeof body.nonce!=="string"||body.nonce.length>200) return json({error:"جلسة التحقق غير صالحة. أعد المحاولة."},400,allowedOrigin,env);
+    if (!/^[a-f0-9]{32}$/.test(nonceId)||typeof body.nonce!=="string"||body.nonce.length<32||body.nonce.length>200) return json({error:"جلسة التحقق غير صالحة. أعد المحاولة."},400,allowedOrigin,env);
+    let identity; try { identity=await verifyGoogleCredential(body.credential,env.GOOGLE_CLIENT_ID,body.nonce); }
+    catch { return json({error:"تعذر التحقق من حساب Google. حاول مرة ثانية."},401,allowedOrigin,env); }
     const now=Math.floor(Date.now()/1000);
     const consumed=await env.DB.prepare("UPDATE customer_google_nonce_challenges SET consumed_at=? WHERE id=? AND nonce_hash=? AND consumed_at IS NULL AND expires_at>=?")
       .bind(now,nonceId,await hash(body.nonce),now).run();
