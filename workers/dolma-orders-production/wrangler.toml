@@ -18,10 +18,10 @@ binding = "CUSTOMER_AI"
 service = "dolma-customer-ai-dev"
 environment = "production"
 
+previews = { }
+
 [vars]
 TELEGRAM_CUSTOMER_BOT_USERNAME = "customersbdolmabot"
-
-previews = { }
 
 [previews.vars]
 PREVIEW_ONLY = "true"
