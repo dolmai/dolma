@@ -284,6 +284,87 @@ async function listPreviewOrders(request, env, origin) {
   return json({ ok: true, orders, preview: true }, 200, origin);
 }
 
+
+function previewOrderMessage(order) {
+  const lines = [
+    "🔁 إعادة طلب من الطلب #" + order.sourceOrderId, "",
+    "🔖 كود التتبع : " + order.id, "",
+    "👤 معلومات العميل", "الاسم: " + order.name, "الهاتف: " + order.phone, "",
+    "📍 التوصيل", "العنوان: " + order.address, "المنطقة: " + (order.area || "غير محددة"),
+    "________________", "🧾 تفاصيل الطلب", ...order.lines, "________________",
+    "المجموع الفرعي: " + money(order.subtotal) + " د.ع",
+    "أجور التوصيل: " + money(order.deliveryFee) + " د.ع",
+    "*الإجمالي: " + money(order.total) + " د.ع*"
+  ];
+  return lines.join("\n");
+}
+
+async function createPreviewReorderDraft(request, env, origin) {
+  if (request.method !== "POST") return json({ok:false,error:"Method not allowed"},405,origin);
+  const customerId = await authenticatePreviewCustomer(request, env);
+  if (!customerId) return json({ok:false,error:"سجّل دخولك أولاً."},401,origin);
+  let body; try { body = await request.json(); } catch { return json({ok:false,error:"بيانات غير صالحة."},400,origin); }
+  const sourceOrderId = String(body?.sourceOrderId || "").trim();
+  if (!/^\d{6}$/.test(sourceOrderId)) return json({ok:false,error:"رقم الطلب الأصلي غير صالح."},400,origin);
+  try {
+    const source = await env.DB.prepare("SELECT id,status,customer_name,customer_phone,customer_address,area,lines_json,delivery_fee FROM orders WHERE id=? AND customer_id=?").bind(sourceOrderId,customerId).first();
+    if (!source) return json({ok:false,error:"الطلب الأصلي غير موجود بحسابك."},404,origin);
+    if (!["delivered","rejected"].includes(source.status)) return json({ok:false,error:"إعادة الطلب متاحة للطلبات المستلمة أو المرفوضة فقط."},409,origin);
+    let oldLines; try { oldLines=JSON.parse(source.lines_json||"[]"); } catch { oldLines=null; }
+    if (!Array.isArray(oldLines)||!oldLines.length||oldLines.length>25||oldLines.some(x=>typeof x!=="string")) return json({ok:false,error:"تفاصيل الطلب القديم غير مكتملة."},409,origin);
+    const catalog=await env.DB.prepare("SELECT p.product_id,p.name,p.detail,p.price FROM products p INNER JOIN categories c ON c.id=p.category WHERE p.active=1 AND c.active=1").all();
+    const products=catalog.results||[], lines=[], items=[]; let subtotal=0;
+    for (const oldLine of oldLines) {
+      const split=oldLine.lastIndexOf(" × "); if(split<1) return json({ok:false,error:"تعذر قراءة أحد أصناف الطلب القديم."},409,origin);
+      const label=oldLine.slice(0,split), match=oldLine.slice(split+3).match(/^([1-9]\d?)\s*=/);
+      if(!match) return json({ok:false,error:"كمية أحد الأصناف غير واضحة."},409,origin);
+      const qty=Number(match[1]), product=products.find(p=>String(p.name)+(p.detail?" ("+String(p.detail)+")":"")===label);
+      if(!product) return json({ok:false,error:"أحد الأصناف لم يعد متاحاً: "+label},409,origin);
+      const amount=Number(product.price)*qty; if(!Number.isSafeInteger(amount)||amount<100) return json({ok:false,error:"سعر الصنف الحالي غير صالح."},409,origin);
+      subtotal+=amount; items.push({id:String(product.product_id),qty});
+      lines.push(String(product.name)+(product.detail?" ("+String(product.detail)+")":"")+" × "+qty+" = "+money(amount)+" د.ع");
+    }
+    const fee=Number(source.delivery_fee); if(![3000,5000].includes(fee)) return json({ok:false,error:"أجور التوصيل غير صالحة."},409,origin);
+    const id=await allocatePreviewOrderCode(env.DB), total=subtotal+fee, createdAt=new Date().toISOString();
+    const payload={sourceOrderId,name:String(source.customer_name||""),phone:String(source.customer_phone||""),address:String(source.customer_address||""),area:String(source.area||""),lines,items,subtotal,deliveryFee:fee,total};
+    await env.DB.prepare("INSERT INTO preview_reorder_drafts(id,customer_id,source_order_id,draft_json,status,created_at) VALUES(?,?,?,?,'pending',?)").bind(id,customerId,sourceOrderId,JSON.stringify(payload),createdAt).run();
+    return json({ok:true,orderId:id,orderMessage:previewOrderMessage({id,...payload}),preview:true},200,origin);
+  } catch(error) { console.error("preview reorder draft failed",String(error)); return json({ok:false,error:"تعذر تجهيز إعادة الطلب."},503,origin); }
+}
+
+async function confirmPreviewReorder(request, env, origin) {
+  if(request.method!=="POST") return json({ok:false,error:"Method not allowed"},405,origin);
+  const customerId=await authenticatePreviewCustomer(request,env); if(!customerId) return json({ok:false,error:"سجّل دخولك أولاً."},401,origin);
+  let body; try{body=await request.json();}catch{return json({ok:false,error:"بيانات غير صالحة."},400,origin);}
+  const id=String(body?.orderId||"").trim(); if(!/^\d{6}$/.test(id)) return json({ok:false,error:"رقم الطلب غير صالح."},400,origin);
+  try{
+    const draft=await env.DB.prepare("SELECT * FROM preview_reorder_drafts WHERE id=? AND customer_id=?").bind(id,customerId).first();
+    if(!draft) return json({ok:false,error:"مسودة إعادة الطلب غير موجودة."},404,origin);
+    if(draft.status==="confirmed") return json({ok:true,alreadyConfirmed:true,message:"تم تأكيد طلب المعاينة مسبقاً."},200,origin);
+    if(draft.status!=="pending") return json({ok:false,error:"المسودة لم تعد قابلة للتأكيد."},409,origin);
+    if(Date.now()-Date.parse(draft.created_at)>15*60*1000){await env.DB.prepare("UPDATE preview_reorder_drafts SET status='expired' WHERE id=? AND status='pending'").bind(id).run();return json({ok:false,error:"انتهت مهلة التأكيد. جهز طلباً جديداً."},410,origin);}
+    const claim=await env.DB.prepare("UPDATE preview_reorder_drafts SET status='confirming' WHERE id=? AND customer_id=? AND status='pending'").bind(id,customerId).run();
+    if(Number(claim.meta?.changes||0)!==1) return json({ok:false,error:"الطلب قيد التأكيد بالفعل."},409,origin);
+    const data=JSON.parse(draft.draft_json);
+    await env.DB.prepare("INSERT INTO orders(id,status,customer_id,customer_name,customer_phone,customer_address,area,lines_json,subtotal,delivery_fee,total,admin_chat_id,admin_message_id) VALUES(?,'new',?,?,?,?,?,?,?,?,?,NULL,NULL)")
+      .bind(id,customerId,data.name,data.phone,data.address,data.area,JSON.stringify(data.lines),data.subtotal,data.deliveryFee,data.total).run();
+    await env.DB.prepare("UPDATE preview_reorder_drafts SET status='confirmed' WHERE id=? AND status='confirming'").bind(id).run();
+    return json({ok:true,message:"تم تأكيد طلب المعاينة. إشعار الإدارة محاكاة ولن يُرسل إلى تيليغرام.",preview:true,adminNotificationSimulated:true},200,origin);
+  }catch(error){console.error("preview reorder confirm failed",String(error));return json({ok:false,error:"تعذر تأكيد طلب المعاينة."},503,origin);}
+}
+
+async function cancelPreviewReorder(request, env, origin) {
+  if(request.method!=="POST") return json({ok:false,error:"Method not allowed"},405,origin);
+  const customerId=await authenticatePreviewCustomer(request,env); if(!customerId) return json({ok:false,error:"سجّل دخولك أولاً."},401,origin);
+  let body; try{body=await request.json();}catch{return json({ok:false,error:"بيانات غير صالحة."},400,origin);}
+  const id=String(body?.orderId||"").trim(); if(!/^\d{6}$/.test(id)) return json({ok:false,error:"رقم الطلب غير صالح."},400,origin);
+  const result=await env.DB.prepare("UPDATE preview_reorder_drafts SET status='cancelled' WHERE id=? AND customer_id=? AND status='pending'").bind(id,customerId).run();
+  if(Number(result.meta?.changes||0)===1) return json({ok:true,message:"تم إلغاء مسودة إعادة الطلب."},200,origin);
+  const draft=await env.DB.prepare("SELECT status FROM preview_reorder_drafts WHERE id=? AND customer_id=?").bind(id,customerId).first();
+  if(!draft||draft.status==="cancelled") return json({ok:true,message:"المسودة ملغاة."},200,origin);
+  return json({ok:false,error:"المسودة مؤكدة أو قيد التأكيد ولا يمكن إلغاؤها."},409,origin);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -307,7 +388,7 @@ export default {
     if (!env.DB) return json({ ok: false, error: "Preview database unavailable" }, 503, origin);
     if (url.pathname === "/catalog") return listPreviewCatalog(request, env, origin);
     if (url.pathname === "/order") return createPreviewOrder(request, env, origin);
-    if (url.pathname === "/customer/orders/claim") return claimPreviewOrder(request, env, origin);
+    if (url.pathname === "/customer/orders/claim") return claimPreviewOrder(request, env, origin);\n    if (url.pathname === "/customer/orders/reorder/draft") return createPreviewReorderDraft(request, env, origin);\n    if (url.pathname === "/customer/orders/reorder/confirm") return confirmPreviewReorder(request, env, origin);\n    if (url.pathname === "/customer/orders/reorder/cancel") return cancelPreviewReorder(request, env, origin);
     if (url.pathname === "/customer/orders") return listPreviewOrders(request, env, origin);
     return json({ ok: false, error: "Not found" }, 404, origin);
   }
