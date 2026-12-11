@@ -68,7 +68,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
           </button>
         </div>
       </fieldset>
-      <button className={tw("account-primary")} disabled={saving}>
+      <button className={tw("account-primary profile-save-button")} disabled={saving}>
         {saving ? "جارٍ حفظ بياناتك..." : "حفظ البيانات"}
       </button>
     </form>

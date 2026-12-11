@@ -61,8 +61,11 @@ export default function AccountApp(){
  const logout=async()=>{try{await auth("/api/auth/logout");}catch{}clearToken();setToken("");setBundle({customer:{},addresses:[],favorites:[],preferences:defaults});setOrders([]);setOrdersSearched(false);setOrderCode("");};
  const requestDelete=async()=>{try{const d=await auth("/api/customer/delete-code");setDeleteOpen(true);setMessage(d.message||"تم إرسال رمز تأكيد الحذف.");setSuccess(true);}catch(x){setMessage(x instanceof Error?x.message:"تعذر إرسال الرمز.");setSuccess(false);}};
  const deleteAccount=async(e:React.FormEvent)=>{e.preventDefault();try{await auth("/api/customer/delete-account",{code:deleteCode.replace(/\D/g,"")});clearToken();localStorage.removeItem("dolmaFavorites");setToken("");setDeleteOpen(false);setMessage("تم حذف الحساب.");setSuccess(true);}catch(x){setMessage(x instanceof Error?x.message:"تعذر حذف الحساب.");setSuccess(false);}};
- const nav=[["orders","متابعة الطلبات"],["profile","بياناتي"],["settings","العناوين والاتصال"],["favorites","المفضلة"],["preferences","تفضيلات الطعام"],["support","المساعدة"],["faq","أسئلة شائعة"],["security","الأمان"]];
+ const nav=[["orders","متابعة الطلبات"],["history","سجل الطلبات"],["profile","بياناتي"],["settings","العناوين والاتصال"],["favorites","المفضلة"],["preferences","تفضيلات الطعام"],["support","المساعدة"],["faq","أسئلة شائعة"],["security","الأمان"]];
  const favorites=useMemo(()=>bundle.favorites.map(f=>{const product=findProduct(f.productId);return {id:f.productId,name:product?.name||names[f.productId]||"صنف محفوظ",price:product?money(product.price):"السعر غير متوفر",image:product?.image||""};}),[bundle.favorites]);
+ const historyOrderStatuses=new Set(["delivered","rejected"]);
+ const currentOrders=orders.filter(order=>!historyOrderStatuses.has(order.status));
+ const historyOrders=orders.filter(order=>historyOrderStatuses.has(order.status));
  const removeFavorite=async(productId:string)=>{try{await auth("/api/customer/favorites",{action:"remove",productId});await load();}catch(error){setMessage(error instanceof Error?error.message:"تعذر الحذف.");}};
  if(!token)return <AccountAuthScreen
   step={step} setStep={setStep} mode={mode} setMode={setMode}
@@ -96,8 +99,16 @@ return <main className={tw("account-dashboard")} dir="rtl">
    <form className={tw("account-orders-form")} onSubmit={submitOrderLookup}><label>كود التتبع<input type="text" inputMode="text" autoCapitalize="characters" spellCheck={false} dir="ltr" autoComplete="off" maxLength={6} pattern="[0-9A-HJKMNP-TV-Z]{6}" value={orderCode} onChange={event=>setOrderCode(event.target.value.replace(/[^0-9A-HJKMNP-TV-Z]/gi,"").toUpperCase().slice(0,6))} placeholder="A1B2C3" required/><small>الكود 6 خانات من الأحرف والأرقام. بعد الربط ما تحتاج تدخله مرة ثانية.</small></label><button className={tw("account-primary")} disabled={ordersBusy||orderCode.length!==6}>{ordersBusy?"دا نتحقق...":"ربط الطلب بحسابي"}</button></form>
    {ordersMessage&&<p className={tw(ordersSearched?"orders-lookup-message":"account-feedback")}>{ordersMessage}</p>}
    {ordersSearched&&orders.length===0&&<div className={tw("orders-empty")}><span><ReceiptText size={22}/></span><b>ما عندك طلبات مربوطة حالياً</b><p>إذا عندك طلب سابق، أدخل كود التتبع المكوّن من 6 أحرف أو أرقام حتى تربطه بحسابك.</p></div>}
-   {orders.map(order=><AccountOrderCard key={order.id} order={order}/>)}
-   {ordersSearched&&orders.length>0&&<p className={tw("account-order-auto")}>تتحدث حالة طلباتك تلقائياً كلما تبقى الصفحة مفتوحة.</p>}
+   {ordersSearched&&currentOrders.length>0&&<>
+    <h3 className={tw("account-order-section-title")}>طلباتك الحالية</h3>
+    {currentOrders.map(order=><AccountOrderCard key={order.id} order={order}/>)}
+    <p className={tw("account-order-auto")}>تتحدث حالة طلباتك الحالية تلقائياً كلما تبقى الصفحة مفتوحة.</p>
+   </>}
+   {ordersSearched&&currentOrders.length===0&&<div className={tw("orders-empty")}><span><ReceiptText size={22}/></span><b>ما عندك طلب قيد المتابعة حالياً</b><p>إذا عندك طلب سابق، راح تلقاه بقسم سجل الطلبات بالقائمة.</p></div>}
+  </section>}
+ {panel==="history"&&<section className={tw("account-panel-card account-orders-card")}>
+   <div className={tw("panel-title-row")}><div><h2>سجل الطلبات</h2><p>هنا تلقى طلباتك المكتملة أو المرفوضة. طلباتك الحالية تبقى بقسم متابعة الطلبات.</p></div>{ordersSearched&&<button type="button" className={tw("account-secondary order-refresh-button")} disabled={ordersBusy} onClick={()=>void loadOrders()}>{ordersBusy?"جارٍ التحديث...":<><RefreshCw size={16}/> تحديث</>}</button>}</div>
+   {!ordersSearched?<p className={tw("empty-account")}>دا نحمل سجل طلباتك...</p>:historyOrders.length>0?historyOrders.map(order=><AccountOrderCard key={order.id} order={order}/>):<div className={tw("orders-empty")}><span><ReceiptText size={22}/></span><b>ما عندك طلبات سابقة</b><p>بعد اكتمال أي طلب أو رفضه، راح يظهر هنا تلقائياً.</p></div>}
   </section>}
  {panel==="support"&&<AccountSupportPanel/>}
  {panel==="faq"&&<AccountFaqPanel/>}

@@ -101,7 +101,7 @@ export function clearToken(): void {
 
 const ACCOUNT_PANELS = [
   "overview", "profile", "settings", "favorites", "preferences",
-  "orders", "support", "faq", "security",
+  "orders", "history", "support", "faq", "security",
 ] as const;
 
 export function normalizePanel(value: string): string {
