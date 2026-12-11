@@ -65,9 +65,6 @@ export function ProductCard({ product, qty, favorite, favoritePending = false, a
         <div className="store-product-card__action" data-product-action data-cart-key={categoryKey}>
           {qty > 0 ? (
             <>
-              <span className="store-product-card__quantity-label">
-                {isGrapeBox ? "عدد البوكسات" : "الكمية"}
-              </span>
               <div
                 className="store-product-card__quantity-control"
                 aria-label={isGrapeBox ? "عدد البوكسات في السلة" : "الكمية في السلة"}
