@@ -35,6 +35,12 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Validate orders Worker bundle and Wrangler configuration
+        working-directory: workers/dolma-orders-production
+        run: |
+          npm install
+          npm run check
+          npm run preview:dry-run
       - run: npm run typecheck
       - run: npm run check:parity
       - run: npm run build
