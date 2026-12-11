@@ -85,9 +85,9 @@ const workerRoutes = new Set(
     /(?:case\s+["']([^"']+)["']|pathname\s*===?\s*["']([^"']+)["']|path\s*===?\s*["']([^"']+)["'])/g,
   )].map((match) => match[1] || match[2] || match[3]),
 );
-assert.equal(workerRoutes.size, 13, "Customer Auth Worker route inventory changed");
+assert.equal(workerRoutes.size, 15, "Customer Auth Worker route inventory changed");
 for (const route of workerRoutes) {
-  assert.ok(reactAccount.includes(route), "React account does not call Worker route: " + route);
+  assert.ok(reactAccount.includes(route) || (route.startsWith("/api/auth/google/") && (await read("../src/components/account/GoogleSignInButton.tsx")).includes(route)), "React account does not call Worker route: " + route);
 }
 
 const apiPaths = (source) => [...new Set(
