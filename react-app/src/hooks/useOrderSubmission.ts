@@ -116,13 +116,12 @@ export function useOrderSubmission({
         "يرجى تأكيد استلام الطلب.",
       ].join("\n");
 
-      if (isPreviewDeployment) {
-        setWhatsappUrl("");
-      } else {
-        setWhatsappUrl(
-          "https://api.whatsapp.com/send?phone=" + STORE_WHATSAPP_PHONE + "&text=" + encodeURIComponent(message),
-        );
-      }
+      const canonicalMessage = typeof result.message === "string" && result.message.length > 0
+        ? result.message
+        : message;
+      setWhatsappUrl(
+        "https://api.whatsapp.com/send?phone=" + STORE_WHATSAPP_PHONE + "&text=" + encodeURIComponent(canonicalMessage),
+      );
 
       setOrderDuplicate(false);
       setCart([]);
