@@ -2595,7 +2595,19 @@ async function syncAdminWebhook(env) {
   }
 }
 
+async function cleanupExpiredReorderDrafts(env) {
+  if (!dbReady(env)) return;
+  try {
+    await env.DB.prepare(
+      "DELETE FROM orders WHERE status = 'pending_whatsapp' AND datetime(created_at) <= datetime('now', '-15 minutes')"
+    ).run();
+  } catch (error) {
+    console.error("expired reorder cleanup failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+  }
+}
+
 async function scheduledSync(env) {
+  await cleanupExpiredReorderDrafts(env);
   await syncAdminWebhook(env);
 
   if (!customerBotEnabled(env)) {
