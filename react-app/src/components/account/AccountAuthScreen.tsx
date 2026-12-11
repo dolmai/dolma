@@ -59,13 +59,15 @@ export default function AccountAuthScreen({
                 <button className={tw(mode === "login" ? "active" : "")} onClick={() => setMode("login")}>تسجيل الدخول</button>
                 <button className={tw(mode === "signup" ? "active" : "")} onClick={() => setMode("signup")}>حساب جديد</button>
               </div>
-              <GoogleSignInButton disabled={busy} onCredential={onGoogleSignIn} />
-              <div style={{display:"flex",alignItems:"center",justifyContent:"center",margin:"16px 0",paddingTop:12,borderTop:"1px solid #e5e9e3",color:"#788278",fontSize:13}}>أو سجّل بالبريد الإلكتروني</div>
               <form onSubmit={onEntry}>
                 {mode === "signup" && <label>الاسم الكامل<input required minLength={2} value={name} onChange={event => setName(event.target.value)} /></label>}
                 <label>البريد الإلكتروني<input required type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} dir="ltr" value={email} onChange={event => setEmail(event.target.value)} /></label>
                 <button className={tw("account-primary")} disabled={busy}>{busy ? "جارٍ الإرسال..." : mode === "signup" ? "إنشاء الحساب والمتابعة" : "المتابعة بالبريد الإلكتروني"}</button>
               </form>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"center",margin:"20px 0 14px",paddingTop:14,borderTop:"1px solid #e5e9e3",color:"#788278",fontSize:13}}>
+                أو سجّل بواسطة Google
+              </div>
+              <GoogleSignInButton disabled={busy} onCredential={onGoogleSignIn} />
             </>
           ) : (
             <form onSubmit={onVerify}>
