@@ -118,7 +118,7 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
         deliveryFee: 3000,
       }),
     });
-    const response = await worker.fetch(request, { DB: db, TURNSTILE_SECRET: "test-secret", TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123" });
+    const response = await worker.fetch(request, { DB: db, TURNSTILE_SECRET: "test-secret", TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_CHAT_ID: "123", TELEGRAM_CUSTOMER_BOT_USERNAME: "customersbdolmabot" });
     const body = await response.json();
     assert.equal(response.status, 200, JSON.stringify(body));
     assert.equal(body.ok, true);
