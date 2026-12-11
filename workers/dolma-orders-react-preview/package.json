@@ -1,0 +1,1 @@
+{"name":"dolma-orders-react-preview-worker","private":true,"type":"module","scripts":{"check":"node --check worker.js","test":"node --test test/*.test.mjs"}}
