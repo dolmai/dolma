@@ -810,25 +810,152 @@ async function clearRateKey(env, key) {
   }
 }
 
+async function resolveAccountCustomer(request, env) {
+  const authorization = request.headers.get("Authorization") || "";
+  const match = authorization.match(/^Bearer\s+([a-f0-9]{64})$/i);
+  if (!match || !env.AUTH_DB) return null;
+  try {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(match[1]));
+    const tokenHash = [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(2, "0")).join("");
+    const customer = await env.AUTH_DB.prepare(
+      "SELECT c.id FROM customer_sessions s JOIN customers c ON c.id=s.customer_id LEFT JOIN customer_access_controls ac ON ac.customer_id=c.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND COALESCE(ac.status,'active')<>'banned'"
+    ).bind(tokenHash, Math.floor(Date.now() / 1000)).first();
+    return customer && typeof customer.id === "string" ? customer.id : null;
+  } catch (error) {
+    console.error("customer session verification failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+    return null;
+  }
+}
+
+async function resolveOrderCustomer(request, env) {
+  const authorization = request.headers.get("Authorization") || "";
+  if (!authorization) return { customerId: null, authenticated: false };
+  const token = authorization.replace(/^Bearer\s+/i, "");
+  if (!/^[a-f0-9]{64}$/i.test(token)) return { error: "جلسة الحساب غير صالحة. سجّل دخولك من جديد.", status: 401 };
+  if (!env.AUTH_DB) return { error: "خدمة ربط الحساب غير متاحة حالياً.", status: 503 };
+  try {
+    const tokenHash = await sha256Hex(token);
+    const customer = await env.AUTH_DB.prepare(
+      "SELECT c.id FROM customer_sessions s JOIN customers c ON c.id=s.customer_id " +
+      "LEFT JOIN customer_access_controls ac ON ac.customer_id=c.id " +
+      "WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? " +
+      "AND COALESCE(ac.status,'active')<>'banned'"
+    ).bind(tokenHash, Math.floor(Date.now() / 1000)).first();
+    if (!customer || !customer.id) return { error: "انتهت جلسة حسابك. سجّل دخولك مرة ثانية.", status: 401 };
+    return { customerId: String(customer.id), authenticated: true };
+  } catch (error) {
+    console.error("order customer authentication failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+    return { error: "تعذر التحقق من جلسة الحساب حالياً.", status: 503 };
+  }
+}
+
+async function handleCustomerOrderClaim(request, env, origin) {
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
+  if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
+  if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const attempts = await bumpRateKey(env, "order-claim:" + ip, 60 * 60 * 1000);
+  if (attempts > 12) return jsonResponse({ ok: false, error: "محاولات كثيرة. حاول لاحقاً." }, 429, origin);
+
+  const customerId = await resolveAccountCustomer(request, env);
+  if (!customerId) return jsonResponse({ ok: false, error: "انتهت الجلسة أو يلزم تسجيل الدخول من جديد." }, 401, origin);
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ ok: false, error: "بيانات غير صالحة." }, 400, origin);
+  }
+  const code = String(body && body.code || "").trim().toUpperCase();
+  if (!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(code)) {
+    return jsonResponse({ ok: false, error: "كود التتبع غير صالح." }, 400, origin);
+  }
+
+  try {
+    const order = await env.DB.prepare("SELECT id, customer_id FROM orders WHERE id = ?").bind(code).first();
+    if (!order) return jsonResponse({ ok: false, error: "Not found" }, 404, origin);
+    if (order.customer_id && String(order.customer_id) !== customerId) {
+      return jsonResponse({ ok: false, error: "هذا الطلب مرتبط بحساب آخر." }, 409, origin);
+    }
+    if (!order.customer_id) {
+      const saved = await env.DB.prepare(
+        "UPDATE orders SET customer_id = ?, updated_at = ? WHERE id = ? AND customer_id IS NULL"
+      ).bind(customerId, isoNow(), code).run();
+      if (!saved.meta || saved.meta.changes !== 1) {
+        const current = await env.DB.prepare("SELECT customer_id FROM orders WHERE id = ?").bind(code).first();
+        if (!current || String(current.customer_id || "") !== customerId) {
+          return jsonResponse({ ok: false, error: "تعذر ربط الطلب. حدّث الصفحة وحاول مرة ثانية." }, 409, origin);
+        }
+      }
+    }
+    return jsonResponse({ ok: true, message: "تم ربط الطلب بحسابك بنجاح." }, 200, origin);
+  } catch (error) {
+    console.error("customer order claim failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+    return jsonResponse({ ok: false, error: "تعذر ربط الطلب حالياً." }, 503, origin);
+  }
+}
+
+async function handleCustomerOrderClaim(request, env, origin) {
+
+  if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
+  if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
+  if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const attempts = await bumpRateKey(env, "order-claim:" + ip, 60 * 60 * 1000);
+  if (attempts > 12) return jsonResponse({ ok: false, error: "محاولات كثيرة. حاول لاحقاً." }, 429, origin);
+
+  const customerId = await resolveAccountCustomer(request, env);
+  if (!customerId) return jsonResponse({ ok: false, error: "انتهت الجلسة أو يلزم تسجيل الدخول من جديد." }, 401, origin);
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ ok: false, error: "بيانات غير صالحة." }, 400, origin);
+  }
+  const code = String(body && body.code || "").trim().toUpperCase();
+  if (!/^[0-9A-HJKMNP-TV-Z]{6}$/.test(code)) {
+    return jsonResponse({ ok: false, error: "كود التتبع غير صالح." }, 400, origin);
+  }
+
+  try {
+    const order = await env.DB.prepare("SELECT id, customer_id FROM orders WHERE id = ?").bind(code).first();
+    if (!order) return jsonResponse({ ok: false, error: "Not found" }, 404, origin);
+    if (order.customer_id && String(order.customer_id) !== customerId) {
+      return jsonResponse({ ok: false, error: "هذا الطلب مرتبط بحساب آخر." }, 409, origin);
+    }
+    if (!order.customer_id) {
+      const saved = await env.DB.prepare(
+        "UPDATE orders SET customer_id = ?, updated_at = ? WHERE id = ? AND customer_id IS NULL"
+      ).bind(customerId, isoNow(), code).run();
+      if (!saved.meta || saved.meta.changes !== 1) {
+        const current = await env.DB.prepare("SELECT customer_id FROM orders WHERE id = ?").bind(code).first();
+        if (!current || String(current.customer_id || "") !== customerId) {
+          return jsonResponse({ ok: false, error: "تعذر ربط الطلب. حدّث الصفحة وحاول مرة ثانية." }, 409, origin);
+        }
+      }
+    }
+    return jsonResponse({ ok: true, message: "تم ربط الطلب بحسابك بنجاح." }, 200, origin);
+  } catch (error) {
+    console.error("customer order claim failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
+    return jsonResponse({ ok: false, error: "تعذر ربط الطلب حالياً." }, 503, origin);
+  }
+}
+
 async function handleCustomerOrdersLookup(request, env, origin, url) {
   if (request.method !== "GET") return jsonResponse({ ok: false, error: "Method not allowed" }, 405, origin);
   if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
   if (!dbReady(env)) return jsonResponse({ ok: false, error: "Service unavailable" }, 503, origin);
-  const rawPhone = String(url.searchParams.get("phone") || "").replace(/[^0-9]/g, "");
-  let phone = rawPhone;
-  if (phone.startsWith("964")) phone = "0" + phone.slice(3);
-  if (/^7[0-9]{9}$/.test(phone)) phone = "0" + phone;
-  if (!/^07[0-9]{9}$/.test(phone)) return jsonResponse({ ok: false, error: "Invalid Iraqi phone number" }, 400, origin);
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const ipHash = await sha256Hex("customer-orders-lookup:" + ip);
-  const attempts = await bumpRateKey(env, "orders-lookup:" + ipHash, 60 * 60 * 1000);
-  if (attempts > 20) return jsonResponse({ ok: false, error: "Too many attempts. Try again later." }, 429, origin);
-  const local = phone.slice(1);
-  const variants = [phone, local, "964" + local, "+964" + local];
+
+  const customerId = await resolveAccountCustomer(request, env);
+  if (!customerId) return jsonResponse({ ok: false, error: "انتهت الجلسة أو يلزم تسجيل الدخول من جديد." }, 401, origin);
+
   try {
     const result = await env.DB.prepare(
-      "SELECT id, status, lines_json, total, delivery_fee, created_at FROM orders WHERE customer_phone IN (?, ?, ?, ?) ORDER BY created_at DESC LIMIT 10"
-    ).bind(...variants).all();
+      "SELECT id, status, lines_json, total, delivery_fee, created_at FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 50"
+    ).bind(customerId).all();
     const orders = (result && result.results ? result.results : []).map((order) => {
       let items = [];
       try {
@@ -843,7 +970,7 @@ async function handleCustomerOrdersLookup(request, env, origin, url) {
     return jsonResponse({ ok: true, orders }, 200, origin);
   } catch (error) {
     console.error("customer orders lookup failed", JSON.stringify({ errorName: (error && error.name) || "Error" }));
-    return jsonResponse({ ok: false, error: "Lookup unavailable" }, 500, origin);
+    return jsonResponse({ ok: false, error: "Lookup unavailable" }, 503, origin);
   }
 }
 
@@ -916,8 +1043,7 @@ async function handleOrder(request, env, origin, url) {
     return jsonResponse({ ok: false, error: "Too many requests" }, 429, origin);
   }
 
-  const previewOnly = env.PREVIEW_ONLY === true || env.PREVIEW_ONLY === "true";
-  if (!previewOnly && (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID)) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
     return jsonResponse({ ok: false, error: "Service not configured" }, 500, origin);
   }
 
@@ -938,6 +1064,9 @@ async function handleOrder(request, env, origin, url) {
   if (!(await verifyTurnstile(body && body.turnstileToken, request, env))) {
     return jsonResponse({ ok: false, error: "تعذر التحقق الأمني. حدّث الصفحة وحاول مرة ثانية." }, 403, origin);
   }
+
+  const identity = await resolveOrderCustomer(request, env);
+  if (identity.error) return jsonResponse({ ok: false, error: identity.error }, identity.status, origin);
 
   const customer = body && body.customer;
   const items = body && body.items;
@@ -1067,31 +1196,26 @@ async function handleOrder(request, env, origin, url) {
   });
 
   try {
-    let adminChatId = null;
-    let adminMessageId = null;
+    const result = await telegram(env, "sendMessage", {
+      chat_id: env.TELEGRAM_CHAT_ID,
+      text,
+      disable_web_page_preview: true,
+      reply_markup: ORDER_KEYBOARD
+    });
 
-    if (!previewOnly) {
-      const result = await telegram(env, "sendMessage", {
-        chat_id: env.TELEGRAM_CHAT_ID,
-        text,
-        disable_web_page_preview: true,
-        reply_markup: ORDER_KEYBOARD
-      });
-
-      if (!result.ok) {
-        await clearRateKey(env, duplicateKey);
-        return jsonResponse({ ok: false, error: "Telegram delivery failed" }, 502, origin);
-      }
-
-      adminChatId = env.TELEGRAM_CHAT_ID;
-      adminMessageId =
-        result.data && result.data.result && Number.isInteger(result.data.result.message_id)
-          ? result.data.result.message_id
-          : null;
+    if (!result.ok) {
+      await clearRateKey(env, duplicateKey);
+      return jsonResponse({ ok: false, error: "Telegram delivery failed" }, 502, origin);
     }
+
+    const adminMessageId =
+      result.data && result.data.result && Number.isInteger(result.data.result.message_id)
+        ? result.data.result.message_id
+        : null;
 
     const stored = await persistOrder(env, {
       id: orderCode,
+      customerId: identity.customerId,
       name: customer.name.trim(),
       phone: customer.phone.trim(),
       address: customer.address.trim(),
@@ -1100,7 +1224,7 @@ async function handleOrder(request, env, origin, url) {
       subtotal,
       deliveryFee,
       total,
-      adminChatId,
+      adminChatId: env.TELEGRAM_CHAT_ID,
       adminMessageId
     });
 
@@ -1112,7 +1236,8 @@ async function handleOrder(request, env, origin, url) {
     return jsonResponse({
       ok: true,
       orderId: orderCode,
-      orderMessage: text
+      orderMessage: text,
+      customerLink: customerOrderLink(env, orderCode)
     }, 200, origin);
   } catch {
     await clearRateKey(env, duplicateKey);
@@ -1121,32 +1246,28 @@ async function handleOrder(request, env, origin, url) {
 }
 
 // ---------------------------------------------------------------------------
-// Customer bot — retained but hard-disabled; admin order management stays on the separate admin bot.
+// Customer bot — additive only. No admin code path is modified.
 // ---------------------------------------------------------------------------
-
-// Customer-facing Telegram bot is intentionally disabled. The admin bot remains active.
-function customerBotEnabled() {
-  return false;
-}
 
 const CUSTOMER_WEBHOOK_PATH = "/telegram/customer-webhook";
 const CUSTOMER_WEBHOOK_TARGET = "https://dolma-orders.bblaock.workers.dev" + CUSTOMER_WEBHOOK_PATH;
 
+const ORDER_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const ORDER_CODE_LENGTH = 6;
 
 const CUSTOMER_RATE_LIMIT = 30;
 const CUSTOMER_RATE_WINDOW_MS = 60 * 60 * 1000;
 
 function newOrderCode() {
-  const value = new Uint32Array(1);
-  const range = 0x100000000;
-  const limit = range - (range % 1000000);
+  const bytes = new Uint8Array(ORDER_CODE_LENGTH);
+  crypto.getRandomValues(bytes);
+  let out = "";
 
-  do {
-    crypto.getRandomValues(value);
-  } while (value[0] >= limit);
+  for (let i = 0; i < ORDER_CODE_LENGTH; i += 1) {
+    out += ORDER_CODE_ALPHABET[bytes[i] % ORDER_CODE_ALPHABET.length];
+  }
 
-  return String(value[0] % 1000000).padStart(ORDER_CODE_LENGTH, "0");
+  return out;
 }
 
 function isoNow() {
@@ -1197,9 +1318,10 @@ async function persistOrder(env, order) {
 
   try {
     await env.DB.prepare(
-      "INSERT INTO orders (id, status, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, admin_chat_id, admin_message_id) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      "INSERT INTO orders (id, status, customer_id, customer_name, customer_phone, customer_address, area, lines_json, subtotal, delivery_fee, total, admin_chat_id, admin_message_id) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     ).bind(
       order.id,
+      order.customerId || null,
       order.name,
       order.phone,
       order.address,
@@ -2848,6 +2970,10 @@ export default {
     if (url.pathname === "/catalog" && request.method !== "OPTIONS") {
       if (!isAllowedOrigin(origin)) return jsonResponse({ ok: false, error: "Forbidden" }, 403, origin);
       return listCatalog(request, env, origin);
+    }
+
+    if (url.pathname === "/customer/orders/claim" && request.method !== "OPTIONS") {
+      return handleCustomerOrderClaim(request, env, origin);
     }
 
     if (url.pathname === "/customer/orders" && request.method !== "OPTIONS") {
