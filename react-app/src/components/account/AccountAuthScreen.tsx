@@ -60,7 +60,7 @@ export default function AccountAuthScreen({
                 <button className={tw(mode === "signup" ? "active" : "")} onClick={() => setMode("signup")}>حساب جديد</button>
               </div>
               <GoogleSignInButton disabled={busy} onCredential={onGoogleSignIn} />
-              <div className={tw("auth-divider")}><span>أو سجّل بالبريد الإلكتروني</span></div>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"center",margin:"16px 0",paddingTop:12,borderTop:"1px solid #e5e9e3",color:"#788278",fontSize:13}}>أو سجّل بالبريد الإلكتروني</div>
               <form onSubmit={onEntry}>
                 {mode === "signup" && <label>الاسم الكامل<input required minLength={2} value={name} onChange={event => setName(event.target.value)} /></label>}
                 <label>البريد الإلكتروني<input required type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} dir="ltr" value={email} onChange={event => setEmail(event.target.value)} /></label>
