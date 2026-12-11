@@ -134,7 +134,7 @@ test("checkout uses the D1 price and persists the D1-derived total", async () =>
     assert.match(body.orderMessage, /\*الإجمالي: 8,500 د\.ع\*/);
     assert.equal(savedOrder[7], 5500);
     assert.equal(savedOrder[9], 8500);
-    assert.equal(body.customerLink, undefined);
+    assert.equal(body.customerLink, null); // Guest checkout has no Telegram customer-link URL when the customer bot is disabled.
   } finally {
     globalThis.fetch = originalFetch;
   }
