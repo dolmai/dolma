@@ -1,5 +1,6 @@
 import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
+import GoogleSignInButton from "./GoogleSignInButton";
 import { ArrowLeft, Heart, House, MapPin, ReceiptText, ShieldCheck, SlidersHorizontal } from "lucide-react";
 
 type Props = {
@@ -20,11 +21,12 @@ type Props = {
   onEntry: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
   onVerify: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
   onResend: () => void | Promise<void>;
+  onGoogleSignIn: (payload: { credential: string; nonceId: string; nonce: string }) => void | Promise<void>;
 };
 
 export default function AccountAuthScreen({
   step, setStep, mode, setMode, name, setName, email, setEmail, code, setCode,
-  busy, resendIn, message, success, onEntry, onVerify, onResend,
+  busy, resendIn, message, success, onEntry, onVerify, onResend, onGoogleSignIn,
 }: Props) {
   return (
     <main className={tw("account-auth")} dir="rtl">
@@ -45,7 +47,7 @@ export default function AccountAuthScreen({
             <div className={tw("auth-feature")}><span><Heart size={23} /></span><b>أصنافك المفضلة</b><small>كل اختياراتك بمكان</small></div>
             <div className={tw("auth-feature")}><span><SlidersHorizontal size={23} /></span><b>تفضيلات التحضير</b><small>حسب ذوقك</small></div>
           </div>
-          <div className={tw("auth-story-security")}><ShieldCheck size={19} /><span>دخول آمن برمز تحقق على بريدك الإلكتروني</span></div>
+          <div className={tw("auth-story-security")}><ShieldCheck size={19} /><span>دخول آمن عبر Google أو رمز تحقق على بريدك الإلكتروني</span></div>
         </div>
         <div className={tw("auth-card")}>
           <span className={tw("account-kicker")}>أهلاً بيك</span>
@@ -57,6 +59,8 @@ export default function AccountAuthScreen({
                 <button className={tw(mode === "login" ? "active" : "")} onClick={() => setMode("login")}>تسجيل الدخول</button>
                 <button className={tw(mode === "signup" ? "active" : "")} onClick={() => setMode("signup")}>حساب جديد</button>
               </div>
+              <GoogleSignInButton disabled={busy} onCredential={onGoogleSignIn} />
+              <div style={{display:"flex",alignItems:"center",justifyContent:"center",margin:"16px 0",paddingTop:12,borderTop:"1px solid #e5e9e3",color:"#788278",fontSize:13}}>أو سجّل بالبريد الإلكتروني</div>
               <form onSubmit={onEntry}>
                 {mode === "signup" && <label>الاسم الكامل<input required minLength={2} value={name} onChange={event => setName(event.target.value)} /></label>}
                 <label>البريد الإلكتروني<input required type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} dir="ltr" value={email} onChange={event => setEmail(event.target.value)} /></label>
