@@ -443,8 +443,8 @@ test("reorder draft waits for WhatsApp confirmation, then sends exactly one admi
           return {
             first: async () => {
               if (sql.includes("RETURNING count")) return { count: 1 };
-              if (sql.includes("FROM orders WHERE id = ? AND customer_id = ?") && sql.startsWith("SELECT id, status,")) return sourceOrder;
               if (sql.includes("FROM orders WHERE id = ? AND customer_id = ?") && sql.startsWith("SELECT id, status, customer_id")) return savedOrder;
+              if (sql.includes("FROM orders WHERE id = ? AND customer_id = ?") && sql.startsWith("SELECT id, status, customer_name")) return sourceOrder;
               if (sql.includes("SELECT status FROM orders")) return { status: savedOrder?.status };
               return null;
             },
