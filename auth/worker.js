@@ -105,6 +105,7 @@ export default {
     if (!env.GOOGLE_CLIENT_ID) return json({error:"تسجيل Google غير مهيأ حالياً."},503,allowedOrigin,env);
     if (!(await rateLimit(env.DB,"google-nonce-ip:"+((request.headers.get("CF-Connecting-IP")||"unknown")),20,3600))) return json({error:"محاولات كثيرة. حاول لاحقاً."},429,allowedOrigin,env);
     const nonce=hex(bytes(32)),id=hex(bytes(16)),now=Math.floor(Date.now()/1000);
+    await env.DB.prepare("DELETE FROM customer_google_nonce_challenges WHERE expires_at<?").bind(now-86400).run();
     await env.DB.prepare("INSERT INTO customer_google_nonce_challenges(id,nonce_hash,expires_at,created_at) VALUES(?,?,?,?)").bind(id,await hash(nonce),now+300,now).run();
     return json({nonceId:id,nonce},200,allowedOrigin,env);
    }
