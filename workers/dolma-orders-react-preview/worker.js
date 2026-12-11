@@ -89,7 +89,7 @@ async function allocatePreviewOrderCode(db) {
 }
 
 async function authenticatePreviewCustomer(request, env) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!/^[a-f0-9]{64}$/i.test(token) || !env.AUTH_DB) return null;
   try {
     const tokenHash = await sha256(token);
