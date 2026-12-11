@@ -3762,3 +3762,11 @@ button {
   direction: ltr !important;
   grid-template-columns: 36px minmax(0, 1fr) 36px !important;
 }
+
+
+/* Make only the quantity numeral more legible; keep +/- controls unchanged. */
+#root #subpage #items .store-product-card__quantity-number {
+  font-size: 22px !important;
+  font-weight: 950 !important;
+  line-height: 1.15 !important;
+}
