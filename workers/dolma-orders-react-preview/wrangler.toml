@@ -7,6 +7,7 @@ workers_dev = true
 binding = "DB"
 database_name = "dolma-orders-audit-test"
 database_id = "c69f50ec-0e98-4cf4-93a8-07a9b4ae4092"
+migrations_dir = "migrations"
 
 [vars]
 PREVIEW_ONLY = "true"
