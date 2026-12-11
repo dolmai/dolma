@@ -424,7 +424,7 @@ test("authenticated checkout persists the verified customer ID; it never trusts 
 });
 
 
-test("reorder draft waits for WhatsApp confirmation, then sends exactly one admin Telegram order", async () => {
+test("reorder draft uses a separate table, current catalog prices, and confirms once", async () => {
   const customerId = "verified-customer";
   const token = "b".repeat(64);
   const sourceOrder = {
@@ -433,40 +433,47 @@ test("reorder draft waits for WhatsApp confirmation, then sends exactly one admi
     area: "مركز الديوانية", lines_json: JSON.stringify(["نفر دولمة (يكفي لشخص) × 2 = 10,000 د.ع"]),
     delivery_fee: 3000
   };
-  let savedValues = null;
+  let draftRow = null;
   let savedOrder = null;
   let telegramCalls = 0;
   const db = {
     prepare(sql) {
       return {
+        all: async () => sql.includes("FROM products p")
+          ? { results: [{ product_id: "dolma-0", name: "نفر دولمة", detail: "يكفي لشخص", price: 6000 }] }
+          : { results: [] },
         bind(...values) {
           return {
             first: async () => {
               if (sql.includes("RETURNING count")) return { count: 1 };
-              if (sql.includes("FROM orders WHERE id = ? AND customer_id = ?") && sql.startsWith("SELECT id, status, customer_id")) return savedOrder;
-              if (sql.includes("FROM orders WHERE id = ? AND customer_id = ?") && sql.startsWith("SELECT id, status, customer_name")) return sourceOrder;
-              if (sql.includes("SELECT status FROM orders")) return { status: savedOrder?.status };
+              if (sql.includes("SELECT id FROM orders WHERE id = ?")) return null;
+              if (sql.includes("FROM orders WHERE id = ? AND customer_id = ?")) return sourceOrder;
+              if (sql.includes("FROM order_reorder_drafts WHERE id = ? AND customer_id = ?")) return draftRow;
               return null;
             },
-            all: async () => sql.includes("FROM products p")
-              ? { results: [{ product_id: "dolma-0", name: "نفر دولمة", detail: "يكفي لشخص", price: 6000 }] }
-              : { results: [] },
+            all: async () => ({ results: [] }),
             run: async () => {
-              if (sql.includes("INSERT INTO orders")) {
-                savedValues = values;
+              if (sql.includes("INSERT INTO order_reorder_drafts")) {
+                draftRow = {
+                  id: values[0], customer_id: values[1], source_order_id: values[2],
+                  customer_name: values[3], customer_phone: values[4], customer_address: values[5],
+                  area: values[6], draft_json: values[7], status: "pending", created_at: values[8]
+                };
+              } else if (sql.includes("UPDATE order_reorder_drafts SET status = 'confirming'")) {
+                if (draftRow?.status === "pending") draftRow.status = "confirming";
+                else return { meta: { changes: 0 } };
+              } else if (sql.includes("UPDATE order_reorder_drafts SET status = 'confirmed'")) {
+                draftRow.status = "confirmed";
+              } else if (sql.includes("INSERT INTO orders")) {
                 savedOrder = {
-                  id: values[0], status: "pending_whatsapp", customer_id: values[1],
+                  id: values[0], status: "new", customer_id: values[1],
                   customer_name: values[2], customer_phone: values[3], customer_address: values[4],
                   area: values[5], lines_json: values[6], subtotal: values[7],
-                  delivery_fee: values[8], total: values[9], created_at: new Date().toISOString()
+                  delivery_fee: values[8], total: values[9]
                 };
-              } else if (sql.includes("UPDATE orders SET status = 'new'")) {
-                savedOrder.status = "new";
+              } else if (sql.includes("UPDATE orders SET admin_chat_id")) {
                 savedOrder.admin_chat_id = values[0];
-              } else if (sql.includes("UPDATE orders SET admin_message_id")) {
-                savedOrder.admin_message_id = values[0];
-              } else if (sql.includes("DELETE FROM orders")) {
-                savedOrder = null;
+                savedOrder.admin_message_id = values[1];
               }
               return { meta: { changes: 1 } };
             }
@@ -491,32 +498,37 @@ test("reorder draft waits for WhatsApp confirmation, then sends exactly one admi
     return new Response(JSON.stringify({ ok: true, result: { message_id: 456 } }), { status: 200 });
   };
   const headers = { Origin: "https://dolma.cc", Authorization: "Bearer " + token, "Content-Type": "application/json" };
+  const env = { DB: db, AUTH_DB: authDb, TELEGRAM_BOT_TOKEN: "admin-token", TELEGRAM_CHAT_ID: "123" };
   try {
-    const draftRequest = new Request("https://orders.example/customer/orders/reorder/draft", {
+    const draftResponse = await worker.fetch(new Request("https://orders.example/customer/orders/reorder/draft", {
       method: "POST", headers, body: JSON.stringify({ sourceOrderId: "123456" })
-    });
-    const draftResponse = await worker.fetch(draftRequest, {
-      DB: db, AUTH_DB: authDb, TELEGRAM_BOT_TOKEN: "admin-token", TELEGRAM_CHAT_ID: "123"
-    });
+    }), env);
     const draft = await draftResponse.json();
     assert.equal(draftResponse.status, 200);
     assert.equal(draft.ok, true);
-    assert.equal(telegramCalls, 0, "draft must not reach Telegram before the customer confirms");
-    assert.equal(savedOrder.status, "pending_whatsapp");
-    assert.equal(savedOrder.subtotal, 12000, "reorder uses current catalog prices");
+    assert.equal(telegramCalls, 0, "draft must not reach Telegram before confirmation");
+    assert.equal(draftRow.status, "pending");
+    assert.equal(savedOrder, null, "draft must not be inserted into the constrained orders table");
+    assert.equal(JSON.parse(draftRow.draft_json).subtotal, 12000, "reorder uses current catalog prices");
 
-    const confirmRequest = new Request("https://orders.example/customer/orders/reorder/confirm", {
+    const confirm = () => worker.fetch(new Request("https://orders.example/customer/orders/reorder/confirm", {
       method: "POST", headers, body: JSON.stringify({ orderId: draft.orderId })
-    });
-    const confirmResponse = await worker.fetch(confirmRequest, {
-      DB: db, AUTH_DB: authDb, TELEGRAM_BOT_TOKEN: "admin-token", TELEGRAM_CHAT_ID: "123"
-    });
+    }), env);
+    const confirmResponse = await confirm();
     const confirmed = await confirmResponse.json();
     assert.equal(confirmResponse.status, 200);
     assert.equal(confirmed.ok, true);
+    assert.equal(draftRow.status, "confirmed");
     assert.equal(savedOrder.status, "new");
+    assert.equal(savedOrder.subtotal, 12000);
     assert.equal(savedOrder.admin_message_id, 456);
     assert.equal(telegramCalls, 1);
+
+    const repeatedResponse = await confirm();
+    const repeated = await repeatedResponse.json();
+    assert.equal(repeatedResponse.status, 200);
+    assert.equal(repeated.alreadyConfirmed, true);
+    assert.equal(telegramCalls, 1, "repeated confirmation must not duplicate Telegram notification");
   } finally {
     globalThis.fetch = originalFetch;
   }
