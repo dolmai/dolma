@@ -422,3 +422,102 @@ test("authenticated checkout persists the verified customer ID; it never trusts 
     assert.notEqual(savedOrder[1], "attacker-controlled-id");
   } finally { globalThis.fetch = originalFetch; }
 });
+
+
+test("reorder draft waits for WhatsApp confirmation, then sends exactly one admin Telegram order", async () => {
+  const customerId = "verified-customer";
+  const token = "b".repeat(64);
+  const sourceOrder = {
+    id: "123456", status: "delivered", customer_name: "Test Customer",
+    customer_phone: "07700000000", customer_address: "Test street",
+    area: "مركز الديوانية", lines_json: JSON.stringify(["نفر دولمة (يكفي لشخص) × 2 = 10,000 د.ع"]),
+    delivery_fee: 3000
+  };
+  let savedValues = null;
+  let savedOrder = null;
+  let telegramCalls = 0;
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            first: async () => {
+              if (sql.includes("RETURNING count")) return { count: 1 };
+              if (sql.includes("FROM orders WHERE id = ? AND customer_id = ?") && sql.startsWith("SELECT id, status,")) return sourceOrder;
+              if (sql.includes("FROM orders WHERE id = ? AND customer_id = ?") && sql.startsWith("SELECT id, status, customer_id")) return savedOrder;
+              if (sql.includes("SELECT status FROM orders")) return { status: savedOrder?.status };
+              return null;
+            },
+            all: async () => sql.includes("FROM products p")
+              ? { results: [{ product_id: "dolma-0", name: "نفر دولمة", detail: "يكفي لشخص", price: 6000 }] }
+              : { results: [] },
+            run: async () => {
+              if (sql.includes("INSERT INTO orders")) {
+                savedValues = values;
+                savedOrder = {
+                  id: values[0], status: "pending_whatsapp", customer_id: values[1],
+                  customer_name: values[2], customer_phone: values[3], customer_address: values[4],
+                  area: values[5], lines_json: values[6], subtotal: values[7],
+                  delivery_fee: values[8], total: values[9], created_at: new Date().toISOString()
+                };
+              } else if (sql.includes("UPDATE orders SET status = 'new'")) {
+                savedOrder.status = "new";
+                savedOrder.admin_chat_id = values[0];
+              } else if (sql.includes("UPDATE orders SET admin_message_id")) {
+                savedOrder.admin_message_id = values[0];
+              } else if (sql.includes("DELETE FROM orders")) {
+                savedOrder = null;
+              }
+              return { meta: { changes: 1 } };
+            }
+          };
+        }
+      };
+    }
+  };
+  const authDb = {
+    prepare(sql) {
+      assert.match(sql, /customer_sessions/);
+      return { bind: () => ({ first: async () => ({ id: customerId }) }) };
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    assert.match(String(url), /api\.telegram\.org/);
+    telegramCalls += 1;
+    const payload = JSON.parse(options.body);
+    assert.match(payload.text, /إعادة طلب من الطلب #123456/);
+    assert.match(payload.text, /6,000/);
+    return new Response(JSON.stringify({ ok: true, result: { message_id: 456 } }), { status: 200 });
+  };
+  const headers = { Origin: "https://dolma.cc", Authorization: "Bearer " + token, "Content-Type": "application/json" };
+  try {
+    const draftRequest = new Request("https://orders.example/customer/orders/reorder/draft", {
+      method: "POST", headers, body: JSON.stringify({ sourceOrderId: "123456" })
+    });
+    const draftResponse = await worker.fetch(draftRequest, {
+      DB: db, AUTH_DB: authDb, TELEGRAM_BOT_TOKEN: "admin-token", TELEGRAM_CHAT_ID: "123"
+    });
+    const draft = await draftResponse.json();
+    assert.equal(draftResponse.status, 200);
+    assert.equal(draft.ok, true);
+    assert.equal(telegramCalls, 0, "draft must not reach Telegram before the customer confirms");
+    assert.equal(savedOrder.status, "pending_whatsapp");
+    assert.equal(savedOrder.subtotal, 12000, "reorder uses current catalog prices");
+
+    const confirmRequest = new Request("https://orders.example/customer/orders/reorder/confirm", {
+      method: "POST", headers, body: JSON.stringify({ orderId: draft.orderId })
+    });
+    const confirmResponse = await worker.fetch(confirmRequest, {
+      DB: db, AUTH_DB: authDb, TELEGRAM_BOT_TOKEN: "admin-token", TELEGRAM_CHAT_ID: "123"
+    });
+    const confirmed = await confirmResponse.json();
+    assert.equal(confirmResponse.status, 200);
+    assert.equal(confirmed.ok, true);
+    assert.equal(savedOrder.status, "new");
+    assert.equal(savedOrder.admin_message_id, 456);
+    assert.equal(telegramCalls, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
