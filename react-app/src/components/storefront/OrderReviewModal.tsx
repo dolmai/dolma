@@ -78,18 +78,12 @@ export default function OrderReviewModal({
 
   return (
     <div
-      className="checkout-v3 checkout-v3--review"
+      className="checkout-v3 checkout-v3--review checkout-v3--page"
       id="order-review-overlay"
       dir="rtl"
-      role="presentation"
-      onMouseDown={event => {
-        if (event.target === event.currentTarget && !orderSending) {
-          if (orderSuccess) closeSuccess();
-          else onBackToCart();
-        }
-      }}
+      role="region"
     >
-      <section className="checkout-v3__frame checkout-v3__frame--review" role="dialog" aria-modal="true" aria-labelledby="review-title">
+      <section className="checkout-v3__frame checkout-v3__frame--review" aria-labelledby="review-title">
         <header className="checkout-v3__header checkout-v3__header--review">
           <button className="checkout-v3__back" type="button" onClick={orderSuccess ? closeSuccess : onBackToCart} disabled={orderSending}>
             <ArrowRight size={19} aria-hidden="true" />
