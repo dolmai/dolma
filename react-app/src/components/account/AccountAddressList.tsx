@@ -1,43 +1,6 @@
 import { tw } from "../../tailwind";
-import { Plus } from "lucide-react";
+import { MapPin,Plus } from "lucide-react";
 import type { Address } from "./accountUtils";
-
-type Props = {
-  addresses: Address[];
-  saving: boolean;
-  onAdd: () => void;
-  onEdit: (address: Address) => void;
-  onUpdate: (action: "default" | "delete", id: string) => void | Promise<void>;
-};
-
-export default function AccountAddressList({ addresses, saving, onAdd, onEdit, onUpdate }: Props) {
-  return (
-    <div className={tw("account-panel-card")}>
-      <div className={tw("panel-title-row")}>
-        <h2>عناوين التوصيل</h2>
-        <button type="button" className={tw("account-secondary address-add-button")} disabled={saving} onClick={onAdd}>
-          <Plus className={tw("address-add-icon")} size={18} strokeWidth={2} aria-hidden="true" /> إضافة عنوان
-        </button>
-      </div>
-      <p className={tw("account-save-note")}>العناوين تنحفظ بحسابك وتكدر تختار الافتراضي حتى ينعبي تلقائياً وقت الطلب.</p>
-      {addresses.length === 0
-        ? <p className={tw("empty-account")}>ما عندك عناوين محفوظة بعد.</p>
-        : addresses.map(address => (
-          <article className={tw("saved-address")} key={address.id}>
-            <div>
-              <b>{address.label} {Number(address.isDefault) === 1 && <small className={tw("default-tag")}>افتراضي</small>}</b>
-              <p>{address.recipientName} · {address.phone}</p>
-              <p>{address.areaFee === 5000 ? "الأقضية والنواحي" : "مركز الديوانية"} · {address.address}</p>
-            </div>
-            <div className={tw("address-buttons")}>
-              <button type="button" disabled={saving} onClick={() => onEdit(address)}>تعديل</button>
-              {Number(address.isDefault) !== 1 && (
-                <button type="button" disabled={saving} onClick={() => void onUpdate("default", address.id)}>افتراضي</button>
-              )}
-              <button type="button" className={tw("danger-text")} disabled={saving} onClick={() => void onUpdate("delete", address.id)}>حذف</button>
-            </div>
-          </article>
-        ))}
-    </div>
-  );
-}
+type Props={addresses:Address[];saving:boolean;onAdd:()=>void;onEdit:(a:Address)=>void;onUpdate:(action:"default"|"delete",id:string)=>void|Promise<void>};
+export default function AccountAddressList({addresses,saving,onAdd,onEdit,onUpdate}:Props){return <section className={tw("profile-section profile-section-redesign")} aria-labelledby="profile-address-title"><header className={tw("profile-section-heading profile-section-heading-redesign")}><span className={tw("profile-section-icon profile-section-icon-redesign")}><MapPin size={20}/></span><div><h2 id="profile-address-title">عناوين التوصيل</h2><p>إدارة أماكن الاستلام والعنوان الافتراضي.</p></div><button type="button" className={tw("profile-add-action")} disabled={saving} onClick={onAdd}><Plus size={17}/>إضافة عنوان</button></header>
+{addresses.length===0?<p className={tw("profile-empty-state")}>ما عندك عناوين محفوظة بعد. أضف عنوانك حتى يصير الطلب أسرع.</p>:<div className={tw("profile-address-list")}>{addresses.map(a=><article className={tw("profile-address-item")} key={a.id}><div className={tw("profile-address-copy")}><b>{a.label}{Number(a.isDefault)===1&&<small>العنوان الافتراضي</small>}</b><p>{a.recipientName} · {a.phone}</p><p>{a.areaFee===5000?"الأقضية والنواحي":"مركز الديوانية"} · {a.address}</p></div><div className={tw("profile-address-actions")}><button type="button" disabled={saving} onClick={()=>onEdit(a)}>تعديل</button>{Number(a.isDefault)!==1&&<button type="button" disabled={saving} onClick={()=>void onUpdate("default",a.id)}>جعله افتراضياً</button>}<button type="button" className={tw("profile-delete-link")} disabled={saving} onClick={()=>void onUpdate("delete",a.id)}>حذف</button></div></article>)}</div>}</section>}
