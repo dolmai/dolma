@@ -1,41 +1,5 @@
 import { tw } from "../../tailwind";
-import type { Dispatch, FormEvent, SetStateAction } from "react";
-
-type Props = {
-  deleteCode: string;
-  setDeleteCode: Dispatch<SetStateAction<string>>;
-  deleteOpen: boolean;
-  onRequestDelete: () => void;
-  onDelete: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
-};
-
-export default function SecurityPanel({
-  deleteCode,
-  setDeleteCode,
-  deleteOpen,
-  onRequestDelete,
-  onDelete,
-}: Props) {
-  return (
-    <div className={tw("account-panel-card")}>
-      <h2>أمان الحساب</h2>
-      <p>الدخول محمي برمز تحقق يُرسل إلى بريدك الإلكتروني.</p>
-      <button className={tw("account-secondary")} onClick={onRequestDelete}>طلب حذف الحساب</button>
-      {deleteOpen && (
-        <form onSubmit={onDelete}>
-          <label>
-            رمز تأكيد الحذف
-            <input
-              required
-              inputMode="numeric"
-              maxLength={6}
-              value={deleteCode}
-              onChange={event => setDeleteCode(event.target.value.replace(/\D/g, ""))}
-            />
-          </label>
-          <button className={tw("account-primary danger-button")}>حذف الحساب نهائياً</button>
-        </form>
-      )}
-    </div>
-  );
-}
+import type { Dispatch,FormEvent,SetStateAction } from "react";
+import { ShieldCheck,Trash2 } from "lucide-react";
+type Props={deleteCode:string;setDeleteCode:Dispatch<SetStateAction<string>>;deleteOpen:boolean;onRequestDelete:()=>void;onDelete:(e:FormEvent<HTMLFormElement>)=>void|Promise<void>};
+export default function SecurityPanel({deleteCode,setDeleteCode,deleteOpen,onRequestDelete,onDelete}:Props){return <section className={tw("profile-section profile-security-section")} aria-labelledby="profile-security-title"><header className={tw("profile-section-heading")}><span className={tw("profile-section-icon profile-security-icon")}><ShieldCheck size={20}/></span><div><h2 id="profile-security-title">أمان الحساب</h2><p>خيارات حساسة تخص حماية حسابك وإغلاقه.</p></div></header><div className={tw("profile-security-warning")}><p>حذف الحساب إجراء نهائي. راجع قرارك قبل طلب الحذف.</p><button type="button" className={tw("profile-delete-button")} onClick={onRequestDelete}><Trash2 size={17}/>طلب حذف الحساب</button></div>{deleteOpen&&<form className={tw("profile-delete-confirm")} onSubmit={onDelete}><label htmlFor="account-delete-code">رمز تأكيد الحذف<input id="account-delete-code" required inputMode="numeric" maxLength={6} value={deleteCode} onChange={e=>setDeleteCode(e.target.value.replace(/\D/g,""))}/></label><button className={tw("profile-delete-button")}>حذف الحساب نهائياً</button></form>}</section>}
