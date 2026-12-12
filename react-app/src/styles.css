@@ -1752,7 +1752,7 @@ button {
 #root #order-review-overlay .review-head p {
   margin: 5px 0 0 !important;
   color: var(--checkout-muted) !important;
-  font-size: 13px !important;
+  font-size: 16px !important;
   line-height: 1.6 !important;
 }
 
@@ -4298,9 +4298,15 @@ button {
 }
 
 
-/* Authoritative nav shell sizing — supersedes legacy size declarations only. */
+/* Authoritative bottom-nav shell geometry: overrides legacy duplicate dimensions only. */
 #root nav.app-bottom-nav {
   box-sizing: border-box !important;
+  width: min(350px, calc(100vw - 48px)) !important;
+  min-width: 0 !important;
+  max-width: min(350px, calc(100vw - 48px)) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   inline-size: min(350px, calc(100vw - 48px)) !important;
   min-inline-size: 0 !important;
   max-inline-size: min(350px, calc(100vw - 48px)) !important;
