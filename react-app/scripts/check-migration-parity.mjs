@@ -9,7 +9,7 @@ const [
 ] = await Promise.all([
   read("../index.html"), read("../src/main.tsx"), read("../src/styles.css"), read("../src/tailwind.ts"), read("../src/components/storefront/CartDrawer.tsx"), read("../src/Assistant.tsx"),
   read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"), read("../src/components/account/accountUtils.ts"), read("../src/components/storefront/CategorySection.tsx"), read("../src/components/account/AccountOrderCard.tsx"), read("../src/components/account/AccountIcon.tsx"), read("../src/components/storefront/FaqSection.tsx"),
-  read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../src/utils/cart.ts"), read("../src/hooks/useOrderSubmission.ts"), read("../../auth/worker.js"),
+  read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../src/utils/cart.ts"), read("../src/hooks/useOrderSubmission.ts"), read("../../workers/dolma-auth-production/worker.js"),
   read("../public/sw.js"), read("../../workers/dolma-orders-react-preview/worker.js"),
   read("../../workers/dolma-orders-production/worker.js"), read("../../workers/dolma-customer-ai-qwen-dev/worker.js"), read("../src/config/endpoints.ts"),
 ]);
@@ -149,8 +149,8 @@ assert.ok(serviceWorker.includes("dolma-shell-react-v5"), "PWA cache version was
 assert.ok(serviceWorker.includes("isAppAsset"), "PWA static-asset caching is missing");
 
 
-assert.ok(authWorker.includes('host === "dolma-react-preview.pages.dev"'), "Auth Worker does not allow the exact React preview origin");
-assert.ok(authWorker.includes('host.endsWith(".dolma-react-preview.pages.dev")'), "Auth Worker does not allow deployment-specific React preview origins");
+assert.ok(!authWorker.includes('host === "dolma-react-preview.pages.dev"') && !authWorker.includes('host.endsWith(".dolma-react-preview.pages.dev")'), "Production Auth Worker must not allow React preview origins");
+assert.ok(!productionOrdersWorker.includes("dolma-react-preview.pages.dev"), "Production Orders Worker must not allow React preview origins");
 assert.ok(qwenWorker.includes('u.hostname.endsWith(".dolma-react-preview.pages.dev")'), "Qwen Worker does not allow deployment-specific React preview origins");
 assert.ok(previewOrdersWorker.includes('url.hostname.endsWith(".dolma-react-preview.pages.dev")'), "Preview Orders Worker does not allow deployment-specific React preview origins");
 
