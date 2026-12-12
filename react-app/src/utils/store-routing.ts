@@ -3,8 +3,8 @@ export type StoreRoute = "home" | "cart" | "checkout-review" | "about" | "featur
 const utilityRoutes = new Set(["about", "featured", "delivery", "faq"]);
 
 export function readStoreRoute(locationLike: Pick<Location, "pathname" | "hash">): StoreRoute {
-  const pathname = locationLike.pathname.replace(/\\/+$/, "") || "/";
   const pathname = locationLike.pathname.replace(/\/+$/, "") || "/";
+  if (pathname === "/cart") return "cart";
   if (pathname === "/checkout/review") return "checkout-review";
 
   const categoryMatch = pathname.match(/^\/category\/([^/]+)$/);
@@ -24,6 +24,6 @@ export function storeRoutePath(route: StoreRoute): string {
   if (route === "home") return "/";
   if (route === "cart") return "/cart/";
   if (route === "checkout-review") return "/checkout/review/";
-  if (utilityRoutes.has(route)) return `/${route}/`;
-  return `/category/${encodeURIComponent(route)}/`;
+  if (utilityRoutes.has(route)) return \`/\${route}/\`;
+  return \`/category/\${encodeURIComponent(route)}/\`;
 }
