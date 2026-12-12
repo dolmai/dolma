@@ -85,13 +85,13 @@ export default function AccountApp(){
  const currentOrders=orders.filter(order=>!historyOrderStatuses.has(order.status));
  const historyOrders=orders.filter(order=>historyOrderStatuses.has(order.status));
  const removeFavorite=async(productId:string)=>{try{await auth("/api/customer/favorites",{action:"remove",productId});await load();}catch(error){setMessage(error instanceof Error?error.message:"تعذر الحذف.");}};
- if(!token)return <AccountAuthScreen
+ if(!token)return <div className="account-route-enter"><AccountAuthScreen
   step={step} setStep={setStep} mode={mode} setMode={setMode}
   name={name} setName={setName} email={email} setEmail={setEmail}
   code={code} setCode={setCode} busy={busy} resendIn={resendIn}
   message={message} success={success} onEntry={entry} onVerify={verify} onResend={resend} onGoogleSignIn={googleSignIn}
-/>;
-return <main className={tw("account-dashboard")} dir="rtl">
+/></div>;
+return <main className={`${tw("account-dashboard")} account-route-enter`} dir="rtl">
   <header className={tw("account-topbar")}>
    <a href="/" className={tw("account-brand")}><span className={tw("brand-symbol")}>د</span><span><b>دولمة ست البيت</b><small>حساب الزبون</small></span></a>
    <div className={tw("account-topbar-actions")}><a href="/" className={tw("account-home")}>العودة للمتجر <ArrowLeft className={tw("inline-interface-icon")} size={15} aria-hidden="true"/></a><button type="button" className={tw("account-menu-toggle")} aria-label="فتح قائمة الحساب" aria-expanded={menuOpen} onClick={()=>setMenuOpen(value=>!value)}><AccountIcon name="menu"/></button></div>
@@ -102,7 +102,7 @@ return <main className={tw("account-dashboard")} dir="rtl">
     <nav>{nav.map(([id,label])=><button key={id} className={tw(panel===id?"selected":"")} onClick={()=>go(id)}><AccountIcon name={id}/>{label}</button>)}</nav>
     <button className={tw("logout-button")} onClick={logout}><AccountIcon name="logout"/>تسجيل الخروج</button>
    </aside></>}
-   <section className={tw("account-content")}><div className={tw("account-heading")}><div><span className={tw("account-kicker")}>حساب الزبون</span><h1>{nav.find(x=>x[0]===panel)?.[1]||"متابعة الطلبات"}</h1></div></div>{message&&<p className={tw(success?"account-feedback success":"account-feedback")}>{message}</p>}
+   <section key={panel} className={`${tw("account-content")} account-panel-enter`}><div className={tw("account-heading")}><div><span className={tw("account-kicker")}>حساب الزبون</span><h1>{nav.find(x=>x[0]===panel)?.[1]||"متابعة الطلبات"}</h1></div></div>{message&&<p className={tw(success?"account-feedback success":"account-feedback")}>{message}</p>}
  {panel==="overview"&&<div className={tw("account-overview")}>
     <section className={tw("account-overview-hero")}>
      <div className={tw("account-overview-welcome")}>
