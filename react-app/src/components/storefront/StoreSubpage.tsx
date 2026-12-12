@@ -38,7 +38,7 @@ export default function StoreSubpage({
 }: Props) {
   return (
     <section key={currentHash} className={tw("subpage active")} id="subpage">
-      <a className={tw("back")} href="#home" onClick={event => { event.preventDefault(); onHome(); }}>
+      <a className={tw("back")} href="/" onClick={event => { event.preventDefault(); onHome(); }}>
         <ArrowLeft className={tw("inline-interface-icon")} size={16} aria-hidden="true" /> العودة للأقسام الرئيسية
       </a>
       <h1 id="title">{category?.title || pageTitle[currentHash] || "دولمة ست البيت"}</h1>
