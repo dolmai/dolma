@@ -145,7 +145,7 @@ assert.ok(!reactEntry.includes("./styles/shell.css") && !reactEntry.includes("./
 for (const route of ["./", "./account/", "./admin-inbox/"]) {
   assert.ok(serviceWorker.includes(route), "PWA shell route missing: " + route);
 }
-assert.ok(serviceWorker.includes("dolma-shell-react-v4"), "PWA cache version was not bumped");
+assert.ok(serviceWorker.includes("dolma-shell-react-v5"), "PWA cache version was not bumped");
 assert.ok(serviceWorker.includes("isAppAsset"), "PWA static-asset caching is missing");
 
 
