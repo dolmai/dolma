@@ -15,7 +15,6 @@ import {
   ChevronLeft,
   X,
   Save,
-  ShieldCheck,
 } from "lucide-react";
 import { isPreviewDeployment, ORDERS_API } from "./config/endpoints";
 import { findProduct, money } from "./data/catalog";
