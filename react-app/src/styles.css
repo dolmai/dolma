@@ -4159,3 +4159,50 @@ button {
 #root nav.app-bottom-nav > button.bottom-nav-cart-button > .bottom-nav-cart-badge:not([hidden]) {
   font-size: 13px !important;
 }
+
+
+/* Browser-owned navigation motion: consistent regardless of device motion preference. */
+@keyframes dolmaStoreRouteEnter {
+  0% { opacity: 0; transform: translate3d(0, 13px, 0) scale(.992); filter: blur(2px); }
+  65% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+@keyframes dolmaCartEnter {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes dolmaCartFrameEnter {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes dolmaAccountPanelEnter {
+  0% { opacity: 0; transform: translate3d(0, 9px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+#root .store-route-enter {
+  animation: dolmaStoreRouteEnter .42s cubic-bezier(.22,.75,.25,1) both !important;
+  will-change: opacity, transform, filter;
+}
+#root .store-cart-enter {
+  animation: dolmaCartEnter .24s ease-out both !important;
+}
+#root .store-cart-enter .checkout-v3__frame {
+  animation: dolmaCartFrameEnter .38s cubic-bezier(.2,.78,.25,1) both !important;
+  will-change: opacity, transform;
+}
+#root .account-route-enter {
+  animation: dolmaStoreRouteEnter .42s cubic-bezier(.22,.75,.25,1) both !important;
+  will-change: opacity, transform, filter;
+}
+#root .account-panel-enter {
+  animation: dolmaAccountPanelEnter .32s cubic-bezier(.22,.75,.25,1) both !important;
+  will-change: opacity, transform;
+}
+
+@media (max-width: 760px) {
+  #root .store-route-enter,
+  #root .account-route-enter {
+    animation-duration: .38s !important;
+  }
+}
