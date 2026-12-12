@@ -61,6 +61,17 @@ test("GET /catalog rejects unapproved origins", async () => {
   assert.equal(response.status, 403);
 });
 
+test("production Orders Worker rejects React preview origins without granting CORS", async () => {
+  const previewOrigin = "https://maintenance-disable-customer.dolma-react-preview.pages.dev";
+  const request = new Request("https://orders.example/catalog", {
+    method: "GET",
+    headers: { Origin: previewOrigin },
+  });
+  const response = await worker.fetch(request, env);
+  assert.equal(response.status, 403);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+});
+
 test("POST /catalog is rejected", async () => {
   const request = new Request("https://orders.example/catalog", {
     method: "POST",
