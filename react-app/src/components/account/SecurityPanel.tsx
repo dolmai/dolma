@@ -3,7 +3,7 @@ import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { AlertTriangle, ShieldCheck, Trash2 } from "lucide-react";
 
 type Props = {
-  deleteCode: string;
+  saving: string;\n  deleteCode: string;
   setDeleteCode: Dispatch<SetStateAction<string>>;
   deleteOpen: boolean;
   onRequestDelete: () => void;
@@ -48,7 +48,7 @@ export default function SecurityPanel({
           onClick={onRequestDelete}
         >
           <Trash2 size={17} aria-hidden="true" />
-          طلب حذف الحساب
+          {saving === "delete-code" ? "جارٍ إرسال رمز التأكيد..." : "طلب حذف الحساب"}
         </button>
       </div>
 
@@ -77,9 +77,9 @@ export default function SecurityPanel({
               placeholder="••••••"
             />
           </label>
-          <button type="submit" className={tw("profile-delete-button profile-delete-confirm-button")} disabled={deleteCode.length !== 6}>
+          <button type="submit" className={tw("profile-delete-button profile-delete-confirm-button")} disabled={deleteCode.length !== 6 || !!saving}>
             <Trash2 size={17} aria-hidden="true" />
-            حذف الحساب نهائياً
+            {saving === "delete-account" ? "جارٍ حذف الحساب..." : "حذف الحساب نهائياً"}
           </button>
         </form>
       )}
