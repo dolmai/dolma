@@ -4,7 +4,7 @@ import { normalizeIraqiPhone } from "../utils/phone";
 import { getTurnstileToken } from "../utils/turnstile";
 import type { CartItem, CustomerDetails } from "../types";
 
-const STORE_WHATSAPP_PHONE = "9647880029517";
+const STORE_WHATSAPP_PHONE = "9647845004048";
 
 type Options = {
   orderSending: boolean;
