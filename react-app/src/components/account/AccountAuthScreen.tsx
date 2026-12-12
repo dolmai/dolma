@@ -47,6 +47,7 @@ export default function AccountAuthScreen({
                 <button type="button" className={tw(mode === "login" ? "active" : "")} onClick={() => setMode("login")}>تسجيل الدخول</button>
                 <button type="button" className={tw(mode === "signup" ? "active" : "")} onClick={() => setMode("signup")}>حساب جديد</button>
               </div>
+              <div className={tw("auth-mode-panel")} key={mode}>
               <form onSubmit={onEntry}>
                 {mode === "signup" && <label><span className={tw("auth-field-label")}><span>الاسم الكامل</span><Sparkles size={14} /></span><input required minLength={2} value={name} onChange={event => setName(event.target.value)} autoComplete="name" /></label>}
                 <label>
@@ -59,6 +60,7 @@ export default function AccountAuthScreen({
                 </button>
                 <p className={tw("auth-otp-hint")}>رمز تحقق مؤقت، بدون كلمة مرور.</p>
               </form>
+              </div>
               <div className={tw("auth-divider")}><span>أو</span></div>
               <GoogleSignInButton disabled={busy} onCredential={onGoogleSignIn} />
             </>
