@@ -4,11 +4,11 @@ import assert from "node:assert/strict";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const legacy = JSON.parse(await read("./fixtures/legacy-baseline.json"));
 const [
-  reactHome, reactEntry, reactShellStyles, reactCatalogStyles, reactCheckoutStyles, reactAssistantStyles, reactStore, reactInbox, reactAccount, accountUtils, categorySection, accountOrderCard, accountIcon, faqSection,
+  reactHome, reactEntry, reactShellStyles, reactCatalogStyles, reactCheckoutStyles, reactAssistantStyles, reactStore, reactInbox, reactAccount, googleSignInButton, accountUtils, categorySection, accountOrderCard, accountIcon, faqSection,
   assistant, catalog, cartUtils, orderSubmission, authWorker, serviceWorker, previewOrdersWorker, productionOrdersWorker, qwenWorker, apiConfig,
 ] = await Promise.all([
   read("../index.html"), read("../src/main.tsx"), read("../src/styles.css"), read("../src/tailwind.ts"), read("../src/components/storefront/CartDrawer.tsx"), read("../src/Assistant.tsx"),
-  read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"), read("../src/components/account/accountUtils.ts"), read("../src/components/storefront/CategorySection.tsx"), read("../src/components/account/AccountOrderCard.tsx"), read("../src/components/account/AccountIcon.tsx"), read("../src/components/storefront/FaqSection.tsx"),
+  read("../src/App.tsx"), read("../src/InboxApp.tsx"), read("../src/AccountApp.tsx"), read("../src/components/account/GoogleSignInButton.tsx"), read("../src/components/account/accountUtils.ts"), read("../src/components/storefront/CategorySection.tsx"), read("../src/components/account/AccountOrderCard.tsx"), read("../src/components/account/AccountIcon.tsx"), read("../src/components/storefront/FaqSection.tsx"),
   read("../src/Assistant.tsx"), read("../src/data/catalog.ts"), read("../src/utils/cart.ts"), read("../src/hooks/useOrderSubmission.ts"), read("../../workers/dolma-auth-production/worker.js"),
   read("../public/sw.js"), read("../../workers/dolma-orders-react-preview/worker.js"),
   read("../../workers/dolma-orders-production/worker.js"), read("../../workers/dolma-customer-ai-qwen-dev/worker.js"), read("../src/config/endpoints.ts"),
@@ -87,7 +87,7 @@ const workerRoutes = new Set(
 );
 assert.equal(workerRoutes.size, 15, "Customer Auth Worker route inventory changed");
 for (const route of workerRoutes) {
-  assert.ok(reactAccount.includes(route), "React account does not call Worker route: " + route);
+  assert.ok(reactAccount.includes(route) || googleSignInButton.includes(route), "React account does not call Worker route: " + route);
 }
 
 const apiPaths = (source) => [...new Set(
