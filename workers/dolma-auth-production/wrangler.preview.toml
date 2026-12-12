@@ -1,0 +1,20 @@
+name = "dolma-customer-auth-preview"
+main = "worker.js"
+compatibility_date = "2026-12-07"
+workers_dev = true
+
+[vars]
+PREVIEW_ONLY = "true"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dolma-owner-auth-preview"
+database_id = "34e31a11-dc97-4000-b423-c3eb6fdd6e89"
+
+[[d1_databases]]
+binding = "PRODUCTS_DB"
+database_name = "dolma-orders-audit-test"
+database_id = "c69f50ec-0e98-4cf4-93a8-07a9b4ae4092"
+
+# AUTH_PEPPER, GOOGLE_CLIENT_ID, and RESEND_API_KEY remain Cloudflare secrets.
+# Never put secret values in this file.
