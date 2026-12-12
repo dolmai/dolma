@@ -3780,3 +3780,123 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .auth-mode-panel { animation: none !important; }
 }
+
+
+/* Quiet, Facebook-inspired icon-only bottom navigation. */
+#root .app-bottom-nav {
+  width: min(420px, calc(100vw - 36px)) !important;
+  min-height: 58px !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 3px !important;
+  padding: 4px 8px !important;
+  border: 1px solid rgba(255,255,255,.58) !important;
+  border-radius: 22px !important;
+  background: rgba(250,250,247,.76) !important;
+  box-shadow: 0 4px 16px rgba(44,57,45,.10), inset 0 1px 0 rgba(255,255,255,.78) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(135%) !important;
+  backdrop-filter: blur(20px) saturate(135%) !important;
+}
+
+#root .app-bottom-nav .bottom-nav-link,
+#root .app-bottom-nav #open-cart.cart-nav-button {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  justify-self: stretch !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  flex: 1 1 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 0 !important;
+  border-radius: 15px !important;
+  color: #68766b !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  transform: none !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  transition: color .16s ease, background .16s ease !important;
+}
+
+#root .app-bottom-nav .bottom-nav-link svg,
+#root .app-bottom-nav .cart-nav-icon {
+  display: block !important;
+  width: 24px !important;
+  height: 24px !important;
+  stroke: currentColor !important;
+  stroke-width: 1.9 !important;
+}
+
+#root .app-bottom-nav .bottom-nav-link.is-active {
+  color: #45664b !important;
+  background: rgba(220,232,216,.48) !important;
+  box-shadow: none !important;
+}
+
+#root .app-bottom-nav #open-cart.cart-nav-button {
+  color: #536b58 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#root .app-bottom-nav #open-cart .cart-nav-count {
+  position: absolute !important;
+  top: 2px !important;
+  right: calc(50% - 20px) !important;
+  display: grid !important;
+  place-items: center !important;
+  min-width: 19px !important;
+  height: 19px !important;
+  padding: 0 5px !important;
+  border: 2px solid rgba(250,250,247,.96) !important;
+  border-radius: 999px !important;
+  color: #fff !important;
+  background: #e33445 !important;
+  box-shadow: 0 1px 4px rgba(145,28,43,.20) !important;
+  font: 800 10px/1 Tajawal, sans-serif !important;
+}
+
+#root .app-bottom-nav #open-cart .cart-nav-count[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  #root .app-bottom-nav {
+    width: min(420px, calc(100vw - 32px)) !important;
+    min-height: 56px !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+    padding: 3px 7px !important;
+    bottom: calc(7px + env(safe-area-inset-bottom)) !important;
+    border-radius: 21px !important;
+  }
+
+  #root .app-bottom-nav .bottom-nav-link,
+  #root .app-bottom-nav #open-cart.cart-nav-button {
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+  }
+
+  #root .app-bottom-nav .bottom-nav-link svg,
+  #root .app-bottom-nav .cart-nav-icon {
+    width: 24px !important;
+    height: 24px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  #root .app-bottom-nav {
+    width: calc(100vw - 24px) !important;
+  }
+}
