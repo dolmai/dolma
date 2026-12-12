@@ -170,7 +170,7 @@ assert.ok(orderSubmission.includes("setWhatsappUrl(url)") && orderSubmission.inc
 assert.ok(orderSubmission.indexOf("if (!response.ok || result.ok !== true || !result.orderId)") < orderSubmission.indexOf("setWhatsappUrl(url)"), "WhatsApp handoff must be prepared only after the order API confirms delivery");
 assert.ok(assistant.includes('ORDERS_API+"/customer/orders"'), "Customer order lookup does not use the environment-specific orders API");
 assert.ok(reactAccount.includes('tw("account-menu-toggle")') && reactAccount.includes('tw("account-menu-drawer")'), "Customer account navigation must stay inside the Tailwind-styled hamburger menu");
-assert.match(accountUtils, /value\s*===\s*"overview"\)\s*return\s*"orders"/, "Customer account must open on order tracking by default");
+assert.match(accountUtils, /!value\s*\|\|\s*value\s*===\s*"overview"\)\s*return\s*"overview"/, "Customer account must open on the overview by default");
 assert.ok(reactAccount.includes('ORDERS_API+"/customer/orders/claim"'), "Customer account must claim orders with the six-digit tracking code");
 assert.ok(reactAccount.includes('pattern="[0-9A-HJKMNP-TV-Z]{6}"') && reactAccount.includes('inputMode="text"'), "Customer account must accept the six-character alphanumeric tracking code");
 assert.ok(reactAccount.includes('new Set(["delivered","rejected"])') && reactAccount.includes('["history","سجل الطلبات"]') && reactAccount.includes('panel==="history"'), "Customer account must expose a separate order-history page in the account menu");
