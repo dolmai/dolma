@@ -391,7 +391,7 @@ export default {
       return json({error:"تعذر إكمال حذف الحساب بأمان حالياً. حاول لاحقاً."},503,allowedOrigin,env);
     }
     await env.PRODUCTS_DB.batch([
-      env.PRODUCTS_DB.prepare("UPDATE orders SET customer_id=NULL, updated_at=? WHERE customer_id=?").bind(isoNow(),customer.id),
+      env.PRODUCTS_DB.prepare("UPDATE orders SET customer_id=NULL, updated_at=? WHERE customer_id=?").bind(new Date().toISOString(),customer.id),
       env.PRODUCTS_DB.prepare("DELETE FROM order_reorder_drafts WHERE customer_id=?").bind(customer.id)
     ]);
     await env.DB.batch([
