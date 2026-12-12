@@ -14,7 +14,7 @@ export default function StoreBottomNav({ currentHash, showHome, totalQty, onHome
   return (
     <nav className={tw("app-bottom-nav")} aria-label="تنقل المتجر" dir="rtl">
       <a
-        href="#home"
+        href="/"
         className={tw("bottom-nav-link")}
         aria-label="الرئيسية"
         title="الرئيسية"
