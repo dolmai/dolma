@@ -4068,3 +4068,88 @@ button {
     max-height: 40px !important;
   }
 }
+
+
+/* Precise final geometry: center the basket independently of RTL/flex rules. */
+#root nav.app-bottom-nav {
+  position: fixed !important;
+  display: block !important;
+  direction: ltr !important;
+  overflow: visible !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+}
+
+#root nav.app-bottom-nav > a[data-bottom-nav="account"],
+#root nav.app-bottom-nav > a[data-bottom-nav="home"],
+#root nav.app-bottom-nav > button.bottom-nav-cart-button {
+  position: absolute !important;
+  top: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+#root nav.app-bottom-nav > a[data-bottom-nav="account"] {
+  left: 25% !important;
+}
+
+#root nav.app-bottom-nav > button.bottom-nav-cart-button {
+  left: 50% !important;
+  z-index: 3 !important;
+  overflow: visible !important;
+}
+
+#root nav.app-bottom-nav > a[data-bottom-nav="home"] {
+  left: 75% !important;
+}
+
+#root nav.app-bottom-nav > a[data-bottom-nav="account"] svg,
+#root nav.app-bottom-nav > a[data-bottom-nav="home"] svg,
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > svg {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > .bottom-nav-cart-badge:not([hidden]) {
+  position: absolute !important;
+  top: calc(50% - 22px) !important;
+  left: calc(50% + 5px) !important;
+  right: auto !important;
+  z-index: 10 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  min-width: 23px !important;
+  height: 21px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 999px !important;
+  color: #fff !important;
+  background: #e11d3f !important;
+  box-shadow: 0 1px 3px rgba(143,20,42,.24) !important;
+  font: 900 10px/1 Tajawal, sans-serif !important;
+  white-space: nowrap !important;
+  transform: none !important;
+}
+
+@media (max-width: 760px) {
+  #root nav.app-bottom-nav {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+  }
+}
