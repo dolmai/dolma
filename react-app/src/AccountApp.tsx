@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   RefreshCw,
   ArrowLeft,
-  ArrowUpLeft,
   Clock,
   ReceiptText,
   PackageOpen,
