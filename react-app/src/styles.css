@@ -3770,3 +3770,13 @@ button {
   font-weight: 950 !important;
   line-height: 1.15 !important;
 }
+
+
+@keyframes auth-mode-in {
+  from { opacity: 0; transform: translateY(9px) scale(.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-mode-panel { animation: none !important; }
+}
