@@ -100,13 +100,12 @@ export function clearToken(): void {
 }
 
 const ACCOUNT_PANELS = [
-  "overview", "profile", "settings", "favorites", "preferences",
-  "orders", "history", "support", "faq", "security",
+  "overview", "profile", "favorites", "orders", "history", "support", "faq",
 ] as const;
 
 export function normalizePanel(value: string): string {
   // A fresh account visit must open the overview so the personalized greeting is visible.
   if (!value || value === "overview") return "overview";
-  if (value === "addresses") return "settings";
+  if (value === "addresses" || value === "settings" || value === "preferences" || value === "security") return "profile";
   return ACCOUNT_PANELS.includes(value as typeof ACCOUNT_PANELS[number]) ? value : "orders";
 }
