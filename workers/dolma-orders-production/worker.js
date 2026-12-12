@@ -7,14 +7,7 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 const isAllowedOrigin = (origin) => {
   if (ALLOWED_ORIGINS.has(origin)) return true;
-  try {
-    const parsed = new URL(origin);
-    return parsed.protocol === "https:" &&
-      (parsed.hostname === "dolma-react-preview.pages.dev" ||
-       parsed.hostname.endsWith(".dolma-react-preview.pages.dev"));
-  } catch {
-    return false;
-  }
+  return false;
 };
 
 
