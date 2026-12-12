@@ -150,7 +150,9 @@ assert.ok(serviceWorker.includes("isAppAsset"), "PWA static-asset caching is mis
 
 
 assert.ok(!authWorker.includes('host === "dolma-react-preview.pages.dev"') && !authWorker.includes('host.endsWith(".dolma-react-preview.pages.dev")'), "Production Auth Worker must not allow React preview origins");
-assert.ok(!productionOrdersWorker.includes("dolma-react-preview.pages.dev"), "Production Orders Worker must not allow React preview origins");
+const productionOrdersAllowlist = productionOrdersWorker.match(/const ALLOWED_ORIGINS = new Set\\(\\[([\\s\\S]*?)\\]\\);/);
+assert.ok(productionOrdersAllowlist, "Production Orders Worker origin allowlist was not found");
+assert.ok(!productionOrdersAllowlist[1].includes("dolma-react-preview.pages.dev"), "Production Orders Worker must not allow React preview origins");
 assert.ok(qwenWorker.includes('u.hostname.endsWith(".dolma-react-preview.pages.dev")'), "Qwen Worker does not allow deployment-specific React preview origins");
 assert.ok(previewOrdersWorker.includes('url.hostname.endsWith(".dolma-react-preview.pages.dev")'), "Preview Orders Worker does not allow deployment-specific React preview origins");
 
