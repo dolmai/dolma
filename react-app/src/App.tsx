@@ -147,7 +147,7 @@ export default function App(){
  });
  return <div className={tw("app-shell")} dir="rtl">
  <StoreHeader onHome={home}/>
- <main>
+ <main key={currentHash} className="store-route-enter">
   {showHome&&<div className={tw("home page-enter")} id="home">
    <HomeSearchSection value={homeSearch} results={homeMatches} onChange={setHomeSearch} onSearchProduct={product=>{choose(product.id.split("-")[0]);setSearch(product.name);}}/>
    <FreshnessNotice />
