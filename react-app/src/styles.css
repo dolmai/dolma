@@ -3953,3 +3953,118 @@ button {
     right: calc(50% - 19px) !important;
   }
 }
+
+
+/* Definitive compact nav overrides: equal icon slots and an overlapping red pill. */
+#root nav.app-bottom-nav {
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  width: min(390px, calc(100vw - 32px)) !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  padding: 3px 7px !important;
+  gap: 3px !important;
+  border-radius: 19px !important;
+  background: rgba(250,250,247,.74) !important;
+  border: 1px solid rgba(255,255,255,.68) !important;
+  box-shadow: 0 3px 12px rgba(44,57,45,.09), inset 0 1px 0 rgba(255,255,255,.78) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(130%) !important;
+  backdrop-filter: blur(18px) saturate(130%) !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link,
+#root nav.app-bottom-nav > button.bottom-nav-cart-button {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  justify-self: stretch !important;
+  align-self: center !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex: initial !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #667368 !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link.is-active {
+  color: #49654e !important;
+  background: rgba(220,232,216,.42) !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link svg,
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > svg {
+  display: block !important;
+  width: 23px !important;
+  height: 23px !important;
+  max-width: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.9 !important;
+}
+
+#root nav.app-bottom-nav > button.bottom-nav-cart-button {
+  overflow: visible !important;
+  border-radius: 14px !important;
+  color: #526a57 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > .bottom-nav-cart-badge:not([hidden]) {
+  position: absolute !important;
+  z-index: 5 !important;
+  top: -5px !important;
+  right: calc(50% - 24px) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  min-width: 23px !important;
+  width: auto !important;
+  height: 21px !important;
+  padding: 0 6px !important;
+  border: 2px solid rgba(250,250,247,.98) !important;
+  border-radius: 999px !important;
+  color: #fff !important;
+  background: #e11d3f !important;
+  box-shadow: 0 1px 4px rgba(143,20,42,.22) !important;
+  font: 900 10px/1 Tajawal, sans-serif !important;
+  white-space: nowrap !important;
+}
+
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > .bottom-nav-cart-badge[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  #root nav.app-bottom-nav {
+    width: min(390px, calc(100vw - 30px)) !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    padding: 2px 6px !important;
+    bottom: calc(7px + env(safe-area-inset-bottom)) !important;
+    border-radius: 18px !important;
+  }
+
+  #root nav.app-bottom-nav > a.bottom-nav-link,
+  #root nav.app-bottom-nav > button.bottom-nav-cart-button {
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+  }
+}
