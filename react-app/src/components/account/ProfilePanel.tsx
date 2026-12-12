@@ -1,6 +1,5 @@
 import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
-import { UserRound } from "lucide-react";
 
 export type ProfileFormState = {
   name: string;
@@ -45,7 +44,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             aria-pressed={profile.gender === "male"}
             onClick={() => setProfile((current) => ({ ...current, gender: "male" }))}
           >
-            <UserRound size={23} />
+            <img className={tw("gender-avatar-image")} src="https://www.streamlinehq.com/illustrations/download/avatar-1--11211" alt="" loading="lazy" />
             <span>ذكر</span>
           </button>
           <button
@@ -54,7 +53,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             aria-pressed={profile.gender === "female"}
             onClick={() => setProfile((current) => ({ ...current, gender: "female" }))}
           >
-            <UserRound size={23} />
+            <img className={tw("gender-avatar-image")} src="https://www.streamlinehq.com/illustrations/download/avatar-4--11211" alt="" loading="lazy" />
             <span>أنثى</span>
           </button>
           <button
