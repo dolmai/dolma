@@ -4296,3 +4296,16 @@ button {
     max-height: 40px !important;
   }
 }
+
+
+/* Authoritative nav shell sizing — supersedes legacy size declarations only. */
+#root nav.app-bottom-nav {
+  box-sizing: border-box !important;
+  inline-size: min(350px, calc(100vw - 48px)) !important;
+  min-inline-size: 0 !important;
+  max-inline-size: min(350px, calc(100vw - 48px)) !important;
+  block-size: 40px !important;
+  min-block-size: 40px !important;
+  max-block-size: 40px !important;
+  overflow: visible !important;
+}
