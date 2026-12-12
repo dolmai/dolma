@@ -10,8 +10,8 @@ export default function StoreHeader({ onHome }: Props) {
       <nav id="site-navigation" className={tw("site-navigation")} aria-label="التنقل الرئيسي">
         <a href="#home" onClick={event => { event.preventDefault(); onHome(); }}>الرئيسية</a>
         <a href="/account/">حسابي</a>
-        <a href="#faq">الأسئلة</a>
-        <a href="#about">عنّا</a>
+        <a href="/faq/">الأسئلة</a>
+        <a href="/about/">عنّا</a>
       </nav>
     </header>
   );
