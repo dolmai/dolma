@@ -105,7 +105,8 @@ const ACCOUNT_PANELS = [
 ] as const;
 
 export function normalizePanel(value: string): string {
-  if (!value || value === "overview") return "orders";
+  // A fresh account visit must open the overview so the personalized greeting is visible.
+  if (!value || value === "overview") return "overview";
   if (value === "addresses") return "settings";
   return ACCOUNT_PANELS.includes(value as typeof ACCOUNT_PANELS[number]) ? value : "orders";
 }
