@@ -40,7 +40,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
         <div className={tw("gender-choice")} role="group" aria-label="اختيار الجنس">
           <button
             type="button"
-            className={tw(profile.gender === "male" ? "selected" : "")}
+            className={tw("gender-choice-button", profile.gender === "male" && "gender-choice-button-selected")}
             aria-pressed={profile.gender === "male"}
             onClick={() => setProfile((current) => ({ ...current, gender: "male" }))}
           >
@@ -49,7 +49,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
           </button>
           <button
             type="button"
-            className={tw(profile.gender === "female" ? "selected" : "")}
+            className={tw("gender-choice-button", profile.gender === "female" && "gender-choice-button-selected")}
             aria-pressed={profile.gender === "female"}
             onClick={() => setProfile((current) => ({ ...current, gender: "female" }))}
           >
@@ -58,7 +58,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
           </button>
           <button
             type="button"
-            className={tw(!profile.gender ? "selected" : "")}
+            className={tw("gender-choice-button", !profile.gender && "gender-choice-button-selected")}
             aria-pressed={!profile.gender}
             onClick={() => setProfile((current) => ({ ...current, gender: "" }))}
           >
