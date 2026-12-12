@@ -1,4 +1,4 @@
-export type StoreRoute = "home" | "cart" | "checkout-review" | "about" | "featured" | "delivery" | "faq" | string;
+export type StoreRoute = string;
 
 const utilityRoutes = new Set(["about", "featured", "delivery", "faq"]);
 
@@ -24,6 +24,6 @@ export function storeRoutePath(route: StoreRoute): string {
   if (route === "home") return "/";
   if (route === "cart") return "/cart/";
   if (route === "checkout-review") return "/checkout/review/";
-  if (utilityRoutes.has(route)) return \`/\${route}/\`;
-  return \`/category/\${encodeURIComponent(route)}/\`;
+  if (utilityRoutes.has(route)) return "/" + route + "/";
+  return "/category/" + encodeURIComponent(route) + "/";
 }
