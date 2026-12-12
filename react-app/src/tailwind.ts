@@ -4,8 +4,8 @@ const utilities: Record<string, string[]> = {"account-auth":["[min-height:100svh
   "gender-choice button.selected": ["[border:2px_solid_#879b73]","[background:linear-gradient(145deg,#f7faf3,#edf3e8)]","[box-shadow:0_0_0_3px_#879b731a]"],
   "gender-choice button:focus-visible": ["[outline:2px_solid_#758b62]","[outline-offset:3px]"],
   "max-[480px]:gender-avatar-image": ["[width:50px]","[height:50px]"],
-  "gender-choice-button": ["[display:flex]","[flex-direction:column]","[align-items:center]","[justify-content:center]","[gap:8px]","[min-width:0]","[min-height:112px]","[padding:12px_8px]","[border:1px_solid_#e1e8dc]","[border-radius:16px]","[background:#fff]","[color:#53634f]","[font-weight:800]","[transition:all_.18s_ease]"],
-  "gender-choice-button-selected": ["[border:2px_solid_#879b73]","[background:linear-gradient(145deg,#f7faf3,#edf3e8)]","[box-shadow:0_0_0_3px_#879b731a]"]
+  "gender-choice-button": ["[display:flex]","[flex-direction:column]","[align-items:center]","[justify-content:center]","[gap:5px]","[width:100%]","[min-width:0]","[height:68px]","[min-height:0]","[padding:4px]","[border:1px_solid_transparent]","[border-radius:12px]","[background:transparent]","[color:#53634f]","[font-size:13px]","[font-weight:750]","[transition:background_.18s_ease,color_.18s_ease]"],
+  "gender-choice-button-selected": ["[background:#f1f5ed]","[color:#344f3b]"]
 };
 
 export function tw(...values: Array<string | false | null | undefined>): string {
