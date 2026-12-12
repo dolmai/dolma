@@ -28,23 +28,24 @@ export function ProductCard({
       onClick={toggle}
       aria-pressed={favorite}
     >
-      <span aria-hidden="true"><Heart size={20} /></span>
-      <span>{favorite ? "محفوظ بمفضلتك" : "حفظ بالمفضلة"}</span>
+      <span aria-hidden="true"><Heart size={20} fill={favorite ? "currentColor" : "none"} /></span>
+      <span>{favorite ? "محفوظ بمفضلتك" : "أضف للمفضلة"}</span>
     </button>
   );
   const quantity = (
-    <>
-      <span className={tw("card-quantity-label")}>{isGrapeBox ? "عدد البوكسات" : "الكمية"}</span>
-      <div className={tw("card-quantity-control")} aria-label={isGrapeBox ? "عدد البوكسات في السلة" : "الكمية في السلة"}>
-        <button type="button" aria-label="زيادة الكمية" disabled={qty >= 99} onClick={() => change(Math.min(99, qty + 1))}>
-          <Glyph kind="plus" />
-        </button>
-        <strong className={tw("card-quantity-number")} aria-live="polite">{qty}</strong>
-        <button type="button" aria-label="تقليل الكمية" onClick={() => change(Math.max(0, qty - 1))}>
-          <Glyph kind="minus" />
-        </button>
-      </div>
-    </>
+    <div
+      className={tw("card-quantity-control")}
+      role="group"
+      aria-label={isGrapeBox ? "عدد البوكسات في السلة" : "الكمية في السلة"}
+    >
+      <button type="button" aria-label="زيادة الكمية" disabled={qty >= 99} onClick={() => change(Math.min(99, qty + 1))}>
+        <Glyph kind="plus" />
+      </button>
+      <strong className={tw("card-quantity-number")} aria-live="polite">{qty}</strong>
+      <button type="button" aria-label="تقليل الكمية" onClick={() => change(Math.max(0, qty - 1))}>
+        <Glyph kind="minus" />
+      </button>
+    </div>
   );
   const cartAction = (
     <div className={tw("product-action")} data-product-action data-cart-key={categoryKey}>
@@ -59,7 +60,7 @@ export function ProductCard({
 
   if (horizontal) {
     return (
-      <article className={tw("item product-card dolma-horizontal-card dolma-layout-card")} data-product-id={product.id}>
+      <article className={tw("item product-card product-card-composition")} data-product-id={product.id}>
         <div className={tw("dolma-product-media")}>
           {product.image ? (
             <img className={tw("dolma-product-image")} src={product.image} alt={product.name} loading="lazy" decoding="async" />
