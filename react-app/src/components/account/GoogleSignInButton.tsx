@@ -49,7 +49,7 @@ export default function GoogleSignInButton({disabled,onCredential}:Props){
     return()=>{active=false;};
   },[]);
   return <div className="google-signin-wrap" aria-label="تسجيل الدخول بواسطة Google" style={{display:"flex",justifyContent:"center",width:"100%",marginInline:"auto"}}>
-    <div ref={mountRef} aria-disabled={disabled||!ready} style={{display:"flex",justifyContent:"center",width:"100%",maxWidth:400,minHeight:48,marginInline:"auto",opacity:disabled?0.55:1,pointerEvents:disabled?"none":"auto"}}/>
+    <div ref={mountRef} aria-disabled={disabled||!ready} style={{display:"flex",justifyContent:"center",width:"100%",maxWidth:400,minHeight:48,marginInline:"auto",opacity:disabled?0.55:1,pointerEvents:disabled?"none":"auto",filter:"drop-shadow(0 3px 5px rgba(49,55,48,.14))"}}/>
     {error&&<p className="account-feedback">{error}</p>}
   </div>;
 }
