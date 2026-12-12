@@ -4132,3 +4132,115 @@ button {
   max-block-size: 40px !important;
   overflow: visible !important;
 }
+
+
+/* Fresh customer login visual system */
+#root .dolma-auth-page{min-height:100svh;padding:18px clamp(14px,4vw,54px) 16px;background:radial-gradient(ellipse at 8% 8%,#dce8dcaa,transparent 32%),radial-gradient(ellipse at 92% 88%,#e7dce866,transparent 35%),#f6f5ef;color:#343b34;font-family:Tajawal,sans-serif;overflow:hidden}
+#root .dolma-auth-header{width:min(1120px,100%);margin:0 auto 24px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+#root .dolma-auth-brand{display:flex;align-items:center;gap:11px;color:#354d3a;text-decoration:none}
+#root .dolma-auth-brand-mark{display:grid;place-items:center;width:45px;height:45px;border:1px solid #fff;border-radius:15px;background:linear-gradient(145deg,#fff,#e9eee4);color:#668069;box-shadow:0 5px 18px #334b3712}
+#root .dolma-auth-brand b,#root .dolma-auth-brand small{display:block}
+#root .dolma-auth-brand b{font-size:16px;font-weight:950}
+#root .dolma-auth-brand small{margin-top:2px;color:#8b9387;font-size:11px}
+#root .dolma-auth-back{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #e4e8de;border-radius:12px;background:#ffffffb8;color:#627563;text-decoration:none;font-size:12px;font-weight:850}
+#root .dolma-auth-shell{width:min(1080px,100%);min-height:610px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,.88fr);direction:ltr;overflow:hidden;border:1px solid #fff;border-radius:30px;background:#fffefa;box-shadow:0 24px 75px #303b2b1a,inset 0 1px 0 #fff}
+#root .dolma-auth-visual{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden;padding:clamp(28px,4vw,52px);direction:rtl;background:linear-gradient(145deg,#657e68,#49664f 55%,#344f3d);color:#fff}
+#root .dolma-auth-visual:before{content:"";position:absolute;z-index:-1;width:420px;height:420px;left:-180px;top:-180px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 34px #ffffff08,0 0 0 72px #ffffff06}
+#root .dolma-auth-orbit{position:absolute;z-index:-1;border:1px solid #ffffff20;border-radius:50%;pointer-events:none}
+#root .dolma-auth-orbit-one{width:280px;height:280px;right:-145px;bottom:50px}
+#root .dolma-auth-orbit-two{width:210px;height:210px;right:-110px;bottom:85px}
+#root .dolma-auth-visual-content{max-width:440px;margin:auto 0}
+#root .dolma-auth-overline{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #ffffff35;border-radius:30px;background:#ffffff12;color:#f2ead9;font-size:12px;font-weight:850}
+#root .dolma-auth-emblem{display:grid;place-items:center;width:94px;height:94px;margin:30px 0 24px;border:1px solid #ffffff4a;border-radius:28px;background:linear-gradient(145deg,#ffffff30,#ffffff0b);color:#f2e8d4;box-shadow:inset 0 1px 0 #ffffff50,0 15px 35px #203c2a30}
+#root .dolma-auth-visual h1{margin:0;color:#fff;font-size:clamp(31px,4vw,47px);font-weight:950;line-height:1.45;letter-spacing:-.6px}
+#root .dolma-auth-visual h1 span{color:#e8ddc5}
+#root .dolma-auth-visual-content>p{max-width:380px;margin:14px 0 26px;color:#e2e9df;font-size:15px;line-height:2}
+#root .dolma-auth-benefits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#root .dolma-auth-benefits span{display:flex;align-items:center;gap:8px;padding:11px 12px;border:1px solid #ffffff22;border-radius:13px;background:#ffffff0d;color:#f6f5ec;font-size:12px;font-weight:800}
+#root .dolma-auth-benefits svg{flex:0 0 auto;color:#e9ddc4}
+#root .dolma-auth-visual-foot{display:flex;align-items:center;gap:8px;padding-top:18px;border-top:1px solid #ffffff26;color:#e1e8dc;font-size:12px}
+#root .dolma-auth-panel{direction:rtl;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(25px,4vw,52px);background:linear-gradient(180deg,#fffefa,#fff)}
+#root .dolma-auth-panel-heading{margin-bottom:24px}
+#root .dolma-auth-panel-kicker{display:inline-block;margin-bottom:8px;color:#9a8969;font-size:12px;font-weight:900}
+#root .dolma-auth-panel-heading h2{margin:0;color:#38463a;font-size:clamp(28px,3vw,35px);font-weight:950;line-height:1.3}
+#root .dolma-auth-panel-heading p{margin:8px 0 0;color:#8b9086;font-size:13px;line-height:1.8}
+#root .dolma-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin-bottom:20px;border:1px solid #e9ece5;border-radius:14px;background:#f5f6f1}
+#root .dolma-auth-tabs button{min-height:42px;border:0;border-radius:10px;background:transparent;color:#879083;font:850 13px Tajawal,sans-serif}
+#root .dolma-auth-tabs button.is-active{background:#fff;color:#4d6a52;box-shadow:0 3px 12px #354b3712}
+#root .dolma-auth-form{display:grid;gap:16px}
+#root .dolma-auth-form label{display:grid;gap:8px;color:#566255;font-size:13px;font-weight:850}
+#root .dolma-auth-input{display:flex;align-items:center;gap:10px;min-width:0;padding:0 13px;border:1px solid #e3e8df;border-radius:13px;background:#fcfdf9;color:#9aab98;transition:border-color .18s,box-shadow .18s}
+#root .dolma-auth-input:focus-within{border-color:#9bb59b;box-shadow:0 0 0 3px #a8c3a31f}
+#root .dolma-auth-input input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important}
+#root .dolma-auth-form input:not(.dolma-auth-input input){box-sizing:border-box;width:100%;min-height:49px;padding:11px 13px;border:1px solid #e3e8df;border-radius:13px;outline:0;background:#fcfdf9;color:#39463a;font:600 14px Tajawal,sans-serif}
+#root .dolma-auth-form input:focus{border-color:#9bb59b;box-shadow:0 0 0 3px #a8c3a31f}
+#root .dolma-auth-form input::placeholder{color:#b3b9ae}
+#root .dolma-auth-submit{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:51px;margin-top:3px;padding:11px 17px;border:1px solid #58765c;border-radius:13px;background:linear-gradient(115deg,#78947b,#526f57);color:#fff;box-shadow:0 8px 18px #58765c26;font:900 14px Tajawal,sans-serif;cursor:pointer;transition:transform .16s,box-shadow .16s}
+#root .dolma-auth-submit:active{transform:scale(.99)}
+#root .dolma-auth-submit:disabled{opacity:.62;cursor:wait}
+#root .dolma-auth-note{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;color:#92998d;font-size:11px}
+#root .dolma-auth-note svg{color:#78947b}
+#root .dolma-auth-separator{display:flex;align-items:center;gap:12px;margin:23px 0 16px;color:#a4a99e;font-size:11px}
+#root .dolma-auth-separator:before,#root .dolma-auth-separator:after{content:"";height:1px;flex:1;background:#ecefe8}
+#root .dolma-auth-google{display:flex;justify-content:center;min-height:48px}
+#root .dolma-auth-google .google-signin-wrap{max-width:100%!important}
+#root .dolma-auth-email-chip{display:flex;align-items:center;gap:9px;min-width:0;padding:12px;border:1px solid #e6ece2;border-radius:12px;background:#f7faf5;color:#70836f;font-size:12px}
+#root .dolma-auth-email-chip span{min-width:0;overflow-wrap:anywhere}
+#root .dolma-auth-form input.dolma-auth-code{min-height:60px;text-align:center;letter-spacing:.55em;font-size:25px;font-weight:900}
+#root .dolma-auth-verify-actions{display:flex;justify-content:space-between;gap:12px}
+#root .dolma-auth-verify-actions button{padding:5px 0;border:0;background:none;color:#718671;font:800 12px Tajawal,sans-serif}
+#root .dolma-auth-verify-actions button:disabled{opacity:.5}
+#root .dolma-auth-feedback{margin:15px 0 0;padding:11px 12px;border:1px solid #f0ddd5;border-radius:11px;background:#fff7f3;color:#995b4c;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+#root .dolma-auth-feedback.is-success{border-color:#dce9d9;background:#f3f8f0;color:#547457}
+#root .dolma-auth-footer{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:28px;padding-top:16px;border-top:1px solid #edf0e9;color:#a0a497;font-size:11px}
+#root .dolma-auth-footer span{color:#71866f;font-weight:900}
+#root .dolma-auth-footer i{width:3px;height:3px;border-radius:50%;background:#c7cbbb}
+#root .dolma-auth-copyright{margin:14px auto 0;color:#a1a698;font-size:10px;text-align:center}
+/* Account interior refinements */
+#root .account-dashboard{background:radial-gradient(ellipse at 8% 0%,#e5ede1 0,transparent 35%),radial-gradient(ellipse at 95% 100%,#f0e8d8 0,transparent 32%),#f6f7f2!important}
+#root .account-topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(1120px,100%);margin:0 auto 18px;padding:13px 17px;border:1px solid #ffffffd9;border-radius:18px;background:#ffffffd9;box-shadow:0 8px 28px #334b370c;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#root .account-layout{width:min(1120px,100%);margin:0 auto}
+#root .account-content{border:1px solid #ffffffed!important;border-radius:25px!important;background:#ffffffd9!important;box-shadow:0 18px 55px #354b370c,inset 0 1px 0 #fff!important;padding:clamp(16px,3vw,30px)!important}
+#root .account-heading{padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid #edf0e9}
+#root .account-heading h1{font-size:clamp(24px,3.2vw,32px)!important}
+#root .account-overview{gap:15px!important}
+#root .account-overview-hero{min-height:150px!important;border-radius:22px!important;background:radial-gradient(ellipse at 95% 0%,#ffffffed,transparent 40%),linear-gradient(120deg,#f3efe5,#e8eee4 58%,#f3eee8)!important}
+#root .account-overview-stats{gap:10px!important}
+#root .account-overview-stats>button{min-height:112px!important;border-radius:16px!important;background:#fff!important;box-shadow:0 7px 22px #394e390a!important}
+#root .account-overview-stats>button:active{transform:scale(.985)}
+#root .account-overview-recent,#root .account-overview-shortcuts{border-radius:18px!important;background:#fff!important;box-shadow:0 7px 22px #394e390a!important}
+#root .account-panel-card{border:1px solid #e9eee6!important;border-radius:18px!important;background:#fff!important;box-shadow:0 8px 24px #394e3908!important;padding:clamp(14px,2.5vw,22px)!important}
+#root .account-panel-card h2{color:#405a45}
+#root .account-menu-drawer{box-shadow:-18px 0 55px #203c2a26!important}
+#root .account-menu-top{padding-bottom:15px;border-bottom:1px solid #e9eee6}
+#root .account-menu-drawer nav button{transition:background .16s,color .16s,transform .16s}
+#root .account-menu-drawer nav button:active{transform:scale(.985)}
+@media(max-width:760px){
+ #root .dolma-auth-page{padding:10px 11px calc(12px + env(safe-area-inset-bottom))}
+ #root .dolma-auth-header{margin-bottom:12px}
+ #root .dolma-auth-brand-mark{width:39px;height:39px;border-radius:13px}
+ #root .dolma-auth-brand b{font-size:14px}
+ #root .dolma-auth-back{padding:9px 10px;font-size:11px}
+ #root .dolma-auth-shell{display:flex;flex-direction:column;min-height:0;border-radius:22px}
+ #root .dolma-auth-visual{min-height:0;padding:17px 18px 15px}
+ #root .dolma-auth-visual-content{display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:12px;align-items:center;margin:0}
+ #root .dolma-auth-overline{grid-column:1/-1;justify-self:start;margin-bottom:11px;padding:6px 9px;font-size:10px}
+ #root .dolma-auth-emblem{grid-column:1;grid-row:2;width:48px;height:48px;margin:0;border-radius:15px}
+ #root .dolma-auth-emblem svg{width:29px;height:29px}
+ #root .dolma-auth-visual h1{grid-column:2;grid-row:2;font-size:20px;line-height:1.45}
+ #root .dolma-auth-visual-content>p{grid-column:1/-1;max-width:none;margin:10px 0 0;font-size:11px;line-height:1.7}
+ #root .dolma-auth-benefits{display:none}
+ #root .dolma-auth-visual-foot{margin-top:12px;padding-top:10px;font-size:10px}
+ #root .dolma-auth-panel{padding:22px 18px 18px}
+ #root .dolma-auth-panel-heading{margin-bottom:17px}
+ #root .dolma-auth-panel-heading h2{font-size:26px}
+ #root .dolma-auth-tabs{margin-bottom:16px}
+ #root .dolma-auth-form{gap:13px}
+ #root .dolma-auth-footer{margin-top:20px}
+ #root .account-topbar{top:env(safe-area-inset-top);margin-bottom:11px;padding:10px 11px;border-radius:15px}
+ #root .account-content{padding:14px 12px!important;border-radius:19px!important}
+ #root .account-heading{margin-bottom:13px;padding-bottom:12px}
+ #root .account-overview-hero{min-height:124px!important}
+ #root .account-overview-stats>button{min-height:100px!important}
+}
+@media(prefers-reduced-motion:reduce){#root .dolma-auth-submit,#root .account-menu-drawer nav button{transition:none!important}}
