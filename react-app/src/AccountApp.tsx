@@ -108,7 +108,7 @@ return <main className={tw("account-dashboard")} dir="rtl">
     <section className={tw("account-overview-hero")}>
      <div className={tw("account-overview-welcome")}>
       <span className={tw("account-overview-eyebrow")}><Sparkles size={14} aria-hidden="true"/> مساحتك الخاصة</span>
-      <h2>أهلاً بيك، {customer.name?.trim().split(/\\s+/)[0]||"بأهل دولمة"}</h2>
+      <h2>أهلاً بيك، {customer.name?.trim().split(/\s+/)[0]||"بأهل دولمة"}</h2>
       <p>كل طلباتك وتفاصيلك، مرتبة بمكان واحد.</p>
      </div>
      <span className={tw("account-overview-mark")}><CookingPot size={34} strokeWidth={1.6} aria-hidden="true"/></span>
