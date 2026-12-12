@@ -4244,3 +4244,15 @@ button {
  #root .account-overview-stats>button{min-height:100px!important}
 }
 @media(prefers-reduced-motion:reduce){#root .dolma-auth-submit,#root .account-menu-drawer nav button{transition:none!important}}
+
+
+/* Real checkout routes: retain the existing full-screen visual treatment without modal positioning. */
+#root .checkout-v3--page {
+  position: relative !important;
+  inset: auto !important;
+  z-index: auto !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+}
