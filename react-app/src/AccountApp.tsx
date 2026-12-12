@@ -33,6 +33,7 @@ import AddressDialog from "./components/account/AddressDialog";
 import AccountAuthScreen from "./components/account/AccountAuthScreen";
 import { getTurnstileToken } from "./utils/turnstile";
 import PreferencesPanel from "./components/account/PreferencesPanel";
+import AvatarGalleryPreview from "./components/account/AvatarGalleryPreview";
 export default function AccountApp(){
  // Preview-only account simulation; never enabled on production hostnames.
  const demoMode = isPreviewDeployment && new URLSearchParams(location.search).get("demo") === "1";
@@ -90,6 +91,7 @@ export default function AccountApp(){
  const historyOrders=orders.filter(order=>historyOrderStatuses.has(order.status));
  const firstName=(customer.name||"").trim().split(/\s+/)[0]||"";
  const removeFavorite=async(productId:string)=>{try{await auth("/api/customer/favorites",{action:"remove",productId});await load();}catch(error){setMessage(error instanceof Error?error.message:"تعذر الحذف.");}};
+ if(new URLSearchParams(location.search).get("avatars")==="1")return <AvatarGalleryPreview/>;
  if(!token)return <div className="account-route-enter"><AccountAuthScreen
   step={step} setStep={setStep} mode={mode} setMode={setMode}
   name={name} setName={setName} email={email} setEmail={setEmail}
