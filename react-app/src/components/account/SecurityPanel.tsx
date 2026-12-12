@@ -3,7 +3,8 @@ import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { AlertTriangle, ShieldCheck, Trash2 } from "lucide-react";
 
 type Props = {
-  saving: string;\n  deleteCode: string;
+  saving: string;
+  deleteCode: string;
   setDeleteCode: Dispatch<SetStateAction<string>>;
   deleteOpen: boolean;
   onRequestDelete: () => void;
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export default function SecurityPanel({
+  saving,
   deleteCode,
   setDeleteCode,
   deleteOpen,
@@ -45,6 +47,7 @@ export default function SecurityPanel({
           className={tw("profile-delete-button")}
           aria-expanded={deleteOpen}
           aria-controls="profile-delete-confirmation"
+          disabled={!!saving}
           onClick={onRequestDelete}
         >
           <Trash2 size={17} aria-hidden="true" />
