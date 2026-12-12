@@ -15,7 +15,7 @@ export default function StoreBottomNav({ currentHash, showHome, totalQty, onHome
     <nav className={tw("app-bottom-nav")} aria-label="تنقل المتجر" dir="rtl">
       <a
         href="#home"
-        className={tw(showHome ? "bottom-nav-link is-active" : "bottom-nav-link")}
+        className={tw("bottom-nav-link")}
         aria-label="الرئيسية"
         title="الرئيسية"
         aria-current={showHome ? "page" : undefined}
@@ -42,7 +42,7 @@ export default function StoreBottomNav({ currentHash, showHome, totalQty, onHome
 
       <a
         href="/account/"
-        className={tw(currentHash === "about" ? "bottom-nav-link is-active" : "bottom-nav-link")}
+        className={tw("bottom-nav-link")}
         aria-label="حسابي"
         title="حسابي"
         aria-current={currentHash === "about" ? "page" : undefined}
