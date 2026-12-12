@@ -19,11 +19,11 @@ export default function SecurityPanel({
 }: Props) {
   return (
     <section
-      className={tw("profile-section profile-security-section")}
+      className={tw("profile-section profile-section-redesign profile-security-section")}
       aria-labelledby="profile-security-title"
     >
-      <header className={tw("profile-section-heading")}>
-        <span className={tw("profile-section-icon profile-security-icon")}>
+      <header className={tw("profile-section-heading profile-section-heading-redesign")}>
+        <span className={tw("profile-section-icon profile-section-icon-redesign profile-security-icon")}>
           <ShieldCheck size={20} aria-hidden="true" />
         </span>
         <div>
