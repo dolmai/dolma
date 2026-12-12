@@ -89,7 +89,7 @@ export default function CartDrawer({
 
   return (
     <div
-      className="checkout-v3 checkout-v3--cart"
+      className="checkout-v3 checkout-v3--cart store-cart-enter"
       id="cart-overlay"
       dir="rtl"
       role="presentation"
