@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+// Preview build trigger after Cloudflare preview-branch allowlist update.
 const CDN = "https://cdn.jsdelivr.net/gh/0GithubDoN/Avatar-CDN@main/avatars/";
 const AVATARS = [
   "1_01.png","1_02.png","1_03.png",
