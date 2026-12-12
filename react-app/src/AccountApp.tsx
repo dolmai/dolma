@@ -81,7 +81,7 @@ export default function AccountApp(){
  const logout=async()=>{if(demoMode){setToken("");return;}try{await auth("/api/auth/logout");}catch{}clearPendingReorder();clearToken();setToken("");setBundle({customer:{},addresses:[],favorites:[],preferences:defaults});setOrders([]);setOrdersSearched(false);setOrderCode("");};
  const requestDelete=async()=>{try{const d=await auth("/api/customer/delete-code");setDeleteOpen(true);setMessage(d.message||"تم إرسال رمز تأكيد الحذف.");setSuccess(true);}catch(x){setMessage(x instanceof Error?x.message:"تعذر إرسال الرمز.");setSuccess(false);}};
  const deleteAccount=async(e:React.FormEvent)=>{e.preventDefault();try{await auth("/api/customer/delete-account",{code:deleteCode.replace(/\D/g,"")});clearToken();localStorage.removeItem("dolmaFavorites");setToken("");setDeleteOpen(false);setMessage("تم حذف الحساب.");setSuccess(true);}catch(x){setMessage(x instanceof Error?x.message:"تعذر حذف الحساب.");setSuccess(false);}};
- const nav=[["overview","نظرة عامة"],["orders","متابعة الطلبات"],["history","سجل الطلبات"],["profile","بياناتي"],["settings","العناوين والاتصال"],["favorites","المفضلة"],["preferences","تفضيلات الطعام"],["support","المساعدة"],["faq","أسئلة شائعة"],["security","الأمان"]];
+ const nav=[["overview","نظرة عامة"],["orders","متابعة الطلبات"],["history","سجل الطلبات"],["profile","بياناتي"],["favorites","المفضلة"],["support","المساعدة"],["faq","أسئلة شائعة"]];
  const favorites=useMemo(()=>bundle.favorites.map(f=>{const product=findProduct(f.productId);return {id:f.productId,name:product?.name||names[f.productId]||"صنف محفوظ",price:product?money(product.price):"السعر غير متوفر",image:product?.image||""};}),[bundle.favorites]);
  const historyOrderStatuses=new Set(["delivered","rejected"]);
  const currentOrders=orders.filter(order=>!historyOrderStatuses.has(order.status));
@@ -120,7 +120,7 @@ return <main className={`${tw("account-dashboard")} account-route-enter`} dir="r
      <button type="button" onClick={()=>go("orders")}><span className={tw("account-overview-stat-icon")}><ReceiptText size={19}/></span><b>{ordersSearched?currentOrders.length:"—"}</b><small>طلبات قيد المتابعة</small><ChevronLeft className={tw("account-overview-stat-arrow")} size={16}/></button>
      <button type="button" onClick={()=>go("history")}><span className={tw("account-overview-stat-icon")}><PackageOpen size={19}/></span><b>{ordersSearched?historyOrders.length:"—"}</b><small>طلبات مكتملة</small><ChevronLeft className={tw("account-overview-stat-arrow")} size={16}/></button>
      <button type="button" onClick={()=>go("favorites")}><span className={tw("account-overview-stat-icon")}><Heart size={19}/></span><b>{bundle.favorites.length}</b><small>أصناف مفضلة</small><ChevronLeft className={tw("account-overview-stat-arrow")} size={16}/></button>
-     <button type="button" onClick={()=>go("settings")}><span className={tw("account-overview-stat-icon")}><MapPin size={19}/></span><b>{bundle.addresses.length}</b><small>عناوين محفوظة</small><ChevronLeft className={tw("account-overview-stat-arrow")} size={16}/></button>
+     <button type="button" onClick={()=>go("profile")}><span className={tw("account-overview-stat-icon")}><MapPin size={19}/></span><b>{bundle.addresses.length}</b><small>عناوين محفوظة</small><ChevronLeft className={tw("account-overview-stat-arrow")} size={16}/></button>
     </div>
     <div className={tw("account-overview-grid")}>
      <section className={tw("account-overview-recent")}>
@@ -132,18 +132,20 @@ return <main className={`${tw("account-dashboard")} account-route-enter`} dir="r
       <button type="button" onClick={()=>go("profile")}><span><UserRound size={18}/></span><b>بياناتي الشخصية</b><ChevronLeft size={16}/></button>
       <button type="button" onClick={()=>go("settings")}><span><MapPin size={18}/></span><b>عناوين التوصيل</b><ChevronLeft size={16}/></button>
       <button type="button" onClick={()=>go("favorites")}><span><Heart size={18}/></span><b>أصنافي المفضلة</b><ChevronLeft size={16}/></button>
-      <button type="button" onClick={()=>go("preferences")}><span><SlidersHorizontal size={18}/></span><b>تفضيلات التحضير</b><ChevronLeft size={16}/></button>
+      <button type="button" onClick={()=>go("profile")}><span><SlidersHorizontal size={18}/></span><b>تفضيلات التحضير</b><ChevronLeft size={16}/></button>
       <div className={tw("account-overview-secure")}><span><Sparkles size={17}/></span><p>حسابك يجمع تفاصيلك حتى ترجع إلها بسهولة.</p></div>
      </aside>
     </div>
    </div>}
- {panel==="profile"&&<ProfilePanel profile={profile} setProfile={setProfile} saving={saving==="profile"} onSubmit={saveProfile}/>}
- {panel==="settings"&&<>
-  <AccountAddressList addresses={bundle.addresses} saving={!!saving} onAdd={()=>openAddress()} onEdit={openAddress} onUpdate={updateAddress}/>
+ {panel==="profile"&&<>
+  <ProfilePanel profile={profile} setProfile={setProfile} saving={saving==="profile"} onSubmit={saveProfile}/>
   <AccountEmailCard email={customer.email||""} newEmail={newEmail} setNewEmail={setNewEmail} emailCode={emailCode} setEmailCode={setEmailCode} emailChangeOpen={emailChangeOpen} onToggleChange={toggleEmailChange} saving={saving} onRequestEmail={requestEmail} onConfirmEmail={confirmEmail}/>
-</>}
+  <AccountAddressList addresses={bundle.addresses} saving={!!saving} onAdd={()=>openAddress()} onEdit={openAddress} onUpdate={updateAddress}/>
+  <SecurityPanel deleteCode={deleteCode} setDeleteCode={setDeleteCode} deleteOpen={deleteOpen} onRequestDelete={requestDelete} onDelete={deleteAccount}/>
+  <PreferencesPanel preferences={prefs} setPreferences={setPrefs} saving={saving==="preferences"} onSubmit={savePrefs}/>
+ </>}
  {panel==="favorites"&&<div className={tw("account-panel-card")}><h2>الأصناف المفضلة</h2>{favorites.length?favorites.map(f=><AccountFavoriteCard key={f.id} favorite={f} onRemove={()=>void removeFavorite(f.id)}/>):<p className={tw("empty-account")}>مفضلتك فارغة حالياً. أضف الأصناف من المتجر.</p>}</div>}
- {panel==="preferences"&&<PreferencesPanel preferences={prefs} setPreferences={setPrefs} saving={saving==="preferences"} onSubmit={savePrefs}/>}
+
  {panel==="orders"&&<section className={tw("account-panel-card account-orders-card")}>
    <div className={tw("panel-title-row")}><div><h2>متابعة طلباتك</h2><p>اربط كود طلبك مرة وحدة، وبعدها يبقى محفوظ بحسابك.</p></div>{ordersSearched&&<button type="button" className={tw("account-secondary order-refresh-button")} disabled={ordersBusy} onClick={()=>void loadOrders()}>{ordersBusy?"جارٍ التحديث...":<><RefreshCw size={16}/> تحديث</>}</button>}</div>
    <div className={tw("order-lookup-guide")}><div className={tw("order-lookup-guide-main")}><span className={tw("order-lookup-guide-icon")}><ReceiptText size={23}/></span><div><b>تتبع الطلب بكود من 6 خانات</b><p>اكتب كود التتبع المكوّن من أحرف وأرقام كما يظهر بتأكيد الطلب. راح ينربط بحسابك مرة وحدة وتظهر طلباتك هنا بكل مرة تسجل دخول.</p></div></div><div className={tw("order-lookup-benefits")}><span><ReceiptText size={17}/> طلباتك السابقة</span><span><Clock size={17}/> تحديث حالة الطلب</span></div></div>
@@ -167,6 +169,6 @@ return <main className={`${tw("account-dashboard")} account-route-enter`} dir="r
   </section>}
  {panel==="support"&&<AccountSupportPanel/>}
  {panel==="faq"&&<AccountFaqPanel/>}
- {panel==="security"&&<SecurityPanel deleteCode={deleteCode} setDeleteCode={setDeleteCode} deleteOpen={deleteOpen} onRequestDelete={requestDelete} onDelete={deleteAccount}/>}
+
  </section></div><AddressDialog open={addressOpen} editing={editing} address={addr} setAddress={setAddr} saving={saving} onClose={()=>setAddressOpen(false)} onSubmit={saveAddress}/></main>;
 }
