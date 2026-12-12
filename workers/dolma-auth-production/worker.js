@@ -267,6 +267,20 @@ export default {
     if(body.action==="get")return json({customer},200,allowedOrigin,env);
     if(!(await rateLimit(env.DB,"customer-write:"+customer.id,40,3600)))return json({error:"وصلت للحد المؤقت من التعديلات. حاول لاحقاً."},429,allowedOrigin,env);
     const now=new Date().toISOString();
+    if(body.action==="profile-all"){
+      const name=String(body.name||"").trim(),gender=body.gender;
+      const acidity=body.acidity,spice=body.spice;
+      const avoid=String(body.avoidIngredients||"").trim(),notes=String(body.preparationNotes||"").trim();
+      if(name.length<2||name.length>70||!["male","female"].includes(gender)||!["light","normal","extra"].includes(acidity)||!["mild","normal","hot"].includes(spice)||avoid.length>300||notes.length>300){
+        return json({error:"راجع الاسم والجنس وتفضيلات التحضير قبل الحفظ."},400,allowedOrigin,env);
+      }
+      const statements=[
+        env.DB.prepare("UPDATE customers SET full_name=?,gender=?,updated_at=? WHERE id=?").bind(name,gender,now,customer.id),
+        env.DB.prepare("INSERT INTO customer_preferences(customer_id,acidity,spice,avoid_ingredients,preparation_notes,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(customer_id) DO UPDATE SET acidity=excluded.acidity,spice=excluded.spice,avoid_ingredients=excluded.avoid_ingredients,preparation_notes=excluded.preparation_notes,updated_at=excluded.updated_at").bind(customer.id,acidity,spice,avoid,notes,now)
+      ];
+      await env.DB.batch(statements);
+      return json({message:"تم حفظ بياناتك وتفضيلاتك معاً.",customer:{...customer,name,gender},preferences:{acidity,spice,avoidIngredients:avoid,preparationNotes:notes}},200,allowedOrigin,env);
+    }
     if(body.action==="profile"){
       const name=String(body.name||"").trim().slice(0,70),gender=body.gender==="male"||body.gender==="female"?body.gender:null;
       if(name.length<2)return json({error:"اكتب الاسم الكامل بشكل صحيح."},400,allowedOrigin,env);
