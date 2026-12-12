@@ -52,7 +52,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
                 <circle cx="10" cy="14" r="6" />
               </svg>
             </span>
-            <span>ذكر</span>
+            <span className={tw("gender-choice-label")}>ذكر</span>
           </button>
           <button
             type="button"
@@ -67,7 +67,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
                 <circle cx="12" cy="9" r="6" />
               </svg>
             </span>
-            <span>أنثى</span>
+            <span className={tw("gender-choice-label")}>أنثى</span>
           </button>
           <button
             type="button"
@@ -76,7 +76,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             onClick={() => setProfile((current) => ({ ...current, gender: "" }))}
           >
             <UserRound size={22} />
-            <span>بدون تحديد</span>
+            <span className={tw("gender-choice-label")}>بدون تحديد</span>
           </button>
         </div>
       </fieldset>
