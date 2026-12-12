@@ -27,7 +27,7 @@ export default function StoreBottomNav({ currentHash, showHome, totalQty, onHome
 
       <button
         style={{ display: currentHash === "about" ? "none" : undefined }}
-        className={tw("bottom-nav-link cart-nav-button")}
+        className={tw("bottom-nav-link bottom-nav-cart-button")}
         type="button"
         id="open-cart"
         aria-label={totalQty > 0 ? `السلة، ${totalQty} منتجات` : "السلة"}
@@ -35,7 +35,7 @@ export default function StoreBottomNav({ currentHash, showHome, totalQty, onHome
         onClick={onOpenCart}
       >
         <ShoppingBasket className={tw("cart-nav-icon")} size={24} strokeWidth={1.9} aria-hidden="true" />
-        <span hidden={totalQty === 0} className={tw("cart-nav-count")} id="cart-count">
+        <span hidden={totalQty === 0} className={tw("bottom-nav-cart-badge")} id="cart-count">
           {totalQty > 99 ? "99+" : totalQty}
         </span>
       </button>
