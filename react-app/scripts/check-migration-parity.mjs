@@ -134,7 +134,7 @@ assert.ok(reactShellStyles.includes('@import "tailwindcss"') && reactShellStyles
 assert.ok(reactCatalogStyles.includes("const utilities: Record<string, string[]>") && reactCatalogStyles.includes("export function tw"), "Generated Tailwind utility mapping is missing");
 assert.ok(
   (reactCheckoutStyles.includes('tw("cart-panel') && reactCheckoutStyles.includes('tw("cart-overlay')) ||
-  (/className="[^"]*\\bcheckout-v3\\b[^"]*\\bcheckout-v3--cart\\b[^"]*"/.test(reactCheckoutStyles) &&
+  (reactCheckoutStyles.includes('className="checkout-v3 checkout-v3--cart') &&
     reactCheckoutStyles.includes('checkout-v3__scroll') &&
     reactCheckoutStyles.includes('from "lucide-react"')),
   "Cart and checkout must use either the mapped legacy components or the new scoped Checkout V3 interface with library icons",
