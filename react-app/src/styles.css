@@ -4153,3 +4153,9 @@ button {
     max-height: 44px !important;
   }
 }
+
+
+/* Increase only the cart badge numeral; preserve all geometry and styling. */
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > .bottom-nav-cart-badge:not([hidden]) {
+  font-size: 13px !important;
+}
