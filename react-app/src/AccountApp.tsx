@@ -47,7 +47,8 @@ export default function AccountApp(){
  const [authReady,setAuthReady]=useState(false);
  const ordersBusyRef=useRef(false);
  const [editing,setEditing]=useState<Address|null>(null),[addressOpen,setAddressOpen]=useState(false),[addr,setAddr]=useState<AddressDraft>({label:"",recipientName:"",phone:"",areaFee:3000,address:"",isDefault:true});
- const [profile,setProfile]=useState({name:"",gender:""}),[newEmail,setNewEmail]=useState(""),[emailCode,setEmailCode]=useState(""),[prefs,setPrefs]=useState(defaults),[deleteCode,setDeleteCode]=useState(""),[deleteOpen,setDeleteOpen]=useState(false),[saving,setSaving]=useState(""),[emailChangeOpen,setEmailChangeOpen]=useState(false);\n const saveLockRef=useRef(false);
+ const [profile,setProfile]=useState({name:"",gender:""}),[newEmail,setNewEmail]=useState(""),[emailCode,setEmailCode]=useState(""),[prefs,setPrefs]=useState(defaults),[deleteCode,setDeleteCode]=useState(""),[deleteOpen,setDeleteOpen]=useState(false),[saving,setSaving]=useState(""),[emailChangeOpen,setEmailChangeOpen]=useState(false);
+ const saveLockRef=useRef(false);
  const auth=(path:string,data:Record<string,unknown>={})=>demoMode ? Promise.resolve({}) : api(path,data,token);
  const toggleEmailChange=()=>{const opening=!emailChangeOpen;setEmailChangeOpen(opening);setNewEmail(opening?"":customer.email||"");setEmailCode("");};
  const saveAccountData=async(key:string,action:()=>Promise<AccountSaveResponse>,successText:string,onSaved?:(data:AccountSaveResponse)=>void|Promise<void>)=>{if(saveLockRef.current||saving)return;saveLockRef.current=true;setSaving(key);setMessage("");setSuccess(false);try{const data=await action();await onSaved?.(data);setMessage(successText);setSuccess(true);}catch(x){setMessage(x instanceof Error?x.message:"تعذر حفظ البيانات. حاول مرة ثانية.");setSuccess(false);}finally{saveLockRef.current=false;setSaving("");}};
