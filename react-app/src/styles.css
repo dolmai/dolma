@@ -4277,3 +4277,22 @@ button {
   box-shadow: none !important;
   filter: none !important;
 }
+
+
+/* Compact only the bottom bar shell; preserve icon, badge, spacing and behavior. */
+#root nav.app-bottom-nav {
+  box-sizing: border-box !important;
+  width: min(360px, calc(100vw - 48px)) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+}
+
+@media (max-width: 760px) {
+  #root nav.app-bottom-nav {
+    width: min(350px, calc(100vw - 48px)) !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+  }
+}
