@@ -148,10 +148,7 @@ return <main className={`${tw("account-dashboard")} account-route-enter`} dir="r
   <AccountEmailCard email={customer.email||""} newEmail={newEmail} setNewEmail={setNewEmail} emailCode={emailCode} setEmailCode={setEmailCode} emailChangeOpen={emailChangeOpen} onToggleChange={toggleEmailChange} saving={saving} onRequestEmail={requestEmail} onConfirmEmail={confirmEmail}/>
   <AccountAddressList addresses={bundle.addresses} saving={!!saving} onAdd={()=>openAddress()} onEdit={openAddress} onUpdate={updateAddress}/>
   <PreferencesPanel preferences={prefs} setPreferences={setPrefs}/>
-  <div className={tw("profile-save-area")}>
-    <div><b>حفظ بياناتك</b><span>يحفظ الاسم والجنس وتفضيلات التحضير معاً.</span></div>
-    <button type="button" className={tw("profile-save-button")} disabled={!!saving} onClick={()=>void saveAllProfile()}><Save size={19}/>{saving==="profile-all"?"جارٍ حفظ التغييرات...":"حفظ كل التغييرات"}</button>
-  </div>
+  <div className={tw("profile-save-area")}><div><b>حفظ بياناتك</b><span>يحفظ الاسم والجنس وتفضيلات التحضير معاً.</span></div><button type="button" className={tw("profile-save-button")} disabled={!!saving} onClick={()=>void saveAllProfile()}><Save size={19}/>{saving==="profile-all"?"جارٍ حفظ التغييرات...":"حفظ كل التغييرات"}</button></div>
   <SecurityPanel deleteCode={deleteCode} setDeleteCode={setDeleteCode} deleteOpen={deleteOpen} onRequestDelete={requestDelete} onDelete={deleteAccount}/>
  </div>}
  {panel==="favorites"&&<div className={tw("account-panel-card")}><h2>الأصناف المفضلة</h2>{favorites.length?favorites.map(f=><AccountFavoriteCard key={f.id} favorite={f} onRemove={()=>void removeFavorite(f.id)}/>):<p className={tw("empty-account")}>مفضلتك فارغة حالياً. أضف الأصناف من المتجر.</p>}</div>}
