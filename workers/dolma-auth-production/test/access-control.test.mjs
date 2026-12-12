@@ -69,3 +69,17 @@ test("OTP sending fails closed when Turnstile verification is not configured", a
   const response = await worker.fetch(request, env);
   assert.equal(response.status, 403);
 });
+
+test("production auth API does not grant CORS access to isolated preview Pages origins", async () => {
+  const request = new Request("https://auth.example/api/auth/request-code", {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://dolma-react-preview.pages.dev",
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "content-type",
+    },
+  });
+  const response = await worker.fetch(request, {});
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "");
+});
