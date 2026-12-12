@@ -21,6 +21,9 @@ const [
   tailwindUtilitiesSource,
   ordersWrangler,
   adminReadme,
+  routeHelper,
+  cartDrawer,
+  orderReview,
 ] = await Promise.all([
   read("../src/components/storefront/ProductCard.tsx"),
   read("../src/components/storefront/CategoryProductList.tsx"),
@@ -39,7 +42,19 @@ const [
   read("../src/tailwind.ts"),
   read("../../workers/dolma-orders-react-preview/wrangler.toml"),
   read("../../admin-preview/README.md"),
+  read("../src/utils/store-routing.ts"),
+  read("../src/components/storefront/CartDrawer.tsx"),
+  read("../src/components/storefront/OrderReviewModal.tsx"),
 ]);
+
+// Store navigation must use stable paths, and checkout must be a page rather than a modal.
+assert.ok(routeHelper.includes('pathname === "/cart"') && routeHelper.includes('pathname === "/checkout/review"'), "Cart and review routes must be explicitly resolvable");
+assert.ok(routeHelper.includes('"/category/" + encodeURIComponent(route) + "/"'), "Category pages must have stable shareable URLs");
+assert.ok(app.includes('addEventListener("popstate",sync)'), "Browser back/forward navigation must synchronize route state");
+assert.ok(app.includes('onOpenCart={()=>navigateStore("cart")}'), "Cart navigation must open the real cart route");
+assert.ok(cartDrawer.includes('checkout-v3--page') && !cartDrawer.includes('aria-modal="true"'), "Cart must render as a normal page, not a modal dialog");
+assert.ok(orderReview.includes('checkout-v3--page') && !orderReview.includes('aria-modal="true"'), "Order review must render as a normal page, not a modal dialog");
+assert.ok(styles.includes("#root .checkout-v3--page") && styles.includes("position: relative !important;"), "Routed checkout must not use fixed modal positioning");
 
 // Native HTML state selectors must stay in plain CSS, not escaped Tailwind arbitrary selectors.
 const tailwindMapText = tailwindUtilitiesSource.slice(tailwindUtilitiesSource.indexOf("= {") + 2, tailwindUtilitiesSource.indexOf("};\n\nexport function")).trim() + "}";
