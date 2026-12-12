@@ -48,7 +48,7 @@ export default function AccountOrderCard({ order, onReorder, reorderDisabled=fal
         <small className={tw("account-order-date")}>تاريخ الطلب: {order.createdAt.slice(0, 10)}</small>
       )}
       {onReorder && ["delivered","rejected"].includes(order.status) && (
-        <button type="button" className={tw("account-secondary")} disabled={reorderDisabled} onClick={()=>onReorder(order)}>↻ إعادة الطلب</button>
+        <button type="button" className={tw("account-secondary account-reorder-button")} disabled={reorderDisabled} onClick={()=>onReorder(order)} aria-label={"إعادة طلب رقم "+order.id}>↻ إعادة الطلب</button>
       )}
     </article>
   );
