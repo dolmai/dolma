@@ -105,7 +105,7 @@ const ACCOUNT_PANELS = [
 ] as const;
 
 export function normalizePanel(value: string): string {
-  if (!value || value === "overview") return "orders";
+  if (!value || value === "overview") return "overview";
   if (value === "addresses") return "settings";
-  return ACCOUNT_PANELS.includes(value as typeof ACCOUNT_PANELS[number]) ? value : "orders";
+  return ACCOUNT_PANELS.includes(value as typeof ACCOUNT_PANELS[number]) ? value : "overview";
 }
