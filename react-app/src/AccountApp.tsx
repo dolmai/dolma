@@ -33,6 +33,7 @@ import AccountAuthScreen from "./components/account/AccountAuthScreen";
 import { getTurnstileToken } from "./utils/turnstile";
 import PreferencesPanel from "./components/account/PreferencesPanel";
 export default function AccountApp(){
+ // Preview-only account simulation; never enabled on production hostnames.
  const demoMode = isPreviewDeployment && new URLSearchParams(location.search).get("demo") === "1";
  const [token,setToken]=useState(()=>demoMode ? "preview-demo-session" : readToken()),[customer,setCustomer]=useState<Customer>({}),[bundle,setBundle]=useState<Bundle>({customer:{},addresses:[],favorites:[],preferences:defaults});
  const [panel,setPanel]=useState(()=>normalizePanel(location.hash.slice(1))),[menuOpen,setMenuOpen]=useState(false),[mode,setMode]=useState<"login"|"signup">(new URLSearchParams(location.search).get("mode")==="signup"?"signup":"login"),[step,setStep]=useState<"entry"|"verify">("entry");
