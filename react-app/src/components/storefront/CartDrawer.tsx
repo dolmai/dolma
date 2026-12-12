@@ -89,15 +89,12 @@ export default function CartDrawer({
 
   return (
     <div
-      className="checkout-v3 checkout-v3--cart"
+      className="checkout-v3 checkout-v3--cart checkout-v3--page"
       id="cart-overlay"
       dir="rtl"
-      role="presentation"
-      onMouseDown={event => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+      role="region"
     >
-      <section className="checkout-v3__frame" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <section className="checkout-v3__frame" aria-labelledby="cart-title">
         <header className="checkout-v3__header">
           <button className="checkout-v3__back" type="button" id="close-cart" onClick={onClose}>
             <ArrowRight size={19} aria-hidden="true" />
