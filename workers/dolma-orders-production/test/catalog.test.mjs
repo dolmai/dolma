@@ -552,3 +552,13 @@ test("preview reorder confirmation stores the order without sending Telegram", a
     globalThis.fetch = originalFetch;
   }
 });
+
+test("production order API rejects the isolated preview Pages origin", async () => {
+  const request = new Request("https://orders.example/catalog", {
+    method: "GET",
+    headers: { Origin: "https://dolma-react-preview.pages.dev", Accept: "application/json" },
+  });
+  const response = await worker.fetch(request, env);
+  assert.equal(response.status, 403);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+});
