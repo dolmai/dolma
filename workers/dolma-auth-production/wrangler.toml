@@ -13,6 +13,19 @@ binding = "PRODUCTS_DB"
 database_name = "dolma-orders"
 database_id = "22eeaf29-a8b2-4d31-81ff-511c67278de0"
 
+[previews.vars]
+PREVIEW_ONLY = "true"
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "dolma-owner-auth-preview"
+database_id = "34e31a11-dc97-4000-b423-c3eb6fdd6e89"
+
+[[previews.d1_databases]]
+binding = "PRODUCTS_DB"
+database_name = "dolma-orders-audit-test"
+database_id = "c69f50ec-0e98-4cf4-93a8-07a9b4ae4092"
+
 # Secret bindings preserved from the existing Worker; never store values here:
 # AUTH_PEPPER
 # RESEND_API_KEY
