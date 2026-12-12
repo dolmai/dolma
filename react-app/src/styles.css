@@ -4206,3 +4206,42 @@ button {
     animation-duration: .38s !important;
   }
 }
+
+
+/* Remove every visual halo/selection surface around bottom-nav icons. */
+#root nav.app-bottom-nav > a.bottom-nav-link,
+#root nav.app-bottom-nav > a.bottom-nav-link:hover,
+#root nav.app-bottom-nav > a.bottom-nav-link:active,
+#root nav.app-bottom-nav > a.bottom-nav-link:focus,
+#root nav.app-bottom-nav > a.bottom-nav-link:focus-visible {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link::before,
+#root nav.app-bottom-nav > a.bottom-nav-link::after,
+#root nav.app-bottom-nav > a.bottom-nav-link *::before,
+#root nav.app-bottom-nav > a.bottom-nav-link *::after {
+  content: none !important;
+  display: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link.is-active {
+  color: #49654e !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link svg {
+  background: transparent !important;
+  filter: none !important;
+}
