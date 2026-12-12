@@ -142,6 +142,73 @@ button {
   font-family: "Tajawal", system-ui, sans-serif !important;
 }
 
+/* Compact, unified floating navigation with a balanced cart action. */
+#root .app-bottom-nav {
+  width: min(520px, calc(100vw - 28px)) !important;
+  min-height: 64px !important;
+  grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr) !important;
+  gap: 6px !important;
+  padding: 4px 8px !important;
+  border-radius: 24px !important;
+  background: rgba(255, 255, 255, .88) !important;
+  border: 1px solid rgba(255, 255, 255, .98) !important;
+  box-shadow: 0 8px 26px rgba(50, 73, 56, .14), inset 0 1px 0 #fff !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+}
+
+#root .app-bottom-nav .bottom-nav-link {
+  min-height: 52px !important;
+  padding: 4px 6px !important;
+  gap: 2px !important;
+  border-radius: 16px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+}
+
+#root .app-bottom-nav .bottom-nav-link svg {
+  width: 22px !important;
+  height: 22px !important;
+  stroke-width: 1.9 !important;
+}
+
+#root .app-bottom-nav .bottom-nav-link.is-active {
+  background: rgba(225, 238, 224, .72) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+
+
+
+
+
+@media (max-width: 760px) {
+  #root .app-bottom-nav {
+    width: calc(100vw - 24px) !important;
+    min-height: 62px !important;
+    grid-template-columns: minmax(0, 1fr) 78px minmax(0, 1fr) !important;
+    gap: 4px !important;
+    padding: 4px 7px !important;
+    bottom: calc(7px + env(safe-area-inset-bottom)) !important;
+    border-radius: 22px !important;
+  }
+
+  #root .app-bottom-nav .bottom-nav-link {
+    min-height: 50px !important;
+    font-size: 11px !important;
+  }
+
+  #root .app-bottom-nav .bottom-nav-link svg {
+    width: 21px !important;
+    height: 21px !important;
+  }
+
+}
+
+@media (max-width: 360px) {
+  #root .app-bottom-nav {
+    width: calc(100vw - 18px) !important;
+    grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr) !important;
   }
 
 }
@@ -274,6 +341,123 @@ button {
 }
 
 /* Isolated navigation cart button. No legacy floating-cart classes are used. */
+#root .app-bottom-nav #open-cart.cart-nav-button {
+  position: relative !important;
+  z-index: 2 !important;
+  display: grid !important;
+  place-items: center !important;
+  justify-self: center !important;
+  align-self: center !important;
+  flex: 0 0 66px !important;
+  box-sizing: border-box !important;
+  width: 66px !important;
+  min-width: 66px !important;
+  max-width: 66px !important;
+  height: 66px !important;
+  min-height: 66px !important;
+  max-height: 66px !important;
+  aspect-ratio: 1 / 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 1.5px solid rgba(255, 255, 255, .98) !important;
+  border-radius: 50% !important;
+  color: #536b57 !important;
+  background: radial-gradient(circle at 28% 18%, rgba(255,255,255,.99), transparent 36%), linear-gradient(145deg, #fffefa 0%, #f3f2e9 58%, #e5ecdf 100%) !important;
+  box-shadow: 0 7px 20px rgba(63, 78, 61, .16), inset 0 2px 6px rgba(255,255,255,.98), inset 0 -4px 10px rgba(91,113,83,.10) !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  transform: none !important;
+  transition: transform .18s ease, box-shadow .18s ease !important;
+}
+
+#root .app-bottom-nav #open-cart.cart-nav-button > .glyph-icon {
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+}
+
+#root .app-bottom-nav #open-cart.cart-nav-button .cart-nav-icon {
+  display: block !important;
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+  max-width: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2.1 !important;
+  fill: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+#root .app-bottom-nav #open-cart.cart-nav-button .cart-nav-count:not([hidden]) {
+  position: absolute !important;
+  top: -4px !important;
+  right: -4px !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 19px !important;
+  min-width: 19px !important;
+  height: 19px !important;
+  padding: 0 !important;
+  border: 1.5px solid #fff !important;
+  border-radius: 50% !important;
+  color: #38533f !important;
+  background: #e5f1d9 !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  box-shadow: 0 2px 6px rgba(35, 60, 39, .16) !important;
+}
+
+#root .app-bottom-nav #open-cart.cart-nav-button .cart-nav-count[hidden] {
+  display: none !important;
+}
+
+#root .app-bottom-nav #open-cart.cart-nav-button:active {
+  transform: scale(.97) !important;
+  box-shadow: 0 4px 12px rgba(63, 78, 61, .14), inset 0 2px 6px rgba(255,255,255,.98) !important;
+}
+
+@media (max-width: 760px) {
+  #root .app-bottom-nav #open-cart.cart-nav-button {
+    flex-basis: 62px !important;
+    width: 62px !important;
+    min-width: 62px !important;
+    max-width: 62px !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    max-height: 62px !important;
+  }
+
+  #root .app-bottom-nav #open-cart.cart-nav-button > .glyph-icon,
+  #root .app-bottom-nav #open-cart.cart-nav-button .cart-nav-icon {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  #root .app-bottom-nav #open-cart.cart-nav-button .cart-nav-icon {
+    flex-basis: 32px !important;
+  }
+}
+
+#root #qwen-assistant #qwen-assistant-open {
+  left: 14px !important;
+  right: auto !important;
+  bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+}
+
+@media (max-width: 760px) {
+  #root .app-bottom-nav #open-cart {
+    width: 54px !important;
+    min-width: 54px !important;
+    max-width: 54px !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    max-height: 54px !important;
+    border-radius: 50% !important;
   }
 
   #root #qwen-assistant #qwen-assistant-open {
@@ -3652,6 +3836,12 @@ button {
   stroke-width: 1.9 !important;
 }
 
+#root .app-bottom-nav .bottom-nav-link.is-active {
+  color: #45664b !important;
+  background: rgba(220,232,216,.48) !important;
+  box-shadow: none !important;
+}
+
 #root .app-bottom-nav #open-cart.cart-nav-button {
   color: #536b58 !important;
   background: transparent !important;
@@ -3809,6 +3999,11 @@ button {
   color: #667368 !important;
   font-size: 0 !important;
   line-height: 0 !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link.is-active {
+  color: #49654e !important;
+  background: rgba(220,232,216,.42) !important;
 }
 
 #root nav.app-bottom-nav > a.bottom-nav-link svg,
@@ -4039,22 +4234,22 @@ button {
   filter: none !important;
 }
 
+#root nav.app-bottom-nav > a.bottom-nav-link.is-active {
+  color: #49654e !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
 #root nav.app-bottom-nav > a.bottom-nav-link svg {
   background: transparent !important;
   filter: none !important;
 }
 
 
-/* Single source of truth for bottom-nav links: no active chip, halo, or pseudo decoration. */
-#root nav.app-bottom-nav > a.bottom-nav-link {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: 0 !important;
-  outline: 0 !important;
-  box-shadow: none !important;
-  filter: none !important;
-  -webkit-tap-highlight-color: transparent !important;
-}
+/* Final nav cleanup: remove active backgrounds and Safari tap/focus halos. */
+#root nav.app-bottom-nav > a.bottom-nav-link,
+#root nav.app-bottom-nav > a.bottom-nav-link.is-active,
 #root nav.app-bottom-nav > a.bottom-nav-link:hover,
 #root nav.app-bottom-nav > a.bottom-nav-link:active,
 #root nav.app-bottom-nav > a.bottom-nav-link:focus,
@@ -4065,6 +4260,7 @@ button {
   outline: 0 !important;
   box-shadow: none !important;
   filter: none !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
 #root nav.app-bottom-nav > a.bottom-nav-link::before,
 #root nav.app-bottom-nav > a.bottom-nav-link::after,
