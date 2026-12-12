@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Circle, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 
@@ -45,7 +45,13 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             aria-pressed={profile.gender === "male"}
             onClick={() => setProfile((current) => ({ ...current, gender: "male" }))}
           >
-            <span className={tw("gender-choice-icon")}><Circle size={23} strokeWidth={1.8} aria-hidden="true" /><ArrowUpRight size={17} strokeWidth={1.8} aria-hidden="true" /></span>
+            <span className={tw("gender-choice-icon")} aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 3h5v5" />
+                <path d="m21 3-6.75 6.75" />
+                <circle cx="10" cy="14" r="6" />
+              </svg>
+            </span>
             <span>ذكر</span>
           </button>
           <button
@@ -54,7 +60,13 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             aria-pressed={profile.gender === "female"}
             onClick={() => setProfile((current) => ({ ...current, gender: "female" }))}
           >
-            <span className={tw("gender-choice-icon")}><Circle size={23} strokeWidth={1.8} aria-hidden="true" /><ArrowDown size={16} strokeWidth={1.8} aria-hidden="true" /></span>
+            <span className={tw("gender-choice-icon")} aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 15v7" />
+                <path d="M9 19h6" />
+                <circle cx="12" cy="9" r="6" />
+              </svg>
+            </span>
             <span>أنثى</span>
           </button>
           <button
