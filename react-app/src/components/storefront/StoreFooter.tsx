@@ -1,5 +1,6 @@
 import { tw } from "../../tailwind";
-import { ChevronDown, Instagram, MessageCircle } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { InstagramLogo, WhatsappLogo } from "@phosphor-icons/react";
 
 export default function StoreFooter() {
   return (
@@ -39,7 +40,7 @@ export default function StoreFooter() {
         <div
           className={tw(
             "footer-social-links",
-            "[display:flex] [align-items:center] [justify-content:center] [gap:18px]",
+            "[display:flex] [align-items:center] [justify-content:center] [gap:22px]",
             "[margin:30px_auto_22px] [width:100%]"
           )}
           aria-label="روابط التواصل الاجتماعي"
@@ -51,14 +52,12 @@ export default function StoreFooter() {
             aria-label="واتساب دولمة ست البيت"
             title="واتساب"
             className={tw(
-              "[display:grid] [place-items:center] [width:38px] [height:38px]",
-              "[border:1px_solid_#e7ebe3] [border-radius:50%]",
-              "[background:rgba(255,255,255,.58)] [color:#718574]",
-              "[transition:background_.18s_ease,color_.18s_ease,transform_.18s_ease]",
-              "[&_svg]:[width:19px] [&_svg]:[height:19px] [&_svg]:[stroke-width:1.7]"
+              "[display:inline-flex] [align-items:center] [justify-content:center] [color:#718574]",
+              "[transition:color_.18s_ease,opacity_.18s_ease] [hover:opacity:.72]",
+              "[&_svg]:[width:25px] [&_svg]:[height:25px]"
             )}
           >
-            <MessageCircle aria-hidden="true" />
+            <WhatsappLogo weight="regular" aria-hidden="true" />
           </a>
           <a
             href="https://www.instagram.com/dolma.cc/"
@@ -67,14 +66,12 @@ export default function StoreFooter() {
             aria-label="إنستغرام دولمة ست البيت"
             title="إنستغرام"
             className={tw(
-              "[display:grid] [place-items:center] [width:38px] [height:38px]",
-              "[border:1px_solid_#e7ebe3] [border-radius:50%]",
-              "[background:rgba(255,255,255,.58)] [color:#9a817f]",
-              "[transition:background_.18s_ease,color_.18s_ease,transform_.18s_ease]",
-              "[&_svg]:[width:19px] [&_svg]:[height:19px] [&_svg]:[stroke-width:1.7]"
+              "[display:inline-flex] [align-items:center] [justify-content:center] [color:#9a817f]",
+              "[transition:color_.18s_ease,opacity_.18s_ease] [hover:opacity:.72]",
+              "[&_svg]:[width:25px] [&_svg]:[height:25px]"
             )}
           >
-            <Instagram aria-hidden="true" />
+            <InstagramLogo weight="regular" aria-hidden="true" />
           </a>
         </div>
       </div>
