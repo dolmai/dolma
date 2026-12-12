@@ -1,4 +1,4 @@
-import { Mars, UserRound, Venus } from "lucide-react";
+import { UserRound, Venus, Mars } from "lucide-react";
 import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 
