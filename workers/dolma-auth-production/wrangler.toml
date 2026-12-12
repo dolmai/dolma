@@ -2,6 +2,7 @@ name = "dolma-customer-auth-dev"
 main = "worker.js"
 compatibility_date = "2026-12-05"
 workers_dev = true
+preview_urls = true
 
 [[d1_databases]]
 binding = "DB"
@@ -13,6 +14,21 @@ binding = "PRODUCTS_DB"
 database_name = "dolma-orders"
 database_id = "22eeaf29-a8b2-4d31-81ff-511c67278de0"
 
-# Secret bindings preserved from the existing Worker; never store values here:
+# Preview deployments use isolated test databases, never production D1.
+[previews]
+[previews.vars]
+PREVIEW_ONLY = "true"
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "dolma-owner-auth-preview"
+database_id = "34e31a11-dc97-4000-b423-c3eb6fdd6e89"
+
+[[previews.d1_databases]]
+binding = "PRODUCTS_DB"
+database_name = "dolma-orders-audit-test"
+database_id = "c69f50ec-0e98-4cf4-93a8-07a9b4ae4092"
+
+# Secret bindings are configured separately in Cloudflare Preview settings:
 # AUTH_PEPPER
 # RESEND_API_KEY
