@@ -924,6 +924,7 @@ button {
   height: 12px !important;
   border-bottom: 2px solid #d9d2b8 !important;
   border-radius: 0 0 50% 50% / 0 0 100% 100% !important;
+  filter: drop-shadow(0 2px 2px rgba(76, 82, 61, .16)) !important;
   pointer-events: none !important;
 }
 
@@ -3769,4 +3770,365 @@ button {
   font-size: 22px !important;
   font-weight: 950 !important;
   line-height: 1.15 !important;
+}
+
+/* Definitive compact nav overrides: equal icon slots and an overlapping red pill. */
+#root nav.app-bottom-nav {
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  width: min(390px, calc(100vw - 32px)) !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  padding: 3px 7px !important;
+  gap: 3px !important;
+  border-radius: 19px !important;
+  background: rgba(250,250,247,.74) !important;
+  border: 1px solid rgba(255,255,255,.68) !important;
+  box-shadow: 0 3px 12px rgba(44,57,45,.09), inset 0 1px 0 rgba(255,255,255,.78) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(130%) !important;
+  backdrop-filter: blur(18px) saturate(130%) !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link,
+#root nav.app-bottom-nav > button.bottom-nav-cart-button {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  justify-self: stretch !important;
+  align-self: center !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex: initial !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #667368 !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link.is-active {
+  color: #49654e !important;
+  background: rgba(220,232,216,.42) !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link svg,
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > svg {
+  display: block !important;
+  width: 23px !important;
+  height: 23px !important;
+  max-width: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.9 !important;
+}
+
+#root nav.app-bottom-nav > button.bottom-nav-cart-button {
+  overflow: visible !important;
+  border-radius: 14px !important;
+  color: #526a57 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > .bottom-nav-cart-badge:not([hidden]) {
+  position: absolute !important;
+  z-index: 5 !important;
+  top: -5px !important;
+  right: calc(50% - 24px) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  min-width: 23px !important;
+  width: auto !important;
+  height: 21px !important;
+  padding: 0 6px !important;
+  border: 2px solid rgba(250,250,247,.98) !important;
+  border-radius: 999px !important;
+  color: #fff !important;
+  background: #e11d3f !important;
+  box-shadow: 0 1px 4px rgba(143,20,42,.22) !important;
+  font: 900 10px/1 Tajawal, sans-serif !important;
+  white-space: nowrap !important;
+}
+
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > .bottom-nav-cart-badge[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  #root nav.app-bottom-nav {
+    width: min(390px, calc(100vw - 30px)) !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    padding: 2px 6px !important;
+    bottom: calc(7px + env(safe-area-inset-bottom)) !important;
+    border-radius: 18px !important;
+  }
+
+  #root nav.app-bottom-nav > a.bottom-nav-link,
+  #root nav.app-bottom-nav > button.bottom-nav-cart-button {
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+  }
+}
+
+
+/* Precise final geometry: center the basket independently of RTL/flex rules. */
+#root nav.app-bottom-nav {
+  position: fixed !important;
+  display: block !important;
+  direction: ltr !important;
+  overflow: visible !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+}
+
+#root nav.app-bottom-nav > a[data-bottom-nav="account"],
+#root nav.app-bottom-nav > a[data-bottom-nav="home"],
+#root nav.app-bottom-nav > button.bottom-nav-cart-button {
+  position: absolute !important;
+  top: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+#root nav.app-bottom-nav > a[data-bottom-nav="account"] {
+  left: 25% !important;
+}
+
+#root nav.app-bottom-nav > button.bottom-nav-cart-button {
+  left: 50% !important;
+  z-index: 3 !important;
+  overflow: visible !important;
+}
+
+#root nav.app-bottom-nav > a[data-bottom-nav="home"] {
+  left: 75% !important;
+}
+
+#root nav.app-bottom-nav > a[data-bottom-nav="account"] svg,
+#root nav.app-bottom-nav > a[data-bottom-nav="home"] svg,
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > svg {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > .bottom-nav-cart-badge:not([hidden]) {
+  position: absolute !important;
+  top: calc(50% - 22px) !important;
+  left: calc(50% + 5px) !important;
+  right: auto !important;
+  z-index: 10 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  min-width: 23px !important;
+  height: 21px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 999px !important;
+  color: #fff !important;
+  background: #e11d3f !important;
+  box-shadow: 0 1px 3px rgba(143,20,42,.24) !important;
+  font: 900 10px/1 Tajawal, sans-serif !important;
+  white-space: nowrap !important;
+  transform: none !important;
+}
+
+@media (max-width: 760px) {
+  #root nav.app-bottom-nav {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+  }
+}
+
+
+/* Increase only the cart badge numeral; preserve all geometry and styling. */
+#root nav.app-bottom-nav > button.bottom-nav-cart-button > .bottom-nav-cart-badge:not([hidden]) {
+  font-size: 16px !important;
+}
+
+
+/* Browser-owned navigation motion: consistent regardless of device motion preference. */
+@keyframes dolmaStoreRouteEnter {
+  0% { opacity: 0; transform: translate3d(0, 13px, 0) scale(.992); filter: blur(2px); }
+  65% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+@keyframes dolmaCartEnter {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes dolmaCartFrameEnter {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes dolmaAccountPanelEnter {
+  0% { opacity: 0; transform: translate3d(0, 9px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+#root .store-route-enter {
+  animation: dolmaStoreRouteEnter .42s cubic-bezier(.22,.75,.25,1) both !important;
+  will-change: opacity, transform, filter;
+}
+#root .store-cart-enter {
+  animation: dolmaCartEnter .24s ease-out both !important;
+}
+#root .store-cart-enter .checkout-v3__frame {
+  animation: dolmaCartFrameEnter .38s cubic-bezier(.2,.78,.25,1) both !important;
+  will-change: opacity, transform;
+}
+#root .account-route-enter {
+  animation: dolmaStoreRouteEnter .42s cubic-bezier(.22,.75,.25,1) both !important;
+  will-change: opacity, transform, filter;
+}
+#root .account-panel-enter {
+  animation: dolmaAccountPanelEnter .32s cubic-bezier(.22,.75,.25,1) both !important;
+  will-change: opacity, transform;
+}
+
+@media (max-width: 760px) {
+  #root .store-route-enter,
+  #root .account-route-enter {
+    animation-duration: .38s !important;
+  }
+}
+
+
+/* Remove every visual halo/selection surface around bottom-nav icons. */
+#root nav.app-bottom-nav > a.bottom-nav-link,
+#root nav.app-bottom-nav > a.bottom-nav-link:hover,
+#root nav.app-bottom-nav > a.bottom-nav-link:active,
+#root nav.app-bottom-nav > a.bottom-nav-link:focus,
+#root nav.app-bottom-nav > a.bottom-nav-link:focus-visible {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link::before,
+#root nav.app-bottom-nav > a.bottom-nav-link::after,
+#root nav.app-bottom-nav > a.bottom-nav-link *::before,
+#root nav.app-bottom-nav > a.bottom-nav-link *::after {
+  content: none !important;
+  display: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link.is-active {
+  color: #49654e !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#root nav.app-bottom-nav > a.bottom-nav-link svg {
+  background: transparent !important;
+  filter: none !important;
+}
+
+
+/* Final nav cleanup: remove active backgrounds and Safari tap/focus halos. */
+#root nav.app-bottom-nav > a.bottom-nav-link,
+#root nav.app-bottom-nav > a.bottom-nav-link.is-active,
+#root nav.app-bottom-nav > a.bottom-nav-link:hover,
+#root nav.app-bottom-nav > a.bottom-nav-link:active,
+#root nav.app-bottom-nav > a.bottom-nav-link:focus,
+#root nav.app-bottom-nav > a.bottom-nav-link:focus-visible {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+#root nav.app-bottom-nav > a.bottom-nav-link::before,
+#root nav.app-bottom-nav > a.bottom-nav-link::after,
+#root nav.app-bottom-nav > a.bottom-nav-link > span::before,
+#root nav.app-bottom-nav > a.bottom-nav-link > span::after {
+  content: none !important;
+  display: none !important;
+}
+#root nav.app-bottom-nav > a.bottom-nav-link > span,
+#root nav.app-bottom-nav > a.bottom-nav-link > span > svg,
+#root nav.app-bottom-nav > a.bottom-nav-link > svg {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+
+/* Compact only the bottom bar shell; preserve icon, badge, spacing and behavior. */
+#root nav.app-bottom-nav {
+  box-sizing: border-box !important;
+  width: min(360px, calc(100vw - 48px)) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+}
+
+@media (max-width: 760px) {
+  #root nav.app-bottom-nav {
+    width: min(350px, calc(100vw - 48px)) !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+  }
+}
+
+
+/* Authoritative bottom-nav shell geometry: overrides legacy duplicate dimensions only. */
+#root nav.app-bottom-nav {
+  box-sizing: border-box !important;
+  width: min(350px, calc(100vw - 48px)) !important;
+  min-width: 0 !important;
+  max-width: min(350px, calc(100vw - 48px)) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  inline-size: min(350px, calc(100vw - 48px)) !important;
+  min-inline-size: 0 !important;
+  max-inline-size: min(350px, calc(100vw - 48px)) !important;
+  block-size: 40px !important;
+  min-block-size: 40px !important;
+  max-block-size: 40px !important;
+  overflow: visible !important;
 }
