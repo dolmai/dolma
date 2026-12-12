@@ -1,17 +1,15 @@
 import { tw } from "../../tailwind";
-import type { Dispatch, FormEvent, SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import type { Preferences } from "./accountUtils";
 
 type Props = {
   preferences: Preferences;
   setPreferences: Dispatch<SetStateAction<Preferences>>;
-  saving: boolean;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
 };
 
-export default function PreferencesPanel({ preferences, setPreferences, saving, onSubmit }: Props) {
+export default function PreferencesPanel({ preferences, setPreferences }: Props) {
   return (
-    <form className={tw("account-panel-card")} onSubmit={onSubmit}>
+    <section className={tw("account-panel-card")}>
       <h2>تفضيلات التحضير</h2>
       <p className={tw("account-save-note")}>هاي التفضيلات تنحفظ بحسابك، ونرجع نستخدمها عند تجهيز طلباتك. كل ملاحظة تقبل 300 حرف.</p>
       <label htmlFor="food-acidity">
@@ -34,7 +32,6 @@ export default function PreferencesPanel({ preferences, setPreferences, saving, 
         ملاحظات التحضير
         <textarea id="preparation-notes" name="preparationNotes" maxLength={300} value={preferences.preparationNotes} onChange={event => setPreferences(current => ({ ...current, preparationNotes: event.target.value }))} placeholder="أي تفاصيل تساعدنا نحضّر طلبك مثل ما تحب" />
       </label>
-      <button className={tw("account-primary")} disabled={saving}>{saving ? "جارٍ حفظ التفضيلات..." : "حفظ التفضيلات"}</button>
-    </form>
+    </section>
   );
 }
