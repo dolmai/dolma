@@ -3,9 +3,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   RefreshCw,
   ArrowLeft,
+  ArrowUpLeft,
   Clock,
   ReceiptText,
   PackageOpen,
+  CookingPot,
+  Sparkles,
+  Heart,
+  MapPin,
+  UserRound,
+  SlidersHorizontal,
+  ChevronLeft,
   X,
 } from "lucide-react";
 import { ORDERS_API } from "./config/endpoints";
@@ -72,7 +80,7 @@ export default function AccountApp(){
  const logout=async()=>{try{await auth("/api/auth/logout");}catch{}clearPendingReorder();clearToken();setToken("");setBundle({customer:{},addresses:[],favorites:[],preferences:defaults});setOrders([]);setOrdersSearched(false);setOrderCode("");};
  const requestDelete=async()=>{try{const d=await auth("/api/customer/delete-code");setDeleteOpen(true);setMessage(d.message||"تم إرسال رمز تأكيد الحذف.");setSuccess(true);}catch(x){setMessage(x instanceof Error?x.message:"تعذر إرسال الرمز.");setSuccess(false);}};
  const deleteAccount=async(e:React.FormEvent)=>{e.preventDefault();try{await auth("/api/customer/delete-account",{code:deleteCode.replace(/\D/g,"")});clearToken();localStorage.removeItem("dolmaFavorites");setToken("");setDeleteOpen(false);setMessage("تم حذف الحساب.");setSuccess(true);}catch(x){setMessage(x instanceof Error?x.message:"تعذر حذف الحساب.");setSuccess(false);}};
- const nav=[["orders","متابعة الطلبات"],["history","سجل الطلبات"],["profile","بياناتي"],["settings","العناوين والاتصال"],["favorites","المفضلة"],["preferences","تفضيلات الطعام"],["support","المساعدة"],["faq","أسئلة شائعة"],["security","الأمان"]];
+ const nav=[["overview","نظرة عامة"],["orders","متابعة الطلبات"],["history","سجل الطلبات"],["profile","بياناتي"],["settings","العناوين والاتصال"],["favorites","المفضلة"],["preferences","تفضيلات الطعام"],["support","المساعدة"],["faq","أسئلة شائعة"],["security","الأمان"]];
  const favorites=useMemo(()=>bundle.favorites.map(f=>{const product=findProduct(f.productId);return {id:f.productId,name:product?.name||names[f.productId]||"صنف محفوظ",price:product?money(product.price):"السعر غير متوفر",image:product?.image||""};}),[bundle.favorites]);
  const historyOrderStatuses=new Set(["delivered","rejected"]);
  const currentOrders=orders.filter(order=>!historyOrderStatuses.has(order.status));
@@ -96,7 +104,36 @@ return <main className={tw("account-dashboard")} dir="rtl">
     <button className={tw("logout-button")} onClick={logout}><AccountIcon name="logout"/>تسجيل الخروج</button>
    </aside></>}
    <section className={tw("account-content")}><div className={tw("account-heading")}><div><span className={tw("account-kicker")}>حساب الزبون</span><h1>{nav.find(x=>x[0]===panel)?.[1]||"متابعة الطلبات"}</h1></div></div>{message&&<p className={tw(success?"account-feedback success":"account-feedback")}>{message}</p>}
- {panel==="overview"&&null}
+ {panel==="overview"&&<div className={tw("account-overview")}>
+    <section className={tw("account-overview-hero")}>
+     <div className={tw("account-overview-welcome")}>
+      <span className={tw("account-overview-eyebrow")}><Sparkles size={14} aria-hidden="true"/> مساحتك الخاصة</span>
+      <h2>أهلاً بيك، {customer.name?.trim().split(/\\s+/)[0]||"بأهل دولمة"}</h2>
+      <p>كل طلباتك وتفاصيلك، مرتبة بمكان واحد.</p>
+     </div>
+     <span className={tw("account-overview-mark")}><CookingPot size={34} strokeWidth={1.6} aria-hidden="true"/></span>
+    </section>
+    <div className={tw("account-overview-stats")}>
+     <button type="button" onClick={()=>go("orders")}><span className={tw("account-overview-stat-icon")}><ReceiptText size={19}/></span><b>{ordersSearched?currentOrders.length:"—"}</b><small>طلبات قيد المتابعة</small><ChevronLeft className={tw("account-overview-stat-arrow")} size={16}/></button>
+     <button type="button" onClick={()=>go("history")}><span className={tw("account-overview-stat-icon")}><PackageOpen size={19}/></span><b>{ordersSearched?historyOrders.length:"—"}</b><small>طلبات مكتملة</small><ChevronLeft className={tw("account-overview-stat-arrow")} size={16}/></button>
+     <button type="button" onClick={()=>go("favorites")}><span className={tw("account-overview-stat-icon")}><Heart size={19}/></span><b>{bundle.favorites.length}</b><small>أصناف مفضلة</small><ChevronLeft className={tw("account-overview-stat-arrow")} size={16}/></button>
+     <button type="button" onClick={()=>go("settings")}><span className={tw("account-overview-stat-icon")}><MapPin size={19}/></span><b>{bundle.addresses.length}</b><small>عناوين محفوظة</small><ChevronLeft className={tw("account-overview-stat-arrow")} size={16}/></button>
+    </div>
+    <div className={tw("account-overview-grid")}>
+     <section className={tw("account-overview-recent")}>
+      <div className={tw("account-overview-section-head")}><div><h2>طلباتك</h2><p>نظرة سريعة على آخر طلباتك.</p></div><button type="button" onClick={()=>go("history")}>سجل الطلبات <ArrowLeft size={15}/></button></div>
+      {!ordersSearched?<div className={tw("account-overview-loading")}><RefreshCw size={17}/> دا نحمّل طلباتك...</div>:orders.length>0?orders.slice(0,2).map(order=><AccountOrderCard key={order.id} order={order}/>):<div className={tw("account-overview-empty")}><span><PackageOpen size={24}/></span><b>بعد ما عندك طلبات</b><p>من يصير عندك طلب، راح تتابع حالته وتفاصيله من هنا.</p><button type="button" onClick={()=>go("orders")}>متابعة الطلبات</button></div>}
+     </section>
+     <aside className={tw("account-overview-shortcuts")}>
+      <h2>وصول سريع</h2>
+      <button type="button" onClick={()=>go("profile")}><span><UserRound size={18}/></span><b>بياناتي الشخصية</b><ChevronLeft size={16}/></button>
+      <button type="button" onClick={()=>go("settings")}><span><MapPin size={18}/></span><b>عناوين التوصيل</b><ChevronLeft size={16}/></button>
+      <button type="button" onClick={()=>go("favorites")}><span><Heart size={18}/></span><b>أصنافي المفضلة</b><ChevronLeft size={16}/></button>
+      <button type="button" onClick={()=>go("preferences")}><span><SlidersHorizontal size={18}/></span><b>تفضيلات التحضير</b><ChevronLeft size={16}/></button>
+      <div className={tw("account-overview-secure")}><span><Sparkles size={17}/></span><p>حسابك يجمع تفاصيلك حتى ترجع إلها بسهولة.</p></div>
+     </aside>
+    </div>
+   </div>}
  {panel==="profile"&&<ProfilePanel profile={profile} setProfile={setProfile} saving={saving==="profile"} onSubmit={saveProfile}/>}
  {panel==="settings"&&<>
   <AccountAddressList addresses={bundle.addresses} saving={!!saving} onAdd={()=>openAddress()} onEdit={openAddress} onUpdate={updateAddress}/>
