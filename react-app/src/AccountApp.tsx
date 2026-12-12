@@ -137,14 +137,14 @@ return <main className={`${tw("account-dashboard")} account-route-enter`} dir="r
      </aside>
     </div>
    </div>}
- {panel==="profile"&&<>
+ {panel==="profile"&&<div className={tw("account-profile-layout")}>
   <ProfilePanel profile={profile} setProfile={setProfile}/>
   <AccountEmailCard email={customer.email||""} newEmail={newEmail} setNewEmail={setNewEmail} emailCode={emailCode} setEmailCode={setEmailCode} emailChangeOpen={emailChangeOpen} onToggleChange={toggleEmailChange} saving={saving} onRequestEmail={requestEmail} onConfirmEmail={confirmEmail}/>
   <AccountAddressList addresses={bundle.addresses} saving={!!saving} onAdd={()=>openAddress()} onEdit={openAddress} onUpdate={updateAddress}/>
   <PreferencesPanel preferences={prefs} setPreferences={setPrefs}/>
   <button type="button" className={tw("account-primary profile-save-button")} disabled={!!saving} onClick={()=>void saveAllProfile()}>{saving==="profile-all"?"جارٍ حفظ كل التغييرات...":"حفظ كل التغييرات"}</button>
   <SecurityPanel deleteCode={deleteCode} setDeleteCode={setDeleteCode} deleteOpen={deleteOpen} onRequestDelete={requestDelete} onDelete={deleteAccount}/>
- </>}
+ </div>}
  {panel==="favorites"&&<div className={tw("account-panel-card")}><h2>الأصناف المفضلة</h2>{favorites.length?favorites.map(f=><AccountFavoriteCard key={f.id} favorite={f} onRemove={()=>void removeFavorite(f.id)}/>):<p className={tw("empty-account")}>مفضلتك فارغة حالياً. أضف الأصناف من المتجر.</p>}</div>}
 
  {panel==="orders"&&<section className={tw("account-panel-card account-orders-card")}>
