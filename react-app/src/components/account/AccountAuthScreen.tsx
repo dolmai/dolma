@@ -1,7 +1,7 @@
 import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import GoogleSignInButton from "./GoogleSignInButton";
-import { ArrowLeft, Heart, House, MapPin, ReceiptText, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, Handshake, Heart, House, MapPin, ReceiptText, SlidersHorizontal } from "lucide-react";
 
 type Props = {
   step: "entry" | "verify";
@@ -36,21 +36,19 @@ export default function AccountAuthScreen({
       <section className={tw("auth-layout")}>
         <div className={tw("auth-story")}>
           <div className={tw("auth-story-brand")}>
-            <span className={tw("auth-story-brand-icon")}><House size={21} /></span>
+            <span className={tw("auth-story-brand-icon")}><House size={19} /></span>
             <span>دولمة ست البيت</span>
           </div>
-          <h1>حسابك وطلباتك وكل تفضيلاتك بمكان واحد</h1>
-          <p>مساحة خاصة تحفظ معلوماتك وتسهّل عليك متابعة طلباتك من لحظة الإرسال لحد التوصيل.</p>
+          <h1>حسابك وطلباتك بمكان واحد</h1>
           <div className={tw("auth-feature-grid")}>
-            <div className={tw("auth-feature")}><span><ReceiptText size={23} /></span><b>متابعة الطلبات</b><small>اعرف حالة طلبك</small></div>
-            <div className={tw("auth-feature")}><span><MapPin size={23} /></span><b>عناوينك المحفوظة</b><small>اطلب بسهولة أكبر</small></div>
-            <div className={tw("auth-feature")}><span><Heart size={23} /></span><b>أصنافك المفضلة</b><small>كل اختياراتك بمكان</small></div>
-            <div className={tw("auth-feature")}><span><SlidersHorizontal size={23} /></span><b>تفضيلات التحضير</b><small>حسب ذوقك</small></div>
+            <div className={tw("auth-feature")}><span><ReceiptText size={21} /></span><b>متابعة الطلبات</b></div>
+            <div className={tw("auth-feature")}><span><MapPin size={21} /></span><b>العناوين المحفوظة</b></div>
+            <div className={tw("auth-feature")}><span><Heart size={21} /></span><b>الأصناف المفضلة</b></div>
+            <div className={tw("auth-feature")}><span><SlidersHorizontal size={21} /></span><b>تفضيلات التحضير</b></div>
           </div>
-          <div className={tw("auth-story-security")}><ShieldCheck size={19} /><span>دخول آمن عبر Google أو رمز تحقق على بريدك الإلكتروني</span></div>
         </div>
         <div className={tw("auth-card")}>
-          <span className={tw("account-kicker")}>أهلاً بيك</span>
+          <div className={tw("account-kicker-row")}><span className={tw("account-kicker")}>أهلاً بيك</span><Handshake size={23} aria-hidden="true" /></div>
           <h2>{step === "entry" ? (mode === "signup" ? "أنشئ حسابك" : "سجّل دخولك") : "تأكيد البريد الإلكتروني"}</h2>
           <p>{step === "entry" ? "استخدم بريدك الإلكتروني حتى تدخل إلى حسابك." : "أدخل رمز التحقق المكوّن من 6 أرقام."}</p>
           {step === "entry" ? (
