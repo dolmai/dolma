@@ -1,6 +1,7 @@
+import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import GoogleSignInButton from "./GoogleSignInButton";
-import { ArrowLeft, CookingPot, ShieldCheck, Mail, Sparkles, Heart, ReceiptText, MapPin, ChevronLeft } from "lucide-react";
+import { ArrowLeft, CookingPot, Handshake, Heart, Mail, MapPin, ReceiptText, SlidersHorizontal, Sparkles } from "lucide-react";
 
 type Props = {
   step: "entry" | "verify";
@@ -28,75 +29,88 @@ export default function AccountAuthScreen({
   busy, resendIn, message, success, onEntry, onVerify, onResend, onGoogleSignIn,
 }: Props) {
   return (
-    <main className="dolma-auth-page" dir="rtl">
-      <header className="dolma-auth-header">
-        <a href="/" className="dolma-auth-brand">
-          <span className="dolma-auth-brand-mark"><CookingPot size={23} strokeWidth={1.8} /></span>
-          <span><b>دولمة ست البيت</b><small>نكهة البيت، بكل تفاصيلها</small></span>
-        </a>
-        <a href="/" className="dolma-auth-back">العودة للمتجر <ArrowLeft size={15} /></a>
-      </header>
-
-      <section className="dolma-auth-shell">
-        <aside className="dolma-auth-visual">
-          <div className="dolma-auth-orbit dolma-auth-orbit-one" />
-          <div className="dolma-auth-orbit dolma-auth-orbit-two" />
-          <div className="dolma-auth-visual-content">
-            <span className="dolma-auth-overline"><Sparkles size={14} /> مساحتك الخاصة</span>
-            <div className="dolma-auth-emblem"><CookingPot size={55} strokeWidth={1.35} /></div>
-            <h1>كل طلب إله حكاية،<br /><span>وخلي تفاصيلك يمّك.</span></h1>
-            <p>تابع طلباتك، احفظ عناوينك، وارجع لأصنافك المفضلة بأي وقت.</p>
-            <div className="dolma-auth-benefits">
-              <span><ReceiptText size={17} /> متابعة الطلبات</span>
-              <span><MapPin size={17} /> عناوينك المحفوظة</span>
-              <span><Heart size={17} /> أصنافك المفضلة</span>
-            </div>
+    <main className={tw("account-auth")} dir="rtl">
+      <a className={tw("account-home")} href="/">
+        <ArrowLeft className={tw("inline-interface-icon")} size={15} aria-hidden="true" /> العودة للمتجر
+      </a>
+      <section className={tw("auth-layout")}>
+        <div className={tw("auth-card")}>
+          <div className={tw("account-kicker-row")}>
+            <span className={tw("account-kicker")}>أهلاً بيك</span>
+            <Handshake size={25} strokeWidth={1.8} aria-hidden="true" />
           </div>
-          <div className="dolma-auth-visual-foot"><ShieldCheck size={17} /> تسجيل آمن يحافظ على خصوصية حسابك</div>
-        </aside>
-
-        <section className="dolma-auth-panel">
-          <div className="dolma-auth-panel-heading">
-            <span className="dolma-auth-panel-kicker">{step === "verify" ? "التحقق من البريد" : mode === "signup" ? "بداية جديدة" : "أهلاً بعودتك"}</span>
-            <h2>{step === "verify" ? "تأكد من بريدك" : mode === "signup" ? "أنشئ حسابك" : "سجّل دخولك"}</h2>
-            <p>{step === "verify" ? "أدخل الرمز المكوّن من 6 أرقام اللي وصل لبريدك." : "دخول بسيط حتى تبقى طلباتك وتفاصيلك محفوظة."}</p>
-          </div>
-
+          <h2>{step === "entry" ? (mode === "signup" ? "خلّينا نتعرّف عليك" : "سجّل دخولك") : "باقي خطوة وحدة"}</h2>
+          <p className={tw("auth-card-intro")}>{step === "entry" ? "ادخل لحسابك وتابع كل شي يخص طلباتك." : "أرسلنا رمز التحقق إلى بريدك الإلكتروني."}</p>
           {step === "entry" ? (
             <>
-              <div className="dolma-auth-tabs" role="tablist" aria-label="نوع الحساب">
-                <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "is-active" : ""} onClick={() => setMode("login")}>تسجيل الدخول</button>
-                <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => setMode("signup")}>حساب جديد</button>
+              <div className={tw("auth-switch")}>
+                <button type="button" className={tw(mode === "login" ? "active" : "")} onClick={() => setMode("login")}>تسجيل الدخول</button>
+                <button type="button" className={tw(mode === "signup" ? "active" : "")} onClick={() => setMode("signup")}>حساب جديد</button>
               </div>
-              <form className="dolma-auth-form" onSubmit={onEntry}>
-                {mode === "signup" && (
-                  <label><span>الاسم الكامل</span><input required minLength={2} maxLength={70} value={name} onChange={event => setName(event.target.value)} autoComplete="name" placeholder="اكتب اسمك" /></label>
-                )}
-                <label><span>البريد الإلكتروني</span><div className="dolma-auth-input"><Mail size={17} /><input required type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} dir="ltr" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@example.com" /></div></label>
-                <button className="dolma-auth-submit" disabled={busy}>
-                  <span>{busy ? "جارٍ الإرسال..." : mode === "signup" ? "إنشاء الحساب" : "المتابعة بالبريد"}</span><ChevronLeft size={18} />
+              <div className={tw("auth-mode-panel")} key={mode}>
+              <form onSubmit={onEntry}>
+                {mode === "signup" && <label><span className={tw("auth-field-label")}><span>الاسم الكامل</span><Sparkles size={14} /></span><input required minLength={2} value={name} onChange={event => setName(event.target.value)} autoComplete="name" /></label>}
+                <label>
+                  <span className={tw("auth-field-label")}><span>البريد الإلكتروني</span><Mail size={15} /></span>
+                  <input required type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} dir="ltr" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@example.com" />
+                </label>
+                <button className={tw("account-primary")} disabled={busy}>
+                  <span>{busy ? "جارٍ الإرسال..." : mode === "signup" ? "إنشاء الحساب والمتابعة" : "المتابعة بالبريد الإلكتروني"}</span>
+                  <ArrowLeft size={17} aria-hidden="true" />
                 </button>
-                <p className="dolma-auth-note"><ShieldCheck size={14} /> ما تحتاج كلمة مرور؛ نرسل رمز تحقق مؤقت لبريدك.</p>
+                <p className={tw("auth-otp-hint")}>رمز تحقق مؤقت، بدون كلمة مرور.</p>
               </form>
-              <div className="dolma-auth-separator"><span>أو تابع باستخدام</span></div>
-              <div className="dolma-auth-google"><GoogleSignInButton disabled={busy} onCredential={onGoogleSignIn} /></div>
+              </div>
+              <div className={tw("auth-divider")}><span>أو</span></div>
+              <GoogleSignInButton disabled={busy} onCredential={onGoogleSignIn} />
             </>
           ) : (
-            <form className="dolma-auth-form" onSubmit={onVerify}>
-              <div className="dolma-auth-email-chip"><Mail size={16} /><span dir="ltr">{email}</span></div>
-              <label><span>رمز التحقق</span><input className="dolma-auth-code" required inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="••••••" /></label>
-              <button className="dolma-auth-submit" disabled={busy || code.length !== 6}><span>{busy ? "جارٍ التحقق..." : "تأكيد وفتح الحساب"}</span><ChevronLeft size={18} /></button>
-              <div className="dolma-auth-verify-actions">
+            <form onSubmit={onVerify}>
+              <p className={tw("otp-target")}>{email}</p>
+              <label><span className={tw("auth-field-label")}><span>رمز التحقق</span><Mail size={15} /></span><input required inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} /></label>
+              <button className={tw("account-primary")} disabled={busy || code.length !== 6}>
+                <span>{busy ? "جارٍ التحقق..." : "تأكيد وفتح الحساب"}</span>
+                <ArrowLeft size={17} aria-hidden="true" />
+              </button>
+              <div className={tw("auth-actions")}>
                 <button type="button" onClick={() => setStep("entry")}>تغيير البريد</button>
-                <button type="button" disabled={busy || resendIn > 0} onClick={onResend}>{resendIn > 0 ? `إعادة الإرسال بعد ${resendIn} ثانية` : "إعادة إرسال الرمز"}</button>
+                <button type="button" disabled={busy || resendIn > 0} onClick={onResend}>{resendIn > 0 ? "إعادة الإرسال بعد " + resendIn + " ثانية" : "إعادة إرسال الرمز"}</button>
               </div>
             </form>
           )}
-          {message && <p className={`dolma-auth-feedback ${success ? "is-success" : ""}`} role="status">{message}</p>}
-          <footer className="dolma-auth-footer"><span>دولمة ست البيت</span><i /> خصوصيتك محفوظة</footer>
-        </section>
+          {message && <p className={tw(success ? "account-feedback success" : "account-feedback")}>{message}</p>}
+          <div className={tw("auth-card-footer")}>
+            <span className={tw("auth-card-footer-mark")}><CookingPot size={16} /></span>
+            <span>دولمة ست البيت</span>
+            <span className={tw("auth-card-footer-dot")}>•</span>
+            <span>دخول آمن وبسيط</span>
+          </div>
+        </div>
+        <aside className={tw("auth-story")}>
+          <div className={tw("auth-story-topline")}>
+            <div className={tw("auth-story-brand")}>
+              <span className={tw("auth-story-brand-icon")}><CookingPot size={20} /></span>
+              <span>دولمة ست البيت</span>
+            </div>
+            <span className={tw("auth-story-tag")}><Sparkles size={13} /> حسابك الخاص</span>
+          </div>
+          <div className={tw("auth-story-copy")}>
+            <span className={tw("auth-story-eyebrow")}>كل شي بمكانه</span>
+            <h1>طلباتك، محفوظاتك، وتفاصيلك.</h1>
+            <p>تجربة مرتّبة تبدأ من أول طلب.</p>
+          </div>
+          <div className={tw("auth-feature-grid")}>
+            <div className={tw("auth-feature")}><span><ReceiptText size={20} /></span><b>متابعة الطلبات</b></div>
+            <div className={tw("auth-feature")}><span><MapPin size={20} /></span><b>عناوينك المحفوظة</b></div>
+            <div className={tw("auth-feature")}><span><Heart size={20} /></span><b>أصنافك المفضلة</b></div>
+            <div className={tw("auth-feature")}><span><SlidersHorizontal size={20} /></span><b>تفضيلات التحضير</b></div>
+          </div>
+          <div className={tw("auth-story-bottom")}>
+            <span className={tw("auth-story-bottom-icon")}><Handshake size={19} /></span>
+            <span>أهلاً بيك ببيتك الثاني</span>
+          </div>
+        </aside>
       </section>
-      <p className="dolma-auth-copyright">© دولمة ست البيت</p>
     </main>
   );
 }
