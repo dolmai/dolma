@@ -1,4 +1,4 @@
-import { UserRound, Venus, Mars } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Circle, UserRound } from "lucide-react";
 import { tw } from "../../tailwind";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 
@@ -45,7 +45,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             aria-pressed={profile.gender === "male"}
             onClick={() => setProfile((current) => ({ ...current, gender: "male" }))}
           >
-            <span className={tw("gender-choice-icon")}><Mars size={27} strokeWidth={1.8} aria-hidden="true" /></span>
+            <span className={tw("gender-choice-icon")}><Circle size={23} strokeWidth={1.8} aria-hidden="true" /><ArrowUpRight size={17} strokeWidth={1.8} aria-hidden="true" /></span>
             <span>ذكر</span>
           </button>
           <button
@@ -54,7 +54,7 @@ export default function ProfilePanel({ profile, setProfile, saving, onSubmit }: 
             aria-pressed={profile.gender === "female"}
             onClick={() => setProfile((current) => ({ ...current, gender: "female" }))}
           >
-            <span className={tw("gender-choice-icon")}><Venus size={27} strokeWidth={1.8} aria-hidden="true" /></span>
+            <span className={tw("gender-choice-icon")}><Circle size={23} strokeWidth={1.8} aria-hidden="true" /><ArrowDown size={16} strokeWidth={1.8} aria-hidden="true" /></span>
             <span>أنثى</span>
           </button>
           <button
