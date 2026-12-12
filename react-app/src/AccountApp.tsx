@@ -84,6 +84,7 @@ export default function AccountApp(){
  const historyOrderStatuses=new Set(["delivered","rejected"]);
  const currentOrders=orders.filter(order=>!historyOrderStatuses.has(order.status));
  const historyOrders=orders.filter(order=>historyOrderStatuses.has(order.status));
+ const firstName=(customer.name||"").trim().split(/\s+/)[0]||"";
  const removeFavorite=async(productId:string)=>{try{await auth("/api/customer/favorites",{action:"remove",productId});await load();}catch(error){setMessage(error instanceof Error?error.message:"تعذر الحذف.");}};
  if(!token)return <div className="account-route-enter"><AccountAuthScreen
   step={step} setStep={setStep} mode={mode} setMode={setMode}
@@ -107,7 +108,7 @@ return <main className={`${tw("account-dashboard")} account-route-enter`} dir="r
     <section className={tw("account-overview-hero")}>
      <div className={tw("account-overview-welcome")}>
       <span className={tw("account-overview-eyebrow")}><Sparkles size={14} aria-hidden="true"/> مساحتك الخاصة</span>
-      <h2>أهلاً بيك، {customer.name?.trim().split(/\s+/)[0]||"بأهل دولمة"}</h2>
+      <h2>أهلاً بيك{firstName ? `، ${firstName}` : ""}</h2>
       <p>كل طلباتك وتفاصيلك، مرتبة بمكان واحد.</p>
      </div>
      <span className={tw("account-overview-mark")}><CookingPot size={34} strokeWidth={1.6} aria-hidden="true"/></span>
