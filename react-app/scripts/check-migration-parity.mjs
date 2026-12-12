@@ -87,7 +87,8 @@ const workerRoutes = new Set(
 );
 assert.equal(workerRoutes.size, 13, "Customer Auth Worker route inventory changed");
 for (const route of workerRoutes) {
-  assert.ok(reactAccount.includes(route), "React account does not call Worker route: " + route);
+  const consolidatedProfileSave = route === "/api/customer/preferences" && reactAccount.includes('action:"profile-all"');
+  assert.ok(reactAccount.includes(route) || consolidatedProfileSave, "React account does not call Worker route: " + route);
 }
 
 const apiPaths = (source) => [...new Set(
