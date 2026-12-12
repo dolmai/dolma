@@ -1,3 +1,4 @@
+import { CircleUserRound, ShoppingBasket } from "lucide-react";
 import { tw } from "../../tailwind";
 import { Glyph } from "./StorefrontPrimitives";
 
@@ -12,15 +13,42 @@ type Props = {
 export default function StoreBottomNav({ currentHash, showHome, totalQty, onHome, onOpenCart }: Props) {
   return (
     <nav className={tw("app-bottom-nav")} aria-label="تنقل المتجر" dir="rtl">
-      <a href="#home" className={tw(showHome ? "bottom-nav-link is-active" : "bottom-nav-link")} aria-current={showHome ? "page" : undefined} data-bottom-nav="home" onClick={event => { event.preventDefault(); onHome(); }}>
-        <Glyph kind="home" /><span>الرئيسية</span>
+      <a
+        href="#home"
+        className={tw("bottom-nav-link")}
+        aria-label="الرئيسية"
+        title="الرئيسية"
+        aria-current={showHome ? "page" : undefined}
+        data-bottom-nav="home"
+        onClick={event => { event.preventDefault(); onHome(); }}
+      >
+        <Glyph kind="home" />
       </a>
-      <button style={{ display: currentHash === "about" ? "none" : undefined }} className={tw("cart-nav-button")} type="button" id="open-cart" aria-label="فتح سلة الطلبات" onClick={onOpenCart}>
-        <Glyph kind="cart" className={tw("cart-nav-icon")} />
-        <span hidden={totalQty === 0} className={tw("cart-nav-count")} id="cart-count">{totalQty || ""}</span>
+
+      <button
+        style={{ display: currentHash === "about" ? "none" : undefined }}
+        className={tw("bottom-nav-link bottom-nav-cart-button")}
+        type="button"
+        id="open-cart"
+        aria-label={totalQty > 0 ? `السلة، ${totalQty} منتجات` : "السلة"}
+        title="السلة"
+        onClick={onOpenCart}
+      >
+        <ShoppingBasket className={tw("cart-nav-icon")} size={24} strokeWidth={1.9} aria-hidden="true" />
+        <span hidden={totalQty === 0} className={tw("bottom-nav-cart-badge")} id="cart-count">
+          {totalQty > 99 ? "99+" : totalQty}
+        </span>
       </button>
-      <a href="/account/" className={tw(currentHash === "about" ? "bottom-nav-link is-active" : "bottom-nav-link")} aria-current={currentHash === "about" ? "page" : undefined} data-bottom-nav="account">
-        <Glyph kind="user" /><span>حسابي</span>
+
+      <a
+        href="/account/"
+        className={tw("bottom-nav-link")}
+        aria-label="حسابي"
+        title="حسابي"
+        aria-current={currentHash === "about" ? "page" : undefined}
+        data-bottom-nav="account"
+      >
+        <CircleUserRound size={24} strokeWidth={1.9} aria-hidden="true" />
       </a>
     </nav>
   );
