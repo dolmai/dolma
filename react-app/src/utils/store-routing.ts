@@ -4,16 +4,16 @@ const utilityRoutes = new Set(["about", "featured", "delivery", "faq"]);
 
 export function readStoreRoute(locationLike: Pick<Location, "pathname" | "hash">): StoreRoute {
   const pathname = locationLike.pathname.replace(/\\/+$/, "") || "/";
-  if (pathname === "/cart") return "cart";
+  const pathname = locationLike.pathname.replace(/\/+$/, "") || "/";
   if (pathname === "/checkout/review") return "checkout-review";
 
-  const categoryMatch = pathname.match(/^\\/category\\/([^/]+)$/);
+  const categoryMatch = pathname.match(/^\/category\/([^/]+)$/);
   if (categoryMatch) {
     try { return decodeURIComponent(categoryMatch[1]); }
     catch { return categoryMatch[1]; }
   }
 
-  const utilityMatch = pathname.match(/^\\/([^/]+)$/);
+  const utilityMatch = pathname.match(/^\/([^/]+)$/);
   if (utilityMatch && utilityRoutes.has(utilityMatch[1])) return utilityMatch[1];
 
   const legacyHash = locationLike.hash.replace(/^#/, "");
