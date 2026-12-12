@@ -35,6 +35,9 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Test customer auth Worker
+        working-directory: .
+        run: node --test workers/dolma-auth-production/test/*.test.mjs
       - name: Validate orders Worker bundle and Wrangler configuration
         working-directory: workers/dolma-orders-production
         run: |

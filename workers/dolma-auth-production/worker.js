@@ -382,6 +382,18 @@ export default {
     if(supplied!==challenge.code_hash){await env.DB.prepare("UPDATE customer_delete_challenges SET attempts=attempts+1 WHERE id=? AND consumed_at IS NULL AND attempts<5").bind(challenge.id).run();return json({error:"رمز الحذف غير صحيح."},400,allowedOrigin,env);}
     const consumed=await env.DB.prepare("UPDATE customer_delete_challenges SET consumed_at=? WHERE id=? AND consumed_at IS NULL AND expires_at>=? AND attempts<5").bind(now,challenge.id,now).run();
     if((consumed.meta?.changes??0)!==1)return json({error:"الرمز مستخدم أو منتهي."},400,allowedOrigin,env);
+    // Orders live in a separate D1 database. Detach their account ownership
+    // before deleting the customer so a newly registered account cannot inherit
+    // the old account's order history. Keep the order records and tracking codes.
+    // Pending reorder drafts contain copied customer contact details, so remove
+    // those ephemeral drafts as part of account deletion as well.
+    if (!env.PRODUCTS_DB) {
+      return json({error:"تعذر إكمال حذف الحساب بأمان حالياً. حاول لاحقاً."},503,allowedOrigin,env);
+    }
+    await env.PRODUCTS_DB.batch([
+      env.PRODUCTS_DB.prepare("UPDATE orders SET customer_id=NULL, updated_at=? WHERE customer_id=?").bind(new Date().toISOString(),customer.id),
+      env.PRODUCTS_DB.prepare("DELETE FROM order_reorder_drafts WHERE customer_id=?").bind(customer.id)
+    ]);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM customer_favorites WHERE customer_id=?").bind(customer.id),
       env.DB.prepare("DELETE FROM customer_addresses WHERE customer_id=?").bind(customer.id),
