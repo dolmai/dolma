@@ -192,7 +192,13 @@ function detectStatus(text) {
     return null;
   }
 
-  const firstLine = text.split("\n")[0];
+  const firstLine = text.split("\n", 1)[0].trim();
+
+  // Older admin notifications were sent with "📌 طلب جديد".
+  // Keep accepting that persisted Telegram message format.
+  if (firstLine === "📌 طلب جديد") {
+    return "new";
+  }
 
   for (const key of Object.keys(STATUS_LABELS)) {
     if (firstLine === STATUS_LABELS[key]) {
