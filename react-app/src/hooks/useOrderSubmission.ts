@@ -65,6 +65,18 @@ export function useOrderSubmission({
         items: cart.map(item => ({ id: item.productId, qty: item.quantity })),
       };
 
+      // Attach the active customer session so the Orders Worker can persist
+      // customer_id. Without this header, authenticated checkouts are stored
+      // as guest orders and never appear in the customer's order history.
+      let customerToken = "";
+      try {
+        customerToken = localStorage.getItem("dolma_customer_token")
+          || sessionStorage.getItem("dolma_customer_token")
+          || "";
+      } catch {
+        customerToken = "";
+      }
+
       const controller = new AbortController();
       // Keep the timeout active through response-body parsing, not only until
       // the server sends its headers.
@@ -76,6 +88,7 @@ export function useOrderSubmission({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            ...(customerToken ? { Authorization: "Bearer " + customerToken } : {}),
           },
           body: JSON.stringify(payload),
           signal: controller.signal,
