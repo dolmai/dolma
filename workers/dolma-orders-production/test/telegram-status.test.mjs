@@ -44,7 +44,7 @@ for (const title of ["📌 طلب جديد", "🆕 طلب جديد"]) {
             message: {
               message_id: 987,
               chat: { id: 456 },
-              text: title + "\\n\\n🔖 كود التتبع : QH5QWC",
+              text: title + "\n\n🔖 كود التتبع : QH5QWC",
             },
           },
         }),
