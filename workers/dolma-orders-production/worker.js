@@ -250,8 +250,7 @@ function adminKeyboardFor(statusKey) {
   if (statusKey === "rejected") {
     return {
       inline_keyboard: [
-        [{ text: "↩ إعادة فتح الطلب", callback_data: "reopen" }],
-        [{ text: "✉ إرسال رسالة للزبون", callback_data: "msg" }]
+        [{ text: "↩ إعادة فتح الطلب", callback_data: "reopen" }]
       ]
     };
   }
