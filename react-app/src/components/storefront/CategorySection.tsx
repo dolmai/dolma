@@ -32,7 +32,7 @@ export default function CategorySection({ items, onChoose }: Props) {
         </a>
       </div>
       <div className={tw("cards")}>
-        {ordered.map((category) => (
+        {ordered.map((category, index) => (
           <a
             className={tw("card")}
             key={category.id}
@@ -48,7 +48,8 @@ export default function CategorySection({ items, onChoose }: Props) {
               alt={category.imageAlt}
               width="1024"
               height="1024"
-              loading="lazy"
+              loading={index < 2 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : "auto"}
               decoding="async"
             />
             <div>
