@@ -4863,3 +4863,17 @@ button {
 
 /* FreshnessNotice — إزالة أثر الإطار المحيطي المتحرك بالكامل */
 .fnx.freshness-notice .fnx-border-trail { display: none !important; }
+
+
+/* FreshnessNotice — إزالة ظل البطاقة وتسريع اللمعة البيضاء الخلفية */
+.fnx.freshness-notice {
+  box-shadow: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fnx.freshness-notice:hover {
+    box-shadow: none !important;
+  }
+}
+.fnx.freshness-notice.is-live .fnx-sheen {
+  animation: fnx-sheen 8s linear 1.2s infinite !important;
+}
