@@ -29,33 +29,6 @@ const MOTES = [
   { x: "91%", duration: "18s", delay: "6s", size: "2px", opacity: 0.24 },
 ] as const;
 
-function OliveBranch({ mirrored = false }: { mirrored?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 220 220"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-      className={mirrored ? "fnx-branch-svg fnx-branch-svg--mirror" : "fnx-branch-svg"}
-    >
-      <g stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
-        <path d="M26 196 C64 160 104 118 138 84 C158 64 176 46 196 26" />
-        <path d="M52 170 C39 153 35 139 39 124 C54 136 58 151 52 170Z" fill="currentColor" fillOpacity=".32" />
-        <path d="M78 146 C91 128 105 122 121 124 C111 140 96 148 78 146Z" fill="currentColor" fillOpacity=".32" />
-        <path d="M104 118 C91 100 88 85 94 69 C109 85 113 101 104 118Z" fill="currentColor" fillOpacity=".32" />
-        <path d="M126 96 C143 79 158 75 173 80 C159 96 144 102 126 96Z" fill="currentColor" fillOpacity=".32" />
-        <path d="M152 70 C141 53 140 39 147 25 C160 41 162 56 152 70Z" fill="currentColor" fillOpacity=".32" />
-        <path d="M174 48 C188 32 201 27 214 31 C202 46 189 52 174 48Z" fill="currentColor" fillOpacity=".32" />
-        <path d="M104 118 C122 114 140 118 152 130" strokeWidth="1.1" />
-        <path d="M138 84 C150 90 158 100 161 112" strokeWidth="1.1" />
-        <circle cx="66" cy="158" r="5" fill="currentColor" fillOpacity=".35" />
-        <circle cx="90" cy="136" r="4.5" fill="currentColor" fillOpacity=".35" />
-        <circle cx="196" cy="26" r="1.6" fill="currentColor" />
-      </g>
-    </svg>
-  );
-}
-
 export default function FreshnessNotice() {
   const rootRef = useRef<HTMLElement | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -155,12 +128,6 @@ export default function FreshnessNotice() {
       onPointerCancel={handlePointerLeave}
     >
       <div className="fnx-aurora" aria-hidden="true" />
-      <div className="fnx-branch fnx-branch--a" aria-hidden="true">
-        <OliveBranch />
-      </div>
-      <div className="fnx-branch fnx-branch--b" aria-hidden="true">
-        <OliveBranch mirrored />
-      </div>
       <div className="fnx-grain" aria-hidden="true" />
       {MOTES.map((mote, index) => (
         <span
