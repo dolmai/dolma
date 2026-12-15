@@ -9,10 +9,8 @@ const KICKER = "من مطبخنا إلى مائدتكم";
 const TITLE = "نحضّر كل طلب طازجاً.. على موعدكم";
 const BODY =
   "يرجى تقديم الطلب قبل يوم واحد على الأقل. جميع أكلاتنا تُحضّر داخل مطبخنا طازجة، ولا نقدّم أي أطعمة مجمّدة.";
-const SIDE = "طازج دائماً";
 
 const TITLE_WORDS = TITLE.split(" ");
-const GILDED_WORD = "طازجاً";
 const BODY_EMPHASIS = "قبل يوم واحد على الأقل";
 const BODY_FRESH = "طازجة";
 const bodyEmIndex = BODY.indexOf(BODY_EMPHASIS);
@@ -213,14 +211,7 @@ export default function FreshnessNotice() {
                     className="fnx-word-inner"
                     style={{ "--fnx-index": index } as CSSProperties}
                   >
-                    {word.startsWith(GILDED_WORD) ? (
-                      <>
-                        <span className="fnx-gild">{GILDED_WORD}</span>
-                        {word.slice(GILDED_WORD.length)}
-                      </>
-                    ) : (
-                      word
-                    )}
+{word}
                   </span>
                 </span>
               </Fragment>
@@ -253,9 +244,6 @@ export default function FreshnessNotice() {
         </svg>
       </div>
 
-      <span className={`${tw("freshness-notice-side")} fnx-side`} aria-hidden="true">
-        <span className="fnx-side-text">{SIDE}</span>
-      </span>
     </section>
   );
 }
