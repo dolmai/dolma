@@ -145,7 +145,6 @@ export default function FreshnessNotice() {
         />
       ))}
       <div className="fnx-sheen" aria-hidden="true" />
-      <div className="fnx-border-trail" aria-hidden="true" />
       <div className="fnx-spot" aria-hidden="true" />
 
       <div className={`${tw("freshness-notice-copy")} fnx-copy`}>
