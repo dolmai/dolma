@@ -4,7 +4,7 @@ import "./storefront-redesign.css";
 
 export default function StoreFooter() {
   return (
-    <footer id="site-footer" className="dx-footer" dir="rtl" aria-label="تذييل دولمة ست البيت">
+    <footer id="site-footer" className="dx-store-footer" dir="rtl" aria-label="تذييل دولمة ست البيت">
       <div className="dx-footer-inner">
         <div className="dx-footer-brand">
           <div>
@@ -12,7 +12,7 @@ export default function StoreFooter() {
             <p className="dx-footer-tagline">نكهة البيت العراقي، محضّرة بعناية وحب.</p>
           </div>
           <button
-            className="dx-footer-help"
+            className="dx-footer-help shimmer"
             type="button"
             onClick={() => window.dispatchEvent(new Event("dolma:open-assistant"))}
           >
