@@ -4637,3 +4637,86 @@ button {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
 }
+
+
+/* FreshnessNotice — ألوان هوية دولمة الأصلية */
+.fnx.freshness-notice {
+  --fnx-cream: #38533f;
+  --fnx-cream-soft: rgba(56, 83, 63, .78);
+  --fnx-gold: #627b68;
+  --fnx-gold-soft: rgba(231, 185, 165, .62);
+  --fnx-gold-faint: rgba(98, 123, 104, .24);
+  background:
+    radial-gradient(115% 95% at 88% -8%, rgba(207, 230, 161, .48), transparent 56%),
+    radial-gradient(85% 75% at 8% 108%, rgba(231, 185, 165, .28), transparent 58%),
+    linear-gradient(155deg, #ffffff 0%, #fbfaf5 58%, #f1f5ef 100%);
+  color: #38533f;
+  border-color: rgba(98, 123, 104, .28);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.98), 0 18px 42px -22px rgba(56,83,63,.20), 0 6px 18px -10px rgba(56,83,63,.12);
+}
+.fnx.freshness-notice ::selection { background: #cfe6a1; color: #38533f; }
+.fnx.freshness-notice .fnx-frame { border-color: rgba(98,123,104,.25); }
+.fnx.freshness-notice .fnx-frame::before,
+.fnx.freshness-notice .fnx-frame::after { background: #e7b9a5; box-shadow: 0 0 6px rgba(231,185,165,.48); }
+.fnx.freshness-notice .fnx-aurora {
+  background:
+    radial-gradient(42% 34% at 72% 22%, rgba(207,230,161,.38), transparent 70%),
+    radial-gradient(36% 30% at 18% 78%, rgba(231,185,165,.22), transparent 70%),
+    radial-gradient(50% 40% at 50% 50%, rgba(98,123,104,.10), transparent 75%);
+}
+.fnx.freshness-notice .fnx-grain { opacity: .018; }
+.fnx.freshness-notice .fnx-branch { color: #627b68; }
+.fnx.freshness-notice .fnx-branch--a { opacity: .12; }
+.fnx.freshness-notice .fnx-branch--b { opacity: .09; }
+.fnx.freshness-notice .fnx-sheen {
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.42) 38%, rgba(255,255,255,.82) 50%, rgba(255,255,255,.42) 62%, transparent);
+}
+.fnx.freshness-notice .fnx-mote {
+  background: radial-gradient(circle, rgba(231,185,165,.9), rgba(207,230,161,.45) 70%, transparent);
+}
+.fnx.freshness-notice .fnx-spot {
+  background: radial-gradient(circle, rgba(207,230,161,.25), rgba(231,185,165,.10) 42%, transparent 68%);
+}
+.fnx.freshness-notice .fnx-side {
+  color: #38533f;
+  background: linear-gradient(180deg, rgba(207,230,161,.22), rgba(255,255,255,.30) 30%, rgba(255,255,255,.30) 70%, rgba(231,185,165,.18));
+  border-right-color: rgba(98,123,104,.22);
+  box-shadow: inset -8px 0 14px -10px rgba(56,83,63,.08);
+}
+.fnx.freshness-notice .fnx-side::before,
+.fnx.freshness-notice .fnx-side::after { background: #e7b9a5; }
+.fnx.freshness-notice .fnx-mark {
+  border-color: rgba(98,123,104,.34);
+  background: radial-gradient(circle at 32% 26%, #ffffff 0%, #e8f0e7 55%, #cfe6a1 100%);
+  color: #38533f;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.98), 0 12px 26px -12px rgba(56,83,63,.16), 0 0 22px -4px rgba(207,230,161,.34);
+}
+.fnx.freshness-notice .fnx-halo {
+  background: radial-gradient(circle, rgba(207,230,161,.30), rgba(231,185,165,.14) 45%, transparent 68%);
+}
+.fnx.freshness-notice .fnx-orbit { border-color: rgba(98,123,104,.32); }
+.fnx.freshness-notice .fnx-seed {
+  background: #e7b9a5;
+  box-shadow: 0 0 8px 1px rgba(231,185,165,.55);
+}
+.fnx.freshness-notice .fnx-kicker { color: #627b68; text-shadow: none; }
+.fnx.freshness-notice .fnx-k-line--r,
+.fnx.freshness-notice .fnx-k-line--l { background: linear-gradient(to right, rgba(98,123,104,.5), transparent); }
+.fnx.freshness-notice .fnx-k-dot { background: #e7b9a5; }
+.fnx.freshness-notice .fnx-title { color: #38533f; text-shadow: none; }
+.fnx.freshness-notice .fnx-gild {
+  color: #627b68;
+  background-image: linear-gradient(105deg, #38533f 0%, #627b68 24%, #e7b9a5 48%, #627b68 72%, #38533f 100%);
+}
+.fnx.freshness-notice .fnx-body { color: rgba(56,83,63,.82); }
+.fnx.freshness-notice .fnx-emphasis { color: #38533f; }
+.fnx.freshness-notice .fnx-fresh { color: #627b68; }
+.fnx.freshness-notice .fnx-flourish { color: #e7b9a5; }
+@media (hover: hover) and (pointer: fine) {
+  .fnx.freshness-notice:hover {
+    border-color: rgba(98,123,104,.48);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.98), 0 26px 52px -24px rgba(56,83,63,.24), 0 10px 22px -12px rgba(56,83,63,.14);
+  }
+  .fnx.freshness-notice:hover .fnx-frame { border-color: rgba(98,123,104,.38); }
+  .fnx.freshness-notice:hover .fnx-mark { border-color: rgba(98,123,104,.58); }
+}
