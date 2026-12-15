@@ -4754,3 +4754,45 @@ button {
     background-position: 50% 50%;
   }
 }
+
+
+/* FreshnessNotice — استعادة المساحة بعد حذف الشارة وإزالة الزخارف النباتية */
+.fnx.freshness-notice {
+  padding-left: 22px !important;
+  padding-right: 22px !important;
+}
+.fnx.freshness-notice .fnx-frame {
+  inset: 9px !important;
+}
+.fnx.freshness-notice .fnx-branch {
+  display: none !important;
+}
+@media (min-width: 640px) {
+  .fnx.freshness-notice {
+    padding: 32px 36px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    text-align: center !important;
+  }
+  .fnx.freshness-notice .fnx-frame {
+    inset: 10px !important;
+  }
+  .fnx.freshness-notice .fnx-copy {
+    align-items: center !important;
+  }
+  .fnx.freshness-notice .fnx-body {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .fnx.freshness-notice .fnx-flourish {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+@media (max-width: 359px) {
+  .fnx.freshness-notice {
+    padding: 25px 14px 23px !important;
+  }
+  .fnx.freshness-notice .fnx-frame {
+    inset: 8px !important;
+  }
+}
