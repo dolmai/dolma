@@ -4796,3 +4796,55 @@ button {
     inset: 8px !important;
   }
 }
+
+
+/* FreshnessNotice — إطار محيطي متحرك بدل الشارة والإطار الداخلي الثابت */
+.fnx.freshness-notice {
+  padding: 22px 18px 18px !important;
+}
+.fnx.freshness-notice .fnx-frame {
+  display: none !important;
+}
+.fnx.freshness-notice .fnx-border-trail {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .9;
+}
+.fnx.freshness-notice .fnx-border-trail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.8px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 286deg,
+    rgba(98,123,104,.16) 302deg,
+    #e7b9a5 326deg,
+    #cfe6a1 342deg,
+    rgba(98,123,104,.22) 352deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: fnx-border-lap 12s linear infinite;
+}
+@keyframes fnx-border-lap {
+  to { transform: rotate(360deg); }
+}
+@media (min-width: 640px) {
+  .fnx.freshness-notice {
+    padding: 24px 30px 20px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fnx.freshness-notice .fnx-border-trail::before {
+    animation: none !important;
+  }
+}
