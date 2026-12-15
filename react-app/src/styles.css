@@ -4848,3 +4848,14 @@ button {
     animation: none !important;
   }
 }
+
+
+/* تصحيح: المسار المحيطي متقطع بوضوح مثل المدار الأصلي، وليس قوساً متصلاً */
+.fnx.freshness-notice .fnx-border-trail::before {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(98,123,104,.92) 0deg 2.2deg,
+    transparent 2.2deg 7.5deg
+  );
+  animation: fnx-border-lap 18s linear infinite;
+}
