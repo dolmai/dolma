@@ -22,7 +22,7 @@ export function Glyph({
     minus: <Minus className={tw(className)} size={20} />,
     heart: <Heart className={tw(className)} size={22} />,
   };
-  return <span className={tw("glyph-icon")} aria-hidden="true">{icons[kind]}</span>;
+  return <span className="dx-glyph" aria-hidden="true">{icons[kind]}</span>;
 }
 
 export const UserIconPlaceholder = () => <UserRound size={22} aria-hidden="true" />;
