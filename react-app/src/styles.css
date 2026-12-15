@@ -4859,3 +4859,7 @@ button {
   );
   animation: fnx-border-lap 18s linear infinite;
 }
+
+
+/* FreshnessNotice — إزالة أثر الإطار المحيطي المتحرك بالكامل */
+.fnx.freshness-notice .fnx-border-trail { display: none !important; }
