@@ -131,8 +131,8 @@ export default function FreshnessNotice() {
       const point = pointerRef.current;
       if (!el || !point) return;
       const rect = el.getBoundingClientRect();
-      el.style.setProperty("--fnx-mx", \`\${(point.x - rect.left).toFixed(1)}px\`);
-      el.style.setProperty("--fnx-my", \`\${(point.y - rect.top).toFixed(1)}px\`);
+      el.style.setProperty("--fnx-mx", `${(point.x - rect.left).toFixed(1)}px`);
+      el.style.setProperty("--fnx-my", `${(point.y - rect.top).toFixed(1)}px`);
     });
   };
 
@@ -149,7 +149,7 @@ export default function FreshnessNotice() {
       ref={rootRef}
       dir="rtl"
       lang="ar"
-      className={\`\${tw("freshness-notice")} fnx\`}
+      className={`${tw("freshness-notice")} fnx`}
       aria-label={ARIA_LABEL}
       onPointerMove={handlePointerMove}
       onPointerEnter={handlePointerEnter}
@@ -184,7 +184,7 @@ export default function FreshnessNotice() {
       <div className="fnx-frame" aria-hidden="true" />
       <div className="fnx-spot" aria-hidden="true" />
 
-      <div className={\`\${tw("freshness-notice-mark")} fnx-mark\`} aria-hidden="true">
+      <div className={`${tw("freshness-notice-mark")} fnx-mark`} aria-hidden="true">
         <span className="fnx-halo" />
         <span className="fnx-orbit">
           <i className="fnx-seed" />
@@ -194,8 +194,8 @@ export default function FreshnessNotice() {
         </span>
       </div>
 
-      <div className={\`\${tw("freshness-notice-copy")} fnx-copy\`}>
-        <span className={\`\${tw("freshness-notice-kicker")} fnx-kicker\`}>
+      <div className={`${tw("freshness-notice-copy")} fnx-copy`}>
+        <span className={`${tw("freshness-notice-kicker")} fnx-kicker`}>
           <i className="fnx-k-line fnx-k-line--r" aria-hidden="true" />
           <i className="fnx-k-dot" aria-hidden="true" />
           <span className="fnx-k-text">{KICKER}</span>
@@ -253,7 +253,7 @@ export default function FreshnessNotice() {
         </svg>
       </div>
 
-      <span className={\`\${tw("freshness-notice-side")} fnx-side\`} aria-hidden="true">
+      <span className={`${tw("freshness-notice-side")} fnx-side`} aria-hidden="true">
         <span className="fnx-side-text">{SIDE}</span>
       </span>
     </section>
