@@ -4720,3 +4720,37 @@ button {
   .fnx.freshness-notice:hover .fnx-frame { border-color: rgba(98,123,104,.38); }
   .fnx.freshness-notice:hover .fnx-mark { border-color: rgba(98,123,104,.58); }
 }
+
+
+/* FreshnessNotice — حذف الشارة الجانبية ولمعة ذهبية سريعة للعنوان كله */
+.fnx.freshness-notice .fnx-title {
+  color: #38533f;
+  background-image: linear-gradient(
+    105deg,
+    #38533f 0%,
+    #38533f 34%,
+    #a9854d 43%,
+    #f1d79c 49%,
+    #a9854d 55%,
+    #38533f 64%,
+    #38533f 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: fnx-title-gold-flash 3.2s ease-in-out 1.1s infinite;
+}
+.fnx.freshness-notice .fnx-gild { color: inherit; }
+@keyframes fnx-title-gold-flash {
+  0%, 68%, 100% { background-position: 100% 50%; }
+  82% { background-position: 0% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fnx.freshness-notice .fnx-title {
+    animation: none !important;
+    background-position: 50% 50%;
+  }
+}
