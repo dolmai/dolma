@@ -13,8 +13,8 @@ type Props = {
 
 export default function HomeSearchSection({ value, results, onChange, onSearchProduct }: Props) {
   return (
-    <section className="dx-search" aria-label="البحث عن الأصناف">
-      <label className="dx-search-field">
+    <section className="dx-home-search" aria-label="البحث عن الأصناف">
+      <label className="dx-search-field-wrapper">
         <Glyph kind="search" />
         <input
           type="search"
@@ -40,7 +40,12 @@ export default function HomeSearchSection({ value, results, onChange, onSearchPr
         {value && (
           <>
             {results.map(product => (
-              <button type="button" key={product.id} className="dx-search-result" onClick={() => onSearchProduct(product)}>
+              <button
+                type="button"
+                key={product.id}
+                className="dx-search-result"
+                onClick={() => onSearchProduct(product)}
+              >
                 {product.name}<small>{product.categoryLabel}</small>
               </button>
             ))}
