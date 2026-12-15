@@ -1,7 +1,6 @@
 import { Fragment, useEffect, useRef } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { tw } from "../../tailwind";
-import { Leaf } from "lucide-react";
 
 /* النصوص الأصلية — محفوظة حرفياً */
 const ARIA_LABEL = "ملاحظة حول تحضير الطلبات";
@@ -146,18 +145,8 @@ export default function FreshnessNotice() {
         />
       ))}
       <div className="fnx-sheen" aria-hidden="true" />
-      <div className="fnx-frame" aria-hidden="true" />
+      <div className="fnx-border-trail" aria-hidden="true" />
       <div className="fnx-spot" aria-hidden="true" />
-
-      <div className={`${tw("freshness-notice-mark")} fnx-mark`} aria-hidden="true">
-        <span className="fnx-halo" />
-        <span className="fnx-orbit">
-          <i className="fnx-seed" />
-        </span>
-        <span className="fnx-leafwrap">
-          <Leaf size={25} strokeWidth={1.75} aria-hidden="true" className="fnx-leaf" />
-        </span>
-      </div>
 
       <div className={`${tw("freshness-notice-copy")} fnx-copy`}>
         <span className={`${tw("freshness-notice-kicker")} fnx-kicker`}>
