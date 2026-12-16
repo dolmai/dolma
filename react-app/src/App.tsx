@@ -165,7 +165,7 @@ export default function App(){
   currentHash={currentHash} category={category} pageTitle={pageTitle}
   featured={featured}
   products={shown} quantityFor={qty} favorites={favorites} pendingFavorites={pendingFavorites}
-  onSetQuantity={setQty} onToggleFavorite={toggleFavorite}
+  onSetQuantity={announceCartAdd} onToggleFavorite={toggleFavorite}
   onHome={home} onChoose={choose}
 />}
  </main>
