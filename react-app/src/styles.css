@@ -5034,3 +5034,24 @@ button {
     filter: none !important;
   }
 }
+
+
+/* Real image-load skeletons use the storefront olive/cream palette. */
+#root .store-product-card__image.is-loading,
+#root img.category-thumb.is-loading {
+  background: linear-gradient(105deg, #eef2e8 20%, #fafbf5 38%, #e4ebdf 56%, #eef2e8 74%);
+  background-size: 220% 100%;
+  animation: dolmaSkeletonShimmer 1.35s ease-in-out infinite;
+}
+#root .home-search-section { animation: dolmaRevealUp .46s .02s both; }
+#root .freshness-notice { animation: dolmaRevealUp .48s .12s both; }
+#root #categories > .section-intro { animation: dolmaRevealUp .5s .2s both; }
+#root #categories > .cards > .card { transition-duration: .68s; }
+#root #subpage #items > .store-product-card { transition-duration: .66s; }
+@media (prefers-reduced-motion: reduce) {
+  #root .store-product-card__image.is-loading,
+  #root img.category-thumb.is-loading {
+    animation: none !important;
+    background: #eef2e8 !important;
+  }
+}
