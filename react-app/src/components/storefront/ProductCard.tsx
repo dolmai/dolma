@@ -22,7 +22,7 @@ export function ProductCard({ product, qty, favorite, favoritePending = false, a
       <div className="store-product-card__media">
         {product.image ? (
           <img
-            className="store-product-card__image"
+            className="store-product-card__image is-loading"\n            onLoad={event => event.currentTarget.classList.remove("is-loading")}\n            onError={event => event.currentTarget.classList.remove("is-loading")}
             src={product.image}
             alt={product.name}
             loading="lazy"
