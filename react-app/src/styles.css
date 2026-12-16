@@ -4877,3 +4877,48 @@ button {
 .fnx.freshness-notice.is-live .fnx-sheen {
   animation: fnx-sheen 8s linear 1.2s infinite !important;
 }
+
+
+/* Dolma storefront motion: restrained route changes and complete dialog exit lifecycle. */
+@keyframes dolmaDialogOverlayOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes dolmaDialogPanelOut {
+  from { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+  to { opacity: 0; transform: translate3d(0,7px,0) scale(.995); }
+}
+#root .checkout-v3.is-closing {
+  pointer-events: none !important;
+  animation: dolmaDialogOverlayOut .19s ease-in both !important;
+}
+#root .checkout-v3.is-closing .checkout-v3__frame {
+  animation: dolmaDialogPanelOut .17s ease-in both !important;
+}
+#root .favorite-auth-backdrop.is-closing {
+  pointer-events: none !important;
+  animation: dolmaDialogOverlayOut .19s ease-in both !important;
+}
+#root .favorite-auth-backdrop.is-closing .favorite-auth-dialog {
+  animation: dolmaDialogPanelOut .17s ease-in both !important;
+}
+
+/* Faster, quieter route arrival prevents stacked motion during rapid navigation. */
+#root .page-enter,
+#root #subpage {
+  animation: dolmaStoreRouteEnter .22s ease-out both !important;
+}
+@keyframes dolmaStoreRouteEnter {
+  from { opacity: .72; transform: translate3d(0,6px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .checkout-v3.is-closing,
+  #root .checkout-v3.is-closing .checkout-v3__frame,
+  #root .favorite-auth-backdrop.is-closing,
+  #root .favorite-auth-backdrop.is-closing .favorite-auth-dialog,
+  #root .page-enter,
+  #root #subpage {
+    animation: none !important;
+  }
+}
