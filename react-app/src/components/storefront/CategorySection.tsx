@@ -1,4 +1,4 @@
-import { tw } from "../../tailwind";
+import { useEffect } from "react";\nimport { tw } from "../../tailwind";
 import { ArrowLeft } from "lucide-react";
 import type { Category } from "../../types";
 import { CategoryGlyph } from "./StorefrontPrimitives";
@@ -10,7 +10,7 @@ type Props = {
 
 const CATEGORY_ORDER = ["dolma", "lahanah", "grape", "pastries", "cakes", "basbousa"];
 
-export default function CategorySection({ items, onChoose }: Props) {
+export default function CategorySection({ items, onChoose }: Props) {\n  useEffect(() => {\n    const nodes = Array.from(document.querySelectorAll<HTMLElement>("#categories .motion-reveal"));\n    if (!("IntersectionObserver" in window)) { nodes.forEach(node => node.classList.add("is-visible")); return; }\n    const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); } }), { rootMargin: "0px 0px -5% 0px", threshold: 0.06 });\n    nodes.forEach(node => observer.observe(node));\n    return () => observer.disconnect();\n  }, [items]);
   const hasDatabaseOrder = items.some((item) => typeof item.sortOrder === "number");
   const ordered = [...items].sort((left, right) => {
     if (hasDatabaseOrder) {
@@ -53,7 +53,7 @@ export default function CategorySection({ items, onChoose }: Props) {
           >
             {category.image ? (
               <img
-                className={tw("category-thumb")}
+                className={tw("category-thumb is-loading")}\n                onLoad={event => event.currentTarget.classList.remove("is-loading")}\n                onError={event => event.currentTarget.classList.remove("is-loading")}
                 src={category.image}
                 alt={category.imageAlt}
                 width="1024"
