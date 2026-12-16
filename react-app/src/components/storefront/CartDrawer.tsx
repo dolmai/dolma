@@ -93,7 +93,8 @@ export default function CartDrawer({
 
   return (
     <div
-      className={`checkout-v3 checkout-v3--cart${isClosing ? " is-closing" : ""}`}
+      className="checkout-v3 checkout-v3--cart"
+      data-closing={isClosing ? "true" : undefined}
       onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === "dolmaDialogOverlayOut") onExitComplete?.(); }}
       id="cart-overlay"
       dir="rtl"
