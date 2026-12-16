@@ -5061,3 +5061,51 @@ button {
 #root #subpage #items > .store-product-card {
   animation: none !important;
 }
+
+
+/* Final motion pass: remove competing timelines and keep movement compositor-friendly. */
+#root .page-enter,
+#root #subpage {
+  animation: dolmaStorePageSettle 260ms cubic-bezier(.22,.61,.36,1) both !important;
+}
+@keyframes dolmaStorePageSettle {
+  from { opacity: .94; transform: translate3d(0, 5px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none !important;
+}
+#root .motion-reveal,
+#root #subpage #items > .store-product-card {
+  transition: opacity 360ms cubic-bezier(.22,.61,.36,1),
+              transform 360ms cubic-bezier(.22,.61,.36,1) !important;
+  transition-delay: 0ms !important;
+  will-change: auto !important;
+}
+#root #categories > .cards > .card,
+#root #categories > .cards > a.card {
+  transition: transform 280ms cubic-bezier(.22,.61,.36,1),
+              box-shadow 280ms ease,
+              border-color 280ms ease !important;
+  animation-delay: 0ms !important;
+  will-change: auto !important;
+}
+#root #subpage #items > .store-product-card:nth-child(n) {
+  transition-delay: 0ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .page-enter,
+  #root #subpage,
+  #root .motion-reveal,
+  #root #subpage #items > .store-product-card,
+  #root #categories > .cards > .card,
+  #root #categories > .cards > a.card,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
