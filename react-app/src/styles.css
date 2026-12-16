@@ -5242,3 +5242,68 @@ button {
   filter: blur(5px) !important;
   pointer-events: none !important;
 }
+
+/* Dolma product card refinement — preserve the existing grid and exact action positions. */
+#root #subpage #items > .store-product-card {
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(86, 111, 77, .13) !important;
+  border-radius: 25px !important;
+  background: linear-gradient(150deg, #fff 0%, #fffefa 58%, #f8f9f2 100%) !important;
+  box-shadow:
+    0 10px 26px rgba(40, 55, 37, .055),
+    0 2px 5px rgba(40, 55, 37, .035),
+    inset 0 1px 0 rgba(255,255,255,.98) !important;
+  transition: box-shadow .28s ease, border-color .28s ease, transform .28s ease !important;
+}
+#root #subpage #items > .store-product-card > .store-product-card__media {
+  border-radius: 20px !important;
+  background: radial-gradient(ellipse at 50% 46%, rgba(231,239,220,.72) 0%, rgba(247,249,241,.48) 43%, rgba(255,255,255,0) 76%) !important;
+}
+#root #subpage #items .store-product-card__image {
+  filter: drop-shadow(0 7px 7px rgba(43, 55, 37, .10)) !important;
+}
+#root #subpage #items .store-product-card__name {
+  min-height: 36px !important;
+  border: 1px solid rgba(105, 128, 91, .10) !important;
+  border-radius: 12px !important;
+  background: rgba(255,255,250,.94) !important;
+  box-shadow: 0 3px 9px rgba(43, 55, 37, .045), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  letter-spacing: -.15px !important;
+}
+#root #subpage #items .store-product-card__price {
+  min-height: 54px !important;
+  border: 1px solid rgba(116, 143, 94, .16) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(135deg, #f1f5e8 0%, #e8efdc 100%) !important;
+  color: #314b35 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), 0 2px 5px rgba(55,75,47,.035) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#root #subpage #items .store-product-card__favorite,
+#root #subpage #items .store-product-card__add,
+#root #subpage #items .store-product-card__quantity-control {
+  border-radius: 14px !important;
+  border: 1px solid rgba(101, 124, 91, .15) !important;
+  background: linear-gradient(180deg, #fff 0%, #fbfcf8 100%) !important;
+  box-shadow: 0 3px 8px rgba(42, 57, 39, .045), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  color: #405943 !important;
+}
+#root #subpage #items .store-product-card__add {
+  background: linear-gradient(180deg, #f7f9f1 0%, #eef3e6 100%) !important;
+  border-color: rgba(110, 137, 96, .20) !important;
+  font-weight: 800 !important;
+}
+#root #subpage #items > .store-product-card:hover {
+  transform: translateY(-2px) !important;
+  border-color: rgba(104, 137, 91, .24) !important;
+  box-shadow: 0 14px 30px rgba(40, 55, 37, .085), 0 3px 8px rgba(40,55,37,.035) !important;
+}
+@media (max-width: 420px) {
+  #root #subpage #items > .store-product-card {
+    border-radius: 22px !important;
+  }
+  #root #subpage #items .store-product-card__name {
+    border-radius: 10px !important;
+  }
+}
