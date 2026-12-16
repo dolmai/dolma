@@ -5055,3 +5055,9 @@ button {
     background: #eef2e8 !important;
   }
 }
+
+/* IntersectionObserver owns the reveal lifecycle; avoid competing one-shot CSS entrance animations. */
+#root #categories > .cards > .card.motion-reveal,
+#root #subpage #items > .store-product-card {
+  animation: none !important;
+}
