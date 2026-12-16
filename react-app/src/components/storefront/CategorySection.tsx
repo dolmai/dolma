@@ -43,7 +43,7 @@ export default function CategorySection({ items, onChoose }: Props) {
       <div className={tw("cards")}>
         {ordered.map((category) => (
           <a
-            className={tw("card")}
+            className={tw("card motion-reveal")}
             key={category.id}
             href={"#" + category.id}
             onClick={(event) => {
