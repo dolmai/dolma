@@ -5218,3 +5218,39 @@ button {
     height: clamp(126px, 39vw, 158px) !important;
   }
 }
+
+
+/* Illustrated botanical card artwork: a real SVG asset, not CSS-drawn leaf shapes. */
+#root #subpage #items > .store-product-card {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+}
+#root #subpage #items > .store-product-card::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 0 0 0 auto !important;
+  width: 43% !important;
+  height: 100% !important;
+  background: url("/assets/dolma-card-botanical.svg") right center / 100% 120% no-repeat !important;
+  opacity: .78 !important;
+  pointer-events: none !important;
+}
+#root #subpage #items > .store-product-card > .store-product-card__media,
+#root #subpage #items > .store-product-card > .store-product-card__info {
+  position: relative !important;
+  z-index: 1 !important;
+}
+#root #subpage #items > .store-product-card > .store-product-card__media {
+  background: transparent !important;
+}
+#root #subpage #items .store-product-card__image {
+  filter: drop-shadow(0 9px 9px rgba(49, 65, 42, .11)) !important;
+}
+@media (max-width: 420px) {
+  #root #subpage #items > .store-product-card::before {
+    width: 46% !important;
+    opacity: .72 !important;
+  }
+}
