@@ -4845,8 +4845,7 @@ button {
 }
 @media (prefers-reduced-motion: reduce) {
   .fnx.freshness-notice .fnx-border-trail::before {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
   }
 }
 
@@ -4921,5 +4920,12 @@ button {
   #root .page-enter,
   #root #subpage {
     animation: none !important;
+  }
+  #root .checkout-v3.is-closing,
+  #root .checkout-v3.is-closing .checkout-v3__frame,
+  #root .favorite-auth-backdrop.is-closing,
+  #root .favorite-auth-backdrop.is-closing .favorite-auth-dialog {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
