@@ -4925,3 +4925,112 @@ button {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Dolma motion refinement — visible, editorial pacing without delaying interactions. */
+@keyframes dolmaRevealUp {
+  from { opacity: 0; transform: translate3d(0,18px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@keyframes dolmaRouteOld {
+  to { opacity: 0; transform: translate3d(0,-9px,0); }
+}
+@keyframes dolmaRouteNew {
+  from { opacity: 0; transform: translate3d(0,18px,0); filter: blur(2px); }
+  to { opacity: 1; transform: translate3d(0,0,0); filter: blur(0); }
+}
+@keyframes dolmaCartPulse {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22); }
+  70% { transform: scale(.96); }
+  100% { transform: scale(1); }
+}
+@keyframes dolmaToastIn {
+  from { opacity: 0; transform: translate3d(0,12px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@keyframes dolmaToastOut {
+  to { opacity: 0; transform: translate3d(0,7px,0); }
+}
+@keyframes dolmaSkeletonShimmer {
+  to { background-position: -220% 0; }
+}
+#root .motion-reveal,
+#root #subpage #items > .store-product-card {
+  opacity: 0;
+  transform: translate3d(0,18px,0);
+  transition: opacity .62s cubic-bezier(.2,.72,.2,1), transform .62s cubic-bezier(.2,.72,.2,1);
+  will-change: opacity, transform;
+}
+#root .motion-reveal.is-visible,
+#root #subpage #items > .store-product-card.is-visible {
+  opacity: 1;
+  transform: translate3d(0,0,0);
+}
+#root #categories > .cards > .card:nth-child(1) { transition-delay: 0ms; }
+#root #categories > .cards > .card:nth-child(2) { transition-delay: 75ms; }
+#root #categories > .cards > .card:nth-child(3) { transition-delay: 150ms; }
+#root #categories > .cards > .card:nth-child(4) { transition-delay: 225ms; }
+#root #categories > .cards > .card:nth-child(5) { transition-delay: 300ms; }
+#root #categories > .cards > .card:nth-child(6) { transition-delay: 375ms; }
+#root #subpage #items > .store-product-card:nth-child(2) { transition-delay: 45ms; }
+#root #subpage #items > .store-product-card:nth-child(3) { transition-delay: 90ms; }
+#root #subpage #items > .store-product-card:nth-child(4) { transition-delay: 135ms; }
+#root #subpage #items > .store-product-card:nth-child(5) { transition-delay: 180ms; }
+#root #subpage #items > .store-product-card:nth-child(6) { transition-delay: 225ms; }
+#root #subpage #items > .store-product-card:nth-child(7) { transition-delay: 270ms; }
+#root #subpage #items > .store-product-card:nth-child(8) { transition-delay: 315ms; }
+#root .cart-nav-icon.is-added { animation: dolmaCartPulse .48s cubic-bezier(.2,.75,.25,1); }
+#root .dolma-cart-feedback {
+  position: fixed;
+  z-index: 1190;
+  inset-inline: 16px;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: min(90vw, 360px);
+  margin-inline: auto;
+  padding: 12px 18px;
+  border: 1px solid rgba(121,148,111,.28);
+  border-radius: 16px;
+  color: #405844;
+  background: rgba(250,252,246,.97);
+  box-shadow: 0 12px 32px rgba(49,66,46,.16);
+  font: 800 14px/1.45 Tajawal, sans-serif;
+  animation: dolmaToastIn .32s cubic-bezier(.2,.75,.25,1) both, dolmaToastOut .24s ease-in 1.95s both;
+  pointer-events: none;
+}
+#root .checkout-v3__item {
+  animation: dolmaRevealUp .48s cubic-bezier(.2,.72,.2,1) both;
+}
+#root .checkout-v3__items > .checkout-v3__item:nth-child(2) { animation-delay: 55ms; }
+#root .checkout-v3__items > .checkout-v3__item:nth-child(3) { animation-delay: 110ms; }
+#root .checkout-v3__items > .checkout-v3__item:nth-child(4) { animation-delay: 165ms; }
+#root .checkout-v3__items > .checkout-v3__item:nth-child(5) { animation-delay: 220ms; }
+#root .checkout-v3__frame { animation: dolmaRouteNew .52s cubic-bezier(.2,.75,.25,1) both; }
+#root .checkout-v3:not([data-closing="true"]) { backdrop-filter: blur(5px); }
+#root .checkout-v3[data-closing="true"] .checkout-v3__frame { animation-duration: .2s !important; }
+#root .page-enter, #root #subpage {
+  animation: dolmaRouteNew .58s cubic-bezier(.2,.75,.25,1) both !important;
+}
+::view-transition-old(root) {
+  animation: dolmaRouteOld .18s ease-in both;
+}
+::view-transition-new(root) {
+  animation: dolmaRouteNew .56s cubic-bezier(.2,.75,.25,1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .motion-reveal,
+  #root #subpage #items > .store-product-card,
+  #root .cart-nav-icon.is-added,
+  #root .dolma-cart-feedback,
+  #root .checkout-v3__item,
+  #root .checkout-v3__frame,
+  #root .page-enter, #root #subpage,
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
