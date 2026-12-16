@@ -4877,3 +4877,55 @@ button {
 .fnx.freshness-notice.is-live .fnx-sheen {
   animation: fnx-sheen 8s linear 1.2s infinite !important;
 }
+
+
+/* Dolma storefront navigation — native View Transitions with a quiet CSS fallback. */
+#root main.store-route-surface {
+  view-transition-name: dolma-store-route;
+  isolation: isolate;
+}
+#root .store-route-stage {
+  min-height: 1px;
+  animation: dolma-route-fallback-in 380ms cubic-bezier(.22,.72,.24,1) both;
+}
+html.dolma-view-transition-active #root .store-route-stage {
+  animation: none !important;
+}
+@keyframes dolma-route-fallback-in {
+  from { opacity: 0; transform: translate3d(0, 9px, 0); }
+  55% { opacity: 1; }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@supports (view-transition-name: none) {
+  ::view-transition-group(dolma-store-route) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(.22,.72,.24,1);
+  }
+  ::view-transition-old(dolma-store-route) {
+    animation: dolma-route-snapshot-out 180ms cubic-bezier(.4,0,1,1) both;
+  }
+  ::view-transition-new(dolma-store-route) {
+    animation: dolma-route-snapshot-in 420ms cubic-bezier(.22,.72,.24,1) both;
+  }
+}
+@keyframes dolma-route-snapshot-out {
+  to { opacity: 0; transform: translate3d(0, -5px, 0) scale(.997); filter: blur(1px); }
+}
+@keyframes dolma-route-snapshot-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.995); filter: blur(1.5px); }
+  68% { opacity: 1; filter: blur(0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+/* The route surface owns the transition; prevent legacy page-enter effects stacking. */
+#root .store-route-stage #subpage {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .store-route-stage {
+    animation: none !important;
+  }
+  ::view-transition-old(dolma-store-route),
+  ::view-transition-new(dolma-store-route) {
+    animation: none !important;
+  }
+}
