@@ -1,4 +1,4 @@
-import type { Category, Product } from "../../types";
+import { useEffect } from "react";\nimport type { Category, Product } from "../../types";
 import { Card } from "./StorefrontPrimitives";
 
 type Props = {
