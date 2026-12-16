@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import type { Category, Product } from "../../types";
 import { Card } from "./StorefrontPrimitives";
 
@@ -20,6 +21,32 @@ export default function CategoryProductList({
   onSetQuantity,
   onToggleFavorite,
 }: Props) {
+  useEffect(() => {
+    const cards = Array.from(
+      document.querySelectorAll<HTMLElement>("#subpage #items > .store-product-card")
+    );
+
+    if (!("IntersectionObserver" in window)) {
+      cards.forEach(card => card.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, {
+      root: null,
+      rootMargin: "0px 0px 8% 0px",
+      threshold: 0.01,
+    });
+
+    cards.forEach(card => observer.observe(card));
+    return () => observer.disconnect();
+  }, [category?.id, products]);
+
   if (!category) return null;
 
   return (
