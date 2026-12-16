@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import type { Category, Product } from "../../types";
 import { Card } from "./StorefrontPrimitives";
 
