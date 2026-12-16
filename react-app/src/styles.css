@@ -5116,13 +5116,25 @@ button {
 #root #subpage {
   animation: none !important;
 }
+::view-transition-group(root) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(.22,.61,.36,1);
+}
 ::view-transition-old(root) {
-  animation: 110ms ease-in both !important;
+  animation: dolmaRouteFadeOut 120ms ease-in both !important;
 }
 ::view-transition-new(root) {
-  animation: 170ms ease-out both !important;
+  animation: dolmaRouteFadeIn 280ms cubic-bezier(.22,.61,.36,1) both !important;
+}
+@keyframes dolmaRouteFadeOut {
+  to { opacity: 0; transform: translate3d(0,-4px,0); }
+}
+@keyframes dolmaRouteFadeIn {
+  from { opacity: 0; transform: translate3d(0,10px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
 }
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;
