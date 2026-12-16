@@ -62,7 +62,7 @@
   img, svg { max-width: 100%; }
   button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid rgba(126, 165, 117, .48); outline-offset: 3px; }
   ::selection { background: rgba(190, 218, 175, .55); color: #294432; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 }
 
 @keyframes cartOverlayIn{from{background:#1d140d00}to{background:#1d140d88}}
@@ -127,6 +127,12 @@
   50% {opacity:1;}
 }
 @keyframes account-drawer-in{from{transform:translateX(22px);opacity:.7}to{transform:translateX(0);opacity:1}}
+
+/* Page-to-page motion. RTL: new content enters from the inline start (left), old leaves to the right. */
+@keyframes routeEnter{from{opacity:0;transform:translate3d(-22px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes routeLeave{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(18px,0,0)}}
+@keyframes categoryReveal{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes accountPanelEnter{from{opacity:0;transform:translate3d(-16px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 
 /* One font family for every React page and every UI element. */
 html,
@@ -554,5 +560,76 @@ button {
     min-height: 34px;
     padding: 6px 10px;
     font-size: 13px;
+  }
+}
+
+/* Route stage: wraps only the main page content so header, footer, nav and overlays stay still. */
+#root .route-stage {
+  min-width: 0;
+}
+
+#root .route-stage:not(.route-stage--vt) {
+  animation: routeEnter .32s cubic-bezier(.2,.75,.25,1) backwards;
+}
+
+/* The stage owns route motion; stop the older inner page animations from stacking on it. */
+#root .route-stage .home.page-enter,
+#root .route-stage .subpage.active {
+  animation: none !important;
+}
+
+/* Home category cards reveal in a short stagger. Backwards fill keeps hover lift working. */
+#root .home #categories .cards > .card {
+  animation: categoryReveal .42s cubic-bezier(.2,.75,.25,1) backwards;
+}
+#root .home #categories .cards > .card:nth-child(2) { animation-delay: .05s; }
+#root .home #categories .cards > .card:nth-child(3) { animation-delay: .1s; }
+#root .home #categories .cards > .card:nth-child(4) { animation-delay: .15s; }
+#root .home #categories .cards > .card:nth-child(5) { animation-delay: .2s; }
+#root .home #categories .cards > .card:nth-child(n+6) { animation-delay: .25s; }
+
+/* Account dashboard: heading and each panel fade in when they mount, so panel swaps animate too. */
+#root .account-content > * {
+  animation: accountPanelEnter .3s cubic-bezier(.2,.75,.25,1) backwards;
+}
+#root .account-content > :nth-child(2) { animation-delay: .05s; }
+#root .account-content > :nth-child(n+3) { animation-delay: .09s; }
+
+/* View Transitions (when the browser supports it): old content fades out, new slides in. */
+@supports (view-transition-name: none) {
+  #root .route-stage--vt {
+    view-transition-name: route-stage;
+  }
+  ::view-transition-group(route-stage) {
+    animation: none;
+  }
+  ::view-transition-group(root) {
+    animation: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-old(route-stage) {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    object-position: top center;
+    mix-blend-mode: normal;
+    animation: routeLeave .16s ease-out both;
+  }
+  ::view-transition-new(route-stage) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    mix-blend-mode: normal;
+    animation: routeEnter .3s cubic-bezier(.2,.75,.25,1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .route-stage--vt {
+    view-transition-name: none;
   }
 }
