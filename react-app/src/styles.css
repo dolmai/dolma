@@ -5109,3 +5109,22 @@ button {
     transform: none !important;
   }
 }
+
+
+/* Single route-transition authority: native View Transitions only. */
+#root .page-enter,
+#root #subpage {
+  animation: none !important;
+}
+::view-transition-old(root) {
+  animation: 110ms ease-in both !important;
+}
+::view-transition-new(root) {
+  animation: 170ms ease-out both !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
