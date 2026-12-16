@@ -1,6 +1,7 @@
 import { tw } from "./tailwind";
 import { AUTH_API, ORDERS_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { categories, featuredIds, findProduct } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, Category, CustomerDetails, Product } from "./types";
@@ -40,7 +41,7 @@ export default function App(){
  const homeMatches=useMemo(()=>{const query=normalizeSearchText(homeSearch);return query?storeCategories.flatMap(group=>group.products.map(product=>({...product,categoryLabel:group.label}))).filter(product=>normalizeSearchText(product.name+" "+(product.detail||"")+" "+product.categoryLabel).includes(query)).slice(0,8):[];},[homeSearch,storeCategories]);
  const totalQty=cart.reduce((n,x)=>n+x.quantity,0);
  const announceCartAdd=(id:string,quantity:number)=>{const previous=qty(id);setQty(id,quantity);if(quantity>previous){const product=productById.get(id);setCartFeedback(product?`انضاف ${product.name} للسلة`:"انضاف الصنف للسلة");setCartPulse(true);window.setTimeout(()=>setCartPulse(false),520);window.setTimeout(()=>setCartFeedback(""),2300);}};
- const runRouteTransition=(update:()=>void)=>{if(typeof document!=="undefined"&&"startViewTransition" in document&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){(document as Document & {startViewTransition:(callback:()=>void)=>unknown}).startViewTransition(update);}else update();};
+ const runRouteTransition=(update:()=>void)=>{if(typeof document!=="undefined"&&"startViewTransition" in document&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){(document as Document & {startViewTransition:(callback:()=>void)=>unknown}).startViewTransition(()=>flushSync(update));}else update();};
  const subtotal=cart.reduce((n,x)=>n+(productById.get(x.productId)?.price||0)*x.quantity,0);
  const shown=useMemo(()=>{const query=normalizeSearchText(search);return category?category.products.filter(p=>!query||normalizeSearchText(p.name+" "+(p.detail||"")).includes(query)):[];},[category,search]);
  const utilityPages=["about","featured","delivery","faq"].includes(currentHash),showHome=!category&&!utilityPages,pageTitle:Record<string,string>={about:"من نحن",featured:"الأكثر طلباً",delivery:"الطلب والتوصيل",faq:"الأسئلة الشائعة"};
