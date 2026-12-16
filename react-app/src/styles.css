@@ -4929,3 +4929,61 @@ html.dolma-view-transition-active #root .store-route-stage {
     animation: none !important;
   }
 }
+
+/* Dolma route motion refinement: restrained movement, no viewport spill. */
+#root .app-shell {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+#root main.store-route-surface {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  isolation: isolate;
+}
+#root .store-route-stage {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  backface-visibility: hidden;
+}
+@supports (overflow: clip) {
+  html, body, #root { overflow-x: clip; }
+}
+@supports (view-transition-name: none) {
+  ::view-transition-group(dolma-store-route) {
+    animation-duration: 340ms !important;
+    animation-timing-function: cubic-bezier(.2,.72,.24,1) !important;
+    overflow: clip;
+  }
+  ::view-transition-old(dolma-store-route) {
+    animation: dolma-route-refined-out 145ms cubic-bezier(.4,0,1,1) both !important;
+  }
+  ::view-transition-new(dolma-store-route) {
+    animation: dolma-route-refined-in 340ms cubic-bezier(.2,.72,.24,1) both !important;
+  }
+}
+#root .store-route-stage {
+  animation: dolma-route-refined-fallback 320ms cubic-bezier(.2,.72,.24,1) both;
+}
+html.dolma-view-transition-active #root .store-route-stage {
+  animation: none !important;
+}
+@keyframes dolma-route-refined-out {
+  to { opacity: 0; transform: translate3d(0,-2px,0); }
+}
+@keyframes dolma-route-refined-in {
+  from { opacity: 0; transform: translate3d(0,7px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@keyframes dolma-route-refined-fallback {
+  from { opacity: 0; transform: translate3d(0,7px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .store-route-stage { animation: none !important; }
+  ::view-transition-old(dolma-store-route),
+  ::view-transition-new(dolma-store-route) { animation: none !important; }
+}
