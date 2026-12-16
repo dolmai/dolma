@@ -97,10 +97,16 @@ export default function App(){
    if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
   };
  },[cartOpen,review,favoriteAuthOpen]);
- useEffect(()=>{if(!cartOpen&&!review&&!favoriteAuthOpen)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();if(review){setReview(false);setCartOpen(true);}else{setCartOpen(false);setFavoriteAuthOpen(false);}return;}if(event.key!=="Tab")return;const dialog=document.querySelector<HTMLElement>("[role=dialog][aria-modal=true]");if(!dialog)return;const nodes=Array.from(dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(node=>!node.hidden&&node.offsetParent!==null);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[cartOpen,review,favoriteAuthOpen]);
+ useEffect(()=>{if(!cartOpen&&!review&&!favoriteAuthOpen)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();if(review){setReviewWithExit(false);setCartOpen(true);}else{closeCart();closeAuth();}return;}if(event.key!=="Tab")return;const dialog=document.querySelector<HTMLElement>("[role=dialog][aria-modal=true]");if(!dialog)return;const nodes=Array.from(dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(node=>!node.hidden&&node.offsetParent!==null);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[cartOpen,review,favoriteAuthOpen]);
  useEffect(()=>{try{localStorage.removeItem("dolmaFavorites");}catch{}},[]);
  useEffect(()=>{const sync=()=>{const h=location.hash.slice(1)||"home";if(h==="orders"){window.location.replace("/account/");return;}setCurrentHash(h);setActive(storeCategories.some(c=>c.id===h)?h:null)};sync();addEventListener("hashchange",sync);return()=>removeEventListener("hashchange",sync)},[storeCategories]);
  useEffect(()=>{let token="";try{token=localStorage.getItem("dolma_customer_token")||sessionStorage.getItem("dolma_customer_token")||"";}catch{}if(!token){setAddresses([]);setSelectedAddressId("");return;}fetch(AUTH_API+"/api/customer/account",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+token},body:"{}",cache:"no-store"}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر تحميل بيانات الحساب");const list=Array.isArray(data.addresses)?data.addresses as SavedAddress[]:[];setAddresses(list);if(Array.isArray(data.favorites)&&data.favorites.length)setFavorites(current=>[...new Set([...current,...data.favorites.map((x:{productId:string})=>x.productId)])]);const def=list.find(item=>Number(item.isDefault)===1)||list[0];if(def){setSelectedAddressId(def.id);setCustomer(current=>({...current,name:current.name||def.recipientName,phone:current.phone||def.phone,address:current.address||def.address}));if(!customer.address)setDelivery(def.areaFee===5000?5000:3000);}else setSelectedAddressId("");const pref=data.preferences||{};const noteParts=[pref.acidity&&pref.acidity!=="normal"?({light:"حموضة خفيفة",extra:"حموضة أعلى"} as Record<string,string>)[pref.acidity]||"": "",pref.spice&&pref.spice!=="normal"?({mild:"بهارات خفيفة",hot:"بهارات حارة"} as Record<string,string>)[pref.spice]||"": "",pref.avoidIngredients?"مكونات لا أفضلها: "+pref.avoidIngredients:"",pref.preparationNotes||""].filter(Boolean);if(noteParts.length&&!noteTouched)setCustomer(current=>current.note.trim()?current:{...current,note:noteParts.join(" | ")});}).catch(()=>{setAddresses([]);setSelectedAddressId("");});},[cartOpen,noteTouched]);
+ const closeCart=()=>{if(cartOpen)setCartClosing(true);};
+ const finishCartClose=()=>{setCartOpen(false);setCartClosing(false);};
+ const closeAuth=()=>{if(favoriteAuthOpen)setAuthClosing(true);};
+ const finishAuthClose=()=>{setFavoriteAuthOpen(false);setAuthClosing(false);};
+ const setReviewWithExit: typeof setReview = (value)=>{const next=typeof value==="function"?value(review):value;if(next){setReview(true);setReviewClosing(false);}else if(review)setReviewClosing(true);};
+ const finishReviewClose=()=>{setReview(false);setReviewClosing(false);};
  const home=()=>{setActive(null);setCurrentHash("home");setSearch("");location.hash="home"};
  const choose=(id:string)=>{setActive(id);setCurrentHash(id);setSearch("");location.hash=id;scrollTo({top:0,behavior:"smooth"})};
  const saveAddress=useSaveAddress({
@@ -160,12 +166,12 @@ export default function App(){
 />}
  </main>
  <StoreBottomNav currentHash={currentHash} showHome={showHome} totalQty={totalQty} onHome={home} onOpenCart={()=>setCartOpen(true)}/>
- {cartOpen&&<CartDrawer
+ {(cartOpen||cartClosing)&&<CartDrawer
   products={allProducts} cart={cart} cartPersistenceAvailable={cartPersistenceAvailable} lastRemovedCartItem={lastRemovedCartItem}
   customer={customer} addresses={addresses} selectedAddressId={selectedAddressId}
   addressLabel={addressLabel} addressFeedback={addressFeedback} hasCustomerToken={hasCustomerToken}
   delivery={delivery} subtotal={subtotal}
-  onClose={()=>setCartOpen(false)} onSetQuantity={setQty} onRemove={removeCartItem}
+  onClose={closeCart} isClosing={cartClosing} onExitComplete={finishCartClose} onSetQuantity={setQty} onRemove={removeCartItem}
   onUndoRemove={undoRemoveCartItem} onSelectAddress={selectAddress}
   onAddressLabelChange={setAddressLabel} onSaveAddress={saveAddress}
   onCustomerFieldChange={updateCustomerField} onNoteChange={value=>{setNoteTouched(true);updateCustomerField("note",value);}}
@@ -179,7 +185,7 @@ export default function App(){
   isPreviewDeployment={isPreviewDeployment} trackingCode={trackingCode}
   whatsappUrl={whatsappUrl} submissionError={notice} setWhatsappUrl={setWhatsappUrl} onSend={send}
 />
- <AuthDialogs favoritesOpen={favoriteAuthOpen} onCloseFavorites={()=>setFavoriteAuthOpen(false)} />{notice&&<div className={tw("notice")} role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
+ <AuthDialogs favoritesOpen={favoriteAuthOpen||authClosing} isClosing={authClosing} onCloseFavorites={closeAuth} onExitComplete={finishAuthClose} />{notice&&<div className={tw("notice")} role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
  <StoreFooter />
  <Assistant/>
  </div>;
