@@ -5218,3 +5218,27 @@ button {
     height: clamp(126px, 39vw, 158px) !important;
   }
 }
+
+/* Soft grounded shadow directly beneath product thumbnails; preserves card layout. */
+#root #subpage #items > .store-product-card > .store-product-card__media {
+  position: relative !important;
+  isolation: isolate !important;
+}
+#root #subpage #items .store-product-card__image {
+  position: relative !important;
+  z-index: 1 !important;
+  filter: drop-shadow(0 5px 6px rgba(42, 55, 37, .075)) !important;
+}
+#root #subpage #items > .store-product-card > .store-product-card__media::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  left: 17% !important;
+  right: 17% !important;
+  bottom: 24% !important;
+  height: 12% !important;
+  border-radius: 50% !important;
+  background: radial-gradient(ellipse, rgba(48, 61, 40, .12) 0%, rgba(48, 61, 40, .055) 48%, rgba(48, 61, 40, 0) 76%) !important;
+  filter: blur(5px) !important;
+  pointer-events: none !important;
+}
