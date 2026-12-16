@@ -1,6 +1,7 @@
 import { tw } from "./tailwind";
 import { AUTH_API, ORDERS_API, isPreviewDeployment } from "./config/endpoints";
 import { useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { categories, featuredIds, findProduct } from "./data/catalog";
 import { usePersistentState } from "./hooks/usePersistentState";
 import type { CartItem, Category, CustomerDetails, Product } from "./types";
@@ -25,6 +26,10 @@ import { useCartActions } from "./hooks/useCartActions";
 type SavedAddress = { id:string; label:string; recipientName:string; phone:string; address:string; areaFee:number; isDefault:number };
 
 const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
+
+type StoreViewTransitionDocument = Document & {
+ startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+};
 
 export default function App(){
  const [active,setActive]=useState<string|null>(null),[currentHash,setCurrentHash]=useState(()=>location.hash.slice(1)||"home"),[homeSearch,setHomeSearch]=useState(""),[cart,setCart,cartPersistenceAvailable]=usePersistentState<CartItem[]>("dolmaCart",[],sanitizeCart),[customer,setCustomer]=usePersistentState<CustomerDetails>("dolmaCustomerDetails",blank),[favoriteAuthOpen,setFavoriteAuthOpen]=useState(false);
@@ -99,10 +104,53 @@ export default function App(){
  },[cartOpen,review,favoriteAuthOpen]);
  useEffect(()=>{if(!cartOpen&&!review&&!favoriteAuthOpen)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();if(review){setReview(false);setCartOpen(true);}else{setCartOpen(false);setFavoriteAuthOpen(false);}return;}if(event.key!=="Tab")return;const dialog=document.querySelector<HTMLElement>("[role=dialog][aria-modal=true]");if(!dialog)return;const nodes=Array.from(dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(node=>!node.hidden&&node.offsetParent!==null);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[cartOpen,review,favoriteAuthOpen]);
  useEffect(()=>{try{localStorage.removeItem("dolmaFavorites");}catch{}},[]);
- useEffect(()=>{const sync=()=>{const h=location.hash.slice(1)||"home";if(h==="orders"){window.location.replace("/account/");return;}setCurrentHash(h);setActive(storeCategories.some(c=>c.id===h)?h:null)};sync();addEventListener("hashchange",sync);return()=>removeEventListener("hashchange",sync)},[storeCategories]);
+ useEffect(()=>{
+  const sync=(animate:boolean)=>{
+   const h=location.hash.slice(1)||"home";
+   if(h==="orders"){window.location.replace("/account/");return;}
+   if(h===currentHash)return;
+   const update=()=>{
+    setCurrentHash(h);
+    setActive(storeCategories.some(c=>c.id===h)?h:null);
+    window.scrollTo(0,0);
+   };
+   const transitionDocument=document as StoreViewTransitionDocument;
+   const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+   if(animate&&!reduceMotion&&transitionDocument.startViewTransition){
+    document.documentElement.classList.add("dolma-view-transition-active");
+    try{
+     const transition=transitionDocument.startViewTransition(()=>flushSync(update));
+     transition.finished.then(
+      ()=>document.documentElement.classList.remove("dolma-view-transition-active"),
+      ()=>document.documentElement.classList.remove("dolma-view-transition-active")
+     );
+     return;
+    }catch{
+     document.documentElement.classList.remove("dolma-view-transition-active");
+    }
+   }
+   update();
+  };
+  sync(false);
+  const onHashChange=()=>sync(true);
+  addEventListener("hashchange",onHashChange);
+  return()=>removeEventListener("hashchange",onHashChange);
+ },[storeCategories,currentHash]);
  useEffect(()=>{let token="";try{token=localStorage.getItem("dolma_customer_token")||sessionStorage.getItem("dolma_customer_token")||"";}catch{}if(!token){setAddresses([]);setSelectedAddressId("");return;}fetch(AUTH_API+"/api/customer/account",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+token},body:"{}",cache:"no-store"}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر تحميل بيانات الحساب");const list=Array.isArray(data.addresses)?data.addresses as SavedAddress[]:[];setAddresses(list);if(Array.isArray(data.favorites)&&data.favorites.length)setFavorites(current=>[...new Set([...current,...data.favorites.map((x:{productId:string})=>x.productId)])]);const def=list.find(item=>Number(item.isDefault)===1)||list[0];if(def){setSelectedAddressId(def.id);setCustomer(current=>({...current,name:current.name||def.recipientName,phone:current.phone||def.phone,address:current.address||def.address}));if(!customer.address)setDelivery(def.areaFee===5000?5000:3000);}else setSelectedAddressId("");const pref=data.preferences||{};const noteParts=[pref.acidity&&pref.acidity!=="normal"?({light:"حموضة خفيفة",extra:"حموضة أعلى"} as Record<string,string>)[pref.acidity]||"": "",pref.spice&&pref.spice!=="normal"?({mild:"بهارات خفيفة",hot:"بهارات حارة"} as Record<string,string>)[pref.spice]||"": "",pref.avoidIngredients?"مكونات لا أفضلها: "+pref.avoidIngredients:"",pref.preparationNotes||""].filter(Boolean);if(noteParts.length&&!noteTouched)setCustomer(current=>current.note.trim()?current:{...current,note:noteParts.join(" | ")});}).catch(()=>{setAddresses([]);setSelectedAddressId("");});},[cartOpen,noteTouched]);
- const home=()=>{setActive(null);setCurrentHash("home");setSearch("");location.hash="home"};
- const choose=(id:string)=>{setActive(id);setCurrentHash(id);setSearch("");location.hash=id;scrollTo({top:0,behavior:"smooth"})};
+ const home=()=>{
+  setSearch("");
+  if(location.hash==="#home"||(!location.hash&&currentHash==="home")){
+   setActive(null);setCurrentHash("home");window.scrollTo(0,0);return;
+  }
+  location.hash="home";
+ };
+ const choose=(id:string)=>{
+  setSearch("");
+  if(location.hash===`#${id}`||(!location.hash&&currentHash===id)){
+   setActive(storeCategories.some(c=>c.id===id)?id:null);setCurrentHash(id);window.scrollTo(0,0);return;
+  }
+  location.hash=id;
+ };
  const saveAddress=useSaveAddress({
   customer,delivery,addresses,addressLabel,
   setAddressFeedback,setAddresses,setSelectedAddressId,setCustomer,setDelivery,
@@ -145,8 +193,9 @@ export default function App(){
  });
  return <div className={tw("app-shell")} dir="rtl">
  <StoreHeader onHome={home}/>
- <main>
-  {showHome&&<div className={tw("home page-enter")} id="home">
+ <main className={tw("store-route-surface")}>
+  <div key={currentHash} className={tw("store-route-stage")}>
+  {showHome&&<div className={tw("home")} id="home">
    <HomeSearchSection value={homeSearch} results={homeMatches} onChange={setHomeSearch} onSearchProduct={product=>{choose(product.id.split("-")[0]);setSearch(product.name);}}/>
    <FreshnessNotice />
    <CategorySection items={storeCategories} onChoose={choose} />
@@ -158,6 +207,7 @@ export default function App(){
   onSetQuantity={setQty} onToggleFavorite={toggleFavorite}
   onHome={home} onChoose={choose}
 />}
+  </div>
  </main>
  <StoreBottomNav currentHash={currentHash} showHome={showHome} totalQty={totalQty} onHome={home} onOpenCart={()=>setCartOpen(true)}/>
  {cartOpen&&<CartDrawer
