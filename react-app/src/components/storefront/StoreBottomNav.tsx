@@ -5,7 +5,8 @@ import { Glyph } from "./StorefrontPrimitives";
 type Props = {
   currentHash: string;
   showHome: boolean;
-  totalQty: number;\n  cartPulse?: boolean;
+  totalQty: number;
+  cartPulse?: boolean;
   onHome: () => void;
   onOpenCart: () => void;
 };
