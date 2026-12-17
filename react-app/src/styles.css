@@ -6141,3 +6141,5 @@ body {
   #root .home-search-section { animation: none !important; }
   #root #categories .cards > a.card { transition: none !important; }
 }
+
+/* Ufuq preview branch deployment trigger: theme preview only. */
