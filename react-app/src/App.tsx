@@ -28,7 +28,7 @@ const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
 
 export default function App(){
  const [active,setActive]=useState<string|null>(null),[currentHash,setCurrentHash]=useState(()=>location.hash.slice(1)||"home"),[homeSearch,setHomeSearch]=useState(""),[cart,setCart,cartPersistenceAvailable]=usePersistentState<CartItem[]>("dolmaCart",[],sanitizeCart),[customer,setCustomer]=usePersistentState<CustomerDetails>("dolmaCustomerDetails",blank),[favoriteAuthOpen,setFavoriteAuthOpen]=useState(false);
- const [cartClosing,setCartClosing]=useState(false),[reviewClosing,setReviewClosing]=useState(false),[authClosing,setAuthClosing]=useState(false),[cartFeedback,setCartFeedback]=useState(""),[cartPulse,setCartPulse]=useState(false);
+ const [cartClosing,setCartClosing]=useState(false),[reviewClosing,setReviewClosing]=useState(false),[authClosing,setAuthClosing]=useState(false),[cartFeedback,setCartFeedback]=useState("");
  const [storeCategories,setStoreCategories]=useState<Category[]>(categories);
  const [delivery,setDelivery]=useState(()=>{try{return Number(localStorage.getItem("dolmaDeliveryArea"))===5000?5000:3000;}catch{return 3000;}}),[cartOpen,setCartOpen]=useState(false),[review,setReview]=useState(false),[finalConfirmation,setFinalConfirmation]=useState(false),[search,setSearch]=useState(""),[notice,setNotice]=useState(""),[orderSending,setOrderSending]=useState(false),[orderSuccess,setOrderSuccess]=useState(false),[orderDuplicate,setOrderDuplicate]=useState(false),[trackingCode,setTrackingCode]=useState(""),[whatsappUrl,setWhatsappUrl]=useState(""),[addresses,setAddresses]=useState<SavedAddress[]>([]),[selectedAddressId,setSelectedAddressId]=useState(""),[addressLabel,setAddressLabel]=useState("البيت"),[addressFeedback,setAddressFeedback]=useState(""),[noteTouched,setNoteTouched]=useState(false);
  const {favorites,setFavorites,pendingFavorites,toggleFavorite}=useCustomerFavorites({onRequireAuth:()=>setFavoriteAuthOpen(true),onError:setNotice});
@@ -39,7 +39,7 @@ export default function App(){
  const category=storeCategories.find(c=>c.id===active)||null;
  const homeMatches=useMemo(()=>{const query=normalizeSearchText(homeSearch);return query?storeCategories.flatMap(group=>group.products.map(product=>({...product,categoryLabel:group.label}))).filter(product=>normalizeSearchText(product.name+" "+(product.detail||"")+" "+product.categoryLabel).includes(query)).slice(0,8):[];},[homeSearch,storeCategories]);
  const totalQty=cart.reduce((n,x)=>n+x.quantity,0);
- const announceCartAdd=(id:string,quantity:number)=>{const previous=qty(id);setQty(id,quantity);if(quantity>previous){const product=productById.get(id);setCartFeedback(product?`انضاف ${product.name} للسلة`:"انضاف الصنف للسلة");setCartPulse(true);window.setTimeout(()=>setCartPulse(false),520);window.setTimeout(()=>setCartFeedback(""),2300);}};
+ const announceCartAdd=(id:string,quantity:number)=>{const previous=qty(id);setQty(id,quantity);if(quantity>previous){const product=productById.get(id);setCartFeedback(product?`انضاف ${product.name} للسلة`:"انضاف الصنف للسلة");window.setTimeout(()=>setCartFeedback(""),2300);}};
  const runRouteTransition=(update:()=>void)=>{update();};
  const subtotal=cart.reduce((n,x)=>n+(productById.get(x.productId)?.price||0)*x.quantity,0);
  const shown=useMemo(()=>{const query=normalizeSearchText(search);return category?category.products.filter(p=>!query||normalizeSearchText(p.name+" "+(p.detail||"")).includes(query)):[];},[category,search]);
@@ -170,7 +170,7 @@ export default function App(){
   onHome={home} onChoose={choose}
 />}
  </main>
- <StoreBottomNav currentHash={currentHash} showHome={showHome} totalQty={totalQty} cartPulse={cartPulse} onHome={home} onOpenCart={openCart}/>
+ <StoreBottomNav currentHash={currentHash} showHome={showHome} totalQty={totalQty} onHome={home} onOpenCart={openCart}/>
  {(cartOpen||cartClosing)&&<CartDrawer
   products={allProducts} cart={cart} cartPersistenceAvailable={cartPersistenceAvailable} lastRemovedCartItem={lastRemovedCartItem}
   customer={customer} addresses={addresses} selectedAddressId={selectedAddressId}
