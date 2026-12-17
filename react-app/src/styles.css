@@ -5436,3 +5436,85 @@ button {
     gap: 8px !important;
   }
 }
+
+
+/* Product actions — compact framed controls that echo the image panel, without moving them. */
+#root #subpage #items .store-product-card__favorite,
+#root #subpage #items .store-product-card__add {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 9px !important;
+  min-height: 46px !important;
+  padding: 6px 12px !important;
+  border-radius: 12px !important;
+  line-height: 1.25 !important;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease !important;
+}
+#root #subpage #items .store-product-card__favorite {
+  border: 1px solid #e2e8de !important;
+  background: #fdfefb !important;
+  color: #5d6e5d !important;
+}
+#root #subpage #items .store-product-card__favorite > span:first-child {
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 29px !important;
+  height: 29px !important;
+  flex: 0 0 29px !important;
+  border-radius: 9px !important;
+  background: #f1f5ed !important;
+  color: #687b65 !important;
+}
+#root #subpage #items .store-product-card__favorite.is-favorite > span:first-child {
+  background: #e7f0e3 !important;
+  color: #3f7048 !important;
+}
+#root #subpage #items .store-product-card__add {
+  border: 1px solid #34583d !important;
+  background: #34583d !important;
+  color: #fff !important;
+  box-shadow: 0 3px 7px rgba(39, 73, 47, .13) !important;
+}
+#root #subpage #items .store-product-card__add > svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+#root #subpage #items .store-product-card__favorite:active,
+#root #subpage #items .store-product-card__add:active {
+  transform: scale(.985) !important;
+}
+#root #subpage #items .store-product-card__favorite:focus-visible,
+#root #subpage #items .store-product-card__add:focus-visible,
+#root #subpage #items .store-product-card__quantity-control button:focus-visible {
+  outline: 3px solid rgba(91, 133, 83, .28) !important;
+  outline-offset: 2px !important;
+}
+#root #subpage #items .store-product-card__quantity-control {
+  min-height: 46px !important;
+  border: 1px solid #e2e8de !important;
+  border-radius: 12px !important;
+  background: #f7f9f4 !important;
+  box-shadow: inset 0 1px 0 #fff !important;
+}
+#root #subpage #items .store-product-card__quantity-control button {
+  width: 38px !important;
+  min-width: 38px !important;
+  border-radius: 9px !important;
+  color: #3e6144 !important;
+}
+@media (max-width: 420px) {
+  #root #subpage #items .store-product-card__favorite,
+  #root #subpage #items .store-product-card__add {
+    min-height: 43px !important;
+    gap: 7px !important;
+    padding: 5px 7px !important;
+    font-size: 12px !important;
+  }
+  #root #subpage #items .store-product-card__favorite > span:first-child {
+    width: 26px !important;
+    height: 26px !important;
+    flex-basis: 26px !important;
+  }
+}
