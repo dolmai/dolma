@@ -136,12 +136,12 @@ export function ProductCard({ product, qty, favorite, favoritePending = false, a
               </div>
             </>
           ) : (
-            <button type="button" className="store-product-card__add" onClick={event => {
+            <button type="button" className="store-product-card__add" onPointerDown={event => {
               const card = event.currentTarget.closest(".store-product-card");
               const image = card?.querySelector<HTMLImageElement>(".store-product-card__image:not(.store-product-card__image--empty)") ?? null;
               flyProductToCart(event.currentTarget, image);
-              add();
-            }}>
+            }}
+            onClick={add}>
               <Glyph kind="cart" />
               <span>أضف للسلة</span>
             </button>
