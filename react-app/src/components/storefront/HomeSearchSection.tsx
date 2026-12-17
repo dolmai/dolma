@@ -14,14 +14,9 @@ type Props = {
 export default function HomeSearchSection({ value, results, onChange, onSearchProduct }: Props) {
   return (
     <section className={tw("search-section home-search-section")} aria-label="البحث عن الأصناف">
-      <div className={tw("ufuq-hero-copy")}>
-        <span className={tw("ufuq-eyebrow")}>من مطبخنا إلى سفرتكم</span>
-        <h1>طعم البيت…<br /><span>بلمسة دولمة.</span></h1>
-        <p>اختاروا من أطباقنا المحضّرة بعناية، وخلو النكهة تحچي.</p>
-      </div>
       <label className={tw("search-field")}>
         <Glyph kind="search" />
-        <input type="search" id="home-product-search" value={value} onChange={event => onChange(event.target.value)} placeholder="شنو مشتهين اليوم؟ ابحثوا عن صنف..." autoComplete="off" />
+        <input type="search" id="home-product-search" value={value} onChange={event => onChange(event.target.value)} placeholder="ابحث عن صنف..." autoComplete="off" />
         <button type="button" className={tw("home-search-clear")} id="home-search-clear" hidden={!value} onClick={() => onChange("")} aria-label="مسح نص البحث" title="مسح البحث">
           <Delete size={19} aria-hidden="true" />
         </button>
