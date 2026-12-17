@@ -5901,3 +5901,95 @@ input, textarea, select, button {
   @keyframes ufuq-ambient { 0%,100% { opacity:.75; transform:translate3d(0,0,0) scale(1); } 50% { opacity:1; transform:translate3d(-1.5%,1%,0) scale(1.025); } }
   #root::before { animation: ufuq-ambient 28s ease-in-out infinite; }
 }
+
+
+/* No legacy pearl/white surfaces in account, cart, checkout or review flows. */
+#root #cart-overlay .cart-section,
+#root #cart-overlay .cart-summary,
+#root #order-review-overlay .review-panel,
+#root #order-review-overlay .review-card,
+#root :where(.checkout-v3__section,.checkout-v3__item,.checkout-v3__note,
+  .checkout-v3__field input,.checkout-v3__field textarea,
+  .checkout-v3__select-wrap select,.checkout-v3__save-address input,
+  .checkout-v3__saved-address select,.checkout-v3__quantity button,
+  .checkout-v3__undo button) {
+  color: var(--uf-text) !important;
+  background: linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.025)) !important;
+  border-color: var(--uf-stroke) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+#root #cart-overlay .field-control,
+#root #cart-overlay .delivery-choice select,
+#root #cart-overlay .account-address-picker select,
+#root #cart-overlay .account-address-save-row input {
+  color: var(--uf-text) !important;
+  background: rgba(7,10,28,.72) !important;
+  border-color: var(--uf-stroke) !important;
+}
+#root #cart-overlay .account-address-save-row button,
+#root #cart-overlay .send-order-btn,
+#root #order-review-overlay .review-confirm,
+#root #order-review-overlay .final-confirmation-send,
+#root .checkout-v3__primary,
+#root .checkout-v3__empty button,
+#root .dolma-auth-submit {
+  color: #fff !important;
+  background: linear-gradient(120deg,#8b5cf6,#22d3ee) !important;
+  border-color: transparent !important;
+}
+#root .dolma-auth-shell,
+#root .dolma-auth-visual,
+#root .dolma-auth-panel,
+#root .account-content,
+#root .account-overview-recent,
+#root .account-overview-shortcuts,
+#root .account-panel-card,
+#root .account-overview-stats>button {
+  color: var(--uf-text) !important;
+  background: linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.03)) !important;
+  border-color: var(--uf-stroke) !important;
+  box-shadow: var(--uf-shadow),inset 0 1px 0 rgba(255,255,255,.05) !important;
+}
+#root .dolma-auth-tabs button,
+#root .account-overview-stats>button,
+#root .checkout-v3__steps b {
+  color: var(--uf-text2) !important;
+  background-color: rgba(255,255,255,.045) !important;
+  border-color: var(--uf-stroke) !important;
+}
+#root .dolma-auth-tabs button.is-active,
+#root .checkout-v3__steps b.is-active {
+  color: #fff !important;
+  background: linear-gradient(120deg,rgba(139,92,246,.36),rgba(34,211,238,.18)) !important;
+}
+#root .favorite-auth-dialog,
+#root .favorite-auth-dialog *,
+#root #order-review-overlay,
+#root #order-review-overlay * {
+  color: var(--uf-text);
+}
+#root .favorite-auth-dialog,
+#root .favorite-auth-mark {
+  background: linear-gradient(165deg,#111734,#070a1c) !important;
+  border-color: var(--uf-stroke) !important;
+}
+#root .favorite-auth-primary {
+  color: #fff !important;
+  background: linear-gradient(120deg,#8b5cf6,#22d3ee) !important;
+  border-color: transparent !important;
+}
+#root .fnx.freshness-notice {
+  color: var(--uf-text) !important;
+  background: linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.025)) !important;
+  border-color: var(--uf-stroke) !important;
+  box-shadow: var(--uf-shadow) !important;
+}
+#root .fnx.freshness-notice .fnx-mark {
+  background: rgba(139,92,246,.16) !important;
+  color: #c4b5fd !important;
+}
+#root :where(.empty-state,.empty-message,.empty-cart,.empty-orders) {
+  color: var(--uf-text2) !important;
+  background: rgba(255,255,255,.035) !important;
+  border-color: var(--uf-stroke) !important;
+}
