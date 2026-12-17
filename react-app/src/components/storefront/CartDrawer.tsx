@@ -56,6 +56,8 @@ type Props = {
   onDeliveryChange: (value: number) => void;
   onContinue: () => void;
   validationMessage?: string;
+  isClosing?: boolean;
+  onExitComplete?: () => void;
 };
 
 export default function CartDrawer({
@@ -83,6 +85,8 @@ export default function CartDrawer({
   onDeliveryChange,
   onContinue,
   validationMessage = "",
+  isClosing = false,
+  onExitComplete,
 }: Props) {
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = subtotal + (cart.length ? delivery : 0);
@@ -90,6 +94,8 @@ export default function CartDrawer({
   return (
     <div
       className="checkout-v3 checkout-v3--cart"
+      data-closing={isClosing ? "true" : undefined}
+      onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === "dolmaDialogOverlayOut") onExitComplete?.(); }}
       id="cart-overlay"
       dir="rtl"
       role="presentation"

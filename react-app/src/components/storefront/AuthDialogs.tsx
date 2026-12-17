@@ -3,14 +3,17 @@ import { CheckCircle, Heart, X } from "lucide-react";
 
 type Props = {
   favoritesOpen: boolean;
+  isClosing?: boolean;
   onCloseFavorites: () => void;
+  onExitComplete?: () => void;
 };
 
-export default function AuthDialogs({ favoritesOpen, onCloseFavorites }: Props) {
+export default function AuthDialogs({ favoritesOpen, isClosing = false, onCloseFavorites, onExitComplete }: Props) {
   if (!favoritesOpen) return null;
 
   return (
-    <div className={tw("favorite-auth-backdrop")} onMouseDown={event => {
+    <div className={`${tw("favorite-auth-backdrop")}${isClosing ? " is-closing" : ""}`}
+      onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === "dolmaDialogOverlayOut") onExitComplete?.(); }} onMouseDown={event => {
       if (event.target === event.currentTarget) onCloseFavorites();
     }}>
       <section className={tw("favorite-auth-dialog")} role="dialog" aria-modal="true" aria-labelledby="favorite-auth-title">

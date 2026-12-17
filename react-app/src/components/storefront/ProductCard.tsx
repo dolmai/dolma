@@ -12,6 +12,48 @@ type Props = {
   toggle: () => void;
 };
 
+function flyProductToCart(button: HTMLButtonElement, productImage: HTMLImageElement | null) {
+  const target = document.querySelector<HTMLElement>("#open-cart");
+  if (!target || !productImage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const from = productImage.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
+  if (!from.width || !from.height || !to.width || !to.height) return;
+
+  const flyer = productImage.cloneNode(true) as HTMLImageElement;
+  Object.assign(flyer.style, {
+    position: "fixed",
+    zIndex: "10050",
+    left: `${from.left}px`,
+    top: `${from.top}px`,
+    width: `${from.width}px`,
+    height: `${from.height}px`,
+    maxWidth: "none",
+    margin: "0",
+    objectFit: "contain",
+    pointerEvents: "none",
+    transformOrigin: "center center",
+    filter: "drop-shadow(0 12px 14px rgba(24, 42, 26, .22))",
+    willChange: "transform, opacity",
+  });
+  document.body.appendChild(flyer);
+
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+  const animation = flyer.animate([
+    { transform: "translate3d(0,0,0) scale(1) rotate(0deg)", opacity: 1, offset: 0 },
+    { transform: `translate3d(${dx * .42}px,${dy * .30 - 34}px,0) scale(.76) rotate(-7deg)`, opacity: 1, offset: .38 },
+    { transform: `translate3d(${dx}px,${dy}px,0) scale(.12) rotate(12deg)`, opacity: .12, offset: 1 },
+  ], { duration: 680, easing: "cubic-bezier(.22,.78,.25,1)", fill: "forwards" });
+
+  button.dataset.flyActive = "true";
+  animation.onfinish = () => {
+    flyer.remove();
+    delete button.dataset.flyActive;
+  };
+  animation.oncancel = () => flyer.remove();
+}
+
 export function ProductCard({ product, qty, favorite, favoritePending = false, add, change, toggle }: Props) {
   const categoryKey = product.id.split("-")[0];
   const isGrapeBox =
@@ -22,7 +64,9 @@ export function ProductCard({ product, qty, favorite, favoritePending = false, a
       <div className="store-product-card__media">
         {product.image ? (
           <img
-            className="store-product-card__image"
+            className="store-product-card__image is-loading"
+            onLoad={event => event.currentTarget.classList.remove("is-loading")}
+            onError={event => event.currentTarget.classList.remove("is-loading")}
             src={product.image}
             alt={product.name}
             loading="lazy"
@@ -90,7 +134,12 @@ export function ProductCard({ product, qty, favorite, favoritePending = false, a
               </div>
             </>
           ) : (
-            <button type="button" className="store-product-card__add" onClick={add}>
+            <button type="button" className="store-product-card__add" onPointerDown={event => {
+              const card = event.currentTarget.closest(".store-product-card");
+              const image = card?.querySelector<HTMLImageElement>(".store-product-card__image:not(.store-product-card__image--empty)") ?? null;
+              flyProductToCart(event.currentTarget, image);
+            }}
+            onClick={add}>
               <Glyph kind="cart" />
               <span>أضف للسلة</span>
             </button>

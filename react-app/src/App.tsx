@@ -28,6 +28,7 @@ const blank:CustomerDetails={name:"",phone:"",address:"",note:""};
 
 export default function App(){
  const [active,setActive]=useState<string|null>(null),[currentHash,setCurrentHash]=useState(()=>location.hash.slice(1)||"home"),[homeSearch,setHomeSearch]=useState(""),[cart,setCart,cartPersistenceAvailable]=usePersistentState<CartItem[]>("dolmaCart",[],sanitizeCart),[customer,setCustomer]=usePersistentState<CustomerDetails>("dolmaCustomerDetails",blank),[favoriteAuthOpen,setFavoriteAuthOpen]=useState(false);
+ const [cartClosing,setCartClosing]=useState(false),[reviewClosing,setReviewClosing]=useState(false),[authClosing,setAuthClosing]=useState(false),[cartFeedback,setCartFeedback]=useState("");
  const [storeCategories,setStoreCategories]=useState<Category[]>(categories);
  const [delivery,setDelivery]=useState(()=>{try{return Number(localStorage.getItem("dolmaDeliveryArea"))===5000?5000:3000;}catch{return 3000;}}),[cartOpen,setCartOpen]=useState(false),[review,setReview]=useState(false),[finalConfirmation,setFinalConfirmation]=useState(false),[search,setSearch]=useState(""),[notice,setNotice]=useState(""),[orderSending,setOrderSending]=useState(false),[orderSuccess,setOrderSuccess]=useState(false),[orderDuplicate,setOrderDuplicate]=useState(false),[trackingCode,setTrackingCode]=useState(""),[whatsappUrl,setWhatsappUrl]=useState(""),[addresses,setAddresses]=useState<SavedAddress[]>([]),[selectedAddressId,setSelectedAddressId]=useState(""),[addressLabel,setAddressLabel]=useState("البيت"),[addressFeedback,setAddressFeedback]=useState(""),[noteTouched,setNoteTouched]=useState(false);
  const {favorites,setFavorites,pendingFavorites,toggleFavorite}=useCustomerFavorites({onRequireAuth:()=>setFavoriteAuthOpen(true),onError:setNotice});
@@ -38,6 +39,8 @@ export default function App(){
  const category=storeCategories.find(c=>c.id===active)||null;
  const homeMatches=useMemo(()=>{const query=normalizeSearchText(homeSearch);return query?storeCategories.flatMap(group=>group.products.map(product=>({...product,categoryLabel:group.label}))).filter(product=>normalizeSearchText(product.name+" "+(product.detail||"")+" "+product.categoryLabel).includes(query)).slice(0,8):[];},[homeSearch,storeCategories]);
  const totalQty=cart.reduce((n,x)=>n+x.quantity,0);
+ const announceCartAdd=(id:string,quantity:number)=>{const previous=qty(id);setQty(id,quantity);if(quantity>previous){const product=productById.get(id);setCartFeedback(product?`انضاف ${product.name} للسلة`:"انضاف الصنف للسلة");window.setTimeout(()=>setCartFeedback(""),2300);}};
+ const runRouteTransition=(update:()=>void)=>{update();};
  const subtotal=cart.reduce((n,x)=>n+(productById.get(x.productId)?.price||0)*x.quantity,0);
  const shown=useMemo(()=>{const query=normalizeSearchText(search);return category?category.products.filter(p=>!query||normalizeSearchText(p.name+" "+(p.detail||"")).includes(query)):[];},[category,search]);
  const utilityPages=["about","featured","delivery","faq"].includes(currentHash),showHome=!category&&!utilityPages,pageTitle:Record<string,string>={about:"من نحن",featured:"الأكثر طلباً",delivery:"الطلب والتوصيل",faq:"الأسئلة الشائعة"};
@@ -97,12 +100,19 @@ export default function App(){
    if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
   };
  },[cartOpen,review,favoriteAuthOpen]);
- useEffect(()=>{if(!cartOpen&&!review&&!favoriteAuthOpen)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();if(review){setReview(false);setCartOpen(true);}else{setCartOpen(false);setFavoriteAuthOpen(false);}return;}if(event.key!=="Tab")return;const dialog=document.querySelector<HTMLElement>("[role=dialog][aria-modal=true]");if(!dialog)return;const nodes=Array.from(dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(node=>!node.hidden&&node.offsetParent!==null);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[cartOpen,review,favoriteAuthOpen]);
+ useEffect(()=>{if(!cartOpen&&!review&&!favoriteAuthOpen)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();if(review){setReviewWithExit(false);openCart();}else{closeCart();closeAuth();}return;}if(event.key!=="Tab")return;const dialog=document.querySelector<HTMLElement>("[role=dialog][aria-modal=true]");if(!dialog)return;const nodes=Array.from(dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(node=>!node.hidden&&node.offsetParent!==null);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);},[cartOpen,review,favoriteAuthOpen]);
  useEffect(()=>{try{localStorage.removeItem("dolmaFavorites");}catch{}},[]);
  useEffect(()=>{const sync=()=>{const h=location.hash.slice(1)||"home";if(h==="orders"){window.location.replace("/account/");return;}setCurrentHash(h);setActive(storeCategories.some(c=>c.id===h)?h:null)};sync();addEventListener("hashchange",sync);return()=>removeEventListener("hashchange",sync)},[storeCategories]);
  useEffect(()=>{let token="";try{token=localStorage.getItem("dolma_customer_token")||sessionStorage.getItem("dolma_customer_token")||"";}catch{}if(!token){setAddresses([]);setSelectedAddressId("");return;}fetch(AUTH_API+"/api/customer/account",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+token},body:"{}",cache:"no-store"}).then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر تحميل بيانات الحساب");const list=Array.isArray(data.addresses)?data.addresses as SavedAddress[]:[];setAddresses(list);if(Array.isArray(data.favorites)&&data.favorites.length)setFavorites(current=>[...new Set([...current,...data.favorites.map((x:{productId:string})=>x.productId)])]);const def=list.find(item=>Number(item.isDefault)===1)||list[0];if(def){setSelectedAddressId(def.id);setCustomer(current=>({...current,name:current.name||def.recipientName,phone:current.phone||def.phone,address:current.address||def.address}));if(!customer.address)setDelivery(def.areaFee===5000?5000:3000);}else setSelectedAddressId("");const pref=data.preferences||{};const noteParts=[pref.acidity&&pref.acidity!=="normal"?({light:"حموضة خفيفة",extra:"حموضة أعلى"} as Record<string,string>)[pref.acidity]||"": "",pref.spice&&pref.spice!=="normal"?({mild:"بهارات خفيفة",hot:"بهارات حارة"} as Record<string,string>)[pref.spice]||"": "",pref.avoidIngredients?"مكونات لا أفضلها: "+pref.avoidIngredients:"",pref.preparationNotes||""].filter(Boolean);if(noteParts.length&&!noteTouched)setCustomer(current=>current.note.trim()?current:{...current,note:noteParts.join(" | ")});}).catch(()=>{setAddresses([]);setSelectedAddressId("");});},[cartOpen,noteTouched]);
- const home=()=>{setActive(null);setCurrentHash("home");setSearch("");location.hash="home"};
- const choose=(id:string)=>{setActive(id);setCurrentHash(id);setSearch("");location.hash=id;scrollTo({top:0,behavior:"smooth"})};
+ const openCart=()=>{setCartClosing(false);setCartOpen(true);};
+ const closeCart=()=>{if(cartOpen)setCartClosing(true);};
+ const finishCartClose=()=>{setCartOpen(false);setCartClosing(false);};
+ const closeAuth=()=>{if(favoriteAuthOpen)setAuthClosing(true);};
+ const finishAuthClose=()=>{setFavoriteAuthOpen(false);setAuthClosing(false);};
+ const setReviewWithExit: typeof setReview = (value)=>{const next=typeof value==="function"?value(review):value;if(next){setReview(true);setReviewClosing(false);}else if(review)setReviewClosing(true);};
+ const finishReviewClose=()=>{setReview(false);setReviewClosing(false);};
+ const home=()=>runRouteTransition(()=>{setActive(null);setCurrentHash("home");setSearch("");location.hash="home"});
+ const choose=(id:string)=>runRouteTransition(()=>{setActive(id);setCurrentHash(id);setSearch("");location.hash=id;scrollTo({top:0,behavior:"smooth"})});
  const saveAddress=useSaveAddress({
   customer,delivery,addresses,addressLabel,
   setAddressFeedback,setAddresses,setSelectedAddressId,setCustomer,setDelivery,
@@ -131,7 +141,7 @@ export default function App(){
    return;
   }
   setNotice("");
-  setCartOpen(false);
+  closeCart();
   setFinalConfirmation(false);
   setOrderDuplicate(false);
   setReview(true);
@@ -144,8 +154,9 @@ export default function App(){
   setWhatsappUrl,setNotice,
  });
  return <div className={tw("app-shell")} dir="rtl">
+ <style>{`@keyframes dolmaRouteMount { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } } #root .app-shell > main { animation: dolmaRouteMount 360ms cubic-bezier(.22,.61,.36,1) both; } @media (prefers-reduced-motion: reduce) { #root .app-shell > main { animation: none !important; } }`}</style>
  <StoreHeader onHome={home}/>
- <main>
+ <main key={currentHash}>
   {showHome&&<div className={tw("home page-enter")} id="home">
    <HomeSearchSection value={homeSearch} results={homeMatches} onChange={setHomeSearch} onSearchProduct={product=>{choose(product.id.split("-")[0]);setSearch(product.name);}}/>
    <FreshnessNotice />
@@ -155,23 +166,23 @@ export default function App(){
   currentHash={currentHash} category={category} pageTitle={pageTitle}
   featured={featured}
   products={shown} quantityFor={qty} favorites={favorites} pendingFavorites={pendingFavorites}
-  onSetQuantity={setQty} onToggleFavorite={toggleFavorite}
+  onSetQuantity={announceCartAdd} onToggleFavorite={toggleFavorite}
   onHome={home} onChoose={choose}
 />}
  </main>
- <StoreBottomNav currentHash={currentHash} showHome={showHome} totalQty={totalQty} onHome={home} onOpenCart={()=>setCartOpen(true)}/>
- {cartOpen&&<CartDrawer
+ <StoreBottomNav currentHash={currentHash} showHome={showHome} totalQty={totalQty} onHome={home} onOpenCart={openCart}/>
+ {(cartOpen||cartClosing)&&<CartDrawer
   products={allProducts} cart={cart} cartPersistenceAvailable={cartPersistenceAvailable} lastRemovedCartItem={lastRemovedCartItem}
   customer={customer} addresses={addresses} selectedAddressId={selectedAddressId}
   addressLabel={addressLabel} addressFeedback={addressFeedback} hasCustomerToken={hasCustomerToken}
   delivery={delivery} subtotal={subtotal}
-  onClose={()=>setCartOpen(false)} onSetQuantity={setQty} onRemove={removeCartItem}
+  onClose={closeCart} isClosing={cartClosing} onExitComplete={finishCartClose} onSetQuantity={setQty} onRemove={removeCartItem}
   onUndoRemove={undoRemoveCartItem} onSelectAddress={selectAddress}
   onAddressLabelChange={setAddressLabel} onSaveAddress={saveAddress}
   onCustomerFieldChange={updateCustomerField} onNoteChange={value=>{setNoteTouched(true);updateCustomerField("note",value);}}
   onDeliveryChange={setDelivery} onContinue={handleCartContinue} validationMessage={notice}
 />}<OrderReviewModal
-  products={allProducts} open={review} setReview={setReview} onBackToCart={()=>{setReview(false);setCartOpen(true);}} orderSending={orderSending}
+  products={allProducts} open={review||reviewClosing} isClosing={reviewClosing} onExitComplete={finishReviewClose} setReview={setReviewWithExit} onBackToCart={()=>{setReviewWithExit(false);openCart();}} orderSending={orderSending}
   orderSuccess={orderSuccess} setOrderSuccess={setOrderSuccess}
   finalConfirmation={finalConfirmation} setFinalConfirmation={setFinalConfirmation}
   orderDuplicate={orderDuplicate} setOrderDuplicate={setOrderDuplicate}
@@ -179,7 +190,8 @@ export default function App(){
   isPreviewDeployment={isPreviewDeployment} trackingCode={trackingCode}
   whatsappUrl={whatsappUrl} submissionError={notice} setWhatsappUrl={setWhatsappUrl} onSend={send}
 />
- <AuthDialogs favoritesOpen={favoriteAuthOpen} onCloseFavorites={()=>setFavoriteAuthOpen(false)} />{notice&&<div className={tw("notice")} role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
+ <AuthDialogs favoritesOpen={favoriteAuthOpen||authClosing} isClosing={authClosing} onCloseFavorites={closeAuth} onExitComplete={finishAuthClose} />{notice&&<div className={tw("notice")} role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
+ {cartFeedback&&<div className="dolma-cart-feedback" role="status" aria-live="polite">{cartFeedback}</div>}
  <StoreFooter />
  <Assistant/>
  </div>;

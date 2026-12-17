@@ -21,6 +21,8 @@ import { normalizeIraqiPhone } from "../../utils/phone";
 type Props = {
   products: Product[];
   open: boolean;
+  isClosing?: boolean;
+  onExitComplete?: () => void;
   setReview: Dispatch<SetStateAction<boolean>>;
   onBackToCart: () => void;
   orderSending: boolean;
@@ -45,6 +47,8 @@ type Props = {
 export default function OrderReviewModal({
   products,
   open,
+  isClosing = false,
+  onExitComplete,
   setReview,
   onBackToCart,
   orderSending,
@@ -78,7 +82,8 @@ export default function OrderReviewModal({
 
   return (
     <div
-      className="checkout-v3 checkout-v3--review"
+      className={`checkout-v3 checkout-v3--review${isClosing ? " is-closing" : ""}`}
+      onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === "dolmaDialogOverlayOut") onExitComplete?.(); }}
       id="order-review-overlay"
       dir="rtl"
       role="presentation"
