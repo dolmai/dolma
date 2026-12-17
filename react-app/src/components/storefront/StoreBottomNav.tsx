@@ -6,12 +6,11 @@ type Props = {
   currentHash: string;
   showHome: boolean;
   totalQty: number;
-  cartPulse?: boolean;
   onHome: () => void;
   onOpenCart: () => void;
 };
 
-export default function StoreBottomNav({ currentHash, showHome, totalQty, cartPulse = false, onHome, onOpenCart }: Props) {
+export default function StoreBottomNav({ currentHash, showHome, totalQty, onHome, onOpenCart }: Props) {
   return (
     <nav className={tw("app-bottom-nav")} aria-label="تنقل المتجر" dir="rtl">
       <a
@@ -35,7 +34,7 @@ export default function StoreBottomNav({ currentHash, showHome, totalQty, cartPu
         title="السلة"
         onClick={onOpenCart}
       >
-        <ShoppingBasket className={tw(cartPulse ? "cart-nav-icon is-added" : "cart-nav-icon")} size={24} strokeWidth={1.9} aria-hidden="true" />
+        <ShoppingBasket className={tw("cart-nav-icon")} size={24} strokeWidth={1.9} aria-hidden="true" />
         <span hidden={totalQty === 0} className={tw("bottom-nav-cart-badge")} id="cart-count">
           {totalQty > 99 ? "99+" : totalQty}
         </span>
