@@ -1,3 +1,4 @@
+@import url('https://cdn.jsdelivr.net/npm/@fontsource-variable/cairo@5.3.1/index.css');
 @import "tailwindcss";
 
 @theme {
@@ -5648,9 +5649,36 @@ button {
 
 
 
+
+#root .home-search-section .ufuq-hero-copy { position: relative; z-index: 1; width: min(100%,720px); }
+#root .home-search-section .ufuq-eyebrow {
+  display: inline-flex; align-items: center; gap: 9px;
+  margin-bottom: 12px; color: #a5f3fc; font-size: 12px; font-weight: 800;
+}
+#root .home-search-section .ufuq-eyebrow::before {
+  content: ""; width: 24px; height: 1px;
+  background: linear-gradient(90deg,var(--uf-violet),var(--uf-cyan));
+}
+#root .home-search-section .ufuq-hero-copy h1 {
+  margin: 0; color: #f5f6ff; font-size: clamp(32px,5.5vw,58px);
+  font-weight: 900; line-height: 1.22; letter-spacing: -.8px;
+}
+#root .home-search-section .ufuq-hero-copy h1 span {
+  color: transparent; background: linear-gradient(100deg,#c4b5fd 4%,#67e8f9 92%);
+  background-clip: text; -webkit-background-clip: text;
+}
+#root .home-search-section .ufuq-hero-copy p {
+  margin-top: 11px; color: #b7bfdc; font-size: 14px; line-height: 1.9;
+}
+#root .home-search-section .search-field { z-index: 2; }
+#root .home-search-section .search-results:empty { display: none !important; }
+@media (max-width: 640px) {
+  #root .home-search-section .ufuq-hero-copy h1 { font-size: clamp(29px,8.4vw,42px); }
+  #root .home-search-section .ufuq-hero-copy p { max-width: 90%; font-size: 12px; }
+}
+
 /* Ufuq storefront theme — translated from Theme.txt into a real retail experience.
    Keeps Dolma commerce behavior and content; replaces the visual language end-to-end. */
-@import url('https://cdn.jsdelivr.net/npm/@fontsource-variable/cairo@5.3.1/index.css');
 
 :root {
   color-scheme: dark;
