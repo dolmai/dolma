@@ -5518,3 +5518,131 @@ button {
     flex-basis: 26px !important;
   }
 }
+
+
+/* Modern action system — clear primary/secondary hierarchy, tuned for narrow mobile cards. */
+#root #subpage #items .store-product-card__favorite,
+#root #subpage #items .store-product-card__add {
+  min-height: 48px !important;
+  width: 100% !important;
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 7px 13px !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.12px !important;
+}
+#root #subpage #items .store-product-card__favorite {
+  border: 1px solid #e3e9df !important;
+  background: linear-gradient(180deg, #fff 0%, #f8faf6 100%) !important;
+  color: #536653 !important;
+  box-shadow: 0 1px 2px rgba(30,48,31,.035), inset 0 1px 0 #fff !important;
+}
+#root #subpage #items .store-product-card__favorite > span:first-child {
+  width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 30px !important;
+  border-radius: 10px !important;
+  background: #edf3e9 !important;
+  color: #527354 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+}
+#root #subpage #items .store-product-card__favorite > span:first-child svg {
+  width: 17px !important;
+  height: 17px !important;
+  stroke-width: 2 !important;
+}
+#root #subpage #items .store-product-card__favorite.is-favorite {
+  border-color: #cbdcc8 !important;
+  background: #f3f8f0 !important;
+  color: #3e6545 !important;
+}
+#root #subpage #items .store-product-card__favorite.is-favorite > span:first-child {
+  background: #dfedda !important;
+  color: #397046 !important;
+}
+#root #subpage #items .store-product-card__add {
+  border: 1px solid #294d34 !important;
+  background: linear-gradient(180deg, #426c4b 0%, #31583b 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 10px rgba(43, 82, 52, .17), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  text-shadow: 0 1px 1px rgba(0,0,0,.10) !important;
+}
+#root #subpage #items .store-product-card__add > svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2.1 !important;
+  flex: 0 0 auto !important;
+}
+#root #subpage #items .store-product-card__add > span {
+  line-height: 1.2 !important;
+}
+#root #subpage #items .store-product-card__quantity-control {
+  min-height: 48px !important;
+  padding: 4px !important;
+  border: 1px solid #dfe8da !important;
+  border-radius: 14px !important;
+  background: #f5f8f2 !important;
+  box-shadow: inset 0 1px 2px rgba(39,60,39,.035) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+#root #subpage #items .store-product-card__quantity-control button {
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  border: 1px solid #e2e9dd !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: 0 1px 2px rgba(35,52,34,.05) !important;
+}
+#root #subpage #items .store-product-card__quantity-number {
+  min-width: 28px !important;
+  color: #31583b !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  #root #subpage #items .store-product-card__favorite:hover {
+    border-color: #cbd9c6 !important;
+    background: #f6f9f3 !important;
+  }
+  #root #subpage #items .store-product-card__add:hover {
+    background: linear-gradient(180deg, #4a7653 0%, #365f41 100%) !important;
+    box-shadow: 0 6px 14px rgba(43,82,52,.22), inset 0 1px 0 rgba(255,255,255,.18) !important;
+    transform: translateY(-1px) !important;
+  }
+}
+#root #subpage #items .store-product-card__favorite:active,
+#root #subpage #items .store-product-card__add:active {
+  transform: translateY(1px) scale(.99) !important;
+}
+@media (max-width: 420px) {
+  #root #subpage #items .store-product-card__favorite,
+  #root #subpage #items .store-product-card__add {
+    min-height: 44px !important;
+    gap: 7px !important;
+    padding: 5px 8px !important;
+    font-size: 12px !important;
+    border-radius: 12px !important;
+  }
+  #root #subpage #items .store-product-card__favorite > span:first-child {
+    width: 27px !important;
+    height: 27px !important;
+    flex-basis: 27px !important;
+    border-radius: 9px !important;
+  }
+  #root #subpage #items .store-product-card__quantity-control {
+    min-height: 44px !important;
+    border-radius: 12px !important;
+  }
+}
