@@ -5307,3 +5307,132 @@ button {
     border-radius: 10px !important;
   }
 }
+
+
+/* Product card — editorial retail layout, with action order and grid columns unchanged. */
+#root #subpage #items > .store-product-card {
+  min-height: 196px !important;
+  padding: 14px !important;
+  gap: 14px !important;
+  border: 1px solid #e8ece2 !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  box-shadow: 0 3px 14px rgba(35, 49, 33, .045), 0 1px 2px rgba(35, 49, 33, .035) !important;
+}
+#root #subpage #items > .store-product-card > .store-product-card__media {
+  align-self: stretch !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 12px 8px 8px !important;
+  border: 1px solid #f0f2eb !important;
+  border-radius: 15px !important;
+  background: #f8f9f5 !important;
+}
+#root #subpage #items .store-product-card__image {
+  height: clamp(126px, 19vw, 190px) !important;
+  max-width: 100% !important;
+  filter: none !important;
+  drop-shadow: none !important;
+}
+#root #subpage #items > .store-product-card > .store-product-card__media::after {
+  display: none !important;
+}
+#root #subpage #items .store-product-card__name {
+  width: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 8px 5px 2px !important;
+  border: 0 !important;
+  border-top: 1px solid #e9ede4 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#root #subpage #items .store-product-card__name b {
+  color: #273b2b !important;
+  font-size: clamp(14px, 1.35vw, 17px) !important;
+  font-weight: 800 !important;
+  line-height: 1.45 !important;
+}
+#root #subpage #items > .store-product-card > .store-product-card__info {
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 5px 2px !important;
+}
+#root #subpage #items .store-product-card__detail {
+  color: #788276 !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+#root #subpage #items .store-product-card__price {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: flex-start !important;
+  min-height: 0 !important;
+  padding: 2px 0 9px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #edf0e9 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #344f38 !important;
+  font-size: clamp(19px, 1.8vw, 23px) !important;
+  font-weight: 900 !important;
+  letter-spacing: -.35px !important;
+}
+#root #subpage #items .store-product-card__favorite,
+#root #subpage #items .store-product-card__add,
+#root #subpage #items .store-product-card__quantity-control {
+  min-height: 40px !important;
+  border-radius: 11px !important;
+  box-shadow: none !important;
+}
+#root #subpage #items .store-product-card__favorite {
+  border: 1px solid #e7ebe2 !important;
+  background: #fff !important;
+  color: #65735f !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+#root #subpage #items .store-product-card__favorite.is-favorite {
+  border-color: #dce8d8 !important;
+  background: #f3f7f0 !important;
+  color: #476b49 !important;
+}
+#root #subpage #items .store-product-card__add {
+  border: 1px solid #385b3e !important;
+  background: #385b3e !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+#root #subpage #items .store-product-card__quantity-control {
+  border: 1px solid #e5eadf !important;
+  background: #f7f9f4 !important;
+  color: #344f38 !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  #root #subpage #items > .store-product-card:hover {
+    transform: translateY(-2px) !important;
+    border-color: #d8e2d2 !important;
+    box-shadow: 0 9px 22px rgba(35, 49, 33, .075) !important;
+  }
+}
+@media (max-width: 420px) {
+  #root #subpage #items > .store-product-card {
+    min-height: 180px !important;
+    padding: 9px !important;
+    gap: 9px !important;
+    border-radius: 17px !important;
+  }
+  #root #subpage #items > .store-product-card > .store-product-card__media {
+    padding: 8px 5px 6px !important;
+    border-radius: 12px !important;
+  }
+  #root #subpage #items .store-product-card__image {
+    height: clamp(116px, 36vw, 148px) !important;
+  }
+  #root #subpage #items > .store-product-card > .store-product-card__info {
+    gap: 8px !important;
+  }
+}
