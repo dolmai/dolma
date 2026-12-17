@@ -4980,7 +4980,6 @@ button {
 #root #subpage #items > .store-product-card:nth-child(6) { transition-delay: 225ms; }
 #root #subpage #items > .store-product-card:nth-child(7) { transition-delay: 270ms; }
 #root #subpage #items > .store-product-card:nth-child(8) { transition-delay: 315ms; }
-#root .cart-nav-icon.is-added { animation: dolmaCartPulse .48s cubic-bezier(.2,.75,.25,1); }
 #root .dolma-cart-feedback {
   position: fixed;
   z-index: 1190;
@@ -5021,7 +5020,6 @@ button {
 @media (prefers-reduced-motion: reduce) {
   #root .motion-reveal,
   #root #subpage #items > .store-product-card,
-  #root .cart-nav-icon.is-added,
   #root .dolma-cart-feedback,
   #root .checkout-v3__item,
   #root .checkout-v3__frame,
@@ -5648,32 +5646,3 @@ button {
 }
 
 
-/* Cart receives the flying product with a short, tactile confirmation pulse. */
-#open-cart.is-cart-arrival {
-  animation: dolmaCartArrival .48s cubic-bezier(.2,.8,.25,1) !important;
-}
-@keyframes dolmaCartArrival {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.16); }
-  68% { transform: scale(.96); }
-  100% { transform: scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #open-cart.is-cart-arrival { animation: none !important; }
-}
-
-
-/* Stabilize the fixed bottom cart control: feedback must never translate its hit area. */
-#root .app-bottom-nav #open-cart.is-cart-arrival {
-  animation: dolmaCartGlow .42s ease-out !important;
-  transform: none !important;
-}
-#root .app-bottom-nav #open-cart .cart-nav-icon.is-added {
-  animation: none !important;
-  transform: none !important;
-}
-@keyframes dolmaCartGlow {
-  0% { filter: drop-shadow(0 0 0 rgba(70,112,76,0)); }
-  45% { filter: drop-shadow(0 0 7px rgba(70,112,76,.42)); }
-  100% { filter: drop-shadow(0 0 0 rgba(70,112,76,0)); }
-}
