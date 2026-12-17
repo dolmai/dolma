@@ -50,8 +50,6 @@ function flyProductToCart(button: HTMLButtonElement, productImage: HTMLImageElem
   animation.onfinish = () => {
     flyer.remove();
     delete button.dataset.flyActive;
-    target.classList.add("is-cart-arrival");
-    window.setTimeout(() => target.classList.remove("is-cart-arrival"), 520);
   };
   animation.oncancel = () => flyer.remove();
 }
